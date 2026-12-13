@@ -1,0 +1,92 @@
+# The Hey Bible World Manifesto
+
+Imagine standing on the ridge above Nazareth, then following Joseph and Mary south along the road they may have taken to Bethlehem, with every hill, village and well in its place and a source behind each one. Hey Bible World is building that world: a 3D reconstruction of the lands of the Bible, built from cited data, that anyone can explore, film, map or query.
+
+## What we are building
+
+We are building one source of truth and four ways to see it.
+
+The source of truth is a **knowledge graph** of the Bible's people, places, events, objects and time periods, joined to **terrain** for the ancient Near East and Mediterranean. Every entry records the verses it comes from, the scholarship it relies on and how confident we are in it.
+
+From that graph we produce:
+
+1. **An explorable 3D world.** Walk or fly through the land at any point in the biblical timeline.
+2. **Animated scenes.** Rendered clips of biblical events for the Hey Bible podcast, the app, churches, classrooms and social media.
+3. **Maps and stills.** Journey maps, city plans and illustrations generated from the same data, so a map and a scene of the same event always agree.
+4. **An open dataset and API.** The graph itself, published openly and served through the Hey Bible API, MCP server, CLI and SDK, so other people and AI agents can build on it.
+
+The data does not depend on any one art style. The same geometry can render in the Hey Bible Storybook Sticker look for families, or in a realistic look for a documentary. When we add a new look, we write a new renderer and leave the data alone.
+
+## Who it is for
+
+- **Families and kids** reading the Bible together, who should be able to see where a story happened.
+- **Teachers and churches** who need accurate, ready-to-use visuals for lessons and sermons.
+- **Students and scholars** who want the citations, the alternatives and the precise geography.
+- **Creators and AI agents** making their own Bible media, who need a dependable dataset to start from.
+
+A single entry serves all four: the family sees the scene, the teacher sees the map, the scholar opens the sources, and an agent queries the record.
+
+## Principles
+
+### Scripture comes first, and every claim is cited
+
+The text of the Bible is our primary source. Every person, place and event in the graph links to the verses that mention it. Anything added from outside Scripture (archaeology, historical records, geography, tradition) links to its source and is labeled as coming from outside the text.
+
+### Every fact carries a confidence level
+
+Some things are certain: Jerusalem is where it is. Many are not. Scholars disagree about the location of Mount Sinai, the year of Jesus' birth and the plan of Solomon's temple. For each claim we record its sources, a confidence level and the reasoning behind that level. When a scene needs one answer, we render the best-supported option as the default and keep the alternatives on record, so a viewer can see that other options exist and switch to them where the tools allow.
+
+### Disagreement stays visible
+
+We do not settle open questions by leaving them out. When the evidence is divided, the dataset says so, names the main positions and cites each one. A reader should be able to tell the difference between what the text says, what scholars have concluded and what we chose for a picture.
+
+### We depict God with reverence and restraint
+
+- **Jesus** appears as a person, a first-century Jewish man of his time and place.
+- **God the Father and the Holy Spirit** are never drawn as a human figure. We show them the way the text describes them: light, a voice, cloud, fire, wind, a dove.
+- **Angels** follow their descriptions in the text, which are often stranger and more striking than the familiar winged figures.
+- **People** look like they came from the time and region they lived in. Clothing, buildings and objects follow the archaeology of their period.
+
+### Scope: the 66 books, plus their world
+
+The dataset covers the 66 books of the Protestant canon. Around them we add the historical context needed to build the world, such as Assyria, Babylon, Persia, Greece and Rome, along with the archaeological record. Context entries are always tagged as outside Scripture.
+
+### Open by default
+
+The repository is public from the first commit. Code is MIT licensed. Data is licensed CC BY-SA, which keeps the dataset open for everyone who builds on it and matches the share-alike terms of the sources we expect to build on. Every imported source keeps its attribution, and we check each source's license before we import it.
+
+### Agents do the legwork; people direct the art
+
+Most of the work is gathering, cross-checking, structuring and scripting, and AI agents running around the clock can do that well. Taste and theology are human responsibilities. We split the work this way:
+
+- **Data changes merge automatically** when they pass validation: every claim cited, every reference resolvable, every confidence level justified, no conflicts with existing entries left unrecorded.
+- **Anything visual waits for human approval**: models, textures, scenes, renders and style changes.
+- **Depictions of Jesus and of God's presence are always reviewed by a person**, whatever the change.
+
+## How we work
+
+- **Machines.** A Minisforum MS-A2 (64 GB) runs the agents and the data pipeline full time. An M6 Mac Mini (32 GB) handles look development and stylized rendering in Blender. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We buy a dedicated GPU only after the pipeline shows we would use it enough to justify the cost.
+- **Budget.** Recurring spending (AI agents, generation credits, cloud GPU time) starts with a ceiling of $500 a month. Agents track what they spend and stop for approval before exceeding it.
+- **Work queue.** Work is tracked as GitHub issues. Agents pick up issues, open pull requests and record what they did. The repository history is the project's memory.
+- **Reproducibility.** Everything we produce, from terrain tiles to a finished render, is built by scripts from the data in this repository. If the data changes, we rebuild and the outputs follow.
+
+## The first milestone: the Nativity, end to end
+
+We prove the whole pipeline on one story before scaling it to the rest of the Bible. The first story is the birth of Jesus (Matthew 1–2, Luke 1–2).
+
+The milestone is done when the Nativity exists in all four forms:
+
+1. **Data.** Every person, place and event in the two accounts is in the graph with citations and confidence levels: Nazareth, Bethlehem, Jerusalem and the temple, the shepherds' fields, the route of the Magi and the flight to Egypt.
+2. **World.** An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem, with terrain and the settlements of the period.
+3. **Scenes.** At least one rendered clip in the Storybook Sticker style.
+4. **Maps.** A journey map generated from the same data.
+
+The Nativity is a good first test because so much of it is debated. The year of the birth, the census under Quirinius, the meaning of the Greek word usually translated "inn", the cave tradition at Bethlehem, the route from Nazareth and the homeland of the Magi all have serious, cited positions on more than one side. If the confidence system can handle the Nativity honestly, it can handle the rest of the Bible.
+
+## What we will not do
+
+- Present a guess as a fact.
+- Draw God the Father or the Holy Spirit as a human figure.
+- Hide a disagreement among scholars to make a scene simpler.
+- Import data without its attribution, or from a source whose license we have not checked.
+- Let the art style change the data.
