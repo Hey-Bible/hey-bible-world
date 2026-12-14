@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heybible.org/world/schema/place.schema.json",
+  "title": "A place: a settlement, region, landform, body of water, building or route",
+  "type": "object",
+  "$ref": "common.schema.json#/$defs/entityBase",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/placeId"
+    },
+    "name": true,
+    "names_original": true,
+    "aliases": true,
+    "summary": true,
+    "claims": true,
+    "kind": {
+      "enum": [
+        "settlement",
+        "region",
+        "mountain",
+        "valley",
+        "body-of-water",
+        "river",
+        "wilderness",
+        "building",
+        "structure",
+        "route",
+        "field",
+        "other"
+      ]
+    },
+    "within": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/placeId"
+      }
+    }
+  },
+  "unevaluatedProperties": false,
+  "required": [
+    "kind"
+  ]
+}
