@@ -2,7 +2,7 @@
 
 Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
 
-> Status: the validator is built (`npm run validate`, the `validate` check in CI). The verifier and the Automate It review step are not built yet.
+> Status: the validator (`npm run validate`, the `validate` check) and the verifier (`npm run verify`, the `verify` check) are built. The Automate It review step is not built yet.
 
 ## An example entry
 
@@ -69,6 +69,14 @@ The script can prove that Micah 5:2 mentions Bethlehem. It cannot prove that Mic
 > Does the evidence support the claim? Answer SUPPORTS, DOES NOT SUPPORT, or PARTIAL, with one sentence of reasoning.
 
 Any answer other than SUPPORTS fails the check.
+
+How it runs:
+
+- It checks only claims and alternatives that are new or changed compared with the pull request's base branch. `npm run verify -- --all` checks every claim.
+- Scripture evidence is sent as STEPBible's word-by-word Greek or Hebrew with English glosses, so no copyrighted translation is involved. A quoted source is sent with about 600 characters of text on each side of the quote. A record is sent as the record itself.
+- The model is Claude Opus 5.5 (`claude-opus-5-5`) at medium effort with structured output. Set `VERIFIER_MODEL` to use another. Server-side refusal fallbacks are on; if the model still declines, or its answer cannot be read, the verdict is UNVERIFIED and the check fails so a person looks.
+- The verdicts, with tokens and cost per claim, go to the check summary and to a `verifier` artifact (`build/verifier.json`) for the review step to show on each claim card.
+- It needs an `ANTHROPIC_API_KEY` repository secret. Without one it skips with a warning. Spending limits are set in the Claude Console, not in code.
 
 ## 3. Human review
 

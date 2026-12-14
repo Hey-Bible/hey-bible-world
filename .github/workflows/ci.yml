@@ -46,3 +46,44 @@ jobs:
         run: npm run sources:fetch
       - name: Validate data
         run: npm run validate
+
+  verify:
+    # Asks Claude whether each new or changed claim's evidence supports it. Pull requests only.
+    if: github.event_name == 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Cache downloaded sources
+        uses: actions/cache@v4
+        with:
+          path: sources/cache
+          key: sources-${{ hashFiles('sources/registry.yaml') }}
+      - name: Download sources
+        run: npm run sources:fetch
+      - name: Verify evidence
+        env:
+          VERIFY_BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::ANTHROPIC_API_KEY is not set, so the verifier did not run."
+            echo "The verifier did not run: the ANTHROPIC_API_KEY secret is not set." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          npm run verify
+      - name: Save verdicts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verifier
+          path: build/verifier.json
+          if-no-files-found: ignore
