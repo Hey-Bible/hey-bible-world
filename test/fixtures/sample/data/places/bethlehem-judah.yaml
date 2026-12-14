@@ -1,4 +1,4 @@
-# Test fixture. The coordinates and quote are illustrative until real sources are imported.
+# Test fixture. Every citation here resolves against the excerpts in ../../sources/cache/.
 id: place.bethlehem-judah
 name: Bethlehem
 kind: settlement
@@ -30,4 +30,7 @@ claims:
       - claim: Jesus was born in the lower room of a house, because the guest room (kataluma) was full
         basis: scholarly-majority
         evidence:
-          - { type: scripture, ref: "Luke 2:7" }
+          - { type: scripture, ref: "Luke 2:4-7" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            quote: 'The word is elsewhere translated "guestchamber" (kjv) and "guest room" (Mk 14:14; Lk 22:11, nlt).'
