@@ -1,0 +1,81 @@
+# Attribution
+
+<!-- Generated from sources/registry.yaml by `npm run sources:attribution`. Do not edit by hand. -->
+
+Hey Bible World builds on the following sources. We thank everyone who made them freely available.
+
+## Justin Martyr, Dialogue with Trypho (in Ante-Nicene Fathers, vol. 1)
+
+Justin Martyr, Dialogue with Trypho, from Ante-Nicene Fathers vol. 1, ed. Philip Schaff (public domain), via the Christian Classics Ethereal Library.
+
+- Publisher: Christian Classics Ethereal Library (ed. Philip Schaff; trans. Marcus Dods and George Reith)
+- Source: <https://www.ccel.org/ccel/schaff/anf01>
+- License: Public domain
+- Used for: An early (2nd-century) witness to traditions about the Nativity, including the cave at Bethlehem (chapter 78).
+- Notes: The file is all of ANF volume 1. Sections refer to the Dialogue's chapter numbers.
+
+## Bible Geocoding Data
+
+Bible geocoding data from OpenBible.info, CC BY 4.0.
+
+- Publisher: OpenBible.info
+- Source: <https://github.com/openbibleinfo/Bible-Geocoding-Data>
+- License: CC BY 4.0
+- Used for: Candidate coordinates and identifications for biblical places, with OpenBible.info's own confidence scores and sources.
+- Notes: We import only ancient.jsonl, modern.jsonl and source.jsonl. The repository's OpenStreetMap-derived geometry is ODbL and its images have mixed licenses, so neither is imported.
+
+## TAGNT: Translators Amalgamated Greek New Testament
+
+Greek New Testament data from STEP Bible (www.STEPBible.org), CC BY 4.0.
+
+- Publisher: STEP Bible (Tyndale House, Cambridge)
+- Source: <https://github.com/STEPBible/STEPBible-Data>
+- License: CC BY 4.0
+- Used for: Checking that a cited New Testament verse mentions the entity (Strong's numbers per word), and verse lists for versification.
+
+## TAHOT: Translators Amalgamated Hebrew Old Testament
+
+Hebrew Old Testament data from STEP Bible (www.STEPBible.org), CC BY 4.0.
+
+- Publisher: STEP Bible (Tyndale House, Cambridge)
+- Source: <https://github.com/STEPBible/STEPBible-Data>
+- License: CC BY 4.0
+- Used for: Checking that a cited Old Testament verse mentions the entity (Strong's numbers per word), and verse lists for versification.
+
+## TIPNR: Translators Individualised Proper Names with all References
+
+Proper name data from STEP Bible (www.STEPBible.org), CC BY 4.0.
+
+- Publisher: STEP Bible (Tyndale House, Cambridge)
+- Source: <https://github.com/STEPBible/STEPBible-Data>
+- License: CC BY 4.0
+- Used for: Telling apart people and places that share a name, and their disambiguated Strong's numbers.
+
+## TVTMS: Translators Versification Traditions with Methodology for Standardisation
+
+Versification data from STEP Bible (www.STEPBible.org), CC BY 4.0.
+
+- Publisher: STEP Bible (Tyndale House, Cambridge)
+- Source: <https://github.com/STEPBible/STEPBible-Data>
+- License: CC BY 4.0
+- Used for: Mapping between English and Hebrew verse numbering where they differ.
+
+## Theographic Bible Metadata
+
+Theographic Bible Metadata by Robert Rouse (theographic.net), CC BY-SA 4.0.
+
+- Publisher: Robert Rouse and contributors
+- Source: <https://github.com/robertrouse/theographic-bible-metadata>
+- License: CC BY-SA 4.0
+- Used for: A starting list of people, places, events and groups with verse references, and Easton's Bible Dictionary (1897, public domain) as parsed by Theographic.
+- Notes: Theographic's dates (birthYear, deathYear, event startDate) follow Floyd Nolen Jones's chronology, which builds on Ussher. Treat them as one chronology among several (basis: single-source), never as settled fact. Theographic asks that its own sources be credited too; see docs/data-source-bibliography.md in its repository.
+
+## Tyndale Open Bible Dictionary
+
+Adapted from Tyndale Open Bible Dictionary. The original work by Tyndale House Publishers is available for free at http://www.tyndaleopenresources.com.
+
+- Publisher: Tyndale House Publishers
+- Source: <https://tyndaleopenresources.com/>
+- License: CC BY-SA 4.0
+- Used for: Dictionary articles on people, places and customs, for descriptions and quotes.
+- Notes: Tyndale requires the exact attribution sentence above on derivative works, and that we indicate what we changed.

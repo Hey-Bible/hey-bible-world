@@ -19,6 +19,10 @@ jobs:
         run: npm run typecheck
       - name: Test
         run: npm test
+      - name: Check the source registry and ATTRIBUTION.md
+        run: |
+          npm run sources:check
+          npm run sources:attribution -- --check
       - name: Check data
         run: npm run check
       - name: Build data

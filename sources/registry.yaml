@@ -1,0 +1,176 @@
+# Every outside source Hey Bible World uses. See sources/README.md.
+# Files are pinned by URL and SHA-256; `npm run sources:fetch` downloads them to sources/cache/.
+
+sources:
+  - id: stepbible-tagnt
+    title: "TAGNT: Translators Amalgamated Greek New Testament"
+    publisher: "STEP Bible (Tyndale House, Cambridge)"
+    url: "https://github.com/STEPBible/STEPBible-Data"
+    status: imported
+    license: CC-BY-4.0
+    license_verified: "STEPBible-Data README.md, 'STEPBible Data Repository CC BY 4.0', at commit 5de0a47f"
+    attribution: "Greek New Testament data from STEP Bible (www.STEPBible.org), CC BY 4.0."
+    used_for: "Checking that a cited New Testament verse mentions the entity (Strong's numbers per word), and verse lists for versification."
+    files:
+      - name: tagnt-mat-jhn.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT%2BNT/TAGNT%20Mat-Jhn%20-%20Translators%20Amalgamated%20Greek%20NT%20-%20STEPBible.org%20CC-BY.txt"
+        sha256: d4c0c820fdf9f2b450c9f96ce6103d6875028affd2e44094d753f1329ca1fd85
+        bytes: 14188364
+      - name: tagnt-act-rev.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT%2BNT/TAGNT%20Act-Rev%20-%20Translators%20Amalgamated%20Greek%20NT%20-%20STEPBible.org%20CC-BY.txt"
+        sha256: 122040eeeaeba50d6abbf67b39cacaff687211bda69b080e5d53927c830d9968
+        bytes: 15938967
+
+  - id: stepbible-tahot
+    title: "TAHOT: Translators Amalgamated Hebrew Old Testament"
+    publisher: "STEP Bible (Tyndale House, Cambridge)"
+    url: "https://github.com/STEPBible/STEPBible-Data"
+    status: imported
+    license: CC-BY-4.0
+    license_verified: "STEPBible-Data README.md, 'STEPBible Data Repository CC BY 4.0', at commit 5de0a47f"
+    attribution: "Hebrew Old Testament data from STEP Bible (www.STEPBible.org), CC BY 4.0."
+    used_for: "Checking that a cited Old Testament verse mentions the entity (Strong's numbers per word), and verse lists for versification."
+    files:
+      - name: tahot-gen-deu.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT%2BNT/TAHOT%20Gen-Deu%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt"
+        sha256: 7763ef367bb0e6e1c1a95fb9b652e1d611b2481827611433e82abbf229216d70
+        bytes: 18190495
+      - name: tahot-jos-est.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT%2BNT/TAHOT%20Jos-Est%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt"
+        sha256: b79add01a8c95673e31ec3ab8ad86183d2312cd96421ddf21f3d1f74377526a7
+        bytes: 24500357
+      - name: tahot-job-sng.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT%2BNT/TAHOT%20Job-Sng%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt"
+        sha256: e0416880bb78f46715bb17ce526b623c3051da0ef83f7bf83beaad350e6272e8
+        bytes: 9540663
+      - name: tahot-isa-mal.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Translators%20Amalgamated%20OT%2BNT/TAHOT%20Isa-Mal%20-%20Translators%20Amalgamated%20Hebrew%20OT%20-%20STEPBible.org%20CC%20BY.txt"
+        sha256: d5a609f5a4b9f7757a2615e55877b07f9f6931a8afccef012c0b4bf662caf540
+        bytes: 17977558
+
+  - id: stepbible-tipnr
+    title: "TIPNR: Translators Individualised Proper Names with all References"
+    publisher: "STEP Bible (Tyndale House, Cambridge)"
+    url: "https://github.com/STEPBible/STEPBible-Data"
+    status: imported
+    license: CC-BY-4.0
+    license_verified: "STEPBible-Data README.md, 'STEPBible Data Repository CC BY 4.0', at commit 5de0a47f"
+    attribution: "Proper name data from STEP Bible (www.STEPBible.org), CC BY 4.0."
+    used_for: "Telling apart people and places that share a name, and their disambiguated Strong's numbers."
+    files:
+      - name: tipnr.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Proper%20Nouns/TIPNR%20-%20Translators%20Individualised%20Proper%20Names%20with%20all%20References%20-%20STEPBible.org%20CC%20BY.txt"
+        sha256: d595b9163d32a400bb0ef96b27a6de58335a63da840b82531fe9f5e1d16a318c
+        bytes: 8202454
+
+  - id: stepbible-tvtms
+    title: "TVTMS: Translators Versification Traditions with Methodology for Standardisation"
+    publisher: "STEP Bible (Tyndale House, Cambridge)"
+    url: "https://github.com/STEPBible/STEPBible-Data"
+    status: imported
+    license: CC-BY-4.0
+    license_verified: "STEPBible-Data README.md, 'STEPBible Data Repository CC BY 4.0', at commit 5de0a47f"
+    attribution: "Versification data from STEP Bible (www.STEPBible.org), CC BY 4.0."
+    used_for: "Mapping between English and Hebrew verse numbering where they differ."
+    files:
+      - name: tvtms.txt
+        url: "https://raw.githubusercontent.com/STEPBible/STEPBible-Data/5de0a47f35f0fc13dfe1430d104e5db8a4285f9c/Versification/TVTMS%20-%20Translators%20Versification%20Traditions%20with%20Methodology%20for%20Standardisation%20for%20Eng%2BHeb%2BLat%2BGrk%2BOthers%20-%20STEPBible.org%20CC%20BY.txt"
+        sha256: c42cdfec1ae82d3e0c7e2f6a89d73bbed28ede4cf3fe18d5582626881e8d5c78
+        bytes: 5791001
+
+  - id: theographic
+    title: "Theographic Bible Metadata"
+    publisher: "Robert Rouse and contributors"
+    url: "https://github.com/robertrouse/theographic-bible-metadata"
+    status: imported
+    license: CC-BY-SA-4.0
+    license_verified: "GitHub license detection (CC-BY-SA-4.0) and README 'License' section, at commit 4886c5ad"
+    attribution: "Theographic Bible Metadata by Robert Rouse (theographic.net), CC BY-SA 4.0."
+    used_for: "A starting list of people, places, events and groups with verse references, and Easton's Bible Dictionary (1897, public domain) as parsed by Theographic."
+    notes: "Theographic's dates (birthYear, deathYear, event startDate) follow Floyd Nolen Jones's chronology, which builds on Ussher. Treat them as one chronology among several (basis: single-source), never as settled fact. Theographic asks that its own sources be credited too; see docs/data-source-bibliography.md in its repository."
+    files:
+      - name: people.json
+        url: "https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/json/people.json"
+        sha256: 3b250b9effb71a5b99ee0aa73dd650fc5e441242c509a4cd781dee55b0507448
+        bytes: 5064521
+      - name: places.json
+        url: "https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/json/places.json"
+        sha256: bd49b5e416a7bfaaedeb8ecc8004e04a1c4cec417e4e790cd3d42d949bc0de84
+        bytes: 2750970
+      - name: events.json
+        url: "https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/json/events.json"
+        sha256: dfc50b7486fceb2979e576ba8654aa16ceb7484415775319e9bdd284ef4033ba
+        bytes: 1960098
+      - name: people-groups.json
+        url: "https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/json/peopleGroups.json"
+        sha256: 3f0acd8f867fd0eaa15fc7f6f6287cae7dd92cf94a34e9d685967b4985d0e080
+        bytes: 43927
+      - name: easton.json
+        url: "https://raw.githubusercontent.com/robertrouse/theographic-bible-metadata/4886c5adb73e2237463cc35d3e97cb4a8614fabd/json/easton.json"
+        sha256: 7cb128e76fc942f368dd0f2aeb9ff95f6345295f35b6e03c784ba909191c3cf6
+        bytes: 6223301
+
+  - id: openbible-geocoding
+    title: "Bible Geocoding Data"
+    publisher: "OpenBible.info"
+    url: "https://github.com/openbibleinfo/Bible-Geocoding-Data"
+    status: imported
+    license: CC-BY-4.0
+    license_verified: "license.txt (CC BY 4.0 legal code) and README 'License' section, at commit 7eb18a5e"
+    attribution: "Bible geocoding data from OpenBible.info, CC BY 4.0."
+    used_for: "Candidate coordinates and identifications for biblical places, with OpenBible.info's own confidence scores and sources."
+    notes: "We import only ancient.jsonl, modern.jsonl and source.jsonl. The repository's OpenStreetMap-derived geometry is ODbL and its images have mixed licenses, so neither is imported."
+    files:
+      - name: ancient.jsonl
+        url: "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/data/ancient.jsonl"
+        sha256: b8187aa4737e8517ccc090f765d2be11da4c548cd2a59d3cdcb62e952cb8c0f2
+        bytes: 11550193
+      - name: modern.jsonl
+        url: "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/data/modern.jsonl"
+        sha256: da731f6e110bac4ea66a9f037a0a31cfb11c4f1efc1206aa9e109092b2c60087
+        bytes: 3224520
+      - name: source.jsonl
+        url: "https://raw.githubusercontent.com/openbibleinfo/Bible-Geocoding-Data/7eb18a5ee62f27b9b93bd6689ea272d76dd23b8f/data/source.jsonl"
+        sha256: b93709cfd947430a3befe3a02a82787ef589c3223c903f4f234adaa46727856a
+        bytes: 225544
+
+  - id: tyndale-open-bible-dictionary
+    title: "Tyndale Open Bible Dictionary"
+    publisher: "Tyndale House Publishers"
+    url: "https://tyndaleopenresources.com/"
+    status: imported
+    license: CC-BY-SA-4.0
+    license_verified: "_README.txt inside the download and the license notice on tyndaleopenresources.com, checked 2026-12-13"
+    attribution: "Adapted from Tyndale Open Bible Dictionary. The original work by Tyndale House Publishers is available for free at http://www.tyndaleopenresources.com."
+    used_for: "Dictionary articles on people, places and customs, for descriptions and quotes."
+    notes: "Tyndale requires the exact attribution sentence above on derivative works, and that we indicate what we changed."
+    files:
+      - name: tyndale-open-bible-dictionary.zip
+        url: "https://tyndaleopenresources.com/wp-content/themes/tyndale-openresources/files/TyndaleOpenBibleDictionary.zip"
+        sha256: 10758ea00dbea7540f9337e43e59c8e4000295c1261e3426bab6f31c31dcff5b
+        bytes: 24103432
+
+  - id: justin-martyr-dialogue-trypho
+    title: "Justin Martyr, Dialogue with Trypho (in Ante-Nicene Fathers, vol. 1)"
+    publisher: "Christian Classics Ethereal Library (ed. Philip Schaff; trans. Marcus Dods and George Reith)"
+    url: "https://www.ccel.org/ccel/schaff/anf01"
+    status: imported
+    license: public-domain
+    license_verified: "CCEL plain-text edition header, 'Rights: Public Domain', checked 2026-12-13"
+    attribution: "Justin Martyr, Dialogue with Trypho, from Ante-Nicene Fathers vol. 1, ed. Philip Schaff (public domain), via the Christian Classics Ethereal Library."
+    used_for: "An early (2nd-century) witness to traditions about the Nativity, including the cave at Bethlehem (chapter 78)."
+    notes: "The file is all of ANF volume 1. Sections refer to the Dialogue's chapter numbers."
+    files:
+      - name: anf01.txt
+        url: "https://www.ccel.org/ccel/s/schaff/anf01/cache/anf01.txt"
+        sha256: ee9c7f0ac3f4df08d07ddf81cd7e061e82a35e0d27de611cae06f1e05b2fb991
+        bytes: 3149312
+
+  - id: stepbible-ttesv
+    title: "TTESV: Tyndale Translation tags for ESV"
+    publisher: "STEP Bible / Tyndale House"
+    url: "https://github.com/STEPBible/STEPBible-Data/tree/master/Tagged-Bibles"
+    status: rejected
+    license: CC-BY-NC-4.0
+    license_verified: "File name and STEPBible-Data listing mark it CC BY-NC, at commit 5de0a47f"
+    rejected_reason: "NonCommercial terms are incompatible with our CC BY-SA data license."
