@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import type { CommandRunner } from '../../src/runner/exec.js';
-import { ghGitHub } from '../../src/runner/github.js';
+import { withEnv } from '../../src/runner/exec.js';
+import { ensureLabel, ghGitHub } from '../../src/runner/github.js';
 import { issueSource } from '../../src/runner/sources/issues.js';
 import { renderSource } from '../../src/runner/sources/renders.js';
 import { dataPath, parseQueue, researchSource } from '../../src/runner/sources/research.js';
@@ -211,5 +212,44 @@ describe('ghGitHub', () => {
   it('throws with gh stderr when gh fails', async () => {
     const gh = ghGitHub('o/r', fakeGh({}).run);
     await expect(gh.openPullRequests()).rejects.toThrow('boom');
+  });
+});
+
+describe('ensureLabel', () => {
+  it('creates the runner label once, then trusts the marker', async () => {
+    const calls: string[][] = [];
+    const run: CommandRunner = async (cmd, args) => {
+      calls.push([cmd, ...args]);
+      return { code: 0, stdout: '', stderr: '' };
+    };
+    let marked = false;
+    const marker = { has: async () => marked, set: async () => void (marked = true) };
+    expect(await ensureLabel(run, 'gh', 'Hey-Bible/hey-bible-world', 'agent:runner', marker)).toBe(true);
+    expect(await ensureLabel(run, 'gh', 'Hey-Bible/hey-bible-world', 'agent:runner', marker)).toBe(false);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.slice(0, 6)).toEqual(['gh', 'label', 'create', 'agent:runner', '-R', 'Hey-Bible/hey-bible-world']);
+    expect(calls[0]).toContain('--force');
+  });
+
+  it('does not set the marker when creating fails', async () => {
+    const run: CommandRunner = async () => ({ code: 1, stdout: '', stderr: 'HTTP 403: Resource not accessible by integration' });
+    let marked = false;
+    const marker = { has: async () => marked, set: async () => void (marked = true) };
+    await expect(ensureLabel(run, 'gh', 'o/r', 'agent:runner', marker)).rejects.toThrow('HTTP 403');
+    expect(marked).toBe(false);
+  });
+});
+
+describe('withEnv', () => {
+  it('gives every command the environment unless the call sets its own', async () => {
+    const seen: (NodeJS.ProcessEnv | undefined)[] = [];
+    const run: CommandRunner = async (_cmd, _args, options) => {
+      seen.push(options?.env);
+      return { code: 0, stdout: '', stderr: '' };
+    };
+    const wrapped = withEnv(run, { GH_TOKEN: 't' });
+    await wrapped('gh', []);
+    await wrapped('gh', [], { env: { OTHER: '1' } });
+    expect(seen).toEqual([{ GH_TOKEN: 't' }, { OTHER: '1' }]);
   });
 });

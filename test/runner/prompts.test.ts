@@ -10,7 +10,7 @@ describe('renderPrompt', () => {
 });
 
 describe('prompt templates', () => {
-  const common = { repo: 'Hey-Bible/hey-bible-world', branch: 'b', jobKey: 'k', runId: 'r' };
+  const common = { repo: 'Hey-Bible/hey-bible-world', branch: 'b', jobKey: 'k', runId: 'r', runnerName: 'mac-mini', runnerLabel: 'agent:runner' };
   // The variables each source provides (see the source tests).
   const vars = {
     issue: { issueNumber: '1', issueTitle: 't', issueUrl: 'u' },
@@ -24,6 +24,10 @@ describe('prompt templates', () => {
       const prompt = renderPrompt(template, { ...common, ...own });
       expect(prompt).not.toMatch(/\{\{/);
       expect(prompt).toContain('Never merge');
+      expect(prompt).toContain('trailer `Runner: mac-mini`');
+      expect(prompt).toContain('.github/workflows/');
+      expect(prompt).toContain('Do not run `gh auth login`');
+      if (type !== 'revise') expect(prompt).toContain('gh pr create --label agent:runner');
     });
   }
 

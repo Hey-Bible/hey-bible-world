@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { DEFAULT_PRIVATE_KEY_PATH, type GitHubAppConfig } from './github-app.js';
 import type { JobType } from './types.js';
 
 export interface RunnerConfig {
@@ -49,6 +50,15 @@ export interface RunnerConfig {
   };
   ghBin: string;
   gitBin: string;
+  /**
+   * Sign in to GitHub as this GitHub App. When null, runs use the ambient `gh` and `git`
+   * sign-in of the user the runner runs as.
+   */
+  githubApp: GitHubAppConfig | null;
+  /** Added to every runner commit as a `Runner: <name>` trailer (GitHub App mode adds it with a hook; prompts ask for it too). */
+  runnerName: string;
+  /** Every pull request the runner opens gets this label. The tick creates it if it is missing. */
+  runnerLabel: string;
 }
 
 export const DEFAULT_STATE_DIR = join(homedir(), 'Library', 'Application Support', 'hey-bible-world-runner');
@@ -81,10 +91,16 @@ export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
     },
     ghBin: 'gh',
     gitBin: 'git',
+    githubApp: null,
+    runnerName: 'mac-mini',
+    runnerLabel: 'agent:runner',
   };
 }
 
-type Overrides = Partial<Omit<RunnerConfig, 'claude'>> & { claude?: Partial<RunnerConfig['claude']> };
+type Overrides = Partial<Omit<RunnerConfig, 'claude' | 'githubApp'>> & {
+  claude?: Partial<RunnerConfig['claude']>;
+  githubApp?: Partial<GitHubAppConfig> | null;
+};
 
 /**
  * Loads `<stateDir>/config.json` over the defaults. The state dir is
@@ -105,7 +121,13 @@ export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<
 }
 
 export function mergeConfig(base: RunnerConfig, overrides: Overrides): RunnerConfig {
-  const config: RunnerConfig = { ...base, ...overrides, claude: { ...base.claude, ...overrides.claude }, stateDir: base.stateDir };
+  const config: RunnerConfig = {
+    ...base,
+    ...overrides,
+    claude: { ...base.claude, ...overrides.claude },
+    githubApp: overrides.githubApp ? githubAppConfig(overrides.githubApp) : base.githubApp,
+    stateDir: base.stateDir,
+  };
   if (overrides.stateDir && overrides.stateDir !== base.stateDir) {
     throw new Error('Set the state dir with HBW_RUNNER_STATE_DIR, not in config.json (config.json lives inside it).');
   }
@@ -118,10 +140,23 @@ export function mergeConfig(base: RunnerConfig, overrides: Overrides): RunnerCon
   return config;
 }
 
+function githubAppConfig(raw: Partial<GitHubAppConfig>): GitHubAppConfig {
+  if (raw.appId === undefined || raw.appId === '') throw new Error('githubApp.appId is required.');
+  if (raw.installationId !== undefined && !Number.isInteger(raw.installationId)) {
+    throw new Error(`githubApp.installationId must be an integer, got ${String(raw.installationId)}`);
+  }
+  return {
+    appId: raw.appId,
+    ...(raw.installationId !== undefined ? { installationId: raw.installationId } : {}),
+    privateKeyPath: raw.privateKeyPath ?? DEFAULT_PRIVATE_KEY_PATH,
+  };
+}
+
 export const paths = (config: RunnerConfig) => ({
   runs: join(config.stateDir, 'runs.jsonl'),
   locks: join(config.stateDir, 'locks'),
   jobs: join(config.stateDir, 'jobs'),
   pause: join(config.stateDir, 'paused'),
+  githubApp: join(config.stateDir, 'github-app'),
   tickLog: join(config.logDir, 'tick.log'),
 });

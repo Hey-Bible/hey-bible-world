@@ -17,6 +17,8 @@ export interface AgentRequest {
   transcriptPath: string;
   stderrPath: string;
   timeoutMs: number;
+  /** The agent's environment. Unset means the runner's own (ambient sign-in). */
+  env?: NodeJS.ProcessEnv;
 }
 
 export interface AgentResult {
@@ -50,7 +52,7 @@ export function claudeExecutor(config: RunnerConfig): AgentExecutor {
     new Promise((resolve, reject) => {
       const stdout = createWriteStream(request.transcriptPath, { flags: 'a' });
       const stderr = createWriteStream(request.stderrPath, { flags: 'a' });
-      const child = spawn(config.claude.bin, claudeArgs(config), { cwd: request.cwd, stdio: ['pipe', 'pipe', 'pipe'] });
+      const child = spawn(config.claude.bin, claudeArgs(config), { cwd: request.cwd, env: request.env ?? process.env, stdio: ['pipe', 'pipe', 'pipe'] });
       let timedOut = false;
       const timer = setTimeout(() => {
         timedOut = true;
@@ -81,6 +83,8 @@ export interface RunJobDeps {
   repo: Repo;
   runLog: RunLog;
   executor: AgentExecutor;
+  /** Builds the agent's environment (GitHub App credentials and bot identity). Omitted: the runner's own environment. */
+  runEnv?: () => Promise<NodeJS.ProcessEnv>;
   now?: () => Date;
 }
 
@@ -139,8 +143,11 @@ export async function runJob(deps: RunJobDeps, job: Job, runId: string, lock: Lo
       branch: job.branch,
       jobKey: job.key,
       runId,
+      runnerName: config.runnerName,
+      runnerLabel: config.runnerLabel,
       ...job.vars,
     });
+    const env = deps.runEnv ? await deps.runEnv() : undefined;
     await repo.addWorktree(worktree, job.branch);
     worktreeCreated = true;
     const result = await deps.executor({
@@ -149,6 +156,7 @@ export async function runJob(deps: RunJobDeps, job: Job, runId: string, lock: Lo
       transcriptPath: logPath,
       stderrPath,
       timeoutMs: config.runTimeoutMinutes * 60_000,
+      ...(env ? { env } : {}),
     });
     exitCode = result.exitCode;
     signal = result.signal;

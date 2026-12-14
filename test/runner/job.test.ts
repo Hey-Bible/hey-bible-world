@@ -83,6 +83,34 @@ describe('runJob', () => {
     expect(await locks.read(researchJob.branch)).toBeNull();
   });
 
+  it('runs the agent with the environment runEnv builds (GitHub App mode)', async () => {
+    const { config, repo, runLog, lock } = await setup();
+    const executor = fakeClaude();
+    const runEnv = async () => ({ PATH: '/state/auth/bin:/usr/bin', GIT_AUTHOR_NAME: 'bezalel[bot]' });
+    await runJob({ config, repo, runLog, executor, runEnv }, researchJob, 'run-env', lock);
+    expect(executor.requests[0]!.env).toEqual({ PATH: '/state/auth/bin:/usr/bin', GIT_AUTHOR_NAME: 'bezalel[bot]' });
+    expect(executor.requests[0]!.prompt).toContain('`Runner: mac-mini`');
+  });
+
+  it('leaves the environment alone without runEnv (ambient sign-in)', async () => {
+    const { config, repo, runLog, lock } = await setup();
+    const executor = fakeClaude();
+    await runJob({ config, repo, runLog, executor }, researchJob, 'run-ambient', lock);
+    expect(executor.requests[0]!.env).toBeUndefined();
+  });
+
+  it('records an error and starts no agent when the app cannot sign in', async () => {
+    const { config, repo, runLog, locks, lock } = await setup();
+    const executor = fakeClaude();
+    const runEnv = async (): Promise<NodeJS.ProcessEnv> => {
+      throw new Error('POST /app/installations/777/access_tokens returned 401: Bad credentials');
+    };
+    const finish = await runJob({ config, repo, runLog, executor, runEnv }, researchJob, 'run-noauth', lock);
+    expect(finish).toMatchObject({ status: 'error', error: 'POST /app/installations/777/access_tokens returned 401: Bad credentials' });
+    expect(executor.requests).toEqual([]);
+    expect(await locks.read(researchJob.branch)).toBeNull();
+  });
+
   it('records a timed-out run', async () => {
     const { config, repo, runLog, lock } = await setup();
     const executor: AgentExecutor = async () => ({ exitCode: null, signal: 'SIGTERM', timedOut: true });
