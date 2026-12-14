@@ -1,0 +1,45 @@
+id: person.gabriel
+name: Gabriel
+kind: individual
+names_original:
+  - { lang: greek, text: "Γαβριήλ", transliteration: Gabriēl, strongs: G1043 }
+  - { lang: hebrew, text: "גַּבְרִיאֵל", transliteration: Gavri'el, strongs: H1403 }
+aliases: [the angel Gabriel]
+summary: >-
+  The angel who announced the births of John the Baptist and Jesus. He is one of two angels named in
+  the Bible. Luke does not describe his appearance; in Daniel he appeared in human form.
+claims:
+  - id: stands-before-god
+    claim: Gabriel is an angel who stands in the presence of God
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:19" }
+      - { type: source, source: theographic, record: gabriel_1261 }
+  - id: announced-johns-birth
+    claim: Gabriel appeared to Zechariah in the temple, standing at the right side of the altar of incense, and announced the birth of John
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:11-20" }
+  - id: announced-jesus-birth
+    claim: In the sixth month of Elizabeth's pregnancy God sent Gabriel to Mary in Nazareth to announce that she would bear Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:26-38" }
+  - id: appearance
+    claim: Luke does not describe Gabriel's appearance; in Daniel, Gabriel appeared in human form
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Daniel 8:15-16" }
+      - { type: scripture, ref: "Daniel 9:21" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Gabriel
+        quote: "Gabriel appeared in human form to Daniel to reveal to him the meaning of a vision"
+  - id: not-called-archangel
+    claim: Gabriel is commonly called an archangel, but the Bible does not call him one
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Gabriel
+        quote: "Gabriel is commonly called an archangel but is not referred to as such in the Bible."

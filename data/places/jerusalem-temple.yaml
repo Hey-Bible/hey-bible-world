@@ -1,0 +1,43 @@
+id: place.jerusalem-temple
+name: The temple in Jerusalem
+kind: building
+within: [place.jerusalem]
+names_original:
+  - { lang: greek, text: "ἱερόν", transliteration: hieron, strongs: G2411 }
+  - { lang: greek, text: "ναός", transliteration: naos, strongs: G3485 }
+aliases: [Herod's temple, the Second Temple]
+summary: >-
+  The temple of the Lord in Jerusalem, then being rebuilt by Herod. Gabriel appeared to Zechariah in
+  its sanctuary; Simeon and Anna met the infant Jesus in its courts.
+claims:
+  - id: zechariah-in-the-sanctuary
+    claim: Zechariah entered the sanctuary (naos) of the temple to burn incense while the people prayed outside
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:8-10" }
+      - { type: scripture, ref: "Luke 1:21-22" }
+  - id: presentation
+    claim: Simeon met Mary, Joseph and the infant Jesus in the temple courts (hieron)
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:27-28" }
+  - id: anna-worshipped-there
+    claim: Anna did not leave the temple, worshipping there night and day
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:37" }
+  - id: herods-rebuilding
+    claim: The temple of the Nativity accounts was Herod's rebuilt temple, the work on which began in 20/19 BC
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "the most noble of all Herod’s achievements was the rebuilding of the temple in Jerusalem, begun in 20/19 BC"
+  - id: location
+    claim: The temple stood on the Temple Mount (Mount Moriah) in Jerusalem
+    basis: scholarly-consensus
+    location: { lat: 31.777778, lon: 35.235556 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Holy Place 2" }
+      - { type: source, source: openbible-geocoding, record: m6a8ed6 }

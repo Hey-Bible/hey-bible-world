@@ -1,0 +1,68 @@
+id: person.mary
+name: Mary
+kind: individual
+sex: female
+names_original:
+  - { lang: greek, text: "Μαρία", transliteration: Maria, strongs: G3137G }
+aliases: [Mary the mother of Jesus, Mariam]
+summary: >-
+  A young woman of Nazareth, betrothed to Joseph, to whom the angel Gabriel announced that she would
+  bear Jesus. She visited her relative Elizabeth, travelled with Joseph to Bethlehem, gave birth to
+  Jesus there and later returned with him to Nazareth.
+relations:
+  - { type: betrothed, person: person.joseph, claim: betrothed-to-joseph }
+  - { type: child, person: person.jesus, claim: mother-of-jesus }
+  - { type: relative, person: person.elizabeth, claim: relative-of-elizabeth }
+claims:
+  - id: lived-in-nazareth
+    claim: Mary lived in Nazareth, a town of Galilee, when the angel Gabriel came to her
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:26-27" }
+      - { type: source, source: theographic, record: mary_1938 }
+  - id: betrothed-to-joseph
+    claim: Mary was betrothed to Joseph, a man of the house of David, when she conceived
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:27" }
+      - { type: scripture, ref: "Matthew 1:18" }
+  - id: virgin
+    claim: Mary was a virgin when Jesus was conceived by the Holy Spirit
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:27" }
+      - { type: scripture, ref: "Luke 1:34-35" }
+      - { type: scripture, ref: "Matthew 1:18-25" }
+  - id: mother-of-jesus
+    claim: Mary gave birth to Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:16" }
+      - { type: scripture, ref: "Luke 2:5-7" }
+  - id: relative-of-elizabeth
+    claim: Mary was a relative of Elizabeth, the wife of Zechariah; Luke does not say how they were related
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:34-36" }
+  - id: visited-elizabeth
+    claim: Mary visited Elizabeth in a town in the hill country of Judea and stayed about three months
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:39-40" }
+      - { type: scripture, ref: "Luke 1:56" }
+  - id: song
+    claim: Mary praised God in the song that begins "My soul magnifies the Lord" (the Magnificat)
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:46-55" }
+  - id: treasured-these-things
+    claim: Mary kept the shepherds' report and her son's words in her heart and pondered them
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:19" }
+      - { type: scripture, ref: "Luke 2:51" }
+  - id: simeons-warning
+    claim: Simeon told Mary that a sword would pierce her own soul
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:34-35" }

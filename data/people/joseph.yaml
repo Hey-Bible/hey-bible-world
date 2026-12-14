@@ -1,0 +1,61 @@
+id: person.joseph
+name: Joseph
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Ἰωσήφ", transliteration: Iōsēph, strongs: G2501G }
+aliases: [Joseph of Nazareth, Joseph the husband of Mary]
+summary: >-
+  A descendant of David living in Nazareth, betrothed and then married to Mary. Matthew tells the
+  story from his side: four dreams that led him to take Mary as his wife, flee to Egypt, return, and
+  settle in Galilee.
+relations:
+  - { type: betrothed, person: person.mary, claim: husband-of-mary }
+  - { type: child, person: person.jesus, claim: legal-father-of-jesus }
+claims:
+  - id: husband-of-mary
+    claim: Joseph was betrothed to Mary and then took her as his wife; Matthew calls him the husband of Mary, of whom Jesus was born
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:16" }
+      - { type: scripture, ref: "Matthew 1:18-25" }
+      - { type: source, source: theographic, record: joseph_1715 }
+  - id: legal-father-of-jesus
+    claim: Joseph named Jesus and raised him as his son, though Jesus was conceived by the Holy Spirit and not by Joseph
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:18-25" }
+      - { type: scripture, ref: "Luke 2:33" }
+      - { type: scripture, ref: "Luke 2:48" }
+  - id: house-of-david
+    claim: Joseph was a descendant of King David
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:20" }
+      - { type: scripture, ref: "Luke 1:27" }
+      - { type: scripture, ref: "Luke 2:4" }
+  - id: righteous
+    claim: Joseph was a just man who, before the angel spoke to him, resolved to divorce Mary quietly rather than shame her
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:19" }
+  - id: lived-in-nazareth
+    claim: Joseph lived in Nazareth in Galilee before the census took him to Bethlehem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:4" }
+  - id: dreams
+    claim: An angel of the Lord spoke to Joseph in dreams, telling him to take Mary as his wife, to flee to Egypt, and to return to Israel; a further dream warned him away from Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:20" }
+      - { type: scripture, ref: "Matthew 2:13" }
+      - { type: scripture, ref: "Matthew 2:19-22" }
+  - id: carpenter
+    claim: Joseph was a carpenter by trade
+    basis: single-source
+    evidence:
+      - type: source
+        source: theographic
+        section: "Easton's Bible Dictionary, Joseph (Mary's husband)"
+        quote: "He was by trade a carpenter"

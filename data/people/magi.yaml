@@ -1,0 +1,115 @@
+id: person.magi
+name: The magi
+kind: group
+sex: unknown
+names_original:
+  - { lang: greek, text: "μάγοι", transliteration: magoi, strongs: G3097 }
+aliases: [the wise men, the three kings]
+summary: >-
+  Visitors "from the east" who followed a star to Jerusalem and then to Bethlehem, worshipped the
+  child, and gave him gold, frankincense and myrrh. Matthew gives neither their number, their names
+  nor their homeland.
+claims:
+  - id: from-the-east
+    claim: The magi came to Jerusalem from the east, asking where the one born king of the Jews was, because they had seen his star
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1-2" }
+  - id: gifts
+    claim: The magi found the child with Mary his mother in a house in Bethlehem, worshipped him, and gave him gold, frankincense and myrrh
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:11" }
+      - { type: scripture, ref: "Matthew 2:1" }
+  - id: warned-in-a-dream
+    claim: Warned in a dream not to return to Herod, the magi went back to their own country by another way
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:12" }
+      - { type: scripture, ref: "Matthew 2:16" }
+  - id: role
+    claim: The magi were probably members of a priestly caste of Persia, who advised rulers and read the movements of the stars as signs
+    basis: single-source
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1-2" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Magi
+        quote: "The historian Herodotus mentioned magi as a priestly caste of Media, or Persia"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Magi
+        quote: "The magi were, therefore, concerned with what the movement of the stars (as signs and portents) might signify for the future affairs of history."
+  - id: homeland
+    claim: The magi came from Persia (Media), whose priestly caste was called magi
+    basis: divided
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Magi
+        quote: "Others suggested Chaldea or Media/Persia because Persia had a caste of priests (magi), which would fit the description in Matthew."
+      - type: source
+        source: theographic
+        section: "Easton's Bible Dictionary, Wise men"
+        quote: "were magi from Persia or Arabia"
+    alternatives:
+      - claim: The magi came from Arabia, as Justin Martyr wrote and as the origin of their gifts suggested to some church fathers
+        basis: divided
+        evidence:
+          - { type: scripture, ref: "Matthew 2:1" }
+          - { type: scripture, ref: "Matthew 2:11" }
+          - type: source
+            source: justin-martyr-dialogue-trypho
+            section: "78"
+            quote: "Now this king Herod, at the time when the Magi came to him from Arabia"
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Magi
+            quote: "Some church fathers proposed Arabia on the basis of where the gifts (gold, frankincense, and myrrh, 2:11 ) were likely to have originated."
+      - claim: The magi came from Babylon (Chaldea)
+        basis: divided
+        evidence:
+          - { type: scripture, ref: "Matthew 2:1" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Star in the East
+            quote: "The magi were residents of some Eastern land (possibly Parthia, Babylon, or Arabia) who came to Herod."
+  - id: number
+    claim: Matthew does not say how many magi there were
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1-12" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: The Mysterious Magi
+        quote: "Matthew did not tell how many magi came to honor the infant Jesus."
+    alternatives:
+      - claim: There were three magi, as the Western church came to hold, presumably from the three gifts
+        basis: tradition
+        evidence:
+          - { type: scripture, ref: "Matthew 2:1" }
+          - { type: scripture, ref: "Matthew 2:11" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: The Mysterious Magi
+            quote: "The Western church settled on three magi or wise men, based presumably on the three gifts brought in homage."
+      - claim: There were twelve magi, as the Eastern church believed
+        basis: tradition
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: The Mysterious Magi
+            quote: "The Eastern church believed there were 12 travelers"
+  - id: names-are-legendary
+    claim: The names Gaspar, Melchior and Balthasar, and the idea that the magi were kings, come from later legend, not from Matthew
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: The Mysterious Magi
+        quote: "The names Gaspar, Melchior (Melkon), and Balthasar are legendary; they do not come from Matthew’s text."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: The Mysterious Magi
+        quote: "the later tradition that Gaspar was a king of India, Melchior a king of Persia, and Balthasar a king of Arabia has no basis in fact."

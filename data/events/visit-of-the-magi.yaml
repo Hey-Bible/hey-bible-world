@@ -1,0 +1,100 @@
+id: event.visit-of-the-magi
+name: The visit of the magi
+passages: ["Matthew 2:1-12"]
+participants: [person.magi, person.herod-the-great, person.jesus, person.mary]
+places: [place.homeland-of-the-magi, place.jerusalem, place.bethlehem-judah]
+period: period.reign-of-herod-the-great
+follows: [event.birth-of-jesus]
+summary: >-
+  Magi from the east came to Jerusalem asking where the newborn king of the Jews was, having seen his
+  star. Herod sent them to Bethlehem. The star went before them and stopped over the place where the
+  child was; they entered the house, worshipped him and offered gold, frankincense and myrrh, then went
+  home another way. What the star was, and how long after the birth they came, are disputed.
+claims:
+  - id: came-to-jerusalem
+    claim: After Jesus was born, magi from the east came to Jerusalem asking where the one born king of the Jews was, because they had seen his star at its rising
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1-2" }
+      - { type: source, source: theographic, record: rec2fX249sj1mmGFr }
+  - id: herod-sent-them
+    claim: Herod learned from the chief priests and scribes that the Messiah was to be born in Bethlehem, asked the magi when the star had appeared, and sent them there
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:3-8" }
+  - id: star-led-them
+    claim: The star went before the magi until it came to rest over the place where the child was
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:9-10" }
+  - id: house-and-gifts
+    claim: Entering the house, the magi saw the child with Mary his mother, bowed down and worshipped him, and offered gold, frankincense and myrrh
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:11" }
+      - { type: source, source: theographic, record: recVRh2awW5WGpXK4 }
+  - id: another-way
+    claim: Warned in a dream not to go back to Herod, the magi returned to their own country by another way
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:12" }
+  - id: star
+    claim: Matthew presents the star as a sign that appeared at its rising, went before the magi and stopped over one place; it has not been identified with any known natural object
+    basis: divided
+    evidence:
+      - { type: scripture, ref: "Matthew 2:2" }
+      - { type: scripture, ref: "Matthew 2:9" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Star in the East
+        quote: "Herod and the Jewish scribes directed the men to Bethlehem, but the star guided them to the place of Jesus’ birth. Numerous theories have been advanced to explain this phenomenon."
+    alternatives:
+      - claim: The star was the conjunction of Jupiter and Saturn in the constellation Pisces in 7 BC, which astrologers could read as announcing a world ruler in Syria-Palestine
+        basis: divided
+        time: { from: -7, to: -7, approximate: true }
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Star in the East
+            quote: "For instance, in 7 BC Jupiter and Saturn came together in the zodiac constellation of Pisces (this occurs every 257 years). According to this view, Jupiter was associated with the world ruler, Saturn with the region of Syria-Palestine, and Pisces with the last days."
+      - claim: The star was a supernova, as Johannes Kepler suggested, though none is known from the time of Christ
+        basis: single-source
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Star in the East
+            quote: "In the 17th century Johannes Kepler suggested that the explosion of a distant star (supernova) would emit extraordinary light. While many such explosions are recorded each year (few visible to the naked eye), none are known from the time of Christ."
+      - claim: The star was a comet, such as Halley's comet in 12–11 BC, though that date is earlier than the birth and comets were usually read as omens of disaster
+        basis: single-source
+        time: { from: -12, to: -11, approximate: true }
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Star in the East
+            quote: "Halley’s comet was first sighted and recorded in 240 BC and, if calculated at 77-year intervals, would have appeared in Judea in 12–11 BC . This, however, significantly antedates Jesus’ birth; moreover, comets were usually associated with catastrophes in the ancient world."
+      - claim: The star was a new, miraculous light that outshone every other star, as Ignatius of Antioch described it
+        basis: tradition
+        evidence:
+          - type: source
+            source: ante-nicene-fathers-1
+            section: "Ignatius, To the Ephesians 19"
+            quote: "A star shone forth in heaven above all the other stars, the light of which was inexpressible, while its novelty struck men with astonishment."
+  - id: timing
+    claim: The magi came some time after the birth, perhaps up to two years, when the family was living in a house in Bethlehem; Herod's order to kill boys two years old and under was based on what the magi told him
+    basis: divided
+    evidence:
+      - { type: scripture, ref: "Matthew 2:7" }
+      - { type: scripture, ref: "Matthew 2:11" }
+      - { type: scripture, ref: "Matthew 2:16" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Chronology of the Bible (New Testament)"
+        quote: "That fits with Matthew 2:16 , which seems to say that Jesus was born at least two years before Herod’s death in 4 BC ."
+    alternatives:
+      - claim: The magi came soon after the birth and found the child in the cave where he was born
+        basis: tradition
+        evidence:
+          - type: source
+            source: justin-martyr-dialogue-trypho
+            section: "78"
+            quote: "and while they were there Mary brought forth the Christ and placed Him in a manger, and here the Magi who came from Arabia found Him"

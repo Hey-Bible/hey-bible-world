@@ -1,0 +1,62 @@
+id: event.journey-to-bethlehem
+name: Joseph and Mary travel from Nazareth to Bethlehem
+passages: ["Luke 2:4-5"]
+participants: [person.joseph, person.mary]
+places: [place.nazareth, place.galilee, place.judea, place.bethlehem-judah]
+period: period.reign-of-herod-the-great
+follows: [event.census-of-quirinius]
+summary: >-
+  Joseph went up from Nazareth in Galilee to Bethlehem in Judea to be registered, with Mary, who was
+  pregnant. Luke does not name the road they took or say how they travelled.
+claims:
+  - id: from-nazareth-to-bethlehem
+    claim: Joseph went up from Nazareth in Galilee to Bethlehem, the city of David, because he was of the house and line of David, to be registered with Mary, who was pregnant
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:4-5" }
+  - id: distance
+    claim: The journey from Nazareth to Bethlehem was about 70 miles (113 km)
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Joseph and Mary’s Journey to Bethlehem (map)"
+        quote: "Caesar’s decree for a census of the entire Roman Empire made it necessary for Joseph and Mary to leave their hometown, Nazareth, and journey the 70 miles (112.6 kilometers) to the Judean village of Bethlehem."
+    alternatives:
+      - claim: Bethlehem was about 80 miles (129 km) south of Nazareth
+        basis: single-source
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Nazareth
+            quote: "Sometime after Jesus was born at his parents’ ancestral town of Bethlehem (about 80 miles, or 128.7 kilometers, to the south), Mary and Joseph returned to Nazareth"
+  - id: route
+    claim: Luke does not name the route; one possibility is the main north–south road through the central hill country by way of Shechem and Jerusalem
+    basis: divided
+    evidence:
+      - { type: scripture, ref: "Luke 2:4" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Travel
+        quote: "The Sinai road led from Egypt into the southern Negev and then to Kadesh-barnea, Beersheba, Hebron, Jerusalem, Shechem, Acco, Tyre, and Sidon."
+    alternatives:
+      - claim: The other possibility is the Jordan Valley road from the southwest of Galilee down to Jericho, then up to Jerusalem, which avoided Samaria, whose people lived in hostile tension with Jews of Galilee and Judea
+        basis: divided
+        evidence:
+          - { type: scripture, ref: "Luke 2:4" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Travel
+            quote: "The Jordan Valley road skirted the southwestern part of Galilee and led down the Jordan Valley to Jericho."
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Samaritans
+            quote: "The group resided north of Judea and south of Galilee in hostile tension with its Jewish neighbors."
+  - id: mode-of-travel
+    claim: Mary probably rode on a donkey; Luke does not say how they travelled
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Travel
+        quote: "When Joseph traveled with his pregnant wife, Mary, to Bethlehem for the census at the time of Jesus’ birth, Mary probably rode on an ass."

@@ -1,0 +1,35 @@
+id: place.jerusalem
+name: Jerusalem
+kind: settlement
+within: [place.judea]
+names_original:
+  - { lang: hebrew, text: "יְרוּשָׁלַ͏ִם", transliteration: Yerushalayim, strongs: H3389 }
+  - { lang: greek, text: "Ἱεροσόλυμα", transliteration: Hierosolyma, strongs: G2414 }
+  - { lang: greek, text: "Ἰερουσαλήμ", transliteration: Ierousalēm, strongs: G2419 }
+summary: >-
+  The capital of Judea and seat of Herod's court, where the magi asked after the newborn king and
+  where Jesus was presented in the temple.
+claims:
+  - id: herods-court
+    claim: Herod was in Jerusalem when the magi arrived, and all Jerusalem was troubled with him
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1-3" }
+  - id: presentation
+    claim: Mary and Joseph brought Jesus up to Jerusalem to present him to the Lord
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:22" }
+  - id: simeon-and-anna
+    claim: Simeon lived in Jerusalem, and Anna spoke of the child to all who were waiting for the redemption of Jerusalem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:25" }
+      - { type: scripture, ref: "Luke 2:38" }
+  - id: location
+    claim: Jerusalem is the modern city of Jerusalem; the first-century city lay around the Temple Mount and the hills to its south and west
+    basis: scholarly-consensus
+    location: { lat: 31.776667, lon: 35.234167 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: Jerusalem }
+      - { type: source, source: theographic, record: jerusalem_636 }

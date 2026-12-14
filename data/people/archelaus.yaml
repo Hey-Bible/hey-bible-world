@@ -1,0 +1,41 @@
+id: person.archelaus
+name: Archelaus
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Ἀρχέλαος", transliteration: Archelaos, strongs: G745 }
+aliases: [Herod Archelaus]
+summary: >-
+  Son of Herod the Great who ruled Judea, Samaria and Idumea after his father's death. Fear of him
+  led Joseph to settle in Galilee rather than Judea.
+relations:
+  - { type: father, person: person.herod-the-great, claim: succeeded-herod }
+claims:
+  - id: succeeded-herod
+    claim: Archelaus reigned over Judea in place of his father Herod
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:22" }
+      - { type: source, source: theographic, record: archelaus_291 }
+  - id: reign
+    claim: Archelaus ruled from 4 BC to AD 6
+    basis: scholarly-consensus
+    time: { from: -4, to: 6, approximate: true }
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "Archelaus (4 BC-AD 6)"
+  - id: brutal
+    claim: Archelaus treated both the Jews and the Samaritans brutally
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "Archelaus treated both the Jews and the Samaritans brutally"
+  - id: joseph-afraid
+    claim: Joseph was afraid to go back to Judea because Archelaus reigned there, and settled in Galilee instead
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:22-23" }

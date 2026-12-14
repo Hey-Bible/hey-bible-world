@@ -1,0 +1,141 @@
+id: event.birth-of-jesus
+name: The birth of Jesus
+aliases: [The Nativity]
+passages: ["Luke 2:6-7", "Matthew 1:25", "Matthew 2:1"]
+participants: [person.jesus, person.mary, person.joseph]
+places: [place.bethlehem-judah]
+period: period.reign-of-herod-the-great
+follows: [event.journey-to-bethlehem]
+summary: >-
+  While Joseph and Mary were in Bethlehem, Mary gave birth to her firstborn son, wrapped him in
+  swaddling cloths and laid him in a manger, because there was no place for them in the kataluma.
+  Where exactly in Bethlehem this happened, what the kataluma was, and the year of the birth are all
+  disputed.
+claims:
+  - id: in-bethlehem
+    claim: While they were in Bethlehem, the time came for Mary to give birth, and she gave birth to her firstborn son
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:4-7" }
+      - { type: scripture, ref: "Matthew 2:1" }
+      - { type: source, source: theographic, record: recg5KKSE8un6XLe6 }
+  - id: during-herods-reign
+    claim: Jesus was born while Herod the Great was king of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+  - id: swaddled-in-a-manger
+    claim: Mary wrapped the baby in swaddling cloths and laid him in a manger, a feeding trough for animals
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:7" }
+      - { type: scripture, ref: "Luke 2:12" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Manger
+        quote: "MANGER Feeding trough for domesticated animals."
+  - id: kataluma
+    claim: The kataluma that had no room was a guest room in a private house, the same word Luke later uses for the room of the Last Supper; Joseph and Mary expected to stay in such a room in Bethlehem but found it taken
+    basis: divided
+    evidence:
+      - { type: scripture, ref: "Luke 2:7" }
+      - { type: scripture, ref: "Luke 22:11" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Inn
+        quote: "The word is elsewhere translated “guestchamber” ( kjv ) and “guest room” ( Mk 14:14 ; Lk 22:11 , nlt )."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Inn
+        quote: "evidently Joseph and Mary expected such accommodation in Bethlehem for the census, but found their place already taken."
+    alternatives:
+      - claim: The kataluma was a public lodging place for travellers (the traditional "inn"), where pack animals were unloaded, and Joseph could find no lodging there
+        basis: divided
+        evidence:
+          - { type: scripture, ref: "Luke 2:7" }
+          - type: source
+            source: theographic
+            section: "Easton's Bible Dictionary, Inn"
+            quote: "the word there so rendered denotes a place for loosing the beasts of their burdens"
+          - type: source
+            source: justin-martyr-dialogue-trypho
+            section: "78"
+            quote: "since Joseph could not find a lodging in that village"
+  - id: birthplace-in-bethlehem
+    claim: Jesus was born in a cave near the village used as a stable, the cave over which the Church of the Nativity now stands
+    basis: tradition
+    evidence:
+      - type: source
+        source: justin-martyr-dialogue-trypho
+        section: "78"
+        quote: "he took up his quarters in a certain cave near the village; and while they were there Mary brought forth the Christ and placed Him in a manger"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Bethlehem
+        quote: "“In Bethlehem you are shown the cave where he was born, and within the cave the manger where he was wrapped in swaddling clothes.”"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Manger
+        quote: "Traditionally, the manger area in which Jesus was born was a cave stable; it is over such a cave that the present Church of the Nativity was erected."
+    alternatives:
+      - claim: Jesus was born in the stable area of a house, a room adjacent to and slightly lower than the family's living quarters, because the guest room was taken
+        basis: divided
+        evidence:
+          - { type: scripture, ref: "Luke 2:7" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Manger
+            quote: "In the home of a poor family, the stable was generally a room adjacent to and slightly lower than the living quarters."
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Manger
+            quote: "However, the evidence recorded in Luke’s Gospel could as easily refer to an area adjacent to a house."
+  - id: year
+    claim: Jesus was born about 7 or 6 BC, a few years before Herod's death in 4 BC
+    basis: divided
+    time: { from: -7, to: -6, approximate: true }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+      - { type: scripture, ref: "Matthew 2:16" }
+      - { type: scripture, ref: "Luke 2:1-2" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Chronology of the Bible (New Testament)"
+        quote: "A reasonable conclusion is that Jesus was born about 7 or 6 BC . That fits with Matthew 2:16 , which seems to say that Jesus was born at least two years before Herod’s death in 4 BC ."
+    alternatives:
+      - claim: Jesus was born in 4 BC, shortly before Herod's death
+        basis: single-source
+        time: { from: -4, to: -4, approximate: true }
+        evidence:
+          - { type: scripture, ref: "Matthew 2:1" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Quirinius
+            quote: "and according to Matthew, during the days of King Herod the Great ( Mt 2:1 )—presumably in 4 BC ."
+      - claim: Jesus was born about the forty-first year of the reign of Augustus, as Irenaeus reckoned
+        basis: tradition
+        evidence:
+          - type: source
+            source: ante-nicene-fathers-1
+            section: "Irenaeus, Against Heresies 3.21.3"
+            quote: "for our Lord was born about the forty-first year of the reign of Augustus"
+      - claim: Theographic's chronology, which follows Floyd Nolen Jones and builds on Ussher, places the birth in the year it records as -3
+        basis: single-source
+        evidence:
+          - { type: source, source: theographic, record: recg5KKSE8un6XLe6 }
+  - id: day
+    claim: The day and month of Jesus' birth are not known
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Chronology of the Bible (New Testament)"
+        quote: "No clear evidence exists concerning the day and month of his birth."
+    alternatives:
+      - claim: Jesus was born on December 25, the date on which Christmas has been kept since the fourth century
+        basis: tradition
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: "Chronology of the Bible (New Testament)"
+            quote: "Celebration of December 25 as Christmas originated in the fourth century, probably as a Christian alternative to the pagan winter solstice festival (Saturnalia)."

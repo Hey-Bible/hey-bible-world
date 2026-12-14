@@ -1,0 +1,26 @@
+id: period.reign-of-herod-the-great
+name: The reign of Herod the Great
+time: { from: -37, to: -4, approximate: true }
+summary: >-
+  Herod's rule as king of Judea under Rome. The births of John the Baptist and Jesus, the visit of the
+  magi, the flight to Egypt and the killing of Bethlehem's children all fall within it.
+claims:
+  - id: span
+    claim: Herod reigned as king of Judea from 37 BC until his death in the spring of 4 BC
+    basis: scholarly-consensus
+    time: { from: -37, to: -4, approximate: true }
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "As King (37–4 BC )"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "Herod died at Jericho in the spring of 4 BC"
+  - id: nativity-within-it
+    claim: John the Baptist and Jesus were both born during Herod's reign
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:5" }
+      - { type: scripture, ref: "Matthew 2:1" }

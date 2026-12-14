@@ -1,0 +1,72 @@
+id: person.herod-the-great
+name: Herod the Great
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Ἡρῴδης", transliteration: Hērōdēs, strongs: G2264G }
+aliases: [Herod, King Herod]
+summary: >-
+  King of Judea under Rome from 37 to 4 BC. He questioned the magi, ordered the killing of the boys
+  of Bethlehem, and died while Jesus' family was in Egypt.
+relations:
+  - { type: child, person: person.archelaus, claim: father-of-archelaus }
+claims:
+  - id: king-of-judea
+    claim: Herod was king of Judea when John the Baptist and Jesus were born
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+      - { type: scripture, ref: "Luke 1:5" }
+      - { type: source, source: theographic, record: herod_1504 }
+  - id: reign
+    claim: Herod reigned as king from 37 BC until his death in 4 BC
+    basis: scholarly-consensus
+    time: { from: -37, to: -4, approximate: true }
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "As King (37–4 BC )"
+  - id: questioned-the-magi
+    claim: Troubled by the magi's question, Herod consulted the chief priests and scribes, then secretly asked the magi when the star had appeared and sent them to Bethlehem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:3-8" }
+  - id: ordered-the-massacre
+    claim: When the magi did not return, Herod ordered the killing of all the boys two years old and under in Bethlehem and its surrounding region
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:16" }
+  - id: jealousy
+    claim: Herod was intensely jealous for his throne, to the point of putting his own wife and several sons to death
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Innocents, Slaughter of the"
+        quote: "He feared his own family as rivals of his power to such an extent that he put his wife and several of his sons to death."
+  - id: rebuilt-the-temple
+    claim: Herod began rebuilding the temple in Jerusalem in 20/19 BC
+    basis: scholarly-consensus
+    time: { from: -20, to: -19, approximate: true }
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "the most noble of all Herod’s achievements was the rebuilding of the temple in Jerusalem, begun in 20/19 BC"
+  - id: death
+    claim: Herod died at Jericho in the spring of 4 BC, while Jesus' family was in Egypt
+    basis: scholarly-consensus
+    time: { from: -4, to: -4, approximate: true }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:15" }
+      - { type: scripture, ref: "Matthew 2:19" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "Herod died at Jericho in the spring of 4 BC"
+  - id: father-of-archelaus
+    claim: Archelaus, who succeeded him in Judea, was Herod's son
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:22" }

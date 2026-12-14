@@ -1,0 +1,20 @@
+id: place.hill-country-of-judea
+name: The hill country of Judea
+kind: region
+within: [place.judea]
+names_original:
+  - { lang: greek, text: "ὀρεινή", transliteration: oreinē, strongs: G3714 }
+summary: >-
+  The highlands of Judea, where Zechariah and Elizabeth lived in an unnamed town and where news of
+  John's birth spread. Luke does not name the town.
+claims:
+  - id: zechariahs-town
+    claim: Mary went to a town of Judah in the hill country, where Zechariah and Elizabeth lived
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:39-40" }
+  - id: news-spread
+    claim: The events around John's birth were talked about throughout all the hill country of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:65" }
