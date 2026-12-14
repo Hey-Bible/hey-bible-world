@@ -27,3 +27,22 @@ jobs:
         run: npm run check
       - name: Build data
         run: npm run build:data
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Cache downloaded sources
+        uses: actions/cache@v4
+        with:
+          path: sources/cache
+          key: sources-${{ hashFiles('sources/registry.yaml') }}
+      - name: Download sources
+        run: npm run sources:fetch
+      - name: Validate data
+        run: npm run validate
