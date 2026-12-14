@@ -1,0 +1,33 @@
+id: place.egypt
+name: Egypt
+kind: region
+names_original:
+  - { lang: hebrew, text: "מִצְרַיִם", transliteration: Mitsrayim, strongs: H4714 }
+  - { lang: greek, text: "Αἴγυπτος", transliteration: Aigyptos, strongs: G125 }
+summary: >-
+  The country where Joseph took Mary and Jesus to escape Herod, staying until Herod died. Matthew does
+  not say where in Egypt they stayed.
+claims:
+  - id: refuge
+    claim: Joseph took the child and his mother to Egypt by night and stayed there until Herod died
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:13-15" }
+  - id: out-of-egypt
+    claim: Matthew saw the return from Egypt as fulfilling Hosea's words "Out of Egypt I called my son"
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:15" }
+      - { type: scripture, ref: "Hosea 11:1" }
+  - id: where-in-egypt
+    claim: Matthew does not say where in Egypt the family stayed
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:13-21" }
+  - id: location
+    claim: OpenBible.info gives a representative point for Egypt in the Nile delta near Cairo
+    basis: scholarly-consensus
+    location: { lat: 30.129444, lon: 31.3075 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: Egypt }
+      - { type: source, source: theographic, record: egypt_362 }

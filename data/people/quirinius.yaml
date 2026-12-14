@@ -1,0 +1,59 @@
+id: person.quirinius
+name: Quirinius
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Κυρήνιος", transliteration: Kyrēnios, strongs: G2958 }
+aliases: [Publius Sulpicius Quirinius, Cyrenius]
+summary: >-
+  Roman official whose governorship of Syria Luke uses to date the census at Jesus' birth. When he
+  held office in Syria is one of the Nativity's best-known historical questions.
+claims:
+  - id: governor-of-syria
+    claim: Luke names Quirinius as governing Syria at the time of the first registration
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:2" }
+      - { type: source, source: theographic, record: cyrenius_967 }
+  - id: years-in-syria
+    claim: Quirinius held authority in Syria twice, first from about 7 BC alongside the governor Varus, when he oversaw a census, and again from AD 6
+    basis: divided
+    time: { from: -7, to: -4, approximate: true }
+    evidence:
+      - { type: scripture, ref: "Luke 2:2" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Quirinius
+        quote: "He was appointed around 7 BC , along with Varus, legatus (or governor) of Syria."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Quirinius
+        quote: "superintended in his region the empire-wide census decreed by Caesar Augustus"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Chronology of the Bible (New Testament)"
+        quote: "But some scholars have argued from ancient inscriptions that Quirinius also served in Syria as a special legate of the emperor Augustus before 6 BC ."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Quirinius
+        quote: "In AD 6, he was reappointed legatus of Syria, perhaps serving in this position for a couple of years."
+    alternatives:
+      - claim: Quirinius was governor of Syria only from AD 6, when Josephus records that he carried out a census, ten years after Herod the Great died
+        basis: divided
+        time: { from: 6, to: 7, approximate: true }
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Census
+            quote: "Josephus, a first-century AD Jewish historian, records that Quirinius completed a census under the emperor’s direction soon after his tenure as governor of Syria began in AD 6."
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: "Chronology of the Bible (New Testament)"
+            quote: "Josephus recorded that Quirinius became governor of Syria in AD 6, rather late as a date for Jesus’ birth."
+      - claim: At the time of Jesus' birth Quirinius governed Cilicia, then joined to the province of Syria, and was appointed governor of Syria itself about ten years later
+        basis: single-source
+        evidence:
+          - type: source
+            source: theographic
+            section: "Easton's Bible Dictionary, Cyrenius"
+            quote: "Recent historical investigation has proved that Quirinus was governor of Cilicia, which was annexed to Syria at the time of our Lord’s birth."

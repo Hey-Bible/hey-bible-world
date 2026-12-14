@@ -1,0 +1,14 @@
+id: place.shepherds-fields
+name: The shepherds' fields
+kind: field
+within: [place.judea]
+summary: >-
+  The open country near Bethlehem where the shepherds were keeping watch at night. Luke does not
+  locate it more precisely, and no source we hold gives coordinates for it.
+claims:
+  - id: near-bethlehem
+    claim: The shepherds were living out in the fields in the same region as Bethlehem, close enough to go there that night
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:8" }
+      - { type: scripture, ref: "Luke 2:15-16" }

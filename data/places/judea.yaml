@@ -1,0 +1,33 @@
+id: place.judea
+name: Judea
+kind: region
+names_original:
+  - { lang: greek, text: "Ἰουδαία", transliteration: Ioudaia, strongs: G2449 }
+summary: >-
+  The southern region of the land, around Jerusalem and Bethlehem, ruled by Herod the Great and after
+  him by Archelaus.
+claims:
+  - id: herods-kingdom
+    claim: Herod was king of Judea at the time of the births of John and Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:5" }
+      - { type: scripture, ref: "Matthew 2:1" }
+  - id: bethlehem-in-judea
+    claim: Bethlehem lay in Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+      - { type: scripture, ref: "Matthew 2:5" }
+      - { type: scripture, ref: "Luke 2:4" }
+  - id: archelaus
+    claim: After Herod's death Archelaus reigned over Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:22" }
+  - id: location
+    claim: OpenBible.info places its representative point for Judea at Jerusalem; the region covered the hill country around and south of Jerusalem
+    basis: scholarly-consensus
+    location: { lat: 31.776667, lon: 35.234167 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Judea 1" }

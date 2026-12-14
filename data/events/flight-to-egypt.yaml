@@ -1,0 +1,53 @@
+id: event.flight-to-egypt
+name: The flight to Egypt
+passages: ["Matthew 2:13-15"]
+participants: [person.joseph, person.mary, person.jesus, person.angel-of-the-lord]
+places: [place.bethlehem-judah, place.egypt]
+period: period.reign-of-herod-the-great
+follows: [event.visit-of-the-magi]
+summary: >-
+  After the magi left, an angel of the Lord told Joseph in a dream to take the child and his mother
+  and flee to Egypt, because Herod would search for the child to destroy him. They left by night and
+  stayed in Egypt until Herod died. Matthew does not give the route or where in Egypt they stayed.
+claims:
+  - id: warned-in-a-dream
+    claim: After the magi had gone, an angel of the Lord told Joseph in a dream to flee to Egypt with the child and his mother, because Herod was about to search for the child to destroy him
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:13" }
+      - { type: source, source: theographic, record: recHWkX7SvgnBZiuD }
+  - id: by-night
+    claim: Joseph rose, took the child and his mother by night, and departed to Egypt
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:14" }
+  - id: until-herods-death
+    claim: They stayed in Egypt until the death of Herod, which Matthew presents as fulfilling "Out of Egypt I called my son"
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:15" }
+      - { type: scripture, ref: "Hosea 11:1" }
+  - id: timing
+    claim: The flight came some time after the birth, after the magi's visit, possibly as much as two years later
+    basis: divided
+    evidence:
+      - { type: scripture, ref: "Matthew 2:13" }
+      - { type: scripture, ref: "Matthew 2:16" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Chronology of the Bible (New Testament)"
+        quote: "That fits with Matthew 2:16 , which seems to say that Jesus was born at least two years before Herod’s death in 4 BC ."
+    alternatives:
+      - claim: The family fled to Egypt shortly after the birth
+        basis: divided
+        evidence:
+          - { type: scripture, ref: "Matthew 2:13-14" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Mary
+            quote: "Matthew informs us that shortly after the birth the family had to flee to Egypt to escape Herod"
+  - id: luke-is-silent
+    claim: Luke does not mention the flight to Egypt; after the presentation in the temple his account moves directly to the return to Nazareth
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:39" }

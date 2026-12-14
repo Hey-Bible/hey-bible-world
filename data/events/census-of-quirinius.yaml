@@ -1,0 +1,82 @@
+id: event.census-of-quirinius
+name: The census under Augustus and Quirinius
+passages: ["Luke 2:1-3"]
+participants: [person.caesar-augustus, person.quirinius]
+period: period.reign-of-herod-the-great
+summary: >-
+  Luke says a decree of Caesar Augustus required everyone to be registered, each in his own town, and
+  that this first registration took place while Quirinius was governing Syria. When this census
+  happened is disputed, because the census under Quirinius known from Josephus was in AD 6, after
+  Herod's death.
+claims:
+  - id: decree
+    claim: Caesar Augustus decreed that all the world should be registered, and everyone went to be registered, each to his own town
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:1-3" }
+  - id: first-under-quirinius
+    claim: Luke calls it the first registration, taken while Quirinius was governing Syria
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:2" }
+  - id: date
+    claim: The census was an earlier enrollment, before Herod's death, carried out while Quirinius held authority in Syria before his governorship of AD 6; Luke calls it the "first" to distinguish it from the later, better-known census
+    basis: divided
+    time: { from: -9, to: -6, approximate: true }
+    evidence:
+      - { type: scripture, ref: "Luke 2:2" }
+      - { type: scripture, ref: "Acts 5:37" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Census
+        quote: "Thus, the most plausible solution suggests that an earlier census took place during the influential leadership of Quirinius before his full governorship."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Census
+        quote: "Luke’s reference to the “first enrollment” ( Lk 2:2 ) may have been made to distinguish it from the more famous enrollment of AD 6–7."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Chronology of the Bible (New Testament)"
+        quote: "Census documents discovered in Egypt, together with earlier references, suggest that such enrollments were held every 14 years. That would put a census roughly in 8 or 9 BC ."
+    alternatives:
+      - claim: The only census under Quirinius known outside the Bible began in AD 6, about ten years after Herod died; on this view the census Luke names cannot have fallen in Herod's reign, as Matthew places the birth
+        basis: divided
+        time: { from: 6, to: 7, approximate: true }
+        evidence:
+          - { type: scripture, ref: "Luke 2:2" }
+          - { type: scripture, ref: "Matthew 2:1" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Census
+            quote: "Josephus, a first-century AD Jewish historian, records that Quirinius completed a census under the emperor’s direction soon after his tenure as governor of Syria began in AD 6. Matthew 2 , however, places the birth of Jesus during the reign of Herod the Great, who died in 4 BC ."
+      - claim: Quirinius, then governor of Cilicia as part of the province of Syria, oversaw the census at the time of Jesus' birth and became governor of Syria itself about ten years later
+        basis: single-source
+        evidence:
+          - type: source
+            source: theographic
+            section: "Easton's Bible Dictionary, Cyrenius"
+            quote: "Some ten years afterwards he was appointed governor of Syria for the second time."
+          - type: source
+            source: theographic
+            section: "Easton's Bible Dictionary, Cyrenius"
+            quote: "Recent historical investigation has proved that Quirinus was governor of Cilicia, which was annexed to Syria at the time of our Lord’s birth."
+  - id: registers-cited-by-justin
+    claim: In the second century Justin Martyr appealed to the registers of the census under Quirinius as a record of Jesus' birth at Bethlehem
+    basis: single-source
+    evidence:
+      - type: source
+        source: ante-nicene-fathers-1
+        section: "Justin Martyr, First Apology 34"
+        quote: "as you can ascertain also from the registers of the taxing made under Cyrenius, your first procurator in Judæa"
+  - id: purpose
+    claim: The census was probably for taxation, since the Romans exempted Jews from military service, and its rule of registering in one's ancestral town reflected Roman willingness to let Jews follow their own customs
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Census
+        quote: "The census under Quirinius was probably for purposes of taxation, since the Romans exempted the Jews from military service."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Census
+        quote: "The requirement to return to one’s hometown, reflecting the patriarchal element in Hebrew religion, probably also reflects the general willingness of Caesar Augustus to let the Jews follow their own customs."

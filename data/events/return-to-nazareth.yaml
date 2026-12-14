@@ -1,0 +1,39 @@
+id: event.return-to-nazareth
+name: The return from Egypt to Nazareth
+passages: ["Matthew 2:19-23", "Luke 2:39-40"]
+participants: [person.joseph, person.mary, person.jesus, person.angel-of-the-lord, person.archelaus]
+places: [place.egypt, place.judea, place.galilee, place.nazareth]
+follows: [event.flight-to-egypt, event.massacre-of-the-innocents]
+summary: >-
+  After Herod died, an angel told Joseph in a dream to return to the land of Israel. Hearing that
+  Archelaus ruled Judea, Joseph was afraid, and after another warning he settled in Nazareth in
+  Galilee. Luke, who does not mention Egypt, says the family returned to Nazareth after the
+  presentation in the temple.
+claims:
+  - id: after-herods-death
+    claim: After Herod died in the spring of 4 BC, an angel of the Lord told Joseph in a dream in Egypt to return to the land of Israel
+    basis: scholarly-consensus
+    time: { from: -4, to: -4, approximate: true }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:19-21" }
+      - { type: source, source: theographic, record: recQdRNODeVwWG5Qx }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "Herod died at Jericho in the spring of 4 BC"
+  - id: avoided-judea
+    claim: Hearing that Archelaus reigned over Judea in place of Herod, Joseph was afraid to go there and, warned in a dream, withdrew to Galilee
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:22" }
+  - id: settled-in-nazareth
+    claim: Joseph settled in a town called Nazareth, which Matthew connects with the prophets' saying "He shall be called a Nazarene"
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:23" }
+      - { type: source, source: theographic, record: rec40p7ak4u60WdPB }
+  - id: lukes-account
+    claim: In Luke's account, when Joseph and Mary had done everything the law required, they returned to Galilee, to their own town of Nazareth, where the child grew
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:39-40" }

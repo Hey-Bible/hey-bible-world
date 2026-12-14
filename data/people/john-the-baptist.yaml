@@ -1,0 +1,38 @@
+id: person.john-the-baptist
+name: John the Baptist
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Ἰωάννης", transliteration: Iōannēs, strongs: G2491G }
+aliases: [John]
+summary: >-
+  Son of Zechariah and Elizabeth, born about six months before Jesus. In Luke 1–2 he appears as an
+  unborn child who leaps at Mary's greeting and as a newborn named on his eighth day.
+relations:
+  - { type: father, person: person.zechariah, claim: son-of-zechariah-and-elizabeth }
+  - { type: mother, person: person.elizabeth, claim: son-of-zechariah-and-elizabeth }
+claims:
+  - id: son-of-zechariah-and-elizabeth
+    claim: John was the son of Zechariah and Elizabeth, promised by the angel Gabriel
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:13" }
+      - { type: scripture, ref: "Luke 1:57-63" }
+      - { type: source, source: theographic, record: john_1676 }
+  - id: six-months-older
+    claim: John was conceived about six months before Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:13" }
+      - { type: scripture, ref: "Luke 1:24-26" }
+      - { type: scripture, ref: "Luke 1:36" }
+  - id: named-on-eighth-day
+    claim: John was circumcised on the eighth day and named John, not Zechariah after his father
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:59-63" }
+  - id: wilderness
+    claim: John grew, became strong in spirit, and lived in the wilderness until he appeared publicly to Israel
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:63-80" }

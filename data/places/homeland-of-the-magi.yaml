@@ -1,0 +1,50 @@
+id: place.homeland-of-the-magi
+name: The homeland of the magi
+kind: region
+names_original:
+  - { lang: greek, text: "ἀνατολή", transliteration: anatolē, strongs: G395 }
+aliases: [the east]
+summary: >-
+  Matthew says only that the magi came "from the east". Persia, Arabia and Babylon have all been
+  proposed. Maps draw the magi's route from the default position and can switch to the others.
+claims:
+  - id: from-the-east
+    claim: The magi came "from the east" and returned to their own country
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1-2" }
+      - { type: scripture, ref: "Matthew 2:12" }
+  - id: identification
+    claim: The magi's homeland was Persia (Media), whose priestly caste was called magi
+    basis: divided
+    location: { lat: 34.8065, lon: 48.516247 }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Magi
+        quote: "Others suggested Chaldea or Media/Persia because Persia had a caste of priests (magi), which would fit the description in Matthew."
+      - { type: source, source: openbible-geocoding, record: Persia }
+    alternatives:
+      - claim: The magi's homeland was Arabia, as Justin Martyr wrote; the map point is OpenBible.info's Arabia of Galatians (Arabia Petraea, east and south of Judea), the region Justin's Arabia most likely meant
+        basis: divided
+        location: { lat: 30.07, lon: 35.35 }
+        evidence:
+          - type: source
+            source: justin-martyr-dialogue-trypho
+            section: "78"
+            quote: "Accordingly the Magi from Arabia came to Bethlehem and worshipped the Child"
+          - type: source
+            source: justin-martyr-dialogue-trypho
+            section: "78"
+            quote: "And none of you can deny that Damascus was, and is, in the region of Arabia"
+          - { type: source, source: openbible-geocoding, record: "Arabia 2" }
+      - claim: The magi's homeland was Babylon (Chaldea)
+        basis: divided
+        location: { lat: 32.543333, lon: 44.422222 }
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Star in the East
+            quote: "The magi were residents of some Eastern land (possibly Parthia, Babylon, or Arabia) who came to Herod."
+          - { type: source, source: openbible-geocoding, record: "Babylon 1" }

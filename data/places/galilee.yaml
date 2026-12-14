@@ -1,0 +1,28 @@
+id: place.galilee
+name: Galilee
+kind: region
+names_original:
+  - { lang: greek, text: "Γαλιλαία", transliteration: Galilaia, strongs: G1056G }
+summary: >-
+  The northern region where Nazareth lay. Joseph settled there on the return from Egypt rather than in
+  Archelaus's Judea.
+claims:
+  - id: nazareth-in-galilee
+    claim: Nazareth was a town of Galilee
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:26" }
+      - { type: scripture, ref: "Luke 2:4" }
+      - { type: scripture, ref: "Luke 2:39" }
+  - id: joseph-withdrew-here
+    claim: Warned in a dream, Joseph withdrew to the district of Galilee instead of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:22" }
+  - id: location
+    claim: Galilee is the region west of the Sea of Galilee; OpenBible.info gives a representative point in its centre
+    basis: scholarly-consensus
+    location: { lat: 32.76, lon: 35.527 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Galilee 1" }
+      - { type: source, source: theographic, record: galilee_433 }

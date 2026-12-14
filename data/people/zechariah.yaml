@@ -1,0 +1,64 @@
+id: person.zechariah
+name: Zechariah
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Ζαχαρίας", transliteration: Zacharias, strongs: G2197H }
+aliases: [Zacharias]
+summary: >-
+  An elderly priest of the division of Abijah, husband of Elizabeth and father of John the Baptist.
+  Gabriel announced John's birth to him in the temple; he could not speak until John was named.
+relations:
+  - { type: spouse, person: person.elizabeth, claim: priest-of-abijah }
+  - { type: child, person: person.john-the-baptist, claim: father-of-john }
+claims:
+  - id: priest-of-abijah
+    claim: Zechariah was a priest of the division of Abijah, and his wife was Elizabeth
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:5" }
+      - { type: source, source: theographic, record: zacharias_2971 }
+  - id: righteous-and-old
+    claim: Zechariah and Elizabeth were righteous before God, childless, and advanced in years
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:5-7" }
+      - { type: scripture, ref: "Luke 1:18" }
+  - id: burned-incense
+    claim: Chosen by lot, Zechariah went into the sanctuary of the temple to burn incense while the people prayed outside
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:8-10" }
+      - { type: scripture, ref: "Luke 1:21" }
+  - id: struck-silent
+    claim: Because he did not believe Gabriel's message, Zechariah was unable to speak until the day his son was named
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:18-22" }
+      - { type: scripture, ref: "Luke 1:59-64" }
+  - id: father-of-john
+    claim: Zechariah was the father of John the Baptist and wrote "His name is John" on a tablet
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:13" }
+      - { type: scripture, ref: "Luke 1:59-63" }
+  - id: prophesied
+    claim: Filled with the Holy Spirit, Zechariah prophesied in the song that begins "Blessed be the Lord God of Israel" (the Benedictus)
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:67-79" }
+  - id: home
+    claim: Zechariah's home was in an unnamed town of Judah in the hill country
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:39-40" }
+    alternatives:
+      - claim: Zechariah's home was probably at Juttah, a Levitical town in the hill country of Judah south of Hebron
+        basis: single-source
+        location: { lat: 31.45, lon: 35.083333 }
+        evidence:
+          - type: source
+            source: theographic
+            section: "Easton's Bible Dictionary, Mary"
+            quote: "probably at Juttah"
+          - { type: source, source: theographic, record: juttah_659 }

@@ -1,0 +1,42 @@
+id: person.angel-of-the-lord
+name: The angel of the Lord
+kind: individual
+names_original:
+  - { lang: greek, text: "ἄγγελος κυρίου", transliteration: angelos kyriou, strongs: G32 }
+aliases: [an angel of the Lord]
+summary: >-
+  The unnamed angel who speaks to Joseph in dreams in Matthew and appears to the shepherds in Luke.
+  The texts do not say whether these are the same angel. When the angel appeared to the shepherds,
+  the glory of the Lord shone around them; scenes show the angel and that glory as light, not as a
+  human figure.
+claims:
+  - id: dreams-to-joseph
+    claim: An angel of the Lord appeared to Joseph in dreams, telling him to take Mary as his wife, to flee to Egypt, and to return after Herod's death
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:20-24" }
+      - { type: scripture, ref: "Matthew 2:13" }
+      - { type: scripture, ref: "Matthew 2:19-20" }
+  - id: appeared-to-shepherds
+    claim: An angel of the Lord stood before the shepherds near Bethlehem and announced the birth of a Savior in the city of David
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:9-12" }
+  - id: glory-shone
+    claim: When the angel appeared to the shepherds, the glory of the Lord shone around them, and they were terrified
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:9" }
+  - id: heavenly-host
+    claim: A multitude of the heavenly host joined the angel, praising God
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:13-15" }
+  - id: unnamed
+    claim: Matthew 1–2 and Luke 2 do not name this angel; the angel of the Lord who appeared to Zechariah in Luke 1 is named as Gabriel
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:11" }
+      - { type: scripture, ref: "Luke 1:19" }
+      - { type: scripture, ref: "Matthew 1:20" }
+      - { type: scripture, ref: "Luke 2:9" }

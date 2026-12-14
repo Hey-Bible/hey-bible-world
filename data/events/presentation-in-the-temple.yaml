@@ -1,0 +1,41 @@
+id: event.presentation-in-the-temple
+name: The presentation of Jesus in the temple
+passages: ["Luke 2:22-38"]
+participants: [person.jesus, person.mary, person.joseph, person.simeon, person.anna]
+places: [place.jerusalem-temple, place.jerusalem]
+period: period.reign-of-herod-the-great
+follows: [event.circumcision-of-jesus]
+summary: >-
+  When the days of purification under the law of Moses were complete, Joseph and Mary brought Jesus to
+  the temple in Jerusalem to present him to the Lord and to offer a pair of turtledoves or two young
+  pigeons. Simeon took him in his arms and blessed God; the prophetess Anna gave thanks and spoke of him.
+claims:
+  - id: after-purification
+    claim: Joseph and Mary brought Jesus to Jerusalem when the days of purification under the law of Moses were complete, which the law set at forty days after the birth of a son
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:22" }
+      - { type: scripture, ref: "Leviticus 12:2-4" }
+      - { type: source, source: theographic, record: recISCjAW413V6T1j }
+  - id: firstborn
+    claim: They presented him to the Lord because the law said every firstborn male should be called holy to the Lord
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:22-23" }
+      - { type: scripture, ref: "Exodus 13:2" }
+  - id: offering
+    claim: They offered a pair of turtledoves or two young pigeons, the offering the law allowed for those who could not afford a lamb
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:24" }
+      - { type: scripture, ref: "Leviticus 12:8" }
+  - id: simeon
+    claim: Simeon, led by the Spirit, came into the temple, took the child in his arms and blessed God
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:25-35" }
+  - id: anna
+    claim: Anna the prophetess came up at that very hour, gave thanks to God and spoke of the child
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:36-38" }
