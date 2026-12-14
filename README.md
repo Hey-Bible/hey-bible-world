@@ -10,8 +10,21 @@ Read the [manifesto](MANIFESTO.md) for the goals, principles and first milestone
 
 Planning. The first milestone is the Nativity, built end to end: data, world, scene and map.
 
+## Development
+
+Requires Node.js 22.12 or later.
+
+```sh
+npm install
+npm test            # unit tests
+npm run check       # structural checks on everything in data/
+npm run build:data  # check, then compile data/ into build/world.json
+```
+
+The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema).
+
 ## License
 
-Code: MIT. Data: CC BY-SA 4.0. License files will be added with the first code and data.
+Code is licensed under [MIT](LICENSE). Data in [data/](data) is licensed under [CC BY-SA 4.0](data/LICENSE).
 
 Part of the [Hey Bible](https://heybible.org) project.

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heybible.org/world/schema/period.schema.json",
+  "title": "A span of history, such as the reign of Herod the Great",
+  "type": "object",
+  "$ref": "common.schema.json#/$defs/entityBase",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/periodId"
+    },
+    "name": true,
+    "names_original": true,
+    "aliases": true,
+    "summary": true,
+    "claims": true,
+    "time": {
+      "$ref": "common.schema.json#/$defs/timeRange"
+    },
+    "within": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/periodId"
+      }
+    }
+  },
+  "unevaluatedProperties": false,
+  "required": [
+    "time"
+  ]
+}
