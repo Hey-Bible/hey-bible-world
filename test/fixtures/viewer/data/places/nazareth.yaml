@@ -1,0 +1,18 @@
+# Viewer test fixture. Coordinates are illustrative.
+id: place.nazareth
+name: Nazareth
+kind: settlement
+summary: A small village in the hills of lower Galilee.
+claims:
+  - id: location
+    claim: Located at modern Nazareth, in lower Galilee
+    basis: scholarly-consensus
+    location: { lat: 32.7021, lon: 35.2978 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Nazareth 1" }
+  - id: home-of-mary-and-joseph
+    claim: The town where Mary and Joseph lived before the birth of Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:26-27" }
+      - { type: scripture, ref: "Luke 2:4" }

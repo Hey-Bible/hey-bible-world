@@ -1,0 +1,119 @@
+/* Storybook Sticker look for the viewer UI. Swap this file (and theme.ts) to restyle. */
+:root {
+  --paper: #fff8ea;
+  --ink: #3b2a1e;
+  --ink-soft: #6d5643;
+  --line: #3b2a1e;
+  --accent: #d9674a;
+  --accent-ink: #fff8ea;
+  --alt: #7d6aa8;
+  --high: #4f8a57;
+  --medium: #c9922f;
+  --low: #b5553c;
+  --disputed: #7d6aa8;
+  --radius: 14px;
+  --shadow: 3px 3px 0 rgba(59, 42, 30, 0.85);
+  font-family: 'Nunito', 'Trebuchet MS', system-ui, sans-serif;
+  color: var(--ink);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f6e7c8; }
+#stage, #labels { position: fixed; inset: 0; }
+#labels { pointer-events: none; }
+
+.card {
+  position: fixed;
+  background: var(--paper);
+  border: 2.5px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+  z-index: 2;
+}
+h1, h2, h3 { margin: 0 0 6px; line-height: 1.15; }
+h1 { font-size: 1.25rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); margin-top: 14px; }
+.subtitle, .hint { color: var(--ink-soft); font-size: 0.8rem; margin: 4px 0 10px; }
+
+button { font: inherit; cursor: pointer; }
+button.primary, button.secondary {
+  display: block; width: 100%; padding: 9px 12px; border-radius: 999px;
+  border: 2.5px solid var(--line); box-shadow: 2px 2px 0 var(--line); font-weight: 700;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); }
+button.secondary { background: var(--paper); color: var(--ink); margin-top: 8px; }
+button:disabled { opacity: 0.55; cursor: default; }
+button.link { background: none; border: none; color: var(--ink-soft); text-decoration: underline; padding: 6px 0 0; font-size: 0.8rem; }
+button.close { position: absolute; top: 6px; right: 10px; background: none; border: none; font-size: 1.5rem; color: var(--ink); }
+
+#controls { top: 16px; left: 16px; width: 270px; }
+.slider { display: block; font-size: 0.85rem; margin-top: 6px; }
+.slider input { width: 100%; accent-color: var(--accent); }
+
+#timeline { left: 16px; bottom: 16px; width: 360px; max-height: 40vh; overflow: auto; }
+.timeline-head { display: flex; justify-content: space-between; align-items: baseline; }
+.timeline-head output { font-weight: 700; font-size: 0.85rem; }
+.timeline-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.8rem; }
+.timeline-sliders input { width: 100%; accent-color: var(--accent); }
+#events { list-style: none; padding: 0; margin: 8px 0 0; }
+#events li { margin: 4px 0; font-size: 0.85rem; }
+#events .when { color: var(--ink-soft); font-size: 0.75rem; }
+
+#panel { top: 16px; right: 16px; bottom: 16px; width: min(420px, 45vw); overflow: auto; }
+#credits { right: 16px; bottom: 16px; width: min(460px, 90vw); max-height: 60vh; overflow: auto; z-index: 3; font-size: 0.8rem; }
+
+.entity .kind { margin: 0; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
+.entity h2 { font-size: 1.6rem; }
+.original-names { font-size: 1rem; margin: 2px 0; }
+.summary { font-size: 0.9rem; }
+.claims ol { list-style: none; padding: 0; margin: 0; }
+.claim { border-top: 2px dashed rgba(59, 42, 30, 0.25); padding: 10px 0; }
+.position-head { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.75rem; }
+.role { color: var(--ink-soft); font-style: italic; }
+.claim-text { margin: 6px 0; font-weight: 700; }
+.meta { margin: 0 0 4px; font-size: 0.75rem; color: var(--ink-soft); }
+.badge { border: 2px solid var(--line); border-radius: 999px; padding: 1px 8px; font-weight: 800; color: #fff; }
+.confidence-high { background: var(--high); }
+.confidence-medium { background: var(--medium); }
+.confidence-low { background: var(--low); }
+.confidence-disputed { background: var(--disputed); }
+.basis { color: var(--ink-soft); }
+.evidence-list { margin: 4px 0 0; padding-left: 18px; font-size: 0.82rem; }
+.evidence { margin: 4px 0; }
+.evidence q { font-style: italic; }
+.attribution, .note, .record { display: block; color: var(--ink-soft); font-size: 0.75rem; }
+.tag { border-radius: 6px; padding: 0 5px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; }
+.tag-scripture { background: #e3eed9; }
+.tag-outside { background: #f2dccf; }
+.alternatives { margin: 6px 0 0 10px; padding-left: 10px; border-left: 3px solid var(--alt); }
+.alternatives-head { margin: 4px 0; font-size: 0.75rem; font-weight: 800; color: var(--alt); }
+.entity-link, button.event {
+  background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 1px 9px; margin: 2px 2px 2px 0;
+  font-size: 0.82rem; color: var(--ink);
+}
+.related p { margin: 0; }
+.related ul { margin: 0; padding-left: 18px; font-size: 0.85rem; }
+
+.marker {
+  pointer-events: auto; background: var(--paper); color: var(--ink); border: 2.5px solid var(--line);
+  border-radius: 999px; padding: 3px 11px; font-weight: 800; font-size: 0.85rem; box-shadow: 2px 2px 0 var(--line);
+  white-space: nowrap;
+}
+.marker.alternative { font-size: 0.7rem; border-color: var(--alt); color: var(--alt); box-shadow: 2px 2px 0 var(--alt); }
+.marker.selected { background: var(--accent); color: var(--accent-ink); }
+.marker.inactive { opacity: 0.5; }
+
+#status {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 4;
+  background: var(--paper); border: 2.5px solid var(--line); border-radius: var(--radius); padding: 12px 18px; box-shadow: var(--shadow);
+}
+#status[hidden] { display: none; }
+[hidden] { display: none !important; }
+
+@media (max-width: 760px) {
+  #controls { width: calc(100vw - 32px); }
+  #timeline { width: calc(100vw - 32px); max-height: 28vh; }
+  #panel { top: auto; height: 55vh; width: calc(100vw - 32px); left: 16px; }
+}

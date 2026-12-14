@@ -1,0 +1,11 @@
+id: person.mary
+name: Mary
+sex: female
+relations:
+  - { type: betrothed, person: person.joseph, claim: betrothed-to-joseph }
+claims:
+  - id: betrothed-to-joseph
+    claim: Betrothed to Joseph when she traveled to Bethlehem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:5" }

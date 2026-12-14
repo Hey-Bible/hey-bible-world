@@ -1,0 +1,14 @@
+# Viewer test fixture. Dates are illustrative.
+id: event.return-to-nazareth
+name: The return to Nazareth
+passages: ["Matthew 2:19-23"]
+participants: [person.jesus, person.mary, person.joseph]
+places: [place.nazareth]
+follows: [event.visit-of-the-magi]
+claims:
+  - id: after-herod
+    claim: The family settled in Nazareth after Herod died
+    basis: scripture-explicit
+    time: { from: -4, to: -3 }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:19-23" }

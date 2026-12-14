@@ -1,0 +1,6 @@
+/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_DATA_BASE?: string;
+  readonly VITE_TERRAIN_TILEJSON?: string;
+}

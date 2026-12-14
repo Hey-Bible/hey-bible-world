@@ -1,0 +1,25 @@
+# Viewer test fixture. Dates and bases are illustrative.
+id: event.journey-to-bethlehem
+name: Joseph and Mary travel to Bethlehem
+passages: ["Luke 2:1-5"]
+participants: [person.joseph, person.mary]
+places: [place.nazareth, place.bethlehem-judah]
+period: period.reign-of-herod-the-great
+claims:
+  - id: purpose
+    claim: Joseph went to Bethlehem to be registered in a census, because he was of the house of David
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:3-5" }
+  - id: date
+    claim: The journey took place shortly before Herod the Great died
+    basis: divided
+    time: { from: -7, to: -4 }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+    alternatives:
+      - claim: The journey took place during the census of Quirinius in AD 6
+        basis: single-source
+        time: { from: 6, to: 6, approximate: false }
+        evidence:
+          - { type: scripture, ref: "Luke 2:2" }

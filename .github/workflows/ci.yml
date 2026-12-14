@@ -27,3 +27,5 @@ jobs:
         run: npm run check
       - name: Build data
         run: npm run build:data
+      - name: Build the viewer
+        run: npm run viewer:build

@@ -1,0 +1,16 @@
+id: person.jesus
+name: Jesus
+sex: male
+relations:
+  - { type: mother, person: person.mary, claim: born-to-mary }
+claims:
+  - id: born-in-bethlehem
+    claim: Born in Bethlehem of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+  - id: born-to-mary
+    claim: Born to Mary, who was betrothed to Joseph
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:5-7" }

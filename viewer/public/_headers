@@ -1,0 +1,4 @@
+/data/terrain/*
+  Cache-Control: public, max-age=86400
+/data/*.json
+  Cache-Control: public, max-age=300

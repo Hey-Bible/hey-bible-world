@@ -12,13 +12,18 @@
   "scripts": {
     "check": "tsx src/cli.ts check",
     "build:data": "tsx src/cli.ts build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p viewer",
     "test": "vitest run",
     "test:watch": "vitest",
     "sources:check": "tsx src/sources/cli.ts check",
     "sources:fetch": "tsx src/sources/cli.ts fetch",
     "sources:attribution": "tsx src/sources/cli.ts attribution",
-    "terrain:build": "tsx src/terrain/cli.ts build"
+    "terrain:build": "tsx src/terrain/cli.ts build",
+    "viewer:data": "tsx src/viewer/cli.ts",
+    "viewer:dev": "vite viewer",
+    "viewer:build": "vite build viewer",
+    "viewer:preview": "vite preview viewer",
+    "viewer:smoke": "node viewer/e2e/smoke.mjs"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -31,8 +36,12 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.0",
+    "three": "^0.187.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
+    "vite": "^8.4.3",
     "vitest": "^5.1.2"
   }
 }

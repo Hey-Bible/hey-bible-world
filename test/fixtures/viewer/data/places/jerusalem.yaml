@@ -1,0 +1,11 @@
+# Viewer test fixture. Coordinates are illustrative.
+id: place.jerusalem
+name: Jerusalem
+kind: settlement
+claims:
+  - id: location
+    claim: Located at the Old City of modern Jerusalem, around the Temple Mount
+    basis: scholarly-consensus
+    location: { lat: 31.778, lon: 35.2354 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Jerusalem 1" }
