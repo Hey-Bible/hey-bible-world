@@ -1,0 +1,30 @@
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { claudeJudge } from './judge.js';
+import { renderVerifyReport } from './report.js';
+import { verify } from './verify.js';
+
+const root = process.cwd();
+const all = process.argv.includes('--all');
+const base = process.env.VERIFY_BASE_REF ?? 'origin/main';
+
+async function main(): Promise<number> {
+  const result = await verify(root, { judge: claudeJudge(), base, all });
+  const report = renderVerifyReport(result);
+  console.log(report);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, report);
+  // Saved for the review bridge (#9), which shows each verdict on its claim card.
+  await mkdir(join(root, 'build'), { recursive: true });
+  await writeFile(join(root, 'build', 'verifier.json'), `${JSON.stringify(result, null, 2)}\n`);
+  return result.ok ? 0 : 1;
+}
+
+main().then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: Error) => {
+    console.error(`✗ The verifier could not run: ${error.message}`);
+    process.exitCode = 1;
+  },
+);

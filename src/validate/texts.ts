@@ -31,7 +31,14 @@ function jsonStrings(value: unknown, out: string[]): void {
 export interface RecordInfo {
   /** [lat, lon] when the record has coordinates. */
   location?: [number, number];
+  /** The record itself as JSON, shortened, for showing to a reviewer or the verifier. */
+  raw?: string;
 }
+
+const shorten = (value: unknown, max = 2000): string => {
+  const text = JSON.stringify(value);
+  return text.length > max ? `${text.slice(0, max)}…` : text;
+};
 
 /** Searchable text and records for the imported sources, loaded on first use. */
 export class SourceTexts {
@@ -47,14 +54,29 @@ export class SourceTexts {
     return this.registry.sources.find((s) => s.id === id);
   }
 
-  /** Whether the normalized quote appears in the source's stored text. */
-  async contains(sourceId: string, quote: string): Promise<boolean> {
+  private text(sourceId: string): Promise<string> {
     let text = this.texts.get(sourceId);
     if (!text) {
       text = this.loadText(sourceId);
       this.texts.set(sourceId, text);
     }
-    return (await text).includes(normalizeText(quote));
+    return text;
+  }
+
+  /** Whether the normalized quote appears in the source's stored text. */
+  async contains(sourceId: string, quote: string): Promise<boolean> {
+    return (await this.text(sourceId)).includes(normalizeText(quote));
+  }
+
+  /** The quote with up to `radius` characters of surrounding text on each side, or undefined if absent. */
+  async excerpt(sourceId: string, quote: string, radius = 600): Promise<string | undefined> {
+    const text = await this.text(sourceId);
+    const needle = normalizeText(quote);
+    const at = text.indexOf(needle);
+    if (at < 0) return undefined;
+    const start = Math.max(0, at - radius);
+    const end = Math.min(text.length, at + needle.length + radius);
+    return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
   }
 
   /** Looks up a record id in a structured dataset. Returns undefined if the dataset has no such record. */
@@ -136,7 +158,7 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
           identifications?: { resolutions?: { lonlat?: string }[] }[];
         };
         const location = parseLonLat(r.lonlat ?? r.identifications?.[0]?.resolutions?.[0]?.lonlat);
-        const info: RecordInfo = location ? { location } : {};
+        const info: RecordInfo = { raw: shorten(r), ...(location ? { location } : {}) };
         records.set(r.id, info);
         if (r.friendly_id && !records.has(r.friendly_id)) records.set(r.friendly_id, info);
       }
@@ -152,7 +174,10 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
       for (const row of rows) {
         const lat = Number(row.fields.latitude ?? row.fields.openBibleLat);
         const lon = Number(row.fields.longitude ?? row.fields.openBibleLong);
-        const info: RecordInfo = Number.isFinite(lat) && Number.isFinite(lon) && row.fields.latitude !== undefined ? { location: [lat, lon] } : {};
+        const info: RecordInfo = {
+          raw: shorten(row.fields),
+          ...(Number.isFinite(lat) && Number.isFinite(lon) && row.fields.latitude !== undefined ? { location: [lat, lon] as [number, number] } : {}),
+        };
         records.set(row.id, info);
         for (const [key, value] of Object.entries(row.fields)) {
           if (key.endsWith('Lookup') && typeof value === 'string') records.set(value, info);
