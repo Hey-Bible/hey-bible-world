@@ -14,7 +14,10 @@
     "build:data": "tsx src/cli.ts build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "sources:check": "tsx src/sources/cli.ts check",
+    "sources:fetch": "tsx src/sources/cli.ts fetch",
+    "sources:attribution": "tsx src/sources/cli.ts attribution"
   },
   "engines": {
     "node": ">=22.12.0"

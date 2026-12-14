@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heybible.org/world/schema/source-registry.schema.json",
+  "title": "The Hey Bible World source registry (sources/registry.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sources"],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "publisher", "url", "status", "license", "license_verified"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+          "title": { "type": "string", "minLength": 1 },
+          "publisher": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "format": "uri" },
+          "status": { "enum": ["imported", "rejected"] },
+          "license": {
+            "description": "An SPDX license id, or public-domain.",
+            "type": "string",
+            "pattern": "^([A-Za-z0-9.+-]+|public-domain)$"
+          },
+          "license_verified": {
+            "description": "Where the license was read from the source itself, and when or at which commit.",
+            "type": "string",
+            "minLength": 10
+          },
+          "attribution": { "type": "string", "minLength": 1 },
+          "used_for": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string" },
+          "rejected_reason": { "type": "string", "minLength": 1 },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "url", "sha256", "bytes"],
+              "properties": {
+                "name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+                "url": { "type": "string", "format": "uri" },
+                "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "bytes": { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "imported" } } },
+            "then": {
+              "required": ["attribution", "used_for", "files"],
+              "properties": {
+                "license": {
+                  "description": "Licenses compatible with redistributing derived data under CC BY-SA 4.0.",
+                  "enum": ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "public-domain"]
+                }
+              }
+            }
+          },
+          {
+            "if": { "properties": { "status": { "const": "rejected" } } },
+            "then": { "required": ["rejected_reason"], "not": { "required": ["files"] } }
+          }
+        ],
+        "unevaluatedProperties": false
+      }
+    }
+  }
+}
