@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The Hey Bible World runner's launchd job: one dispatcher pass every 5 minutes.
+  Fill in the __PLACEHOLDERS__ (see runner/README.md), then copy to
+  ~/Library/LaunchAgents/org.heybible.world-runner.plist.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>org.heybible.world-runner</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__NODE__</string>
+    <string>__REPO_DIR__/node_modules/tsx/dist/cli.mjs</string>
+    <string>__REPO_DIR__/src/runner/cli.ts</string>
+    <string>tick</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__REPO_DIR__</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- launchd starts with a bare PATH. Include the folders that hold node, git, gh and claude. -->
+    <key>PATH</key>
+    <string>__PATH__</string>
+    <key>HOME</key>
+    <string>__HOME__</string>
+  </dict>
+
+  <key>StartInterval</key>
+  <integer>300</integer>
+  <key>RunAtLoad</key>
+  <true/>
+
+  <!-- The tick starts each run as its own process and exits. Keep launchd from killing those runs when it does. -->
+  <key>AbandonProcessGroup</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/hey-bible-world-runner/launchd.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/hey-bible-world-runner/launchd.err.log</string>
+</dict>
+</plist>
