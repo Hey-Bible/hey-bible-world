@@ -1,6 +1,6 @@
 # Data validation
 
-Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
+Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. They catch mistakes early so the reviewer can spend their time on judgment calls. A pull request merges only after both checks pass and a person approves it in Automate It.
 
 > Status: design. The validator and verifier described here have not been built yet.
 
@@ -65,11 +65,16 @@ The script can prove that Micah 5:2 mentions Bethlehem. It cannot prove that Mic
 
 Any answer other than SUPPORTS fails the check.
 
-## 3. Human review
+## 3. Human review in Automate It
 
-A person reviews and merges every pull request. The reviewer focuses on what the checks cannot catch: a claim that is well-sourced but wrong because the source is wrong, a disputed question presented too confidently, and anything touching how Jesus or God's presence is depicted.
+When both checks pass, the runner creates an Automate It review task for the pull request. Each new or changed claim becomes a card showing the claim, its evidence, its confidence level, the verifier's verdict and any alternatives on record. The reviewer approves or rejects the whole pull request, so agents keep pull requests small (about one entity each).
 
-We record every case where the checks passed something the reviewer rejected. That record is the only basis on which we would ever consider merging some kinds of data automatically.
+- **Approve** sets the required `automate-it/review` check to success, and GitHub merges the pull request.
+- **Reject** sets the check to failure and posts the reviewer's comment on the pull request. The runner picks up the rejection and starts an agent run to revise it. A new commit gets a new review.
+
+The reviewer focuses on what the checks cannot catch: a claim that is well-sourced but wrong because the source is wrong, a disputed question presented too confidently, and anything touching how Jesus or God's presence is depicted.
+
+We record every case where the checks passed something the reviewer rejected, to learn where the validator and verifier fall short.
 
 ## Confidence rubric (draft)
 

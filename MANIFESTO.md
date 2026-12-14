@@ -59,16 +59,18 @@ The repository is public from the first commit. Code is MIT licensed. Data is li
 
 Most of the work is gathering, cross-checking, structuring and scripting, and AI agents running around the clock can do that well. Taste, truth and theology are human responsibilities. We split the work this way:
 
-- **Agents open pull requests; a person merges them.** Nothing merges automatically.
-- **Every data pull request must pass validation first.** A validator runs as a required check. It confirms that every verse reference exists and mentions what the claim is about, that every quote appears in a source we hold, that dates and coordinates are consistent, and that confidence levels follow our rubric. A separate verifier agent then judges whether each piece of evidence supports its claim. See [docs/validation.md](docs/validation.md).
-- **Validation narrows what a person has to review, and the person still makes the decision.** We may allow some kinds of data to merge automatically later, but only after the validator's record against human reviews shows it is reliable for those kinds.
+- **Nothing merges without a person's approval.** Agents open pull requests. A person approves or rejects each one in [Automate It](https://automate.it.com), which sets a required `automate-it/review` check on the pull request. When every required check passes, GitHub merges the pull request on its own. A rejection goes back to the agent with the reviewer's comment.
+- **The person reviews what each change produces.** Data changes arrive as claim cards: each claim with its evidence, its confidence level and its alternatives. Visual changes arrive as renders: key frames, a short clip or a turntable of a model. Changes to the validator, pipeline or render scripts are code, and get ordinary code review on GitHub.
+- **Every data pull request must pass validation before anyone reviews it.** A validator runs as a required check. It confirms that every verse reference exists and mentions what the claim is about, that every quote appears in a source we hold, that dates and coordinates are consistent, and that confidence levels follow our rubric. A separate verifier agent then judges whether each piece of evidence supports its claim. See [docs/validation.md](docs/validation.md).
 - **Depictions of Jesus and of God's presence get particular care** in review, whatever the change.
 
 ## How we work
 
-- **One machine.** An M6 Mac Mini (32 GB) runs the agents, the data pipeline and stylized rendering in Blender. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We add hardware only after the pipeline shows we would use it enough to justify the cost.
-- **Budget.** Recurring spending (AI agents, generation credits, cloud GPU time) starts with a ceiling of $500 a month. Agents track what they spend and stop for approval before exceeding it.
-- **Work queue.** Work is tracked as GitHub issues. Agents pick up issues, open pull requests and record what they did. A person reviews and merges. The repository history is the project's memory.
+- **One machine.** An M6 Mac Mini (32 GB) is the Hey Bible World box. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We add hardware only after the pipeline shows we would use it enough to justify the cost.
+- **A fresh agent run for each job.** A small dispatcher script on the box checks for work every few minutes: open issues, the next entity on the research list, scene specs waiting for a render, and work a reviewer rejected. For each job it starts a fresh agent run with a prompt written for that kind of job, or calls Blender directly for a render. Everything an agent needs to remember lives in the repository, the pull request and the review, never in a session.
+- **Work queue.** Work is tracked as GitHub issues. The repository history is the project's memory.
+- **Spending.** Recurring spending (AI agents, generation credits, cloud GPU time) starts at about $500 a month. Limits are set in each provider's dashboard. The runner records the tokens, cost and logs of every run so we can see where the money and time went.
+- **Storage.** Git holds what is small and diffable: data, sources, scene specs and scripts. Renders are build outputs and are never committed; they go to object storage (Cloudflare R2), filed under the commit they were built from. Source 3D assets also live in R2, pinned by a manifest in git that records each file's hash.
 - **Reproducibility.** Everything we produce, from terrain tiles to a finished render, is built by scripts from the data in this repository. If the data changes, we rebuild and the outputs follow.
 
 ## The first milestone: the Nativity, end to end
