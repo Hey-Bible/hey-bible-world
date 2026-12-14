@@ -166,6 +166,22 @@ sources:
         sha256: ee9c7f0ac3f4df08d07ddf81cd7e061e82a35e0d27de611cae06f1e05b2fb991
         bytes: 3149312
 
+  - id: ante-nicene-fathers-1
+    title: "Ante-Nicene Fathers, vol. 1: The Apostolic Fathers, Justin Martyr, Irenaeus"
+    publisher: "Christian Classics Ethereal Library (ed. Alexander Roberts, James Donaldson and A. Cleveland Coxe)"
+    url: "https://www.ccel.org/ccel/schaff/anf01"
+    status: imported
+    license: public-domain
+    license_verified: "CCEL plain-text edition header, 'Rights: Public Domain', checked 2026-12-14"
+    attribution: "Ante-Nicene Fathers vol. 1, ed. Alexander Roberts and James Donaldson, rev. A. Cleveland Coxe (public domain), via the Christian Classics Ethereal Library."
+    used_for: "Early (1st- and 2nd-century) witnesses to the Nativity outside the Dialogue with Trypho: Ignatius on the star, Justin Martyr's First Apology on Bethlehem and the census, and Irenaeus on the year of the birth."
+    notes: "The same file as justin-martyr-dialogue-trypho, registered separately so that citations name the work they quote. Sections name the work and chapter, e.g. 'Ignatius, To the Ephesians 19'."
+    files:
+      - name: anf01.txt
+        url: "https://www.ccel.org/ccel/s/schaff/anf01/cache/anf01.txt"
+        sha256: ee9c7f0ac3f4df08d07ddf81cd7e061e82a35e0d27de611cae06f1e05b2fb991
+        bytes: 3149312
+
   - id: stepbible-ttesv
     title: "TTESV: Tyndale Translation tags for ESV"
     publisher: "STEP Bible / Tyndale House"
