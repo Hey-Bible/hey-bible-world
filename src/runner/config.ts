@@ -1,0 +1,162 @@
+import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { DEFAULT_PRIVATE_KEY_PATH, type GitHubAppConfig } from './github-app.js';
+import type { JobType } from './types.js';
+
+export interface RunnerConfig {
+  /** GitHub repository, `owner/name`. */
+  repo: string;
+  /** A clone of the repository. Run worktrees are created from it; the runner never edits its working tree. */
+  repoDir: string;
+  /** Where each run's git worktree is created. */
+  worktreesDir: string;
+  /** Holds runs.jsonl, locks, job files and the pause file. */
+  stateDir: string;
+  /** Holds one transcript and one stderr log per run, plus tick.log. */
+  logDir: string;
+  /** Prompt templates, one `<job type>.md` per agent job type. */
+  promptsDir: string;
+  /** How many runs may be in progress at once. */
+  concurrency: number;
+  /** A run killed after this long is recorded as timed out. */
+  runTimeoutMinutes: number;
+  /** A job lock older than this is stale even if its process still seems alive. Keep it above runTimeoutMinutes. */
+  lockTtlMinutes: number;
+  /** A job key is not tried again after this many unsuccessful runs (until `runner reset <key>`). */
+  maxAttempts: number;
+  /** Which sources the tick checks, in priority order. */
+  sources: JobType[];
+  /** Research jobs stop starting while this many research pull requests are open. */
+  maxOpenResearchPullRequests: number;
+  /** Only pull requests whose branch starts with this are revised. Empty string means every branch in the repo. */
+  reviseBranchPrefix: string;
+  /** The commit status a reviewer sets to failure to reject a pull request. */
+  reviewStatusContext: string;
+  /** The label that marks issues for the runner. */
+  issueLabel: string;
+  /** The research queue file, relative to the repository root. */
+  researchQueuePath: string;
+  /** Keep a failed run's worktree for inspection. Successful runs' worktrees are always removed. */
+  keepFailedWorktrees: boolean;
+  claude: {
+    bin: string;
+    /** Passed as --model when set; otherwise the CLI's default model is used. */
+    model: string | null;
+    /** Passed as --permission-mode. */
+    permissionMode: string;
+    /** Extra arguments added to every `claude` invocation. */
+    extraArgs: string[];
+  };
+  ghBin: string;
+  gitBin: string;
+  /**
+   * Sign in to GitHub as this GitHub App. When null, runs use the ambient `gh` and `git`
+   * sign-in of the user the runner runs as.
+   */
+  githubApp: GitHubAppConfig | null;
+  /** Added to every runner commit as a `Runner: <name>` trailer (GitHub App mode adds it with a hook; prompts ask for it too). */
+  runnerName: string;
+  /** Every pull request the runner opens gets this label. The tick creates it if it is missing. */
+  runnerLabel: string;
+}
+
+export const DEFAULT_STATE_DIR = join(homedir(), 'Library', 'Application Support', 'hey-bible-world-runner');
+export const DEFAULT_LOG_DIR = join(homedir(), 'Library', 'Logs', 'hey-bible-world-runner');
+
+export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
+  return {
+    repo: 'Hey-Bible/hey-bible-world',
+    repoDir: process.cwd(),
+    worktreesDir: join(stateDir, 'worktrees'),
+    stateDir,
+    logDir: DEFAULT_LOG_DIR,
+    promptsDir: resolve(import.meta.dirname, '..', '..', 'runner', 'prompts'),
+    concurrency: 2,
+    runTimeoutMinutes: 120,
+    lockTtlMinutes: 180,
+    maxAttempts: 2,
+    sources: ['revise', 'issue', 'research', 'render'],
+    maxOpenResearchPullRequests: 3,
+    reviseBranchPrefix: 'agent/',
+    reviewStatusContext: 'automate-it/review',
+    issueLabel: 'agent',
+    researchQueuePath: 'research/queue.yaml',
+    keepFailedWorktrees: true,
+    claude: {
+      bin: 'claude',
+      model: null,
+      permissionMode: 'auto',
+      extraArgs: ['--permission-prompts', 'none'],
+    },
+    ghBin: 'gh',
+    gitBin: 'git',
+    githubApp: null,
+    runnerName: 'mac-mini',
+    runnerLabel: 'agent:runner',
+  };
+}
+
+type Overrides = Partial<Omit<RunnerConfig, 'claude' | 'githubApp'>> & {
+  claude?: Partial<RunnerConfig['claude']>;
+  githubApp?: Partial<GitHubAppConfig> | null;
+};
+
+/**
+ * Loads `<stateDir>/config.json` over the defaults. The state dir is
+ * `$HBW_RUNNER_STATE_DIR`, or ~/Library/Application Support/hey-bible-world-runner.
+ */
+export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<RunnerConfig> {
+  const stateDir = env.HBW_RUNNER_STATE_DIR || DEFAULT_STATE_DIR;
+  const base = defaultConfig(stateDir);
+  let overrides: Overrides = {};
+  try {
+    overrides = JSON.parse(await readFile(join(stateDir, 'config.json'), 'utf8')) as Overrides;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw new Error(`Could not read ${join(stateDir, 'config.json')}: ${(error as Error).message}`);
+    }
+  }
+  return mergeConfig(base, overrides);
+}
+
+export function mergeConfig(base: RunnerConfig, overrides: Overrides): RunnerConfig {
+  const config: RunnerConfig = {
+    ...base,
+    ...overrides,
+    claude: { ...base.claude, ...overrides.claude },
+    githubApp: overrides.githubApp ? githubAppConfig(overrides.githubApp) : base.githubApp,
+    stateDir: base.stateDir,
+  };
+  if (overrides.stateDir && overrides.stateDir !== base.stateDir) {
+    throw new Error('Set the state dir with HBW_RUNNER_STATE_DIR, not in config.json (config.json lives inside it).');
+  }
+  if (!Number.isInteger(config.concurrency) || config.concurrency < 1) {
+    throw new Error(`concurrency must be a positive integer, got ${String(config.concurrency)}`);
+  }
+  if (config.lockTtlMinutes <= config.runTimeoutMinutes) {
+    throw new Error('lockTtlMinutes must be greater than runTimeoutMinutes, or a live run could lose its lock.');
+  }
+  return config;
+}
+
+function githubAppConfig(raw: Partial<GitHubAppConfig>): GitHubAppConfig {
+  if (raw.appId === undefined || raw.appId === '') throw new Error('githubApp.appId is required.');
+  if (raw.installationId !== undefined && !Number.isInteger(raw.installationId)) {
+    throw new Error(`githubApp.installationId must be an integer, got ${String(raw.installationId)}`);
+  }
+  return {
+    appId: raw.appId,
+    ...(raw.installationId !== undefined ? { installationId: raw.installationId } : {}),
+    privateKeyPath: raw.privateKeyPath ?? DEFAULT_PRIVATE_KEY_PATH,
+  };
+}
+
+export const paths = (config: RunnerConfig) => ({
+  runs: join(config.stateDir, 'runs.jsonl'),
+  locks: join(config.stateDir, 'locks'),
+  jobs: join(config.stateDir, 'jobs'),
+  pause: join(config.stateDir, 'paused'),
+  githubApp: join(config.stateDir, 'github-app'),
+  tickLog: join(config.logDir, 'tick.log'),
+});

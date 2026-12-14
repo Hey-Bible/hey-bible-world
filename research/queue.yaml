@@ -1,0 +1,106 @@
+# The research queue: entities the runner researches, in order, one pull request each.
+#
+# Each item is { id, name, notes? }. The runner skips an item once data/<folder>/<slug>.yaml
+# exists on main or an open pull request adds it. Notes go to the research agent as hints;
+# they are not claims and need no sources.
+#
+# Places and people come before events, because events refer to them and every
+# reference must already exist when the validator runs.
+#
+# Seeded from the Nativity milestone (issue #8): Matthew 1-2 and Luke 1-2.
+
+# Places
+- id: place.nazareth
+  name: Nazareth
+- id: place.bethlehem-judah
+  name: Bethlehem
+- id: place.jerusalem
+  name: Jerusalem
+- id: place.temple-jerusalem
+  name: The temple in Jerusalem
+  notes: Herod's temple, as it stood at the presentation (Luke 2:22-38) and Zechariah's service (Luke 1:8-23).
+- id: place.hill-country-of-judea
+  name: The hill country of Judea
+  notes: Where Zechariah and Elizabeth lived (Luke 1:39, 1:65). The town is not named in Luke; record traditional identifications as alternatives only if a registered source supports them.
+- id: place.shepherds-fields-bethlehem
+  name: The shepherds' fields
+  notes: Luke 2:8 places the shepherds "in the same country". Traditional sites near Beit Sahour are tradition, not scripture.
+- id: place.egypt
+  name: Egypt
+- id: place.ramah-benjamin
+  name: Ramah
+  notes: The Ramah of Matthew 2:18, quoting Jeremiah 31:15.
+- id: place.magi-homeland
+  name: The homeland of the Magi
+  notes: Matthew 2:1 says only "from the east". Disputed question for #8: record every serious position (for example Persia or Parthia, Babylon, Arabia) as alternatives with their sources.
+
+# People
+- id: person.mary
+  name: Mary
+- id: person.joseph
+  name: Joseph
+- id: person.jesus
+  name: Jesus
+- id: person.elizabeth
+  name: Elizabeth
+- id: person.zechariah
+  name: Zechariah
+  notes: The priest, father of John the Baptist (Luke 1:5).
+- id: person.john-the-baptist
+  name: John the Baptist
+  notes: The Nativity milestone covers his birth and infancy (Luke 1).
+- id: person.shepherds-of-bethlehem
+  name: The shepherds
+  notes: A group (Luke 2:8-20).
+- id: person.magi
+  name: The Magi
+  notes: A group (Matthew 2:1-12). Matthew gives no number and no names; later traditions are tradition.
+- id: person.herod-the-great
+  name: Herod the Great
+- id: person.caesar-augustus
+  name: Caesar Augustus
+- id: person.quirinius
+  name: Quirinius
+- id: person.simeon-of-jerusalem
+  name: Simeon
+  notes: The righteous man at the presentation (Luke 2:25-35).
+- id: person.anna-the-prophetess
+  name: Anna
+  notes: The prophetess at the presentation (Luke 2:36-38).
+- id: person.gabriel
+  name: The angel Gabriel
+- id: person.angel-of-the-lord-nativity
+  name: The angel of the Lord
+  notes: The unnamed angel of the Lord in Matthew 1:20, 2:13, 2:19 and Luke 2:9. Whether these are one figure is itself a question; record it as such.
+
+# Events
+- id: event.annunciation-to-zechariah
+  name: The annunciation to Zechariah
+- id: event.annunciation-to-mary
+  name: The annunciation to Mary
+- id: event.annunciation-to-joseph
+  name: The annunciation to Joseph
+- id: event.visitation
+  name: The visitation
+- id: event.birth-of-john-the-baptist
+  name: The birth of John the Baptist
+- id: event.census-of-quirinius
+  name: The census
+  notes: Disputed questions for #8: the census under Quirinius (its date against Herod's death), and the route from Nazareth to Bethlehem. Record every serious position with its sources.
+- id: event.birth-of-jesus
+  name: The birth of Jesus
+  notes: Disputed questions for #8: the year of the birth, the meaning of kataluma (Luke 2:7, "inn" or "guest room"), and the cave tradition. Record every serious position with its sources.
+- id: event.annunciation-to-the-shepherds
+  name: The shepherds
+  notes: The angel's announcement to the shepherds and their visit (Luke 2:8-20).
+- id: event.presentation-in-the-temple
+  name: The presentation in the temple
+- id: event.visit-of-the-magi
+  name: The visit of the Magi
+  notes: Disputed question for #8: the star. Record every serious position with its sources.
+- id: event.flight-to-egypt
+  name: The flight to Egypt
+- id: event.massacre-of-the-innocents
+  name: The massacre of the innocents
+- id: event.return-to-nazareth
+  name: The return to Nazareth
