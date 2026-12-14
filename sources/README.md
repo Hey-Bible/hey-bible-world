@@ -13,7 +13,7 @@ Every outside source Hey Bible World uses is listed in [`registry.yaml`](registr
 ## Downloading
 
 ```sh
-npm run sources:fetch                    # every imported source (about 180 MB)
+npm run sources:fetch                    # every imported source (about 220 MB)
 npm run sources:fetch stepbible-tagnt    # just one
 ```
 
