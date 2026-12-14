@@ -57,17 +57,18 @@ The repository is public from the first commit. Code is MIT licensed. Data is li
 
 ### Agents do the legwork; people direct the art
 
-Most of the work is gathering, cross-checking, structuring and scripting, and AI agents running around the clock can do that well. Taste and theology are human responsibilities. We split the work this way:
+Most of the work is gathering, cross-checking, structuring and scripting, and AI agents running around the clock can do that well. Taste, truth and theology are human responsibilities. We split the work this way:
 
-- **Data changes merge automatically** when they pass validation: every claim cited, every reference resolvable, every confidence level justified, no conflicts with existing entries left unrecorded.
-- **Anything visual waits for human approval**: models, textures, scenes, renders and style changes.
-- **Depictions of Jesus and of God's presence are always reviewed by a person**, whatever the change.
+- **Agents open pull requests; a person merges them.** Nothing merges automatically.
+- **Every data pull request must pass validation first.** A validator runs as a required check. It confirms that every verse reference exists and mentions what the claim is about, that every quote appears in a source we hold, that dates and coordinates are consistent, and that confidence levels follow our rubric. A separate verifier agent then judges whether each piece of evidence supports its claim. See [docs/validation.md](docs/validation.md).
+- **Validation narrows what a person has to review, and the person still makes the decision.** We may allow some kinds of data to merge automatically later, but only after the validator's record against human reviews shows it is reliable for those kinds.
+- **Depictions of Jesus and of God's presence get particular care** in review, whatever the change.
 
 ## How we work
 
-- **Machines.** A Minisforum MS-A2 (64 GB) runs the agents and the data pipeline full time. An M6 Mac Mini (32 GB) handles look development and stylized rendering in Blender. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We buy a dedicated GPU only after the pipeline shows we would use it enough to justify the cost.
+- **One machine.** An M6 Mac Mini (32 GB) runs the agents, the data pipeline and stylized rendering in Blender. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We add hardware only after the pipeline shows we would use it enough to justify the cost.
 - **Budget.** Recurring spending (AI agents, generation credits, cloud GPU time) starts with a ceiling of $500 a month. Agents track what they spend and stop for approval before exceeding it.
-- **Work queue.** Work is tracked as GitHub issues. Agents pick up issues, open pull requests and record what they did. The repository history is the project's memory.
+- **Work queue.** Work is tracked as GitHub issues. Agents pick up issues, open pull requests and record what they did. A person reviews and merges. The repository history is the project's memory.
 - **Reproducibility.** Everything we produce, from terrain tiles to a finished render, is built by scripts from the data in this repository. If the data changes, we rebuild and the outputs follow.
 
 ## The first milestone: the Nativity, end to end
