@@ -1,0 +1,15 @@
+# Viewer test fixture. Dates and bases are illustrative.
+id: event.birth-of-jesus
+name: The birth of Jesus
+passages: ["Luke 2:6-7", "Matthew 1:18-25"]
+participants: [person.jesus, person.mary, person.joseph]
+places: [place.bethlehem-judah]
+period: period.reign-of-herod-the-great
+follows: [event.journey-to-bethlehem]
+claims:
+  - id: during-herods-reign
+    claim: Jesus was born while Herod the Great was king of Judea
+    basis: scripture-explicit
+    time: { from: -7, to: -4 }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }

@@ -1,0 +1,39 @@
+# Viewer test fixture. Coordinates, quotes and bases are illustrative; the real Nativity data
+# lives in data/ and comes from its own pull request.
+id: place.bethlehem-judah
+name: Bethlehem
+kind: settlement
+summary: A village in the hill country of Judea, south of Jerusalem.
+names_original:
+  - { lang: hebrew, text: "בֵּית לֶחֶם", transliteration: "Beit Lechem", strongs: H1035 }
+  - { lang: greek, text: "Βηθλέεμ", strongs: G965 }
+claims:
+  - id: location
+    claim: Located at modern Bethlehem, south of Jerusalem
+    basis: scholarly-consensus
+    location: { lat: 31.7054, lon: 35.2024 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Bethlehem 1" }
+  - id: birthplace-of-jesus
+    claim: Birthplace of Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:4-7" }
+      - { type: scripture, ref: "Matthew 2:1" }
+  - id: place-of-birth
+    claim: Jesus was born in the lower room of a house, because the guest room (kataluma) was full
+    basis: scholarly-majority
+    evidence:
+      - { type: scripture, ref: "Luke 2:4-7" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        quote: 'The word is elsewhere translated "guestchamber" (kjv) and "guest room" (Mk 14:14; Lk 22:11, nlt).'
+    alternatives:
+      - claim: Jesus was born in a cave near the village
+        basis: tradition
+        location: { lat: 31.7043, lon: 35.2078 }
+        evidence:
+          - type: source
+            source: justin-martyr-dialogue-trypho
+            section: "78"
+            quote: "he took up his quarters in a certain cave near the village"

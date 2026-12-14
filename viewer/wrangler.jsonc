@@ -1,0 +1,7 @@
+// Cloudflare Workers static assets for the viewer. Nothing deploys this automatically: a person
+// runs `npm run viewer:data`, `npm run viewer:build`, then `npx wrangler deploy` from viewer/.
+{
+  "name": "hey-bible-world-viewer",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
+}

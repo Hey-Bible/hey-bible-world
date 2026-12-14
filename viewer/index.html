@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hey Bible World: Nazareth to Bethlehem</title>
+    <meta name="description" content="Explore first-century Galilee and Judea, from Nazareth to Bethlehem, with every claim cited." />
+  </head>
+  <body data-state="loading" data-flight="idle">
+    <div id="stage"></div>
+    <div id="labels"></div>
+
+    <section id="controls" class="card" aria-label="Controls">
+      <h1>Nazareth to Bethlehem</h1>
+      <p class="subtitle">Galilee and Judea, first century</p>
+      <button id="fly" type="button" class="primary" disabled>Fly from Nazareth to Bethlehem</button>
+      <p class="hint">The camera flies a straight line. It is not a claim about the route Joseph and Mary took.</p>
+      <label class="slider">Vertical exaggeration <output id="exaggeration-value"></output>
+        <input id="exaggeration" type="range" step="0.5" />
+      </label>
+      <button id="reset" type="button" class="secondary">Reset view</button>
+      <button id="credits-toggle" type="button" class="link">Sources and credits</button>
+    </section>
+
+    <section id="timeline" class="card" aria-label="Timeline">
+      <div class="timeline-head">
+        <h2>Timeline</h2>
+        <output id="timeline-range"></output>
+      </div>
+      <div class="timeline-sliders">
+        <label>From <input id="timeline-from" type="range" step="1" /></label>
+        <label>To <input id="timeline-to" type="range" step="1" /></label>
+      </div>
+      <ol id="events"></ol>
+      <p class="hint">An event stays listed when any of its proposed dates falls in the range.</p>
+    </section>
+
+    <aside id="panel" class="card" aria-live="polite" hidden>
+      <button id="panel-close" type="button" class="close" aria-label="Close">×</button>
+      <div id="panel-body"></div>
+    </aside>
+
+    <section id="credits" class="card" hidden>
+      <button id="credits-close" type="button" class="close" aria-label="Close">×</button>
+      <h2>Sources and credits</h2>
+      <div id="credits-body"></div>
+      <p class="hint">Confidence levels follow the draft rubric in docs/validation.md. Data CC BY-SA 4.0, code MIT.</p>
+    </section>
+
+    <div id="status" role="status">Loading terrain…</div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

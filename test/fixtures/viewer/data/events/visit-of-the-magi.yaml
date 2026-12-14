@@ -1,0 +1,14 @@
+# Viewer test fixture. Dates are illustrative.
+id: event.visit-of-the-magi
+name: The visit of the Magi
+passages: ["Matthew 2:1-12"]
+participants: [person.jesus, person.mary]
+places: [place.jerusalem, place.bethlehem-judah]
+follows: [event.birth-of-jesus]
+claims:
+  - id: house
+    claim: The Magi found the child with Mary his mother in a house
+    basis: scripture-explicit
+    time: { from: -6, to: -4 }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:11" }

@@ -1,0 +1,9 @@
+id: person.joseph
+name: Joseph
+sex: male
+claims:
+  - id: house-of-david
+    claim: Of the house and lineage of David
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:4" }

@@ -1,0 +1,10 @@
+# Viewer test fixture. Dates are illustrative.
+id: period.reign-of-herod-the-great
+name: Reign of Herod the Great
+time: { from: -37, to: -4 }
+claims:
+  - id: king-of-judea
+    claim: Herod was king of Judea when Jesus was born
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
