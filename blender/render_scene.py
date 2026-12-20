@@ -64,7 +64,10 @@ def build(job, style_name, scale):
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
-    scene.render.use_stamp = False
+    # Blender writes dates, times and the machine's name into PNGs unless told not to.
+    for field in scene.render.bl_rna.properties.keys():
+        if field.startswith("use_stamp"):
+            setattr(scene.render, field, False)
 
     style = styles.load(style_name).Style(scene, spec["time_of_day"])
     land = ground.Ground(job["terrain"]["patch"], spec["staging"]["viewpoint"]["heading_deg"])
