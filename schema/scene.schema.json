@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heybible.org/world/schema/scene.schema.json",
+  "title": "A scene spec: one event staged for rendering. It references the data graph and never restates it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "event", "verses", "place", "time_of_day", "staging", "positions", "cast", "shots", "render"],
+  "$defs": {
+    "point": {
+      "description": "Stage coordinates in metres: [right, forward]. The origin is the viewpoint and forward is its heading.",
+      "type": "array",
+      "items": { "type": "number", "minimum": -500, "maximum": 500 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "pointAboveGround": {
+      "description": "Stage coordinates in metres: [right, forward, height above the ground at that point].",
+      "type": "array",
+      "items": { "type": "number", "minimum": -500, "maximum": 500 },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "facing": {
+      "description": "Degrees clockwise from the stage's forward direction.",
+      "type": "number",
+      "minimum": -360,
+      "maximum": 360
+    },
+    "claimRef": {
+      "description": "An entity id, a hash and a claim id, e.g. place.bethlehem-judah#location.",
+      "type": "string",
+      "pattern": "^(person|place|event|period)\\.[a-z0-9]+(-[a-z0-9]+)*#[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "cameraState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "look_at", "lens_mm"],
+      "properties": {
+        "at": { "$ref": "#/$defs/pointAboveGround" },
+        "look_at": { "$ref": "#/$defs/pointAboveGround" },
+        "lens_mm": { "type": "number", "minimum": 12, "maximum": 200, "description": "Focal length on a 36 mm wide sensor." }
+      }
+    },
+    "cue": {
+      "description": "A level from 0 to 1 at the start and end of the shot.",
+      "type": "array",
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "properties": {
+    "id": {
+      "description": "story/scene, matching the file's path under scenes/.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "maxLength": 500 },
+    "event": { "$ref": "common.schema.json#/$defs/eventId" },
+    "verses": {
+      "description": "The verses this scene shows. They must fall inside the event's passages.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/scriptureRef" }
+    },
+    "place": { "$ref": "common.schema.json#/$defs/placeId" },
+    "time_of_day": { "enum": ["dawn", "day", "dusk", "night"] },
+    "staging": {
+      "description": "What we chose for the picture. Nothing here is a claim about history.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["viewpoint", "choices"],
+      "properties": {
+        "viewpoint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lat", "lon", "heading_deg", "basis", "reason"],
+          "properties": {
+            "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+            "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+            "heading_deg": { "type": "number", "minimum": 0, "exclusiveMaximum": 360, "description": "Compass heading of the stage's forward direction." },
+            "basis": {
+              "description": "staging-choice: we picked the spot. located-claim: the spot comes from the claim named in `claim`.",
+              "enum": ["staging-choice", "located-claim"]
+            },
+            "claim": { "$ref": "#/$defs/claimRef" },
+            "reason": { "type": "string", "minLength": 1 }
+          },
+          "if": { "properties": { "basis": { "const": "located-claim" } } },
+          "then": { "required": ["claim"] },
+          "else": { "not": { "required": ["claim"] } }
+        },
+        "choices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "choice", "reason"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/slug" },
+              "choice": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "positions": {
+      "description": "Which position the scene takes on each question it touches.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "position", "effect"],
+        "properties": {
+          "claim": { "$ref": "#/$defs/claimRef" },
+          "position": {
+            "description": "default, or 'alternative N' counting from 1, as the validator's report names them.",
+            "type": "string",
+            "pattern": "^(default|alternative [1-9][0-9]*)$"
+          },
+          "effect": { "type": "string", "minLength": 1, "description": "What this position changes in the picture." }
+        }
+      }
+    },
+    "cast": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "depict", "members"],
+            "properties": {
+              "entity": { "$ref": "common.schema.json#/$defs/personId" },
+              "depict": { "const": "figures" },
+              "members": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "look", "pose", "at", "facing_deg"],
+                  "properties": {
+                    "id": { "$ref": "common.schema.json#/$defs/slug" },
+                    "look": { "enum": ["shepherd-elder", "shepherd-adult", "shepherd-youth"] },
+                    "pose": { "enum": ["leaning-on-staff", "standing", "seated"] },
+                    "at": { "$ref": "#/$defs/point" },
+                    "facing_deg": { "$ref": "#/$defs/facing" }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "depict", "claims", "id", "at"],
+            "properties": {
+              "entity": { "$ref": "common.schema.json#/$defs/personId" },
+              "depict": { "const": "light" },
+              "id": { "$ref": "common.schema.json#/$defs/slug" },
+              "claims": {
+                "description": "The claims that say how the text describes this light.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/claimRef" }
+              },
+              "at": { "$ref": "#/$defs/point" }
+            }
+          }
+        ]
+      }
+    },
+    "props": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "placements"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/slug" },
+              "kind": { "enum": ["sheep", "campfire", "olive-tree", "rock"] },
+              "placements": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["at"],
+                  "properties": {
+                    "at": { "$ref": "#/$defs/point" },
+                    "facing_deg": { "$ref": "#/$defs/facing" },
+                    "scale": { "type": "number", "minimum": 0.1, "maximum": 5 },
+                    "pose": { "enum": ["standing", "lying", "grazing"] }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "claim", "houses", "scale"],
+            "properties": {
+              "id": { "$ref": "common.schema.json#/$defs/slug" },
+              "kind": { "const": "village" },
+              "claim": { "$ref": "#/$defs/claimRef", "description": "The located claim that says where the village stands." },
+              "houses": { "type": "integer", "minimum": 1, "maximum": 200 },
+              "scale": { "type": "number", "minimum": 1, "maximum": 10, "description": "How much larger than life the village is drawn. Anything above 1 needs a staging choice that says so." }
+            }
+          }
+        ]
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "verses", "seconds", "key_frame_at", "camera", "shows", "cues"],
+        "properties": {
+          "id": { "$ref": "common.schema.json#/$defs/slug" },
+          "verses": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/scriptureRef" } },
+          "seconds": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+          "key_frame_at": { "type": "number", "minimum": 0, "description": "Seconds into the shot of the still that represents it." },
+          "action": { "type": "string" },
+          "shows": {
+            "description": "Ids of the cast members and props the shot is framed on.",
+            "type": "array",
+            "minItems": 1,
+            "items": { "$ref": "common.schema.json#/$defs/slug" }
+          },
+          "camera": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from"],
+            "properties": {
+              "from": { "$ref": "#/$defs/cameraState" },
+              "to": { "$ref": "#/$defs/cameraState" }
+            }
+          },
+          "cues": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["glory", "host", "awe"],
+            "properties": {
+              "glory": { "$ref": "#/$defs/cue", "description": "How brightly the glory of the Lord shines. It is always light." },
+              "host": { "$ref": "#/$defs/cue", "description": "How much of the heavenly host has appeared, as lights." },
+              "awe": { "$ref": "#/$defs/cue", "description": "How far the people and animals have turned to the light." }
+            }
+          }
+        }
+      }
+    },
+    "render": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 320, "maximum": 3840, "multipleOf": 2 },
+        "height": { "type": "integer", "minimum": 180, "maximum": 2160, "multipleOf": 2 },
+        "fps": { "type": "integer", "minimum": 8, "maximum": 60 }
+      }
+    }
+  }
+}

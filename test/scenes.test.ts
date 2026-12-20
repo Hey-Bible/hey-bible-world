@@ -1,0 +1,185 @@
+import { readFile } from 'node:fs/promises';
+import { parse, stringify } from 'yaml';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { checkData } from '../src/check.js';
+import { checkScene, loadScenes, resolvePosition, type SceneSpec } from '../src/scenes.js';
+import type { Entity } from '../src/types.js';
+import { runValidation } from '../src/validate/run.js';
+import { sampleWith } from './helpers.js';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const PATH = 'scenes/nativity/shepherds.yaml';
+
+let entities: Map<string, Entity>;
+let text: string;
+
+beforeAll(async () => {
+  entities = new Map([...(await checkData(ROOT)).entities].map(([id, e]) => [id, e.entity]));
+  text = await readFile(`${ROOT}/${PATH}`, 'utf8');
+});
+
+/** The problems with the shepherds' spec after `edit` changes it. */
+function problemsAfter(edit: (spec: any) => void, path = PATH): string[] {
+  const data = parse(text);
+  edit(data);
+  return checkScene({ path, data }, entities).map((p) => p.message);
+}
+
+describe('the shepherds scene', () => {
+  it('passes every check', () => {
+    expect(problemsAfter(() => {})).toEqual([]);
+  });
+
+  it('presents its viewpoint as a staging choice, not a claim', () => {
+    const { staging } = parse(text) as SceneSpec;
+    expect(staging.viewpoint.basis).toBe('staging-choice');
+    expect(staging.viewpoint.claim).toBeUndefined();
+  });
+});
+
+describe('references to the data', () => {
+  it('rejects entities that do not exist', () => {
+    expect(problemsAfter((s) => (s.event = 'event.nope'))).toEqual(['refers to "event.nope", which does not exist']);
+    expect(problemsAfter((s) => (s.place = 'place.nope'))).toEqual(['refers to "place.nope", which does not exist']);
+    expect(problemsAfter((s) => (s.cast[0].entity = 'person.nope'))).toEqual(['refers to "person.nope", which does not exist']);
+  });
+
+  it('rejects claims and positions that do not exist', () => {
+    expect(problemsAfter((s) => (s.positions[1].claim = 'place.bethlehem-judah#nope'))).toEqual([
+      'refers to claim "place.bethlehem-judah#nope", which does not exist',
+    ]);
+    expect(problemsAfter((s) => (s.positions[2].position = 'alternative 2'))).toEqual(['"event.birth-of-jesus#day" has no alternative 2 (it has 1)']);
+    expect(problemsAfter((s) => (s.positions[2].position = 'alternative 1'))).toEqual([]);
+    expect(problemsAfter((s) => (s.cast[1].claims = ['person.nope#x']))).toEqual(['refers to "person.nope", which does not exist']);
+  });
+
+  it('rejects two positions on one question', () => {
+    expect(problemsAfter((s) => s.positions.push({ ...s.positions[2], position: 'alternative 1' }))).toEqual([
+      'takes two positions on "event.birth-of-jesus#day"',
+    ]);
+  });
+
+  it('rejects people and places that are not part of the event', () => {
+    expect(problemsAfter((s) => (s.place = 'place.nazareth'))).toEqual([
+      'place.nazareth is not one of the places of event.announcement-to-the-shepherds',
+    ]);
+    expect(problemsAfter((s) => (s.cast[0].entity = 'person.magi'))).toEqual([
+      'person.magi is not a participant in event.announcement-to-the-shepherds',
+    ]);
+  });
+
+  it('keeps verses inside the event, and shots inside the scene', () => {
+    const errors = problemsAfter((s) => (s.verses = ['Luke 2:8-21']));
+    expect(errors).toEqual(['Luke 2:8-21 is outside the passages of event.announcement-to-the-shepherds (Luke 2:8-20)']);
+    expect(problemsAfter((s) => (s.shots[3].verses = ['Luke 2:15']))).toEqual([
+      'shots.heavenly-host: Luke 2:15 is outside the verses of the scene (Luke 2:8-14)',
+    ]);
+  });
+
+  it('needs a location, and a stated position on it, to place a village', () => {
+    expect(problemsAfter((s) => s.positions.shift())).toEqual([
+      'props.bethlehem uses "place.bethlehem-judah#location", so positions must say which position the scene takes on it',
+    ]);
+    expect(
+      problemsAfter((s) => {
+        s.props.find((p: any) => p.id === 'bethlehem').claim = 'place.bethlehem-judah#a-village';
+      }),
+    ).toEqual(['"place.bethlehem-judah#a-village" gives no location for props.bethlehem']);
+  });
+
+  it('resolves a default position and an alternative', () => {
+    expect(resolvePosition(entities, 'place.bethlehem-judah#location')).toMatchObject({ location: { lat: 31.704306 } });
+    expect(resolvePosition(entities, 'event.birth-of-jesus#day', 'alternative 1')).toMatchObject({ basis: 'tradition' });
+  });
+});
+
+describe('staging', () => {
+  it('needs a claim with a location before a viewpoint can say it rests on one', () => {
+    const located = (claim?: string) => (s: any) => Object.assign(s.staging.viewpoint, { basis: 'located-claim', claim });
+    expect(problemsAfter(located()).join()).toContain('/staging/viewpoint');
+    expect(problemsAfter(located('place.shepherds-fields#near-bethlehem'))).toEqual([
+      'the viewpoint rests on "place.shepherds-fields#near-bethlehem", which gives no location',
+    ]);
+    expect(problemsAfter(located('place.bethlehem-judah#location'))).toEqual([]);
+    // A staging choice cannot borrow a claim's authority.
+    expect(problemsAfter((s) => (s.staging.viewpoint.claim = 'place.bethlehem-judah#location'))).not.toEqual([]);
+  });
+
+  it('must say so when something is drawn larger than life', () => {
+    expect(problemsAfter((s) => (s.staging.choices = s.staging.choices.filter((c: any) => c.id !== 'village-scale')))).toEqual([
+      'props.bethlehem is drawn larger than life, so staging.choices needs a "village-scale" entry that says so',
+    ]);
+  });
+});
+
+describe('depiction', () => {
+  it('never lets the angel of the Lord be drawn as a figure', () => {
+    const asFigure = problemsAfter((s) => {
+      s.cast[1] = {
+        entity: 'person.angel-of-the-lord',
+        depict: 'figures',
+        members: [{ id: 'angel', look: 'shepherd-adult', pose: 'standing', at: [0, 0], facing_deg: 0 }],
+      };
+    });
+    expect(asFigure).toEqual(['person.angel-of-the-lord must be depicted as light, never as a figure (see MANIFESTO.md)']);
+  });
+
+  it('does not let a light have a figure\'s members or a look', () => {
+    expect(problemsAfter((s) => (s.cast[1].members = s.cast[0].members))).not.toEqual([]);
+    expect(problemsAfter((s) => (s.cast[1].look = 'winged'))).not.toEqual([]);
+  });
+});
+
+describe('structure', () => {
+  it('matches the id to the path', () => {
+    expect(problemsAfter(() => {}, 'scenes/nativity/fields.yaml')).toEqual(['the path must match the id: expected scenes/nativity/shepherds.yaml']);
+  });
+
+  it('rejects duplicate ids, late key frames and shots of things that are not there', () => {
+    expect(
+      problemsAfter((s) => {
+        s.props[0].id = 'elder';
+        s.shots[0].key_frame_at = 4;
+        s.shots[1].id = 'watch';
+      }),
+    ).toEqual([
+      'duplicate cast or prop id "elder"',
+      'duplicate shot id "watch"',
+      'shots.watch: key_frame_at must be less than seconds',
+      'shots.watch: shows "fire", which is not in the cast or props',
+    ]);
+  });
+
+  it('reports schema errors by field', () => {
+    expect(problemsAfter((s) => (s.time_of_day = 'midnight'))).toEqual(['/time_of_day: must be one of "dawn", "day", "dusk", "night"']);
+    expect(problemsAfter((s) => (s.style = 'realistic'))).toEqual(['(top level): unknown field "style"']);
+  });
+});
+
+describe('npm run check and npm run validate', () => {
+  it('pass when there are no scenes', async () => {
+    expect(await loadScenes(await sampleWith())).toEqual({ scenes: [], problems: [] });
+  });
+
+  it('report bad scene files by path', async () => {
+    const root = await sampleWith({ 'scenes/nativity/a.yml': 'id: x', 'scenes/nativity/b.yaml': 'a: [', [PATH]: text });
+    const { scenes, problems } = await checkData(root);
+    expect(scenes).toEqual([]);
+    const messages = problems.map((p) => `${p.path}: ${p.message}`);
+    expect(messages[0]).toBe('scenes/nativity/a.yml: Scene specs must use the .yaml extension.');
+    expect(messages[1]).toContain('scenes/nativity/b.yaml: Not valid YAML');
+    // The sample data has Bethlehem but no shepherds.
+    expect(messages).toContain(`${PATH}: refers to "event.announcement-to-the-shepherds", which does not exist`);
+  });
+
+  it('check that the verses a scene names exist', async () => {
+    const spec = parse(text) as any;
+    const event = 'event.birth-of-jesus';
+    Object.assign(spec, { id: 'nativity/birth', event, place: 'place.bethlehem-judah', verses: ['Luke 2:4-5'], positions: [], props: [] });
+    spec.cast = [{ entity: 'person.jesus', depict: 'light', id: 'a', claims: ['place.bethlehem-judah#location'], at: [0, 0] }];
+    spec.shots = [{ ...spec.shots[0], verses: ['Luke 2:4'], shows: ['a'] }];
+    const good = await sampleWith({ 'scenes/nativity/birth.yaml': stringify(spec) });
+    expect((await checkData(good)).problems).toEqual([]);
+    expect((await runValidation(good, { cacheDerived: false })).content?.errors).toEqual([]);
+  });
+});

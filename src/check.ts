@@ -1,17 +1,21 @@
 import { basename } from 'node:path';
 import { loadData } from './load.js';
+import { checkScene, loadScenes, type LoadedScene } from './scenes.js';
 import { checkFile } from './schema.js';
 import type { Entity, LoadedFile, Problem } from './types.js';
 
 export interface CheckResult {
   entities: Map<string, { file: LoadedFile; entity: Entity }>;
+  /** Scene specs that passed their checks. */
+  scenes: LoadedScene[];
   problems: Problem[];
 }
 
 /**
  * Structural checks: YAML parses, each file matches its schema, ids are unique,
  * the id's type matches its folder, the file name matches the id, claim ids are unique,
- * and every reference to another entity resolves.
+ * every reference to another entity resolves, and every scene spec refers to entities, claims and
+ * positions that exist.
  */
 export async function checkData(root: string): Promise<CheckResult> {
   const { files, problems } = await loadData(root);
@@ -54,7 +58,16 @@ export async function checkData(root: string): Promise<CheckResult> {
     }
   }
 
-  return { entities, problems };
+  const loaded = await loadScenes(root);
+  problems.push(...loaded.problems);
+  const graph = new Map([...entities].map(([id, e]) => [id, e.entity]));
+  const scenes = loaded.scenes.filter((scene) => {
+    const found = checkScene(scene, graph);
+    problems.push(...found);
+    return found.length === 0;
+  });
+
+  return { entities, scenes, problems };
 }
 
 const ID_PATTERN = /^(person|place|event|period)\.[a-z0-9]+(-[a-z0-9]+)*$/;
