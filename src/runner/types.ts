@@ -8,7 +8,7 @@ export interface Job {
   /**
    * Identifies the job across ticks. Two runs never hold the same key at once,
    * and attempts are counted per key. Examples: `issue:12`, `research:person.mary`,
-   * `revise:34@<head sha>`.
+   * `revise:34@<review id>`.
    */
   key: string;
   /** A short human-readable description, shown in `status` and `runs`. */

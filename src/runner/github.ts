@@ -19,19 +19,25 @@ export interface PullRequest {
   closesIssues: number[];
 }
 
-export interface CommitStatus {
-  context: string;
-  state: 'error' | 'failure' | 'pending' | 'success';
-  description: string | null;
-  targetUrl: string | null;
+export interface Review {
+  id: number;
+  /** Null when the account has been deleted. */
+  author: string | null;
+  authorIsBot: boolean;
+  state: 'APPROVED' | 'CHANGES_REQUESTED' | 'COMMENTED' | 'DISMISSED' | 'PENDING';
+  /** The commit the review was made on. */
+  commitSha: string | null;
+  url: string;
 }
 
 /** The GitHub reads the job sources need. */
 export interface GitHub {
   openIssuesWithLabel(label: string): Promise<Issue[]>;
   openPullRequests(): Promise<PullRequest[]>;
-  /** The latest status for each context on a commit. */
-  commitStatuses(sha: string): Promise<CommitStatus[]>;
+  /** Every review on a pull request. */
+  reviews(pullNumber: number): Promise<Review[]>;
+  /** Whether a person can push to the repository. */
+  canWrite(login: string): Promise<boolean>;
 }
 
 const LIMIT = '200';
@@ -63,15 +69,23 @@ export function ghGitHub(repo: string, run: CommandRunner, gh = 'gh'): GitHub {
       }));
     },
 
-    async commitStatuses(sha) {
-      const out = await mustRun(run, gh, ['api', `repos/${repo}/commits/${sha}/status`]);
-      type Raw = { statuses: { context: string; state: CommitStatus['state']; description: string | null; target_url: string | null }[] };
-      return (JSON.parse(out) as Raw).statuses.map((s) => ({
-        context: s.context,
-        state: s.state,
-        description: s.description,
-        targetUrl: s.target_url,
+    async reviews(pullNumber) {
+      const out = await mustRun(run, gh, ['api', '--paginate', '--slurp', `repos/${repo}/pulls/${pullNumber}/reviews?per_page=100`]);
+      type Raw = { id: number; user: { login: string; type: string } | null; state: Review['state']; commit_id: string | null; html_url: string };
+      return (JSON.parse(out) as Raw[][]).flat().map((r) => ({
+        id: r.id,
+        author: r.user?.login ?? null,
+        authorIsBot: r.user?.type === 'Bot',
+        state: r.state,
+        commitSha: r.commit_id,
+        url: r.html_url,
       }));
+    },
+
+    // Not the review's author_association: that hides private organization members from an app.
+    async canWrite(login) {
+      const out = await mustRun(run, gh, ['api', `repos/${repo}/collaborators/${encodeURIComponent(login)}/permission`]);
+      return ['admin', 'write'].includes((JSON.parse(out) as { permission: string }).permission);
     },
   };
 }

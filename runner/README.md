@@ -7,7 +7,7 @@ The runner finds work for agents and starts one fresh agent run per job. It is a
 1. Stops if the runner is paused or another pass is still running.
 2. Counts runs in progress. If all slots are taken (2 by default), it stops.
 3. Fetches the repository and asks each job source for work, in this order:
-   1. **revise**: open pull requests on `agent/` branches whose head commit has the commit status `automate-it/review` set to `failure`. The agent reads the rejection and revises. Each rejected commit is revised once; a new push that is rejected again is a new job.
+   1. **revise**: open pull requests on `agent/` branches where a person requested changes on the current head commit, in a GitHub review. Only reviewers with write access count, because anyone can review a public repository. The agent reads the review, revises the same pull request and asks for another review. Each review is handled once; requesting changes again is a new job.
    2. **issue**: open issues labeled `agent` that no open pull request already closes.
    3. **research**: the next entities in [`research/queue.yaml`](../research/queue.yaml) on `main` that have no data file on `main` and no open pull request. At most 3 research pull requests are open at a time, so reviews do not pile up.
    4. **render**: scene specs with no render. Not built yet; it waits for scene specs and the renderer (#13).
@@ -176,7 +176,6 @@ The run records and logs stay where they are until you delete them.
   "sources": ["revise", "issue", "research", "render"],
   "maxOpenResearchPullRequests": 3,
   "reviseBranchPrefix": "agent/",
-  "reviewStatusContext": "automate-it/review",
   "issueLabel": "agent",
   "researchQueuePath": "research/queue.yaml",
   "keepFailedWorktrees": true,
@@ -199,7 +198,7 @@ Paths in `config.json` must be absolute. Notes:
 - `claude.model`: `null` uses the CLI's default model. Set an alias such as `"opus"` or a full model name to pin one.
 - `claude.permissionMode`: `auto` lets the agent work without prompts while Claude Code screens risky actions. `--permission-prompts none` makes anything that would need a person's approval fail instead of waiting forever. `bypassPermissions` skips every check; only use it if the box holds nothing an agent could leak.
 - `lockTtlMinutes` must be longer than `runTimeoutMinutes`. A lock whose process has died is cleared at the next pass; one older than the TTL is cleared even if the process seems alive.
-- `reviseBranchPrefix`: set it to `""` to also revise people's own pull requests when the reviewer rejects them.
+- `reviseBranchPrefix`: set it to `""` to also revise people's own pull requests when a reviewer requests changes.
 - To leave a source out, remove it from `sources`.
 - `githubApp`: `{ "appId": 123456, "installationId": 789, "privateKeyPath": "/Users/wdh/.config/hey-bible-world-runner/app.pem" }`. Only `appId` is required; `installationId` is looked up from the repository owner's organization, and `privateKeyPath` defaults to `~/.config/hey-bible-world-runner/app.pem`. `null` means the ambient sign-in (see GitHub sign-in).
 - `runnerName`: the value of the `Runner:` trailer on every commit. `runnerLabel`: the label on every pull request the runner opens.
@@ -216,7 +215,7 @@ One template per agent job type in [`prompts/`](prompts): `issue.md`, `research.
 |---|---|
 | `issue.md` | `issueNumber`, `issueTitle`, `issueUrl` |
 | `research.md` | `entityId`, `entityName`, `entityPath`, `entityNotes` |
-| `revise.md` | `prNumber`, `prTitle`, `prUrl`, `headSha`, `reviewContext`, `reviewDescription`, `reviewUrl` |
+| `revise.md` | `prNumber`, `prTitle`, `prUrl`, `headSha`, `reviewers`, `reviewIds`, `reviewUrl` |
 
 A placeholder with no value fails the run before the agent starts.
 

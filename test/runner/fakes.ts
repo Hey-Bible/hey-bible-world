@@ -2,7 +2,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defaultConfig, type RunnerConfig } from '../../src/runner/config.js';
-import type { CommitStatus, GitHub, Issue, PullRequest } from '../../src/runner/github.js';
+import type { GitHub, Issue, PullRequest, Review } from '../../src/runner/github.js';
 import type { Repo } from '../../src/runner/repo.js';
 
 export async function tempDir(): Promise<string> {
@@ -36,7 +36,7 @@ export interface FakeGitHub extends GitHub {
   calls: string[];
 }
 
-export function fakeGitHub(data: { issues?: Issue[]; pulls?: PullRequest[]; statuses?: Record<string, CommitStatus[]> } = {}): FakeGitHub {
+export function fakeGitHub(data: { issues?: Issue[]; pulls?: PullRequest[]; reviews?: Record<number, Review[]>; writers?: string[] } = {}): FakeGitHub {
   const calls: string[] = [];
   return {
     calls,
@@ -48,9 +48,13 @@ export function fakeGitHub(data: { issues?: Issue[]; pulls?: PullRequest[]; stat
       calls.push('pulls');
       return data.pulls ?? [];
     },
-    async commitStatuses(sha) {
-      calls.push(`status:${sha}`);
-      return data.statuses?.[sha] ?? [];
+    async reviews(pullNumber) {
+      calls.push(`reviews:${pullNumber}`);
+      return data.reviews?.[pullNumber] ?? [];
+    },
+    async canWrite(login) {
+      calls.push(`canWrite:${login}`);
+      return (data.writers ?? []).includes(login);
     },
   };
 }

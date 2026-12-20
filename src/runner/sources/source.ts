@@ -21,7 +21,8 @@ export function cachedGitHub(github: GitHub): GitHub {
   return {
     openIssuesWithLabel: (label) => github.openIssuesWithLabel(label),
     openPullRequests: () => (pulls ??= github.openPullRequests()),
-    commitStatuses: (sha) => github.commitStatuses(sha),
+    reviews: (pullNumber) => github.reviews(pullNumber),
+    canWrite: (login) => github.canWrite(login),
   };
 }
 

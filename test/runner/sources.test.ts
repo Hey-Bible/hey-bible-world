@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import type { CommandRunner } from '../../src/runner/exec.js';
+import type { PullRequest, Review } from '../../src/runner/github.js';
 import { withEnv } from '../../src/runner/exec.js';
 import { ensureLabel, ghGitHub } from '../../src/runner/github.js';
 import { issueSource } from '../../src/runner/sources/issues.js';
@@ -107,52 +108,101 @@ describe('research source', () => {
 });
 
 describe('review source', () => {
-  const sha = (n: number) => `${n}`.padStart(40, 'f');
-  const rejected = { context: 'automate-it/review', state: 'failure' as const, description: 'Rejected: cite Luke 2:2', targetUrl: 'https://example.test/review/1' };
-
-  it('returns agent pull requests whose head commit the reviewer rejected, keyed by head SHA', async () => {
-    const config = await testConfig();
+  const head = 'f'.repeat(40);
+  const old = 'e'.repeat(40);
+  const review = (id: number, author: string | null, state: Review['state'], overrides: Partial<Review> = {}): Review => ({
+    id,
+    author,
+    authorIsBot: false,
+    state,
+    commitSha: head,
+    url: `https://example.test/review/${id}`,
+    ...overrides,
+  });
+  const discover = async (reviews: Review[], overrides: Partial<PullRequest> = {}) => {
     const github = fakeGitHub({
-      pulls: [
-        pr({ number: 40, headRefName: 'agent/research-person-quirinius', headRefOid: sha(40) }),
-        pr({ number: 41, headRefName: 'agent/issue-7', headRefOid: sha(41) }),
-        pr({ number: 42, headRefName: 'agent/issue-8', headRefOid: sha(42) }),
-        pr({ number: 43, headRefName: 'bobby/manual-fix', headRefOid: sha(43) }),
-        pr({ number: 44, headRefName: 'agent/issue-9', headRefOid: sha(44), isCrossRepository: true }),
-      ],
-      statuses: {
-        [sha(40)]: [{ context: 'ci', state: 'success', description: null, targetUrl: null }, rejected],
-        [sha(41)]: [{ ...rejected, state: 'success' }],
-        [sha(43)]: [rejected],
-        [sha(44)]: [rejected],
-      },
+      pulls: [pr({ number: 40, headRefName: 'agent/issue-7', headRefOid: head, ...overrides })],
+      reviews: { 40: reviews },
+      writers: ['bobby', 'ruth'],
     });
-    const jobs = await reviewSource.discover({ config, github, repo: fakeRepo() });
+    return { github, jobs: await reviewSource.discover({ config: await testConfig(), github, repo: fakeRepo() }) };
+  };
+
+  it('returns an agent pull request with changes requested, keyed by review id', async () => {
+    const { jobs } = await discover([review(7, 'bobby', 'CHANGES_REQUESTED')]);
     expect(jobs).toEqual([
       {
         type: 'revise',
-        key: `revise:40@${sha(40)}`,
+        key: 'revise:40@7',
         title: 'Revise #40 PR 40',
-        branch: 'agent/research-person-quirinius',
+        branch: 'agent/issue-7',
         vars: {
           prNumber: '40',
           prTitle: 'PR 40',
           prUrl: 'https://github.com/Hey-Bible/hey-bible-world/pull/40',
-          headSha: sha(40),
-          reviewContext: 'automate-it/review',
-          reviewDescription: 'Rejected: cite Luke 2:2',
-          reviewUrl: 'https://example.test/review/1',
+          headSha: head,
+          reviewers: 'bobby',
+          reviewIds: '7',
+          reviewUrl: 'https://example.test/review/7',
         },
       },
     ]);
-    // Statuses are only fetched for same-repo pull requests on agent branches.
-    expect(github.calls.filter((c) => c.startsWith('status:'))).toEqual([`status:${sha(40)}`, `status:${sha(41)}`, `status:${sha(42)}`]);
+  });
+
+  it('ignores reviewers without write access and bots', async () => {
+    const { jobs } = await discover([
+      review(7, 'stranger', 'CHANGES_REQUESTED'),
+      review(8, 'bobby', 'CHANGES_REQUESTED', { authorIsBot: true }),
+      review(9, null, 'CHANGES_REQUESTED'),
+    ]);
+    expect(jobs).toEqual([]);
+  });
+
+  it('names only the trusted reviewers in the job', async () => {
+    const { jobs } = await discover([
+      review(7, 'bobby', 'CHANGES_REQUESTED'),
+      review(8, 'ruth', 'CHANGES_REQUESTED'),
+      review(9, 'stranger', 'CHANGES_REQUESTED'),
+    ]);
+    expect(jobs[0]).toMatchObject({ key: 'revise:40@8', vars: { reviewers: 'bobby, ruth', reviewIds: '7, 8' } });
+  });
+
+  it.each(['APPROVED', 'DISMISSED'] as const)('does nothing once the same reviewer moves to %s', async (state) => {
+    expect((await discover([review(7, 'bobby', 'CHANGES_REQUESTED'), review(8, 'bobby', state)])).jobs).toEqual([]);
+  });
+
+  it('keeps the request when the reviewer only comments afterward', async () => {
+    const { jobs } = await discover([review(7, 'bobby', 'CHANGES_REQUESTED'), review(8, 'bobby', 'COMMENTED')]);
+    expect(jobs.map((j) => j.key)).toEqual(['revise:40@7']);
+  });
+
+  it('does not revise again after a fix is pushed, until changes are requested on the new commit', async () => {
+    const onOld = review(7, 'bobby', 'CHANGES_REQUESTED', { commitSha: old });
+    expect((await discover([onOld])).jobs).toEqual([]);
+    expect((await discover([onOld, review(8, 'bobby', 'CHANGES_REQUESTED')])).jobs.map((j) => j.key)).toEqual(['revise:40@8']);
+  });
+
+  it('makes a new job for a second request on the same commit', async () => {
+    const { jobs } = await discover([review(7, 'bobby', 'CHANGES_REQUESTED'), review(8, 'bobby', 'CHANGES_REQUESTED')]);
+    expect(jobs.map((j) => j.key)).toEqual(['revise:40@8']);
+  });
+
+  it("skips forks and people's own branches without reading their reviews", async () => {
+    for (const overrides of [{ headRefName: 'bobby/manual-fix' }, { isCrossRepository: true }]) {
+      const { jobs, github } = await discover([review(7, 'bobby', 'CHANGES_REQUESTED')], overrides);
+      expect(jobs).toEqual([]);
+      expect(github.calls).toEqual(['pulls']);
+    }
   });
 
   it('revises every branch when the prefix is empty', async () => {
     const config = await testConfig({ reviseBranchPrefix: '' });
-    const github = fakeGitHub({ pulls: [pr({ number: 43, headRefName: 'bobby/manual-fix', headRefOid: sha(43) })], statuses: { [sha(43)]: [rejected] } });
-    expect((await reviewSource.discover({ config, github, repo: fakeRepo() })).map((j) => j.key)).toEqual([`revise:43@${sha(43)}`]);
+    const github = fakeGitHub({
+      pulls: [pr({ number: 43, headRefName: 'bobby/manual-fix', headRefOid: head })],
+      reviews: { 43: [review(7, 'ruth', 'CHANGES_REQUESTED')] },
+      writers: ['ruth'],
+    });
+    expect((await reviewSource.discover({ config, github, repo: fakeRepo() })).map((j) => j.key)).toEqual(['revise:43@7']);
   });
 });
 
@@ -182,7 +232,7 @@ describe('ghGitHub', () => {
     return { run, calls };
   }
 
-  it('parses gh issue, pr and status output', async () => {
+  it('parses gh issue, pr and review output', async () => {
     const { run, calls } = fakeGh({
       issue: [{ number: 3, title: 'Runner', url: 'u3', extra: true }],
       pr: [
@@ -197,16 +247,28 @@ describe('ghGitHub', () => {
           closingIssuesReferences: [{ number: 2, url: 'x' }],
         },
       ],
-      api: { state: 'failure', statuses: [{ context: 'automate-it/review', state: 'failure', description: 'no', target_url: 't' }] },
+      api: [
+        [{ id: 7, user: { login: 'bobby', type: 'User' }, state: 'CHANGES_REQUESTED', commit_id: 'abc', html_url: 'u7', body: 'x' }],
+        [{ id: 8, user: null, state: 'COMMENTED', commit_id: null, html_url: 'u8' }],
+      ],
     });
     const gh = ghGitHub('Hey-Bible/hey-bible-world', run);
     expect(await gh.openIssuesWithLabel('agent')).toEqual([{ number: 3, title: 'Runner', url: 'u3' }]);
     expect(await gh.openPullRequests()).toEqual([
       { number: 16, title: 'Scaffold', url: 'u16', headRefName: 'feat/scaffold', headRefOid: 'abc', isCrossRepository: false, files: ['a.ts'], closesIssues: [2] },
     ]);
-    expect(await gh.commitStatuses('abc')).toEqual([{ context: 'automate-it/review', state: 'failure', description: 'no', targetUrl: 't' }]);
+    expect(await gh.reviews(16)).toEqual([
+      { id: 7, author: 'bobby', authorIsBot: false, state: 'CHANGES_REQUESTED', commitSha: 'abc', url: 'u7' },
+      { id: 8, author: null, authorIsBot: false, state: 'COMMENTED', commitSha: null, url: 'u8' },
+    ]);
     expect(calls[0]).toEqual(['gh', 'issue', 'list', '-R', 'Hey-Bible/hey-bible-world', '--state', 'open', '--label', 'agent', '--limit', '200', '--json', 'number,title,url']);
-    expect(calls[2]).toEqual(['gh', 'api', 'repos/Hey-Bible/hey-bible-world/commits/abc/status']);
+    expect(calls[2]).toEqual(['gh', 'api', '--paginate', '--slurp', 'repos/Hey-Bible/hey-bible-world/pulls/16/reviews?per_page=100']);
+  });
+
+  it.each([['admin', true], ['write', true], ['read', false], ['none', false]])('reads %s permission as canWrite=%s', async (permission, expected) => {
+    const { run, calls } = fakeGh({ api: { permission } });
+    expect(await ghGitHub('o/r', run).canWrite('bobby')).toBe(expected);
+    expect(calls[0]).toEqual(['gh', 'api', 'repos/o/r/collaborators/bobby/permission']);
   });
 
   it('throws with gh stderr when gh fails', async () => {

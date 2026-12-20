@@ -31,8 +31,6 @@ export interface RunnerConfig {
   maxOpenResearchPullRequests: number;
   /** Only pull requests whose branch starts with this are revised. Empty string means every branch in the repo. */
   reviseBranchPrefix: string;
-  /** The commit status a reviewer sets to failure to reject a pull request. */
-  reviewStatusContext: string;
   /** The label that marks issues for the runner. */
   issueLabel: string;
   /** The research queue file, relative to the repository root. */
@@ -79,7 +77,6 @@ export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
     sources: ['revise', 'issue', 'research', 'render'],
     maxOpenResearchPullRequests: 3,
     reviseBranchPrefix: 'agent/',
-    reviewStatusContext: 'automate-it/review',
     issueLabel: 'agent',
     researchQueuePath: 'research/queue.yaml',
     keepFailedWorktrees: true,

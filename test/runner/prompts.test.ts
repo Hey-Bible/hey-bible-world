@@ -15,7 +15,7 @@ describe('prompt templates', () => {
   const vars = {
     issue: { issueNumber: '1', issueTitle: 't', issueUrl: 'u' },
     research: { entityId: 'person.mary', entityName: 'Mary', entityPath: 'data/people/mary.yaml', entityNotes: 'n' },
-    revise: { prNumber: '1', prTitle: 't', prUrl: 'u', headSha: 's', reviewContext: 'c', reviewDescription: 'd', reviewUrl: 'u' },
+    revise: { prNumber: '1', prTitle: 't', prUrl: 'u', headSha: 's', reviewers: 'r', reviewIds: '1', reviewUrl: 'u' },
   };
 
   for (const [type, own] of Object.entries(vars)) {
