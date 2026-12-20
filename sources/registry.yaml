@@ -182,6 +182,34 @@ sources:
         sha256: ee9c7f0ac3f4df08d07ddf81cd7e061e82a35e0d27de611cae06f1e05b2fb991
         bytes: 3149312
 
+  - id: srtm-gl1
+    title: "NASA Shuttle Radar Topography Mission Global 1 arc second (SRTMGL1 v003)"
+    publisher: "NASA JPL; distributed by NASA LP DAAC, USGS EROS and OpenTopography"
+    url: "https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003"
+    status: imported
+    license: public-domain
+    license_verified: "NASA CMR collection record for SRTMGL1 v003 (AccessConstraints 'None', UseConstraints link to the NASA Earthdata Data Use Policy) and usgs.gov 'Copyrights and Credits' ('USGS-authored or produced data and information are considered to be in the U.S. Public Domain'), checked 2026-12-13. The Earthdata policy page itself refused automated requests (HTTP 403) and was not read."
+    attribution: "Elevation data: NASA Shuttle Radar Topography Mission (SRTM) Global 1 arc second, v003 (NASA JPL, 2013, doi:10.5067/MEaSUREs/SRTM/SRTMGL1.003), via OpenTopography (doi:10.5069/G9445JDF). Public domain."
+    used_for: "Terrain for the Nativity slice (Galilee to Judea): web heightmap tiles, the Blender heightmap and the elevation of places. See docs/terrain.md."
+    notes: "The files are OpenTopography's GeoTIFF copies of the 1x1 degree SRTMGL1 tiles (3601x3601 int16, pixel-is-point, WGS84, heights in metres above the EGM96 geoid). Copernicus GLO-30 was considered first; see docs/terrain.md for why it is not used yet."
+    files:
+      - name: n31e034.tif
+        url: "https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N31E034.tif"
+        sha256: 810474e828b7404973df41c2fb39e4d8f4c1a6bf92c775288d7a80b13ad77dad
+        bytes: 7380218
+      - name: n31e035.tif
+        url: "https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N31E035.tif"
+        sha256: 684ce41b42be8c020c721c7f92c7f5f02df482633df3897c0496b016a39311fa
+        bytes: 15113686
+      - name: n32e034.tif
+        url: "https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N32E034.tif"
+        sha256: aa9b3ec68054cf60e814c0798e7e097653c7d2422375a427789271bd97a25255
+        bytes: 1390535
+      - name: n32e035.tif
+        url: "https://opentopography.s3.sdsc.edu/raster/SRTM_GL1/SRTM_GL1_srtm/N32E035.tif"
+        sha256: 0396c10a3a11df637e12b90034c1b68158f7abf3c402f61dca81c7c3bf2dfe32
+        bytes: 15325541
+
   - id: stepbible-ttesv
     title: "TTESV: Tyndale Translation tags for ESV"
     publisher: "STEP Bible / Tyndale House"

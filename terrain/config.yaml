@@ -1,0 +1,16 @@
+# Parameters for `npm run terrain:build`. See docs/terrain.md.
+# Changing anything here changes the outputs; the build manifest records the hash of this file.
+
+# NASA SRTM GL1 (1 arc second, about 30 m), public domain. See sources/registry.yaml.
+source: srtm-gl1
+tiles: [n31e034.tif, n31e035.tif, n32e034.tif, n32e035.tif]
+
+# Nazareth (32.70N 35.30E) to Bethlehem (31.70N 35.20E), with Jerusalem, the Sea of Galilee,
+# the Jordan valley and the north end of the Dead Sea. Edges fall on whole arc seconds.
+bbox: { west: 34.7, south: 31.4, east: 35.8, north: 33.0 }
+
+# The Blender heightmap averages 2 x 2 source pixels (about 60 m): 1980 x 2880 pixels.
+heightmap: { step: 2 }
+
+# Terrarium-encoded PNG tiles, zoom 12 is about 30 m per pixel at this latitude.
+web_tiles: { min_zoom: 8, max_zoom: 12, tile_size: 256, encoding: terrarium }
