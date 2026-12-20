@@ -12,10 +12,12 @@
   "scripts": {
     "check": "tsx src/cli.ts check",
     "build:data": "tsx src/cli.ts build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p relay",
     "test": "vitest run",
     "test:watch": "vitest",
-    "runner": "tsx src/runner/cli.ts"
+    "runner": "tsx src/runner/cli.ts",
+    "relay": "wrangler --config relay/wrangler.jsonc",
+    "relay:types": "wrangler types relay/worker-configuration.d.ts --config relay/wrangler.jsonc --include-runtime=false"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -26,9 +28,11 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
     "@types/node": "^22.20.8",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
   }
 }

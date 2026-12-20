@@ -57,9 +57,19 @@ export interface RunnerConfig {
   runnerName: string;
   /** Every pull request the runner opens gets this label. The tick creates it if it is missing. */
   runnerLabel: string;
+  /** The wake relay `runner listen` connects to. Null when the listener is not installed. */
+  relay: RelayConfig | null;
+}
+
+export interface RelayConfig {
+  /** The relay's connect address, `wss://<worker>/connect`. */
+  url: string;
+  /** A file holding the relay's LISTENER_TOKEN. Keep it mode 0600. */
+  tokenPath: string;
 }
 
 export const DEFAULT_STATE_DIR = join(homedir(), 'Library', 'Application Support', 'hey-bible-world-runner');
+export const DEFAULT_RELAY_TOKEN_PATH = join(homedir(), '.config', 'hey-bible-world-runner', 'relay-token');
 export const DEFAULT_LOG_DIR = join(homedir(), 'Library', 'Logs', 'hey-bible-world-runner');
 
 export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
@@ -91,12 +101,14 @@ export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
     githubApp: null,
     runnerName: 'mac-mini',
     runnerLabel: 'agent:runner',
+    relay: null,
   };
 }
 
-type Overrides = Partial<Omit<RunnerConfig, 'claude' | 'githubApp'>> & {
+type Overrides = Partial<Omit<RunnerConfig, 'claude' | 'githubApp' | 'relay'>> & {
   claude?: Partial<RunnerConfig['claude']>;
   githubApp?: Partial<GitHubAppConfig> | null;
+  relay?: Partial<RelayConfig> | null;
 };
 
 /**
@@ -123,6 +135,7 @@ export function mergeConfig(base: RunnerConfig, overrides: Overrides): RunnerCon
     ...overrides,
     claude: { ...base.claude, ...overrides.claude },
     githubApp: overrides.githubApp ? githubAppConfig(overrides.githubApp) : base.githubApp,
+    relay: overrides.relay ? relayConfig(overrides.relay) : base.relay,
     stateDir: base.stateDir,
   };
   if (overrides.stateDir && overrides.stateDir !== base.stateDir) {
@@ -149,6 +162,15 @@ function githubAppConfig(raw: Partial<GitHubAppConfig>): GitHubAppConfig {
   };
 }
 
+function relayConfig(raw: Partial<RelayConfig>): RelayConfig {
+  const url = URL.parse(raw.url ?? '');
+  const local = url?.protocol === 'ws:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+  if (!url || (url.protocol !== 'wss:' && !local)) {
+    throw new Error(`relay.url must be a wss:// address, got ${String(raw.url)}. The token would travel unencrypted otherwise.`);
+  }
+  return { url: url.href, tokenPath: raw.tokenPath ?? DEFAULT_RELAY_TOKEN_PATH };
+}
+
 export const paths = (config: RunnerConfig) => ({
   runs: join(config.stateDir, 'runs.jsonl'),
   locks: join(config.stateDir, 'locks'),
@@ -156,4 +178,5 @@ export const paths = (config: RunnerConfig) => ({
   pause: join(config.stateDir, 'paused'),
   githubApp: join(config.stateDir, 'github-app'),
   tickLog: join(config.logDir, 'tick.log'),
+  listenLog: join(config.logDir, 'listen.log'),
 });

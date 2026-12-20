@@ -1,6 +1,6 @@
 # The runner
 
-The runner finds work for agents and starts one fresh agent run per job. It is a small dispatcher that `launchd` starts every 5 minutes on the Mac Mini, not a long-running Claude session. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
+The runner finds work for agents and starts one fresh agent run per job. It is a small dispatcher that `launchd` starts every 5 minutes on the Mac Mini, not a long-running Claude session. An optional [wake relay](#the-wake-relay) also starts a pass within seconds of a review. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
 
 ## What a pass does
 
@@ -34,8 +34,9 @@ A job is not started again once a run for it has succeeded, or after 2 unsuccess
 | Each run's transcript (stream-json) | `~/Library/Logs/hey-bible-world-runner/runs/<run id>.jsonl` |
 | Each run's stderr | `~/Library/Logs/hey-bible-world-runner/runs/<run id>.stderr.log` |
 | Dispatcher passes | `~/Library/Logs/hey-bible-world-runner/tick.log` |
+| Relay connects, disconnects and events | `~/Library/Logs/hey-bible-world-runner/listen.log` |
 | Worker output | `~/Library/Logs/hey-bible-world-runner/worker.log` |
-| launchd output | `~/Library/Logs/hey-bible-world-runner/launchd.{out,err}.log` |
+| launchd output | `~/Library/Logs/hey-bible-world-runner/launchd.{out,err}.log`, `listener.{out,err}.log` |
 
 A failed run's worktree is kept, detached from its branch so a retry can use the branch. Remove old ones with `git worktree remove <path>` in the runner's clone.
 
@@ -149,12 +150,108 @@ npm run runner -- resume
 
 Pausing writes a `paused` file in the state dir. Passes do nothing while it exists. Runs already in progress finish. To stop a run in progress, find its pid with `status` and `kill` it; the next pass clears its lock.
 
+## The wake relay
+
+Without the relay, a review waits for the next scheduled pass. With it, GitHub and Automate It tell a small Cloudflare Worker ([`../relay`](../relay)) about a decision, and a listener on the Mac Mini that holds a WebSocket open to the Worker starts a pass straight away. The Mac Mini makes the connection, so no port on the home network is opened.
+
+| Event | What the listener runs |
+|---|---|
+| GitHub: a review that requests changes | `tick --only revise:<pull request>` |
+| GitHub: an issue labeled `agent` | `tick --only issue:<issue>` |
+| Automate It: `task.approved`, `task.rejected`, `task.commented` | a full `tick`, until the runner has an Automate It source (#9) |
+
+- **Events are hints.** The Worker checks the signature and keeps only the source, the event name and the ids. The listener turns those into one of the commands above, and the pass reads GitHub and decides for itself as usual.
+- **Nothing is lost.** The Worker keeps an event for 7 days until the listener acknowledges it, which it does after a pass that started after the event arrived. Events that arrive during a pass get one more pass. If a pass fails, or every slot or the job's branch is busy, the listener tries again after 5 seconds, then with longer waits up to 5 minutes.
+- **Repeats are dropped.** An Automate It request more than 5 minutes old gets 401. GitHub sends no timestamp, so its requests never count as old. Any event the Worker has seen in the last 7 days gets 200 and is not queued again. This includes **Redeliver** on GitHub's webhook page.
+
+### Set it up
+
+Run steps 1 to 4 on a machine signed in to Cloudflare (`npx wrangler login`), in a clone with `npm ci` done. Wrangler needs Node 22.19 or later. Steps 5 and 6 are on the Mac Mini.
+
+1. Make the secrets. Automate It creates its own in step 4, so the file holds a random placeholder for now:
+
+   ```sh
+   (umask 077; printf 'GITHUB_WEBHOOK_SECRET=%s\nLISTENER_TOKEN=%s\nAUTOMATE_IT_WEBHOOK_SECRET=%s\n' \
+     "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > ~/relay-secrets.env)
+   ```
+
+2. Deploy the Worker with them. The command prints the Worker's address, `https://hey-bible-world-relay.<your subdomain>.workers.dev`:
+
+   ```sh
+   npm run relay -- deploy --secrets-file ~/relay-secrets.env
+   ```
+
+3. Add the GitHub webhook: repository Settings > Webhooks > Add webhook.
+   - Payload URL: `<worker address>/hooks/github`. Content type: `application/json`. Secret: `GITHUB_WEBHOOK_SECRET` from the file.
+   - Choose **Let me select individual events**, tick **Issues** and **Pull request reviews**, and untick **Pushes**.
+
+   GitHub sends a ping at once. Under **Recent Deliveries** it should show 200.
+
+4. Add the Automate It webhook: in the Hey Bible World workspace, Settings > Integrations > Webhooks > Add, with the URL `<worker address>/hooks/automate-it`. Copy the `whsec_...` signing secret it shows, all of it, and paste it when this asks:
+
+   ```sh
+   npm run relay -- secret put AUTOMATE_IT_WEBHOOK_SECRET
+   ```
+
+5. On the Mac Mini, save `LISTENER_TOKEN` from the file and point the runner at the Worker:
+
+   ```sh
+   (umask 077; cat > ~/.config/hey-bible-world-runner/relay-token)   # paste the token, press Return, then Ctrl-D
+   ```
+
+   Add this to `config.json` in the state dir, next to `githubApp`:
+
+   ```json
+   "relay": { "url": "wss://hey-bible-world-relay.<your subdomain>.workers.dev/connect" }
+   ```
+
+   Then delete `~/relay-secrets.env` on the first machine.
+
+6. Install the listener, with `REPO`, `NODE` and `PATH_FOR_LAUNCHD` set as in step 6 of the runner's install:
+
+   ```sh
+   sed -e "s|__NODE__|$NODE|g" -e "s|__REPO_DIR__|$REPO|g" -e "s|__PATH__|$PATH_FOR_LAUNCHD|g" -e "s|__HOME__|$HOME|g" \
+     "$REPO/runner/org.heybible.world-listener.plist.template" > ~/Library/LaunchAgents/org.heybible.world-listener.plist
+   plutil -lint ~/Library/LaunchAgents/org.heybible.world-listener.plist
+   launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/org.heybible.world-listener.plist
+   ```
+
+7. Once events arrive, slow the scheduled pass from every 5 minutes to every 30. It is now only there to catch what a webhook missed:
+
+   ```sh
+   PLIST=~/Library/LaunchAgents/org.heybible.world-runner.plist
+   plutil -replace StartInterval -integer 1800 "$PLIST"
+   launchctl bootout "gui/$(id -u)/org.heybible.world-runner"
+   launchctl bootstrap "gui/$(id -u)" "$PLIST"
+   ```
+
+   Set it back to 300 if you remove the listener.
+
+After updating the runner's clone, restart the listener: `launchctl kickstart -k "gui/$(id -u)/org.heybible.world-listener"`. Passes it starts always use the code on disk.
+
+### Check each hop
+
+| Hop | How to check |
+|---|---|
+| The Worker is up and refuses strangers | `curl -i -X POST <worker address>/hooks/github` answers 401 |
+| GitHub to the Worker | The webhook's **Recent Deliveries**: 202 `queued`, or 200 with `ignored` or `duplicate` |
+| Automate It to the Worker | **Webhook deliveries** on the task's page. 401 means the secret from step 4 is wrong |
+| Inside the Worker | `npm run relay -- tail` shows each webhook, connect and disconnect |
+| The Worker to the Mac Mini | `listen.log` says `Listener: connected.` and then has a line for each event and the job it maps to |
+| The listener to the runner | `tick.log` has a pass right after the event, then `listen.log` says `pass done` |
+
+If `listen.log` says `could not connect`, check the address in `config.json` and the token. If it says `code 4001, another listener connected`, two listeners are running and taking turns; stop one.
+
 ## Uninstall
 
 ```sh
 launchctl bootout "gui/$(id -u)/org.heybible.world-runner"
 rm ~/Library/LaunchAgents/org.heybible.world-runner.plist
+launchctl bootout "gui/$(id -u)/org.heybible.world-listener"   # if installed
+rm -f ~/Library/LaunchAgents/org.heybible.world-listener.plist
 ```
+
+To remove the relay as well, delete both webhooks, then run `npm run relay -- delete`.
 
 The run records and logs stay where they are until you delete them.
 
@@ -189,7 +286,8 @@ The run records and logs stay where they are until you delete them.
   "gitBin": "git",
   "githubApp": null,
   "runnerName": "mac-mini",
-  "runnerLabel": "agent:runner"
+  "runnerLabel": "agent:runner",
+  "relay": null
 }
 ```
 
@@ -202,6 +300,7 @@ Paths in `config.json` must be absolute. Notes:
 - To leave a source out, remove it from `sources`.
 - `githubApp`: `{ "appId": 123456, "installationId": 789, "privateKeyPath": "/Users/wdh/.config/hey-bible-world-runner/app.pem" }`. Only `appId` is required; `installationId` is looked up from the repository owner's organization, and `privateKeyPath` defaults to `~/.config/hey-bible-world-runner/app.pem`. `null` means the ambient sign-in (see GitHub sign-in).
 - `runnerName`: the value of the `Runner:` trailer on every commit. `runnerLabel`: the label on every pull request the runner opens.
+- `relay`: `{ "url": "wss://<worker address>/connect" }`, plus `tokenPath` if the listener token is not in `~/.config/hey-bible-world-runner/relay-token`. `null` means no listener (see The wake relay).
 
 ## Locking
 
@@ -222,3 +321,5 @@ A placeholder with no value fails the run before the agent starts.
 ## Code
 
 The code is in [`../src/runner`](../src/runner) and the tests in [`../test/runner`](../test/runner). Tests never start `claude` or call GitHub: `gh`, `git` and the agent are injected, and usage parsing is tested against a recorded transcript in `test/runner/fixtures/`.
+
+The relay's Worker is in [`../relay`](../relay) and its tests in [`../test/relay`](../test/relay). Those run the Worker in the local Workers runtime and connect the real listener to it, with fake `gh` and `git`. After changing `relay/wrangler.jsonc`, run `npm run relay:types`.

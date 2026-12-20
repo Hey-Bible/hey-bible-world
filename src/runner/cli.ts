@@ -9,16 +9,21 @@ import { runCommand, withEnv, type CommandRunner } from './exec.js';
 import { credentialHelperReply, GitHubApp } from './github-app.js';
 import { ensureLabel, ghGitHub } from './github.js';
 import { claudeExecutor, makeRunId, runJob } from './job.js';
+import { Listener, type PassResult } from './listener.js';
 import { LockDir, type Lock } from './locks.js';
 import { formatRuns } from './format.js';
 import { resetEvent, RunLog, totals } from './records.js';
 import { gitRepo } from './repo.js';
 import { SOURCES } from './sources/index.js';
-import type { Job } from './types.js';
+import { JOB_TYPES, type Job } from './types.js';
 
 const USAGE = `Usage: npm run runner -- <command>
 
-  tick             One dispatcher pass: start runs for new jobs, up to the concurrency limit.
+  tick [--only <job>]...
+                   One dispatcher pass: start runs for new jobs, up to the concurrency limit.
+                   --only looks at one job, such as issue:12 or revise:34. Exits with 75 when
+                   work may be left, because a slot, a branch or another pass was in the way.
+  listen           Stay connected to the wake relay and make a pass for each event (needs relay in config.json).
   status           Paused or not, runs in progress, and the last few runs.
   runs [--limit N] [--json]
                    Recorded runs, newest first, with token and cost totals.
@@ -30,6 +35,12 @@ const USAGE = `Usage: npm run runner -- <command>
   token git-credential <action>
                    (Internal) The git credential helper for https://github.com.
   run-job <file>   (Internal) Run one claimed job. The tick starts this.`;
+
+/** `tick`'s exit code when work may be left (sysexits' EX_TEMPFAIL). The listener makes another pass later. */
+const WORK_LEFT = 75;
+
+/** A pass the listener started is stopped after this long. Runs it already started carry on. */
+const PASS_TIMEOUT_MS = 10 * 60_000;
 
 interface JobFile {
   job: Job;
@@ -43,8 +54,7 @@ const lockDirs = (config: RunnerConfig) => ({
   tickLocks: new LockDir(join(paths(config).locks, 'tick'), { ttlMs: 10 * 60_000 }),
 });
 
-function tickLogger(config: RunnerConfig) {
-  const file = paths(config).tickLog;
+function fileLogger(file: string) {
   mkdirSync(dirname(file), { recursive: true });
   return (message: string) => {
     const line = `${new Date().toISOString()} ${message}`;
@@ -106,8 +116,24 @@ function workerStarter(config: RunnerConfig) {
   };
 }
 
-async function cmdTick(config: RunnerConfig): Promise<number> {
-  const log = tickLogger(config);
+/** Reads `--only <job>` arguments, or returns null if they are not valid. */
+function parseOnly(args: string[]): string[] | null {
+  const only: string[] = [];
+  for (let i = 0; i < args.length; i += 2) {
+    const selector = args[i + 1];
+    if (args[i] !== '--only' || !selector || !JOB_TYPES.some((type) => selector.startsWith(`${type}:`))) return null;
+    only.push(selector);
+  }
+  return only;
+}
+
+async function cmdTick(config: RunnerConfig, args: string[]): Promise<number> {
+  const only = parseOnly(args);
+  if (!only) {
+    console.error(USAGE);
+    return 2;
+  }
+  const log = fileLogger(paths(config).tickLog);
   const { locks, tickLocks } = lockDirs(config);
   let run: CommandRunner;
   try {
@@ -132,6 +158,7 @@ async function cmdTick(config: RunnerConfig): Promise<number> {
     tickLocks,
     runLog: new RunLog(paths(config).runs),
     sources: config.sources.map((type) => SOURCES[type]),
+    ...(only.length > 0 ? { only } : {}),
     isPaused: async () => (await isPaused(config)) !== null,
     startWorker: workerStarter(config),
     log,
@@ -141,7 +168,38 @@ async function cmdTick(config: RunnerConfig): Promise<number> {
   } else {
     log(`Tick: started ${result.started.length}, ${result.active} running, ${result.errors.length} error(s).`);
   }
-  return result.errors.length > 0 ? 1 : 0;
+  if (result.errors.length > 0) return 1;
+  return result.skipped || result.waiting ? WORK_LEFT : 0;
+}
+
+/** Runs `tick` as its own process, so a pass uses the code and config on disk and cannot take the listener down. */
+function passStarter(): (only: string[] | null) => Promise<PassResult> {
+  const [command, ...args] = selfCommand();
+  return (only) =>
+    new Promise((resolve, reject) => {
+      const flags = (only ?? []).flatMap((job) => ['--only', job]);
+      // The tick writes its own log (tick.log).
+      const child = spawn(command!, [...args, 'tick', ...flags], { stdio: ['ignore', 'ignore', 'inherit'], timeout: PASS_TIMEOUT_MS });
+      child.on('error', reject);
+      child.on('exit', (code) => resolve(code === 0 ? 'done' : 'retry'));
+    });
+}
+
+async function cmdListen(config: RunnerConfig): Promise<number> {
+  const { relay } = config;
+  if (!relay) {
+    console.error('relay is not set in config.json. See runner/README.md, "The wake relay".');
+    return 1;
+  }
+  const listener = new Listener({
+    url: relay.url,
+    token: async () => (await readFile(relay.tokenPath, 'utf8')).trim(),
+    pass: passStarter(),
+    log: fileLogger(paths(config).listenLog),
+  });
+  // Runs until launchd or a person kills it. Nothing needs cleaning up: the relay keeps whatever was not acknowledged.
+  await listener.run(new AbortController().signal);
+  return 0;
 }
 
 async function cmdRunJob(config: RunnerConfig, file: string | undefined): Promise<number> {
@@ -244,7 +302,9 @@ async function main(argv: string[]): Promise<number> {
   const config = await loadConfig();
   switch (command) {
     case 'tick':
-      return cmdTick(config);
+      return cmdTick(config, args);
+    case 'listen':
+      return cmdListen(config);
     case 'run-job':
       return cmdRunJob(config, args[0]);
     case 'runs':
