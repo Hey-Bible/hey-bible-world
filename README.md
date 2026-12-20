@@ -20,9 +20,10 @@ npm test            # unit tests
 npm run check       # structural checks on everything in data/
 npm run build:data  # check, then compile data/ into build/world.json
 npm run sources:fetch srtm-gl1 && npm run terrain:build  # terrain into build/terrain/
+npm run render -- scenes/nativity/shepherds.yaml           # a scene into build/scenes/ (needs Blender)
 ```
 
-The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema). How the terrain is built is in [docs/terrain.md](docs/terrain.md).
+The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema). How the terrain is built is in [docs/terrain.md](docs/terrain.md), and how scenes are specified and rendered is in [docs/scenes.md](docs/scenes.md).
 
 ## License
 

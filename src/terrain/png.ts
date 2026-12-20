@@ -1,4 +1,4 @@
-import { crc32, deflateSync } from 'node:zlib';
+import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 const SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -43,4 +43,31 @@ export function encodeGray16(width: number, height: number, values: Uint16Array)
 /** An 8-bit RGBA PNG. */
 export function encodeRgba8(width: number, height: number, rgba: Uint8Array): Buffer {
   return encode(width, height, 8, 6, Buffer.from(rgba.buffer, rgba.byteOffset, rgba.byteLength));
+}
+
+/** Decodes a PNG written by encodeGray16 (16-bit greyscale, filter 0, not interlaced). */
+export function decodeGray16(png: Buffer): { width: number; height: number; values: Uint16Array } {
+  if (!png.subarray(0, 8).equals(SIGNATURE)) throw new Error('Not a PNG file.');
+  const idat: Buffer[] = [];
+  let width = 0;
+  let height = 0;
+  for (let at = 8; at < png.length; ) {
+    const length = png.readUInt32BE(at);
+    const type = png.toString('ascii', at + 4, at + 8);
+    const body = png.subarray(at + 8, at + 8 + length);
+    if (type === 'IHDR') {
+      width = body.readUInt32BE(0);
+      height = body.readUInt32BE(4);
+      if (body[8] !== 16 || body[9] !== 0 || body[12] !== 0) throw new Error('Expected a 16-bit greyscale PNG that is not interlaced.');
+    } else if (type === 'IDAT') idat.push(body);
+    at += 12 + length;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const rowBytes = width * 2 + 1;
+  const values = new Uint16Array(width * height);
+  for (let y = 0; y < height; y++) {
+    if (raw[y * rowBytes] !== 0) throw new Error('Expected every PNG row to use filter 0.');
+    for (let x = 0; x < width; x++) values[y * width + x] = raw.readUInt16BE(y * rowBytes + 1 + x * 2);
+  }
+  return { width, height, values };
 }

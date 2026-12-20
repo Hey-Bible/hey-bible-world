@@ -20,7 +20,8 @@
     "sources:attribution": "tsx src/sources/cli.ts attribution",
     "validate": "tsx src/validate/cli.ts",
     "verify": "tsx src/verify/cli.ts",
-    "terrain:build": "tsx src/terrain/cli.ts build"
+    "terrain:build": "tsx src/terrain/cli.ts build",
+    "render": "tsx src/render/cli.ts"
   },
   "engines": {
     "node": ">=22.12.0"
