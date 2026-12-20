@@ -54,11 +54,13 @@ Nothing in the relay runs AI, and nothing on the Mac Mini accepts incoming conne
 
 ### Status
 
-Planned in [#24](https://github.com/Hey-Bible/hey-bible-world/issues/24). It depends on webhook support in Automate It ([workingdevshero/automate-it#1782](https://github.com/workingdevshero/automate-it/pull/1782)).
+Built and tested locally in [#25](https://github.com/Hey-Bible/hey-bible-world/pull/25), and not deployed yet. Automate It events depend on webhook support in Automate It ([workingdevshero/automate-it#1782](https://github.com/workingdevshero/automate-it/pull/1782)).
 
 ### Doing this in your own project
 
-You need four things: a service that sends signed webhooks, a Cloudflare Worker with a Durable Object to verify and queue them, a small process on your machine that keeps a WebSocket open to the Worker, and a job runner that treats each event as a prompt to re-check state rather than as a command. The relay code will live in `relay/` in this repository once #24 is built.
+You need four things: a service that sends signed webhooks, a Cloudflare Worker with a Durable Object to verify and queue them, a small process on your machine that keeps a WebSocket open to the Worker, and a job runner that treats each event as a prompt to re-check state rather than as a command. The relay code is in `relay/`, and `runner/README.md` has the setup steps.
+
+One trap to avoid: neither GitHub nor Automate It signs the header that carries the delivery id. If you drop repeated events by that header alone, anyone who captures a signed request can replay it under a new id. Use something the signature covers, such as an event id inside the signed body, or the signature itself.
 
 ### Interactive Claude Code sessions
 
