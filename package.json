@@ -19,7 +19,9 @@
     "sources:fetch": "tsx src/sources/cli.ts fetch",
     "sources:attribution": "tsx src/sources/cli.ts attribution",
     "validate": "tsx src/validate/cli.ts",
-    "verify": "tsx src/verify/cli.ts"
+    "verify": "tsx src/verify/cli.ts",
+    "terrain:build": "tsx src/terrain/cli.ts build",
+    "render": "tsx src/render/cli.ts"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -29,6 +31,7 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fflate": "^0.8.4",
+    "geotiff": "^3.0.5",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
