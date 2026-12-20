@@ -2,6 +2,8 @@
 
 A scene is data: a YAML spec that points at the knowledge graph and says how we staged one event. A Python script run by Blender turns the spec and the [terrain](terrain.md) into pictures. The art style is a separate module, so a new look never touches the spec or the data.
 
+![The shepherds' field, with the glory of the Lord shown as light](images/scenes/shepherds-2-glory.jpg)
+
 ```sh
 npm run sources:fetch srtm-gl1 && npm run terrain:build   # once
 npm run render -- scenes/nativity/shepherds.yaml
