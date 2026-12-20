@@ -16,6 +16,8 @@ export interface TickDeps {
   tickLocks: LockDir;
   runLog: RunLog;
   sources: JobSource[];
+  /** Start only these jobs (see `selects`). Unset means every job. */
+  only?: string[];
   isPaused(): Promise<boolean>;
   /** Hands a claimed job to a worker. Must not wait for the run to finish. */
   startWorker(job: Job, lock: Lock): Promise<void>;
@@ -27,6 +29,8 @@ export interface TickResult {
   skipped: 'paused' | 'another tick is running' | 'no free slots' | null;
   active: number;
   started: Job[];
+  /** True when a job could be waiting on a busy slot or branch, so another pass is worth making later. */
+  waiting: boolean;
   /** Problems with a source or a worker. The tick carries on past them. */
   errors: string[];
 }
@@ -36,6 +40,9 @@ export function attemptLimit(job: Job, config: RunnerConfig): number {
   return job.type === 'revise' ? 1 : config.maxAttempts;
 }
 
+/** Whether a `--only` selector names this job: its key, or its key without the `@<review id>` part. */
+export const selects = (selector: string, job: Job) => job.key === selector || job.key.startsWith(`${selector}@`);
+
 /**
  * One dispatcher pass: count runs in progress, ask each source for jobs in
  * priority order, and start as many as there are free slots. Jobs are locked
@@ -43,7 +50,7 @@ export function attemptLimit(job: Job, config: RunnerConfig): number {
  */
 export async function tick(deps: TickDeps): Promise<TickResult> {
   const { config, locks, runLog, log } = deps;
-  const result: TickResult = { skipped: null, active: 0, started: [], errors: [] };
+  const result: TickResult = { skipped: null, active: 0, started: [], waiting: false, errors: [] };
 
   if (await deps.isPaused()) {
     result.skipped = 'paused';
@@ -66,8 +73,13 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
     await deps.repo.fetch();
     const context = { config, github: cachedGitHub(deps.github), repo: deps.repo };
 
+    const { only } = deps;
     for (const source of deps.sources) {
-      if (active >= config.concurrency) break;
+      if (only && !only.some((selector) => selector.startsWith(`${source.type}:`))) continue;
+      if (active >= config.concurrency) {
+        result.waiting = true;
+        break;
+      }
       let jobs: Job[];
       try {
         jobs = await source.discover(context);
@@ -78,11 +90,18 @@ export async function tick(deps: TickDeps): Promise<TickResult> {
         continue;
       }
       for (const job of jobs) {
-        if (active >= config.concurrency) break;
+        if (only && !only.some((selector) => selects(selector, job))) continue;
         const history = await runLog.history(job.key);
         if (history.succeeded || history.unsuccessful >= attemptLimit(job, config)) continue;
+        if (active >= config.concurrency) {
+          result.waiting = true;
+          break;
+        }
         const lock = await locks.acquire(job.branch, job.key);
-        if (!lock) continue;
+        if (!lock) {
+          result.waiting = true;
+          continue;
+        }
         try {
           await deps.startWorker(job, lock);
         } catch (error) {

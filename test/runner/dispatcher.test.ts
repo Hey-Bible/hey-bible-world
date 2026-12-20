@@ -110,6 +110,28 @@ describe('tick', () => {
     expect((await tick(deps)).started.map((j) => j.key)).toEqual(['issue:3']);
   });
 
+  it('starts only the jobs it was asked for, and asks no other source', async () => {
+    const config = await testConfig({ concurrency: 5 });
+    const revise = (pr: number) => ({ ...job('revise', pr), key: `revise:${pr}@99` });
+    const untouched: JobSource = { type: 'research', discover: async () => { throw new Error('should not be asked'); } };
+    const { deps } = await setup(config, [staticSource('revise', [revise(3), revise(30)]), staticSource('issue', [job('issue', 1), job('issue', 12)]), untouched], { only: ['revise:3', 'issue:12'] });
+    const result = await tick(deps);
+    expect(result.started.map((j) => j.key)).toEqual(['revise:3@99', 'issue:12']);
+    expect(result).toMatchObject({ waiting: false, errors: [] });
+  });
+
+  it('says work is waiting when a job finds its slot or branch busy, and not when the job is already done', async () => {
+    const config = await testConfig({ concurrency: 2 });
+    const { deps } = await setup(config, [staticSource('issue', [job('issue', 1), job('issue', 2), job('issue', 3)])]);
+    expect(await tick({ ...deps, only: ['issue:1'] })).toMatchObject({ waiting: false });
+    expect(await tick({ ...deps, only: ['issue:1'] })).toMatchObject({ waiting: true, started: [] }); // Its branch is locked.
+    expect(await tick(deps)).toMatchObject({ waiting: true, active: 2 }); // issue:3 has no slot.
+
+    const done = await setup(await testConfig({ concurrency: 1 }), [staticSource('issue', [job('issue', 1), job('issue', 2)])]);
+    await recordRun(done.deps.runLog, 'issue:2', 'a', 'succeeded');
+    expect(await tick(done.deps)).toMatchObject({ waiting: false, active: 1 });
+  });
+
   it('reports a failing source and still runs the others', async () => {
     const config = await testConfig();
     const broken: JobSource = { type: 'revise', discover: async () => { throw new Error('gh: rate limited'); } };
