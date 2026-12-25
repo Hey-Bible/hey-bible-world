@@ -1,6 +1,6 @@
 /**
  * What the relay keeps of a webhook: which system, which event and which ids. Titles,
- * comments and everything else a person typed are dropped here and never reach the Mac Mini.
+ * comments and everything else a person typed are dropped here and never reach the runner.
  */
 export interface Envelope {
   source: 'github' | 'automate-it';

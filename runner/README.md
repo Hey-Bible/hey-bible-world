@@ -1,6 +1,6 @@
 # The runner
 
-The runner finds work for agents and starts one fresh agent run per job. It is a small dispatcher that `launchd` starts every 5 minutes on the Mac Mini, not a long-running Claude session. An optional [wake relay](#the-wake-relay) also starts a pass within seconds of a review. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
+The runner finds work for agents and starts one fresh agent run per job. It is a small dispatcher that `launchd` starts every 5 minutes on a self-hosted Mac, not a long-running Claude session. An optional [wake relay](#the-wake-relay) also starts a pass within seconds of a review. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
 
 ## What a pass does
 
@@ -55,7 +55,7 @@ npm run runner -- runs --json       # for analysis
 npm run runner -- status            # paused or not, runs in progress, last 5 runs
 ```
 
-## Install on the Mac Mini
+## Install
 
 You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not signed in) and Claude Code (`claude`, signed in). The runner signs in to GitHub as a GitHub App, not as a person, so do not run `gh auth login` for the runner's user.
 
@@ -152,7 +152,7 @@ Pausing writes a `paused` file in the state dir. Passes do nothing while it exis
 
 ## The wake relay
 
-Without the relay, a review waits for the next scheduled pass. With it, GitHub and Automate It tell a small Cloudflare Worker ([`../relay`](../relay)) about a decision, and a listener on the Mac Mini that holds a WebSocket open to the Worker starts a pass straight away. The Mac Mini makes the connection, so no port on the home network is opened.
+Without the relay, a review waits for the next scheduled pass. With it, GitHub and Automate It tell a small Cloudflare Worker ([`../relay`](../relay)) about a decision, and a listener next to the runner that holds a WebSocket open to the Worker starts a pass straight away. The listener makes the connection, so no port on the network is opened. [`docs/relay.md`](../docs/relay.md) explains the design.
 
 | Event | What the listener runs |
 |---|---|
@@ -166,7 +166,7 @@ Without the relay, a review waits for the next scheduled pass. With it, GitHub a
 
 ### Set it up
 
-Run steps 1 to 4 on a machine signed in to Cloudflare (`npx wrangler login`), in a clone with `npm ci` done. Wrangler needs Node 22.19 or later. Steps 5 and 6 are on the Mac Mini.
+Run steps 1 to 4 on a machine signed in to Cloudflare (`npx wrangler login`), in a clone with `npm ci` done. Wrangler needs Node 22.19 or later. Steps 5 to 7 are on the runner's machine.
 
 1. Make the secrets. Automate It creates its own in step 4, so the file holds a random placeholder for now:
 
@@ -193,7 +193,7 @@ Run steps 1 to 4 on a machine signed in to Cloudflare (`npx wrangler login`), in
    npm run relay -- secret put AUTOMATE_IT_WEBHOOK_SECRET
    ```
 
-5. On the Mac Mini, save `LISTENER_TOKEN` from the file and point the runner at the Worker:
+5. On the runner's machine, save `LISTENER_TOKEN` from the file and point the runner at the Worker:
 
    ```sh
    (umask 077; cat > ~/.config/hey-bible-world-runner/relay-token)   # paste the token, press Return, then Ctrl-D
@@ -237,7 +237,7 @@ After updating the runner's clone, restart the listener: `launchctl kickstart -k
 | GitHub to the Worker | The webhook's **Recent Deliveries**: 202 `queued`, or 200 with `ignored` or `duplicate` |
 | Automate It to the Worker | **Webhook deliveries** on the task's page. 401 means the secret from step 4 is wrong |
 | Inside the Worker | `npm run relay -- tail` shows each webhook, connect and disconnect |
-| The Worker to the Mac Mini | `listen.log` says `Listener: connected.` and then has a line for each event and the job it maps to |
+| The Worker to the listener | `listen.log` says `Listener: connected.` and then has a line for each event and the job it maps to |
 | The listener to the runner | `tick.log` has a pass right after the event, then `listen.log` says `pass done` |
 
 If `listen.log` says `could not connect`, check the address in `config.json` and the token. If it says `code 4001, another listener connected`, two listeners are running and taking turns; stop one.

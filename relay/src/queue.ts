@@ -5,7 +5,7 @@ import type { Envelope, QueuedEnvelope } from './envelope.js';
 const REPLACED = 4001;
 
 /**
- * The one queue between the webhooks and the Mac Mini. Envelopes stay in SQLite until the
+ * The one queue between the webhooks and the runner. Envelopes stay in SQLite until the
  * listener acknowledges them. Uses the WebSocket hibernation API, so an idle connection
  * does not keep the object in memory.
  */
