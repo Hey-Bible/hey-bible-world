@@ -1,8 +1,8 @@
 # Data validation
 
-Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
+Every pull request that changes data must pass two checks before it can merge: a **validator script** and a **verifier agent**.
 
-> Status: the validator (`npm run validate`, the `validate` check) and the verifier (`npm run verify`, the `verify` check) are built. The Automate It review step is not built yet.
+> Status: the validator (`npm run validate`, the `validate` check) and the verifier (`npm run verify`, the `verify` check) are built. Automatic merging is not built yet, so a person merges every pull request.
 
 ## An example entry
 
@@ -80,11 +80,11 @@ How it runs:
 - `npm run verify -- --claude-code` needs no key. It asks through the Claude Code CLI with the sign-in on the machine, such as the Mac Mini's. Each claim gets a fresh session with no tools, settings or memory, so the judge sees only the claim and its evidence. A failed call is tried three times, then the verdict is UNVERIFIED with the reason. The cost it reports is the list price of the tokens, not a charge. This is less independent than the GitHub check, because the machine that writes the data also runs the judge. It does not yet run by itself or report to the pull request.
 - Spending limits are set in the Claude Console, not in code.
 
-## 3. Human review
+## 3. After the checks
 
-A person reviews and merges every pull request. The reviewer focuses on what the checks cannot catch: a claim that is well-sourced but wrong because the source is wrong, a disputed question presented too confidently, and anything touching how Jesus or God's presence is depicted.
+Once automatic merging is on, a data pull request that passes both checks and a second agent's review merges without a person. The conditions, and the changes that still wait for a person, are in the project's review rules (`docs/review.md`).
 
-We record every case where the checks passed something the reviewer rejected. That record is the only basis on which we would ever consider merging some kinds of data automatically.
+The checks cannot catch a claim that is well-sourced but wrong because the source is wrong, or a disputed question presented too confidently. They also do not judge a claim's `basis`: the agent picks it, and the confidence level follows from it. People spot-check merged claims for these mistakes. We record every one they find, and use that record to decide which check to tighten.
 
 ## Confidence rubric (draft)
 
