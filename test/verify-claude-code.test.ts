@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type ClaudeRun, claudeCodeArgs, claudeCodeJudge, signInEnv } from '../src/verify/claude-code.js';
 import { SYSTEM_PROMPT } from '../src/verify/judge.js';
 
-const input = { claim: 'Bethlehem: In Judea', evidence: ['Matt 2:1\n2:1 Bethlehem of Judea'] };
+const input = { subject: 'Bethlehem', claim: 'In Judea', isView: false, evidence: ['Matt 2:1\n2:1 Bethlehem of Judea'] };
 
 /** What `claude -p --output-format json` prints, trimmed to the parts that matter. */
 const answer = (over: object = {}): ClaudeRun => ({
@@ -38,7 +38,7 @@ describe('claudeCodeJudge', () => {
   it('returns the verdict with all tokens counted', async () => {
     const { judge, calls } = judgeWith(answer());
     expect(await judge(input)).toEqual({ verdict: 'SUPPORTS', reasoning: 'It says so.', model: 'claude-opus-5-5', inputTokens: 1202, outputTokens: 50, costUsd: 0.01 });
-    expect(calls[0]?.input).toContain('<claim>\nBethlehem: In Judea\n</claim>');
+    expect(calls[0]?.input).toContain('<entry>Bethlehem</entry>\n<claim>\nIn Judea\n</claim>');
     expect(calls[0]?.input).toContain('Bethlehem of Judea');
   });
 

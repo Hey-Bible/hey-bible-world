@@ -73,11 +73,14 @@ Any answer other than SUPPORTS fails the check.
 How it runs:
 
 - It checks only claims and alternatives that are new or changed compared with the pull request's base branch. `npm run verify -- --all` checks every claim.
-- Scripture evidence is sent as STEPBible's word-by-word Greek or Hebrew with English glosses, so no copyrighted translation is involved. A quoted source is sent with about 600 characters of text on each side of the quote. A record is sent as the record itself.
+- The name of the entry is sent as context, not as part of the claim. "Gabriel said" in a claim must still be in the evidence, but a title such as "The flight to Egypt" does not have to be.
+- An alternative, or a claim whose basis is `divided` or `tradition`, is sent as a *view*. The data does not say a view is true, so the question is whether the evidence shows that people have held or proposed it.
+- Scripture evidence is sent as STEPBible's word-by-word Greek or Hebrew with English glosses, so no copyrighted translation is involved. A quoted source is sent with about 600 characters of text on each side of the quote. A record is sent as its coordinates followed by the record itself, cut at 2,000 characters.
 - The model is Claude Opus 5.5 (`claude-opus-5-5`) at medium effort with structured output. Set `VERIFIER_MODEL` to use another. Server-side refusal fallbacks are on; if the model still declines, or its answer cannot be read, the verdict is UNVERIFIED and the check fails so a person looks.
 - The verdicts, with tokens and cost per claim, go to the check summary and to a `verifier` artifact (`build/verifier.json`) for the review step to show on each claim card.
 - In GitHub Actions it needs an `ANTHROPIC_API_KEY` repository secret. Without one the check skips with a warning and **still shows green, so the claims were not checked**.
 - `npm run verify -- --claude-code` needs no key. It asks through the Claude Code CLI with the sign-in on the machine, such as the Mac Mini's. Each claim gets a fresh session with no tools, settings or memory, so the judge sees only the claim and its evidence. A failed call is tried three times, then the verdict is UNVERIFIED with the reason. The cost it reports is the list price of the tokens, not a charge. This is less independent than the GitHub check, because the machine that writes the data also runs the judge. It does not yet run by itself or report to the pull request.
+- `npm run verify -- --grok` asks Grok 4.7 through the Grok CLI, also with the machine's sign-in and no key. Grok ignores an empty tool list, so the checker removes its tools by name, denies the rest, and runs one turn in a read-only sandbox.
 - Spending limits are set in the Claude Console, not in code.
 
 ## 3. After the checks

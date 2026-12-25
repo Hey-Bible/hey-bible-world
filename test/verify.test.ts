@@ -63,20 +63,22 @@ describe('verify', () => {
     expect(result.ok).toBe(true);
     expect(result.positions).toHaveLength(6);
 
-    const birthplace = judge.calls.find((c) => c.claim === 'Bethlehem: Birthplace of Jesus');
+    const birthplace = judge.calls.find((c) => c.subject === 'Bethlehem' && c.claim === 'Birthplace of Jesus');
     expect(birthplace?.evidence[0]).toMatch(/^Luke 2:4-7\n2:4 /);
     expect(birthplace?.evidence[0]).toContain('[Went up]');
     expect(birthplace?.evidence[0]).toContain('[Bethlehem,]');
     expect(birthplace?.evidence[0]).toContain('\n2:7 ');
 
     const cave = judge.calls.find((c) => c.claim.includes('cave'));
+    expect(cave?.isView).toBe(true);
     expect(cave?.evidence[0]).toContain('Dialogue with Trypho');
     expect(cave?.evidence[0]).toContain('Surrounding text:');
     expect(cave?.evidence[0]).toContain('since Joseph could not find a lodging in that village');
 
     const location = judge.calls.find((c) => c.claim.includes('modern Bethlehem'));
     expect(location?.evidence[0]).toContain('record "Bethlehem 1"');
-    expect(location?.evidence[0]).toContain('35.207639,31.704306');
+    expect(location?.evidence[0]).toContain('Coordinates in this record: latitude 31.704306, longitude 35.207639');
+    expect(location?.isView).toBe(false);
   });
 
   it('fails when the evidence does not support a claim, as in the Micah example', async () => {
@@ -141,22 +143,24 @@ describe('claudeJudge', () => {
 
   it('returns the parsed verdict with tokens and cost, and asks for fallbacks and structured output', async () => {
     const { client, requests } = stubClient({ parsed_output: { verdict: 'PARTIAL', reasoning: 'Only half.' } });
-    const result = await claudeJudge(client)({ claim: 'X: c', evidence: ['e'] });
+    const result = await claudeJudge(client)({ subject: 'X', claim: 'c', isView: false, evidence: ['e'] });
     expect(result).toEqual({ verdict: 'PARTIAL', reasoning: 'Only half.', model: 'claude-opus-5-5', inputTokens: 2000, outputTokens: 100, costUsd: 0.01 });
     expect(requests[0]).toMatchObject({ model: 'claude-opus-5-5', fallbacks: 'default', betas: ['server-side-fallback-2026-07-01'], system: SYSTEM_PROMPT });
     expect((requests[0] as { output_config: { effort: string } }).output_config.effort).toBe('medium');
   });
 
   it('turns a refusal or an unparseable answer into UNVERIFIED, which fails the check', async () => {
-    const refused = await claudeJudge(stubClient({ stop_reason: 'refusal', stop_details: { category: 'general_harms' }, parsed_output: null }).client)({ claim: 'c', evidence: [] });
+    const refused = await claudeJudge(stubClient({ stop_reason: 'refusal', stop_details: { category: 'general_harms' }, parsed_output: null }).client)({ subject: 'X', claim: 'c', isView: false, evidence: [] });
     expect(refused.verdict).toBe('UNVERIFIED');
     expect(refused.reasoning).toContain('general_harms');
-    const garbled = await claudeJudge(stubClient({ stop_reason: 'max_tokens', parsed_output: null }).client)({ claim: 'c', evidence: [] });
+    const garbled = await claudeJudge(stubClient({ stop_reason: 'max_tokens', parsed_output: null }).client)({ subject: 'X', claim: 'c', isView: false, evidence: [] });
     expect(garbled.verdict).toBe('UNVERIFIED');
   });
 
   it('wraps the claim and each piece of evidence in tags', () => {
-    expect(renderRequest({ claim: 'C', evidence: ['one', 'two'] })).toBe('<claim>\nC\n</claim>\n<evidence index="1">\none\n</evidence>\n<evidence index="2">\ntwo\n</evidence>');
+    const input = { subject: 'Mary', claim: 'C', isView: false, evidence: ['one', 'two'] };
+    expect(renderRequest({ ...input, isView: true })).toContain('<claim kind="view">\nC\n</claim>');
+    expect(renderRequest(input)).toBe('<entry>Mary</entry>\n<claim>\nC\n</claim>\n<evidence index="1">\none\n</evidence>\n<evidence index="2">\ntwo\n</evidence>');
   });
 
   it('prices tokens per model', () => {

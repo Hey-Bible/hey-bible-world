@@ -19,6 +19,7 @@ interface Evidence {
 
 interface Position {
   claim: string;
+  basis?: string;
   evidence: Evidence[];
 }
 
@@ -49,6 +50,12 @@ function findPosition(entity: Entity, where: string): Position | undefined {
   if (!claim) return undefined;
   return alt ? claim.alternatives?.[Number(alt) - 1] : claim;
 }
+
+/**
+ * Whether the data presents a position as a view: an alternative, or a main claim that is
+ * labelled disputed or traditional. The judge asks if such a view is attested, not if it is settled.
+ */
+const isView = (where: string, position: Position) => where.includes('/alternative ') || position.basis === 'divided' || position.basis === 'tradition';
 
 /** Resolves each piece of evidence to text the judge can read on its own. */
 export async function describeEvidence(
@@ -133,7 +140,7 @@ export async function verify(root: string, options: VerifyOptions): Promise<Veri
 
   const positions = await mapLimit(work, options.concurrency ?? 3, async ({ ref, entity, position }) => {
     const evidence = await describeEvidence(position.evidence, { bible, texts, verses });
-    const judgement = await options.judge({ claim: `${entity.name}: ${position.claim}`, evidence });
+    const judgement = await options.judge({ subject: entity.name, claim: position.claim, isView: isView(ref.where, position), evidence });
     return { ...ref, claim: position.claim, ...judgement };
   });
   return { positions, ok: positions.every((p) => p.verdict === 'SUPPORTS') };

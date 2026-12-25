@@ -1,18 +1,23 @@
 import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { claudeCodeJudge } from './claude-code.js';
+import { grokJudge } from './grok.js';
 import { claudeJudge } from './judge.js';
 import { renderVerifyReport } from './report.js';
 import { verify } from './verify.js';
 
 const root = process.cwd();
 const all = process.argv.includes('--all');
-// Uses this machine's Claude Code sign-in where there is no API key, as on the Mac Mini.
-const claudeCode = process.argv.includes('--claude-code');
+// These use a sign-in on this machine where there is no API key, as on the Mac Mini.
+const pickJudge = () => {
+  if (process.argv.includes('--grok')) return grokJudge();
+  if (process.argv.includes('--claude-code')) return claudeCodeJudge();
+  return claudeJudge();
+};
 const base = process.env.VERIFY_BASE_REF ?? 'origin/main';
 
 async function main(): Promise<number> {
-  const result = await verify(root, { judge: claudeCode ? claudeCodeJudge() : claudeJudge(), base, all });
+  const result = await verify(root, { judge: pickJudge(), base, all });
   const report = renderVerifyReport(result);
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, report);

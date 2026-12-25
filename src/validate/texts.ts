@@ -40,6 +40,10 @@ const shorten = (value: unknown, max = 2000): string => {
   return text.length > max ? `${text.slice(0, max)}…` : text;
 };
 
+/** A long record can be cut off before its coordinates, so they go first. */
+const describeRecord = (record: unknown, location?: [number, number]): string =>
+  `${location ? `Coordinates in this record: latitude ${location[0]}, longitude ${location[1]}\n` : ''}${shorten(record)}`;
+
 /** Searchable text and records for the imported sources, loaded on first use. */
 export class SourceTexts {
   private texts = new Map<string, Promise<string>>();
@@ -158,7 +162,7 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
           identifications?: { resolutions?: { lonlat?: string }[] }[];
         };
         const location = parseLonLat(r.lonlat ?? r.identifications?.[0]?.resolutions?.[0]?.lonlat);
-        const info: RecordInfo = { raw: shorten(r), ...(location ? { location } : {}) };
+        const info: RecordInfo = { raw: describeRecord(r, location), ...(location ? { location } : {}) };
         records.set(r.id, info);
         if (r.friendly_id && !records.has(r.friendly_id)) records.set(r.friendly_id, info);
       }
@@ -174,10 +178,9 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
       for (const row of rows) {
         const lat = Number(row.fields.latitude ?? row.fields.openBibleLat);
         const lon = Number(row.fields.longitude ?? row.fields.openBibleLong);
-        const info: RecordInfo = {
-          raw: shorten(row.fields),
-          ...(Number.isFinite(lat) && Number.isFinite(lon) && row.fields.latitude !== undefined ? { location: [lat, lon] as [number, number] } : {}),
-        };
+        const location: [number, number] | undefined =
+          Number.isFinite(lat) && Number.isFinite(lon) && row.fields.latitude !== undefined ? [lat, lon] : undefined;
+        const info: RecordInfo = { raw: describeRecord(row.fields, location), ...(location ? { location } : {}) };
         records.set(row.id, info);
         for (const [key, value] of Object.entries(row.fields)) {
           if (key.endsWith('Lookup') && typeof value === 'string') records.set(value, info);
