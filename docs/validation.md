@@ -76,7 +76,9 @@ How it runs:
 - Scripture evidence is sent as STEPBible's word-by-word Greek or Hebrew with English glosses, so no copyrighted translation is involved. A quoted source is sent with about 600 characters of text on each side of the quote. A record is sent as the record itself.
 - The model is Claude Opus 5.5 (`claude-opus-5-5`) at medium effort with structured output. Set `VERIFIER_MODEL` to use another. Server-side refusal fallbacks are on; if the model still declines, or its answer cannot be read, the verdict is UNVERIFIED and the check fails so a person looks.
 - The verdicts, with tokens and cost per claim, go to the check summary and to a `verifier` artifact (`build/verifier.json`) for the review step to show on each claim card.
-- It needs an `ANTHROPIC_API_KEY` repository secret. Without one it skips with a warning. Spending limits are set in the Claude Console, not in code.
+- In GitHub Actions it needs an `ANTHROPIC_API_KEY` repository secret. Without one the check skips with a warning and **still shows green, so the claims were not checked**.
+- `npm run verify -- --claude-code` needs no key. It asks through the Claude Code CLI with the sign-in on the machine, such as the Mac Mini's. Each claim gets a fresh session with no tools, settings or memory, so the judge sees only the claim and its evidence. A failed call is tried three times, then the verdict is UNVERIFIED with the reason. The cost it reports is the list price of the tokens, not a charge. This is less independent than the GitHub check, because the machine that writes the data also runs the judge. It does not yet run by itself or report to the pull request.
+- Spending limits are set in the Claude Console, not in code.
 
 ## 3. Human review
 

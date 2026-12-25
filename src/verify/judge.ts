@@ -39,7 +39,7 @@ export function costUsd(model: string, inputTokens: number, outputTokens: number
   return (inputTokens * input + outputTokens * output) / 1e6;
 }
 
-const VerdictSchema = z.object({
+export const VerdictSchema = z.object({
   verdict: z.enum(VERDICTS),
   reasoning: z.string(),
 });
