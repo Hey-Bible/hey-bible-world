@@ -39,7 +39,7 @@ def parse_args():
 
 def build_land(kit):
     verts, faces = ground.polar_grid(kit.ground)
-    land = kit.mesh("land", (verts, faces), kit.style.ground("sage", "olive"), line=0)
+    land = kit.mesh("land", (verts, faces), kit.style.ground("meadow", "meadow-deep"), line=0)
     patch = land.data.attributes.new("patch", "FLOAT", "POINT")
     # Dry and green patches: small near the stage, broad on the hills.
     sizes = (5.0, 45.0, 300.0)
@@ -80,9 +80,10 @@ def build(job, style_name, scale):
     style.mount(camera, size["width"] / size["height"])
 
     build_land(kit)
-    parts = [actors.Stars(kit, camera)] if spec["time_of_day"] == "night" else []
+    parts = [actors.Stars(kit, camera), actors.Clouds(kit, camera)] if spec["time_of_day"] == "night" else []
     light_at = next((tuple(c["at"]) for c in spec["cast"] if c["depict"] == "light"), (0.0, 0.0))
-    clear = []
+    # Grass keeps out from under the cast and out of the lens.
+    clear = [(*end["at"][:2], 1.6) for shot in spec["shots"] for end in shot["camera"].values()]
     for cast in spec["cast"]:
         if cast["depict"] == "light":
             parts.append(actors.Light(kit, cast, camera))

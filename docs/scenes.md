@@ -60,7 +60,7 @@ The [manifesto](../MANIFESTO.md) says God is never drawn as a figure and angels 
 | `blender/render_scene.py` | Entry point inside Blender |
 | `blender/hbw/geometry.py`, `ground.py`, `layout.py`, `timeline.py` | Shapes, terrain heights, scatter and timing in plain Python, tested without Blender |
 | `blender/hbw/actors.py` | Builds people, sheep, trees, the village and the light. It names colours by role, such as `wool`. |
-| `blender/styles/storybook_sticker.py` | The look: palette, bands of light, ink outlines, sky, and the die-cut edge |
+| `blender/styles/storybook_sticker.py` | The look: palette, bands of light, paper grain, ink outlines, sky, and the die-cut edge with its sprigs |
 
 Everything is modelled in code; there are no downloaded assets. Rendering uses EEVEE on the GPU, because the toon shading needs a node that Cycles does not have. It works headless over SSH on the Mac Mini. Scatter and flicker are seeded, and PNGs carry no dates, so the same job gives byte-identical key frames on the same machine.
 
