@@ -1,16 +1,45 @@
-# How review works
+# How work gets approved
 
-Agents on our Mac Mini work around the clock, and a person approves everything they produce. This page covers where each kind of decision is made, and how a decision reaches the agent within seconds even though the Mac Mini sits on a home network that nothing outside can call.
+Agents on our Mac Mini are meant to work around the clock. A person can't approve work at that pace, so most of it has to merge without one. This page says what a person decides, what merges by itself, and how a person's decision gets back to the agent.
 
-## One home for every decision
+## Where things stand
 
-| Kind of work | Where a person decides | What they see | When they say no |
-|---|---|---|---|
-| Data: people, places, events, claims | A pull request on GitHub | The diff, plus the validator and verifier results ([validation.md](validation.md)) | They request changes; the agent revises the same pull request |
-| Code: the validator, runner, viewer, render scripts | A pull request on GitHub | The diff and CI | Normal code review |
-| Visual: renders, maps, character designs, 3D models | A review task in [Automate It](https://automate.it.com) | The frames, the clip or the model, with the question being asked | They reject with a comment; the task goes back to the agent |
+The rules below are the design, and **automatic merging is off**. A person merges every pull request until the pieces marked "not built" exist.
 
-Each decision is recorded in exactly one place. An earlier design sent data reviews through Automate It as well and copied each decision onto the pull request as a commit status. That left two records of every decision, and the agent had to follow the copy on GitHub while the original sat in Automate It. Text is best reviewed as a diff and pictures are best reviewed as pictures, so each kind of decision now lives where it is easiest to make.
+| Piece | State |
+|---|---|
+| Validator: citations, quotes, dates, coordinates | Built ([#18](https://github.com/Hey-Bible/hey-bible-world/pull/18)) |
+| Verifier: does the evidence support the claim? | Built ([#20](https://github.com/Hey-Bible/hey-bible-world/pull/20)), but the GitHub check skips itself without an API key and still shows green |
+| Runner on the Mac Mini | Built ([#19](https://github.com/Hey-Bible/hey-bible-world/pull/19)), paused, no unattended run yet |
+| Webhook relay | Built and tested locally ([#25](https://github.com/Hey-Bible/hey-bible-world/pull/25)), not deployed |
+| Merge gate: required checks, protected files, second-agent review | Not built ([#10](https://github.com/Hey-Bible/hey-bible-world/issues/10)) |
+| Visual review tasks in Automate It | Not built ([#9](https://github.com/Hey-Bible/hey-bible-world/issues/9)) |
+| Daily summary of what merged | Not built |
+
+## What a person decides
+
+| Decision | Examples | Where |
+|---|---|---|
+| How it looks | Renders, maps, character designs, 3D models | A review task in [Automate It](https://automate.it.com) |
+| Direction | What to build next; which position a scene shows when the evidence is divided; how Jesus and God's presence are depicted; a new kind of source; spending | A GitHub issue where the agent asks the question |
+| The rules | The validator, the verifier, the confidence rubric, the schemas, the source registry, CI, the runner, its prompts and its permissions | A pull request on GitHub |
+
+An agent that needs one of these decisions asks, sets that job aside and moves on to the next one. One open question should never stop the rest of the queue.
+
+## What merges by itself
+
+A data or code pull request merges without a person when all of these hold:
+
+1. **Every check ran and passed.** A check that skipped itself, for example because a key was missing, counts as a failure.
+2. **A second agent reviewed it.** The reviewer starts fresh and does not see the author's reasoning. Passing tests are not enough on their own, because the author also wrote the tests.
+3. **It leaves the rules alone.** A change to any file in the "rules" row above waits for a person. The checks run code from the pull request itself, so without this an agent could edit a check and then pass it.
+4. **It is small enough to undo.** One entity or one issue per pull request, so a bad merge can be reverted without taking other work with it.
+
+The agent that wrote a change must not be able to report its own checks as passed.
+
+## Catching what the checks miss
+
+The checks can show that a source says something. They cannot show that the source is right. A daily summary lists what merged, and a person spot-checks a few merged claims each week. A mistake is fixed in the data, and we ask whether a check could have caught it.
 
 ## Visual decisions in Automate It
 
@@ -19,13 +48,13 @@ Each decision is recorded in exactly one place. An earlier design sent data revi
 3. A rejected task goes back to the agent that created it, with the comment. The agent re-renders, adds the new frames to the **same task** and sends it back for review, so the whole exchange stays in one thread.
 4. Once the reviewer approves, the agent records the outcome in the repository, such as marking the scene's look as approved and noting which render it was, in an ordinary pull request.
 
-The task is the only record of the decision. Git records the outcome.
+The task is the only record of the decision. Git records the outcome. Code that changes how something looks can merge like other code, but the new look is not used anywhere until a person approves it.
 
 ## Waking the agent without polling
 
-The runner starts a fresh agent run for each job. It used to find jobs only by checking GitHub every few minutes, which meant a delay after every review and a steady stream of calls that mostly found nothing. Automate It and GitHub can both announce a decision the moment it happens with a webhook, but a webhook needs a public address to call, and the Mac Mini doesn't have one.
+The runner starts a fresh agent run for each job. Without the relay it finds jobs only by checking GitHub on a schedule, which means a delay after every decision and a steady stream of calls that mostly find nothing. Automate It and GitHub can both announce a decision the moment it happens with a webhook, but a webhook needs a public address to call, and the Mac Mini doesn't have one.
 
-A small relay on Cloudflare bridges the gap:
+A small relay on Cloudflare will bridge the gap:
 
 ```mermaid
 sequenceDiagram
@@ -48,7 +77,7 @@ sequenceDiagram
 - **The Worker** has the public URL. It checks every request's signature (Automate It signs the body with HMAC-SHA256 and a timestamp; GitHub sends `X-Hub-Signature-256`) and turns anything unsigned, forged or stale away. It keeps only a small envelope (which system, which event, which ids) in a Durable Object queue.
 - **The listener** on the Mac Mini opens a WebSocket to the Worker and keeps it open. The Mac Mini makes the connection, so no port on the home network is ever opened. If the Mac Mini is off, envelopes wait in the queue and arrive in order when it reconnects.
 - **Events are hints, never instructions.** The listener doesn't pass the webhook's contents to an agent. It tells the runner which job to look at, and the runner reads the real state from GitHub or Automate It before it acts, the same as a scheduled pass. A forged, repeated or out-of-order event can at most trigger a pass that finds nothing to do.
-- **A slow backstop.** The scheduled pass still runs every 30 minutes, to catch anything a webhook missed.
+- **A slow backstop.** The scheduled pass still runs (every 5 minutes today, every 30 once the relay is live), to catch anything a webhook missed.
 
 Nothing in the relay runs AI, and nothing on the Mac Mini accepts incoming connections.
 

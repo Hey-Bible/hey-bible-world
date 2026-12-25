@@ -55,21 +55,22 @@ The dataset covers the 66 books of the Protestant canon. Around them we add the 
 
 The repository is public from the first commit. Code is MIT licensed. Data is licensed CC BY-SA, which keeps the dataset open for everyone who builds on it and matches the share-alike terms of the sources we expect to build on. Every imported source keeps its attribution, and we check each source's license before we import it.
 
-### Agents do the legwork; people direct the art
+### Agents do the work; people set the direction
 
-Most of the work is gathering, cross-checking, structuring and scripting, and AI agents running around the clock can do that well. Taste, truth and theology are human responsibilities. We split the work this way:
+Most of the work is gathering, cross-checking, structuring and scripting, and AI agents can do that around the clock only if they don't wait for a person at every step. So agents merge their own routine work once it passes checks they cannot change, and people decide the things that need taste, judgment or theology:
 
-- **Nothing merges without a person's approval.** Agents open pull requests, and a person reviews each one. Every decision has exactly one home, so there is never a second copy of it to keep in step:
-  - **Data and code are reviewed on GitHub.** Claims, citations and scripts are text, and a pull request diff is the right way to read text. A person approves the pull request or requests changes, and the agent revises in the same pull request.
-  - **Visual decisions are made in [Automate It](https://automate.it.com).** Does this render of the shepherds' field look right? Which of these three layouts of Bethlehem? An agent asks the question as a review task with the frames, clip or model attached. A rejection goes back to the agent with the reviewer's comment, and the agent answers in the same task. Once a look is approved, the agent records the outcome in the repository.
-  - See [docs/review.md](docs/review.md) for both paths, and for how the reviewer's decision reaches the agent within seconds.
-- **Every data pull request must pass validation before anyone reviews it.** A validator runs as a required check. It confirms that every verse reference exists and mentions what the claim is about, that every quote appears in a source we hold, that dates and coordinates are consistent, and that confidence levels follow our rubric. A separate verifier agent then judges whether each piece of evidence supports its claim. See [docs/validation.md](docs/validation.md).
-- **Depictions of Jesus and of God's presence get particular care** in review, whatever the change.
+- **How it looks.** Renders, maps, character designs and models are approved by a person in [Automate It](https://automate.it.com).
+- **Where it is going.** What to build next, which position a scene shows when the evidence is divided, how Jesus and God's presence are depicted, which kinds of sources we accept, and what we spend.
+- **The rules themselves.** The validator, the verifier, the confidence rubric, the schemas and the agents' own permissions. An agent that could loosen a check could pass it.
+
+Everything else, meaning data that follows the rules and ordinary code, merges when a validator, a verifier and a second agent's review all pass. See [docs/validation.md](docs/validation.md) for the data checks and [docs/review.md](docs/review.md) for the merge rules. Automatic merging is off until those rules are built and tested; until then a person merges every pull request.
+
+Automatic checks will miss some mistakes, most likely a claim that is cited correctly from a source that is wrong. People spot-check merged work, and each mistake they find is a reason to tighten the checks.
 
 ## How we work
 
 - **One machine.** An M6 Mac Mini (32 GB) is the Hey Bible World box. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We add hardware only after the pipeline shows we would use it enough to justify the cost.
-- **A fresh agent run for each job.** A small dispatcher script on the box checks for work every 30 minutes: open issues, the next entity on the research list, scene specs waiting for a render, and work a reviewer rejected. Reviews and Automate It decisions also wake it straight away, through a webhook relay described in [docs/review.md](docs/review.md). For each job it starts a fresh agent run with a prompt written for that kind of job, or calls Blender directly for a render. Everything an agent needs to remember lives in the repository, the pull request and the review task, never in a session.
+- **A fresh agent run for each job.** A small dispatcher script on the box checks for work on a schedule: open issues, the next entity on the research list, scene specs waiting for a render, and work a reviewer rejected. A webhook relay will also wake it as soon as a decision is made, as described in [docs/review.md](docs/review.md). For each job it starts a fresh agent run with a prompt written for that kind of job, or calls Blender directly for a render. Everything an agent needs to remember lives in the repository, the pull request and the review task, never in a session.
 - **Work queue.** Work is tracked as GitHub issues. The repository history is the project's memory.
 - **Spending.** Recurring spending (AI agents, generation credits, cloud GPU time) starts at about $500 a month. Limits are set in each provider's dashboard. The runner records the tokens, cost and logs of every run so we can see where the money and time went.
 - **Storage.** Git holds what is small and diffable: data, sources, scene specs and scripts. Renders are build outputs and are never committed; they go to object storage (Cloudflare R2), filed under the commit they were built from. Source 3D assets also live in R2, pinned by a manifest in git that records each file's hash.

@@ -1,6 +1,6 @@
 # Data validation
 
-Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. They catch mistakes early so the reviewer can spend their time on judgment calls. A pull request merges only after both checks pass and a person approves it.
+Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
 
 > Status: design. The validator and verifier described here have not been built yet.
 
@@ -65,18 +65,11 @@ The script can prove that Micah 5:2 mentions Bethlehem. It cannot prove that Mic
 
 Any answer other than SUPPORTS fails the check.
 
-## 3. Human review on GitHub
+## 3. Human review
 
-When both checks pass, a person reviews the pull request on GitHub. The validator and verifier results are in the checks' summaries, so the reviewer can see each claim's evidence and the verifier's verdict next to the diff. Agents keep pull requests small (about one entity each) so a review stays readable.
+A person reviews and merges every pull request. The reviewer focuses on what the checks cannot catch: a claim that is well-sourced but wrong because the source is wrong, a disputed question presented too confidently, and anything touching how Jesus or God's presence is depicted.
 
-- **Approve**, and GitHub merges the pull request once every required check passes.
-- **Request changes** with a comment, and the runner starts an agent run that revises the same pull request. Its new commit runs both checks again.
-
-Visual work (renders, maps, models) is reviewed in Automate It instead. See [review.md](review.md).
-
-The reviewer focuses on what the checks cannot catch: a claim that is well-sourced but wrong because the source is wrong, a disputed question presented too confidently, and anything touching how Jesus or God's presence is depicted.
-
-We record every case where the checks passed something the reviewer rejected, to learn where the validator and verifier fall short.
+We record every case where the checks passed something the reviewer rejected. That record is the only basis on which we would ever consider merging some kinds of data automatically.
 
 ## Confidence rubric (draft)
 
