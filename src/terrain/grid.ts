@@ -49,7 +49,8 @@ export function toPixels(degrees: number, ppd: number, what: string): number {
 
 /**
  * Mosaics the tiles and clips them to the bbox, at the tiles' own resolution. Pixels where
- * tiles overlap take the first tile's value. Throws if any pixel inside the bbox has no data,
+ * tiles overlap take the first tile's valid value, so a nodata pixel on a seam is filled from
+ * the neighbouring tile. Throws if any pixel inside the bbox has no data,
  * because a void would silently become a cliff in every output.
  */
 export function mosaic(tiles: SourceTile[], bbox: BBox): Grid {
@@ -66,8 +67,8 @@ export function mosaic(tiles: SourceTile[], bbox: BBox): Grid {
   const width = east - west + 1;
   const height = north - south + 1;
   const data = new Float32Array(width * height).fill(Number.NaN);
+  const covered = new Uint8Array(width * height);
   const filled = new Uint8Array(width * height);
-  let voids = 0;
 
   for (const tile of tiles) {
     // Overlap of the tile with the bbox, in bbox pixel coordinates.
@@ -80,17 +81,21 @@ export function mosaic(tiles: SourceTile[], bbox: BBox): Grid {
       for (let i = i0; i < i1; i++) {
         const k = j * width + i;
         if (filled[k]) continue;
+        covered[k] = 1;
         const raw = tile.values[tj * tile.width + (i + west - tile.col0)]!;
-        filled[k] = 1;
-        if (tile.nodata !== null && raw === tile.nodata) {
-          voids++;
-          continue;
-        }
+        if (tile.nodata !== null && raw === tile.nodata) continue;
         data[k] = raw;
+        filled[k] = 1;
       }
     }
   }
-  const missing = filled.reduce((n, f) => n + (f ? 0 : 1), 0);
+  let missing = 0;
+  let voids = 0;
+  for (let k = 0; k < filled.length; k++) {
+    if (filled[k]) continue;
+    if (covered[k]) voids++;
+    else missing++;
+  }
   if (missing > 0 || voids > 0) {
     throw new Error(
       `The tiles do not cover the bbox: ${missing} pixel(s) outside every tile and ${voids} nodata pixel(s). ` +

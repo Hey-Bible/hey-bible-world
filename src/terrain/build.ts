@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { Entity } from '../types.js';
 import type { TerrainConfig } from './config.js';
@@ -11,6 +11,7 @@ import { encodeRgba8 } from './png.js';
 import { renderTile, tileRange } from './tiles.js';
 
 export const TERRAIN_OUT_DIR = join('build', 'terrain');
+const GENERATOR = 'npm run terrain:build';
 
 export interface TerrainInputs {
   config: TerrainConfig;
@@ -76,7 +77,7 @@ export function buildTerrain(inputs: TerrainInputs): TerrainBuild {
     let count = 0;
     for (let x = r.minX; x <= r.maxX; x++) {
       for (let y = r.minY; y <= r.maxY; y++) {
-        files.set(`tiles/${z}/${x}/${y}.png`, encodeRgba8(tile_size, tile_size, renderTile(levels, config.bbox, z, x, y, tile_size)));
+        files.set(`tiles/${z}/${x}/${y}.png`, encodeRgba8(tile_size, tile_size, renderTile(levels, z, x, y, tile_size)));
         count++;
       }
     }
@@ -116,12 +117,12 @@ export function buildTerrain(inputs: TerrainInputs): TerrainBuild {
   );
   const manifest: TerrainManifest = {
     format: 1,
-    generator: 'npm run terrain:build',
+    generator: GENERATOR,
     inputs: {
       config_sha256: sha256(inputs.configText),
       corrections_sha256: sha256(inputs.correctionsText),
       source: config.source,
-      source_files: [...inputs.sourceFiles].sort((a, b) => a.name.localeCompare(b.name)),
+      source_files: [...inputs.sourceFiles].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)),
     },
     grid: {
       width: grid.width,
@@ -138,8 +139,34 @@ export function buildTerrain(inputs: TerrainInputs): TerrainBuild {
   return { files, manifest, places };
 }
 
-/** Replaces outDir with the build's files. */
+/**
+ * Throws unless outDir is safe to replace: missing, empty, or an earlier terrain build (it holds
+ * a manifest.json written by this tool). Guards against `--out .` deleting the repository.
+ */
+export async function assertReplaceable(outDir: string): Promise<void> {
+  let entries: string[];
+  try {
+    entries = await readdir(outDir);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
+    throw error;
+  }
+  if (entries.length === 0) return;
+  let manifest: unknown;
+  try {
+    manifest = JSON.parse(await readFile(join(outDir, 'manifest.json'), 'utf8'));
+  } catch {
+    manifest = undefined;
+  }
+  const generator = (manifest as { generator?: unknown } | undefined)?.generator;
+  if (generator !== GENERATOR) {
+    throw new Error(`${outDir} is not empty and is not an earlier terrain build (no manifest.json from ${GENERATOR}); refusing to replace it.`);
+  }
+}
+
+/** Replaces outDir with the build's files, after checking that it is safe to replace. */
 export async function writeTerrain(outDir: string, build: TerrainBuild): Promise<void> {
+  await assertReplaceable(outDir);
   await rm(outDir, { recursive: true, force: true });
   for (const [path, body] of build.files) {
     const full = join(outDir, path);

@@ -21,7 +21,9 @@ export interface TerrainPosition {
   elevation_m: number | null;
   /**
    * Position on heightmap.png. x and y are pixel coordinates in which pixel centres are whole
-   * numbers; u and v run from 0 to 1 from the west and north edges of the image.
+   * numbers; u and v run from 0 to 1 from the west and north edges of the image (image space, so
+   * v = 0 is north; Blender's UV origin is bottom-left, so use 1 - v there). u and v are clamped
+   * to 0..1, because the heightmap drops a leftover source column and row on the east and south.
    */
   heightmap: { x: number; y: number; u: number; v: number } | null;
   /** The web tile at the highest zoom, and the pixel within it. */
@@ -40,6 +42,8 @@ export interface PlacedPlace {
   positions: PlacedClaim[];
 }
 
+const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
+
 /** Where a point falls on the terrain. */
 export function locate(frame: TerrainFrame, lon: number, lat: number): TerrainPosition {
   if (!inside(frame.bbox, lon, lat)) return { lat, lon, inside: false, elevation_m: null, heightmap: null, tile: null };
@@ -54,8 +58,8 @@ export function locate(frame: TerrainFrame, lon: number, lat: number): TerrainPo
     heightmap: {
       x: round(x, 2),
       y: round(y, 2),
-      u: round((x + 0.5) / frame.heightmap.width, 6),
-      v: round((y + 0.5) / frame.heightmap.height, 6),
+      u: round(clamp01((x + 0.5) / frame.heightmap.width), 6),
+      v: round(clamp01((y + 0.5) / frame.heightmap.height), 6),
     },
     tile: {
       z: frame.tileZoom,

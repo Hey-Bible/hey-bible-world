@@ -1,4 +1,4 @@
-import { inside, sample, type BBox, type Grid } from './grid.js';
+import { sample, type BBox, type Grid } from './grid.js';
 
 /** Web Mercator (EPSG:3857) XYZ tile maths, as used by MapLibre, Leaflet and three.js terrain loaders. */
 export function lonToTileX(lon: number, z: number): number {
@@ -64,10 +64,13 @@ export function levelFor(levels: Grid[], z: number, tileSize: number): Grid {
 }
 
 /**
- * Renders one Terrarium tile as RGBA. Pixels whose centre is outside the bbox are transparent
- * (alpha 0) and encode 0 m; everything inside is opaque.
+ * Renders one Terrarium tile as RGBA. Every pixel is opaque: pixels whose centre is outside the
+ * bbox repeat the nearest edge elevation (sample() clamps to the grid), and tiles.json `bounds`
+ * marks the coverage. They are not left transparent, because browser decoders that go through a
+ * canvas or a premultiplied ImageBitmap turn a transparent pixel into (0, 0, 0), which decodes to
+ * -32768 m.
  */
-export function renderTile(levels: Grid[], bbox: BBox, z: number, x: number, y: number, tileSize: number): Uint8Array {
+export function renderTile(levels: Grid[], z: number, x: number, y: number, tileSize: number): Uint8Array {
   const grid = levelFor(levels, z, tileSize);
   const rgba = new Uint8Array(tileSize * tileSize * 4);
   const scale = tileSize;
@@ -76,13 +79,8 @@ export function renderTile(levels: Grid[], bbox: BBox, z: number, x: number, y: 
     for (let px = 0; px < tileSize; px++) {
       const lon = tileXToLon(x + (px + 0.5) / scale, z);
       const o = (py * tileSize + px) * 4;
-      if (inside(bbox, lon, lat)) {
-        encodeTerrarium(sample(grid, lon, lat), rgba, o);
-        rgba[o + 3] = 255;
-      } else {
-        encodeTerrarium(0, rgba, o);
-        rgba[o + 3] = 0;
-      }
+      encodeTerrarium(sample(grid, lon, lat), rgba, o);
+      rgba[o + 3] = 255;
     }
   }
   return rgba;

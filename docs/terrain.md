@@ -34,7 +34,7 @@ Everything goes to `build/terrain/`, which git ignores. Uploading it to R2 is is
 
 | File | What it is |
 |---|---|
-| `tiles/{z}/{x}/{y}.png` | Web Mercator XYZ tiles, 256 px, zooms 8–12, **Terrarium** encoded: `elevation = R * 256 + G + B / 256 - 32768` metres. MapLibre (`encoding: "terrarium"`) and three.js loaders read this directly. Pixels outside the bbox are transparent. |
+| `tiles/{z}/{x}/{y}.png` | Web Mercator XYZ tiles, 256 px, zooms 8–12, **Terrarium** encoded: `elevation = R * 256 + G + B / 256 - 32768` metres. MapLibre (`encoding: "terrarium"`) and three.js loaders read this directly. Every pixel is opaque: pixels outside the bbox repeat the nearest edge elevation, and `bounds` in `tiles.json` marks the coverage. (Transparent pixels would decode to -32768 m in browsers that read them through a canvas.) |
 | `tiles/tiles.json` | TileJSON 3.0 for the tiles. |
 | `heightmap.png` | 16-bit greyscale heightmap for Blender, north up, 2 x 2 source pixels averaged (about 60 m). Values stretch linearly from the minimum to the maximum elevation. |
 | `heightmap.json` | The heightmap's bbox, pixel size in degrees and metres, elevation range, how to decode a value, and Blender settings: plane size in metres, Displace strength and midlevel, and z offset. |
@@ -83,6 +83,6 @@ The file ships **empty**. Following the issue, anything uncertain stays uncorrec
 
 ## Placement
 
-For each place, the default `location` of a claim comes first, then the locations of its alternatives, so a viewer can show both. A position outside the bbox is listed with `inside: false`. Heightmap `x` and `y` are pixel coordinates with pixel centres on whole numbers; `u` and `v` run from 0 to 1 from the west and north edges.
+For each place, the default `location` of a claim comes first, then the locations of its alternatives, so a viewer can show both. A position outside the bbox is listed with `inside: false`. Heightmap `x` and `y` are pixel coordinates with pixel centres on whole numbers; `u` and `v` run from 0 to 1 from the west and north edges of the image, clamped to that range. `v` is image space (0 is north); Blender's UV origin is bottom-left, so use `1 - v` there.
 
 From a real build, with hand-picked coordinates (the data graph has no places yet): Jerusalem (Temple Mount, 31.778N 35.2354E) is at 748 m, Bethlehem (31.7054N 35.2024E) at 783 m and Nazareth (32.7021N 35.2978E) at 351 m.

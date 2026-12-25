@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { describe, expect, it } from 'vitest';
-import { buildTerrain, type TerrainInputs } from '../src/terrain/build.js';
+import { buildTerrain, writeTerrain, type TerrainInputs } from '../src/terrain/build.js';
 import { parseConfig, parseCorrections, type TerrainConfig } from '../src/terrain/config.js';
 import { applyCorrections, type Correction } from '../src/terrain/corrections.js';
 import { readGeoTiff } from '../src/terrain/geotiff.js';
@@ -116,6 +116,14 @@ describe('mosaic', () => {
     const tiles = await fixtureTiles();
     tiles[0] = await readGeoTiff('n31e034.tif', fixtureTile(34, 32, 2, (v) => (v[5 * 11 + 7] = -32768)));
     expect(() => mosaic(tiles, BBOX)).toThrow(/1 nodata pixel/);
+  });
+
+  it('fills a nodata pixel on a seam from the neighbouring tile, whatever the tile order', async () => {
+    const tiles = await fixtureTiles();
+    // Row 0 of n31e034 is lat 32.0, which n32e034 also covers in its last row.
+    tiles[0] = await readGeoTiff('n31e034.tif', fixtureTile(34, 32, 2, (v) => (v[7] = -32768)));
+    const grid = mosaic(tiles, BBOX);
+    expect(grid.data[9 * grid.width + 2]).toBeCloseTo(plane(34.7, 32.0), 3);
   });
 
   it('refuses a bbox edge between pixel centres', async () => {
@@ -272,7 +280,7 @@ describe('buildTerrain', () => {
     expect(sidecar.blender.displace_strength_m).toBeCloseTo(max - min, 2);
   });
 
-  it('writes Terrarium tiles that decode to the terrain, and leaves pixels outside the bbox transparent', async () => {
+  it('writes opaque Terrarium tiles that decode to the terrain, and repeat the edge elevation outside the bbox', async () => {
     const { files } = buildTerrain(await inputs());
     const z = 8;
     const x = Math.floor(lonToTileX(35.2, z));
@@ -287,7 +295,10 @@ describe('buildTerrain', () => {
     expect(Math.abs(decodeTerrarium(tile.pixels[o]!, tile.pixels[o + 1]!, tile.pixels[o + 2]!) - plane(35.2, 32.0))).toBeLessThan(5);
     // The tile's last column is east of 35.6.
     expect(Math.floor(lonToTileX(35.6, z))).toBe(x);
-    expect(tile.pixels[(py * 256 + 255) * 4 + 3]).toBe(0);
+    const e = (py * 256 + 255) * 4;
+    expect(tile.pixels[e + 3]).toBe(255);
+    for (let k = 3; k < tile.pixels.length; k += 4) expect(tile.pixels[k]).toBe(255);
+    expect(Math.abs(decodeTerrarium(tile.pixels[e]!, tile.pixels[e + 1]!, tile.pixels[e + 2]!) - plane(35.6, 32.0))).toBeLessThan(5);
   });
 });
 
@@ -306,6 +317,17 @@ describe('placement', () => {
       heightmap: { x: 6, y: 9, u: 0.541667, v: 0.527778 },
     });
     expect(locate(frame, 34.0, 32.0)).toMatchObject({ inside: false, elevation_m: null, heightmap: null });
+  });
+
+  it('clamps u and v to the heightmap image for a point on the bbox edge the heightmap drops', async () => {
+    const grid = mosaic(await fixtureTiles(), BBOX);
+    // 13 x 18 source pixels average to 6 x 9: the 13th column, at 35.7, is dropped.
+    const heightmap = blockAverage(mosaic(await fixtureTiles(), { ...BBOX, east: 35.7 }), 2);
+    const frame = { bbox: { ...BBOX, east: 35.7 }, grid, heightmap, tileZoom: 12, tileSize: 256 };
+    const p = locate(frame, 35.7, 31.2);
+    expect(p.inside).toBe(true);
+    // x = 5.75 would give u = 6.25 / 6 without the clamp.
+    expect(p.heightmap).toMatchObject({ x: 5.75, u: 1 });
   });
 
   it('places Nazareth, Jerusalem and Bethlehem inside the real bbox, in the right order', async () => {
@@ -390,6 +412,27 @@ async function writeFixtureRepo(root: string): Promise<void> {
   await writeFile(join(root, 'terrain', 'config.yaml'), stringify(CONFIG));
   await writeFile(join(root, 'terrain', 'corrections.yaml'), 'corrections: []\n');
 }
+
+describe('writeTerrain', () => {
+  it('refuses to replace a directory that is not empty and is not an earlier terrain build', async () => {
+    const root = await sampleWith();
+    const build = buildTerrain(await inputs());
+    await writeFile(join(root, 'keep.txt'), 'precious');
+    await expect(writeTerrain(root, build)).rejects.toThrow(/refusing to replace it/);
+    expect(await readFile(join(root, 'keep.txt'), 'utf8')).toBe('precious');
+  });
+
+  it('writes into a missing directory and replaces an earlier build', async () => {
+    const root = await sampleWith();
+    const out = join(root, 'out', 'terrain');
+    const build = buildTerrain(await inputs());
+    await writeTerrain(out, build);
+    await writeFile(join(out, 'stale.txt'), 'old');
+    await writeTerrain(out, build);
+    await expect(readFile(join(out, 'stale.txt'))).rejects.toThrow();
+    expect(JSON.parse(await readFile(join(out, 'manifest.json'), 'utf8')).digest).toBe(build.manifest.digest);
+  });
+});
 
 describe('loadTerrainInputs', () => {
   it('refuses a cached tile that does not match its pinned hash', async () => {
