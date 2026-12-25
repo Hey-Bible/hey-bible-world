@@ -2,7 +2,7 @@ import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, spyOn } from 'bun:test';
 import { addLines, emptyIndex, expandPassage, normalizeStrongs, strongsMatch } from '../src/validate/bible.js';
-import { parsePassage } from '../src/validate/refs.js';
+import { parsePassage, verseKey } from '../src/validate/refs.js';
 import { renderReport } from '../src/validate/report.js';
 import { assess } from '../src/validate/rubric.js';
 import { runValidation } from '../src/validate/run.js';
@@ -313,6 +313,12 @@ describe('the timeline', () => {
 });
 
 describe('building blocks', () => {
+  it('names books by their STEPBible abbreviation', () => {
+    expect(verseKey({ book: 'Luk', chapter: 2, verse: 4 })).toBe('Luk.2.4');
+    // @ts-expect-error: the typecheck rejects any other spelling
+    verseKey({ book: 'Luke', chapter: 2, verse: 4 });
+  });
+
   it('normalizes and matches Strong\'s numbers', () => {
     expect(normalizeStrongs('G0965')).toBe('G965');
     expect(normalizeStrongs('H1035G')).toBe('H1035G');
