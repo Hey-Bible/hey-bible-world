@@ -1,10 +1,12 @@
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { addLines, emptyIndex, expandPassage, normalizeStrongs, strongsMatch } from '../src/validate/bible.js';
 import { parsePassage } from '../src/validate/refs.js';
 import { renderReport } from '../src/validate/report.js';
 import { assess } from '../src/validate/rubric.js';
 import { runValidation } from '../src/validate/run.js';
-import { normalizeText } from '../src/validate/texts.js';
+import { normalizeText, stripMarkup } from '../src/validate/texts.js';
 import { distanceKm } from '../src/validate/validate.js';
 import { sampleWith } from './helpers.js';
 
@@ -33,6 +35,26 @@ describe('the sample data', () => {
     });
     const cave = result.content!.claims.find((c) => c.claim === 'place-of-birth');
     expect(cave?.alternatives.map((a) => a.confidence)).toEqual(['medium']);
+  });
+
+  it('gives the same result from the derived Bible index it caches as from the source files', async () => {
+    const root = await sampleWith();
+    const fresh = await runValidation(root, { cacheDerived: false });
+    const first = await runValidation(root, { cacheDerived: true });
+    const derived = await readdir(join(root, 'sources', 'cache', 'derived'));
+    expect(derived).toEqual([expect.stringMatching(/^bible-index-[0-9a-f]{16}\.json$/)]);
+    const second = await runValidation(root, { cacheDerived: true });
+    expect(first.content).toEqual(fresh.content);
+    expect(second.content).toEqual(fresh.content);
+    // A citation that only passes if the cached verses and Strong's numbers were reloaded intact.
+    const bad = await sampleWith({ [PLACE]: place(`  - id: a
+    claim: c
+    basis: scripture-explicit
+    evidence: [{ type: scripture, ref: "Luke 2:99" }, { type: scripture, ref: "Micah 5:2" }]
+`) });
+    await runValidation(bad, { cacheDerived: true });
+    const cached = await runValidation(bad, { cacheDerived: true });
+    expect(cached.content?.errors.map((e) => e.message)).toEqual(['Luke 2:99: verse 2:99 does not exist']);
   });
 });
 
@@ -151,6 +173,23 @@ describe('locations', () => {
     expect(error).toMatch(/km from openbible-geocoding record "Bethlehem 1"/);
   });
 
+  it('uses a Theographic record\'s OpenBible coordinates when it has no latitude and longitude of its own', async () => {
+    const theographic = (lat: number, lon: number) => ({
+      [PLACE]: place(`  - id: a
+    claim: c
+    basis: scholarly-consensus
+    location: { lat: ${lat}, lon: ${lon} }
+    evidence: [{ type: source, source: theographic, record: "bethlehem_218" }]
+`),
+      'sources/cache/theographic/places.json': JSON.stringify([
+        { id: 'rec1', fields: { placeLookup: 'bethlehem_218', openBibleLat: '31.706999', openBibleLong: '35.203153' } },
+      ]),
+    });
+    expect(await errorsWith(theographic(31.7054, 35.2024))).toEqual([]);
+    const [error] = await errorsWith(theographic(32.7354, 35.1897));
+    expect(error).toMatch(/km from theographic record "bethlehem_218"/);
+  });
+
   it('flags a location outside the map area', async () => {
     const errors = await errorsWith({ [PLACE]: place(located(61.2, 35.2)) });
     expect(errors).toContain('place.test (a): location 61.2, 35.2 is outside the map area; check that latitude and longitude are not swapped');
@@ -208,6 +247,25 @@ describe('the timeline', () => {
     expect(errors).toEqual(['person.child (relations): person.parent (father) is not born before person.child']);
   });
 
+  it('checks mother and child relations the same way', async () => {
+    const errors = await errorsWith({
+      'data/people/child.yaml': person('child', -20, 30, 'relations: [{ type: mother, person: person.mother }]\n'),
+      'data/people/mother.yaml': person('mother', -20, 40),
+      'data/people/parent.yaml': person('parent', -10, 40, 'relations: [{ type: child, person: person.kid }]\n'),
+      'data/people/kid.yaml': person('kid', -30, 20),
+    });
+    expect(errors).toEqual([
+      'person.child (relations): person.mother (mother) is not born before person.child',
+      'person.parent (relations): person.kid (child) is not born after person.parent',
+    ]);
+    expect(
+      await errorsWith({
+        'data/people/child.yaml': person('child', 1, 30, 'relations: [{ type: mother, person: person.mother }]\n'),
+        'data/people/mother.yaml': person('mother', -20, 40, 'relations: [{ type: child, person: person.child }]\n'),
+      }),
+    ).toEqual([]);
+  });
+
   it('requires participants to be alive during an event', async () => {
     const errors = await errorsWith({
       'data/people/late.yaml': person('late', 20, 60),
@@ -250,6 +308,10 @@ describe('building blocks', () => {
     expect(parsePassage('Luke 2:7-4')).toBe('"Luke 2:7-4" ends before it starts');
   });
 
+  it('strips markup and decodes named and numeric entities without decoding twice', () => {
+    expect(stripMarkup('<p>a&nbsp;<i>b</i> &lt;c&gt; &#8217;d&#x2014;e&quot; &amp;quot; &#39;f&apos;</p>')).toBe(' a b <c> ’d—e" &quot; \'f\' ');
+  });
+
   it('normalizes quotes across wrapping, curly quotes, dashes and spacing around punctuation', () => {
     expect(normalizeText('the “inn” — (\n kjv )')).toBe(normalizeText('the "inn" - (kjv)'));
   });
@@ -266,5 +328,10 @@ describe('building blocks', () => {
     expect(report).toContain('❌ 1 problem(s) found.');
     expect(report).toContain('- `place.x` (a): something is wrong');
     expect(report).toContain('| `place.x` | A \\| B | low | C (medium) |');
+    const multiline = renderReport([], {
+      errors: [],
+      claims: [{ entity: 'place.x', claim: 'a', text: 'First line\nsecond line\n', confidence: 'low', alternatives: [{ text: 'C\r\nD', confidence: 'medium' }] }],
+    });
+    expect(multiline).toContain('| `place.x` | First line second line | low | C D (medium) |');
   });
 });

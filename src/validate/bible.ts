@@ -19,6 +19,12 @@ export interface BibleIndex {
 
 export const BIBLE_SOURCES = ['stepbible-tagnt', 'stepbible-tahot'];
 
+/**
+ * Part of the derived index's cache key. Bump it whenever addLines or the stored JSON shape
+ * changes, so a cached index built by older parsing code is not reused (CI caches sources/cache/).
+ */
+export const INDEX_FORMAT = 1;
+
 const LINE = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\([^)]*\))?#/;
 const STRONGS = /([HG])0*(\d+)([A-Za-z]?)/g;
 
@@ -75,7 +81,7 @@ export async function loadBibleIndex(root: string, registry: Registry, { cacheDe
     .flatMap((s) => (s.files ?? []).map((f) => ({ source: s.id, path: join(root, cachePath(s, f)), sha: f.sha256 })));
   if (inputs.length === 0) throw new Error(`The registry has none of ${BIBLE_SOURCES.join(', ')}.`);
 
-  const key = createHash('sha256').update(inputs.map((i) => i.sha).join(',')).digest('hex').slice(0, 16);
+  const key = createHash('sha256').update([`v${INDEX_FORMAT}`, ...inputs.map((i) => i.sha)].join(',')).digest('hex').slice(0, 16);
   const derived = join(root, 'sources', 'cache', 'derived', `bible-index-${key}.json`);
   try {
     if (!cacheDerived) throw new Error('derived cache disabled');

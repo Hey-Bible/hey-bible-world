@@ -23,9 +23,14 @@ export function renderReport(structural: Problem[], result: ValidationResult | u
     lines.push('## Confidence levels assigned', '', '| Entity | Claim | Confidence | Alternatives |', '|---|---|---|---|');
     for (const c of result.claims) {
       const alts = c.alternatives.map((a) => `${a.text} (${a.confidence})`).join('; ') || '';
-      lines.push(`| \`${c.entity}\` | ${c.text.replace(/\|/g, '\\|')} | ${c.confidence} | ${alts.replace(/\|/g, '\\|')} |`);
+      lines.push(`| \`${c.entity}\` | ${cell(c.text)} | ${c.confidence} | ${cell(alts)} |`);
     }
     lines.push('');
   }
   return `${lines.join('\n').trimEnd()}\n`;
+}
+
+/** Text safe inside one Markdown table cell: pipes escaped, line breaks folded to spaces. */
+function cell(text: string): string {
+  return text.trim().replace(/\s*\r?\n\s*/g, ' ').replace(/\|/g, '\\|');
 }

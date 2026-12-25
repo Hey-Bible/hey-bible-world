@@ -18,8 +18,18 @@ export function normalizeText(text: string): string {
 
 const INLINE_TAGS = /<\/?(?:i|b|em|strong|span|a|sup|sub|small|u)(?:\s[^>]*)?>/gi;
 
-function stripMarkup(text: string): string {
-  return text.replace(INLINE_TAGS, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
+const ENTITIES: Record<string, string> = { nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
+
+/** Removes tags and decodes entities in one pass, so "&amp;quot;" becomes "&quot;", not a quote mark. */
+export function stripMarkup(text: string): string {
+  return text
+    .replace(INLINE_TAGS, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|(nbsp|quot|apos|lt|gt|amp));/gi, (m, dec?: string, hex?: string, name?: string) => {
+      if (name) return ENTITIES[name.toLowerCase()]!;
+      const n = dec ? Number(dec) : parseInt(hex!, 16);
+      return n <= 0x10ffff ? String.fromCodePoint(n) : m;
+    });
 }
 
 function jsonStrings(value: unknown, out: string[]): void {
@@ -150,9 +160,9 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
       if (name === 'easton.json') continue;
       const rows = JSON.parse(data.toString('utf8')) as { id: string; fields: Record<string, unknown> }[];
       for (const row of rows) {
-        const lat = Number(row.fields.latitude ?? row.fields.openBibleLat);
-        const lon = Number(row.fields.longitude ?? row.fields.openBibleLong);
-        const info: RecordInfo = Number.isFinite(lat) && Number.isFinite(lon) && row.fields.latitude !== undefined ? { location: [lat, lon] } : {};
+        const lat = coordinate(row.fields.latitude ?? row.fields.openBibleLat);
+        const lon = coordinate(row.fields.longitude ?? row.fields.openBibleLong);
+        const info: RecordInfo = lat !== undefined && lon !== undefined ? { location: [lat, lon] } : {};
         records.set(row.id, info);
         for (const [key, value] of Object.entries(row.fields)) {
           if (key.endsWith('Lookup') && typeof value === 'string') records.set(value, info);
@@ -162,3 +172,10 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
     return records;
   },
 };
+
+/** A finite coordinate from a number or numeric string; undefined for missing, empty or non-numeric values. */
+function coordinate(value: unknown): number | undefined {
+  if (typeof value !== 'number' && (typeof value !== 'string' || value.trim() === '')) return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}
