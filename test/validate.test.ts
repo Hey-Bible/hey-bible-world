@@ -170,6 +170,14 @@ describe('source citations', () => {
     ]);
   });
 
+  it('finds quotes in the values of JSON and JSON Lines sources, but not in their field names', async () => {
+    const quoted = (source: string, quote: string) => errorsWith({ [PLACE]: place(sourceClaim(`{ type: source, source: ${source}, quote: "${quote}" }`)) });
+    expect(await quoted('theographic', 'bethlehem_218')).toEqual([]);
+    expect(await quoted('openbible-geocoding', 'Bethlehem 1')).toEqual([]);
+    expect(await quoted('theographic', 'displayTitle')).toEqual(['place.test (a): the quote was not found in theographic: "displayTitle"']);
+    expect(await quoted('openbible-geocoding', 'friendly_id')).toEqual(['place.test (a): the quote was not found in openbible-geocoding: "friendly_id"']);
+  });
+
   it('rejects records that do not exist, and sources that cannot be cited by record', async () => {
     expect(await errorsWith({ [PLACE]: place(sourceClaim('{ type: source, source: openbible-geocoding, record: "Bethlehem 9" }')) })).toEqual([
       'place.test (a): record "Bethlehem 9" does not exist in openbible-geocoding',

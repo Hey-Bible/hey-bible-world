@@ -1,5 +1,5 @@
 import { type BibleIndex, expandPassage, strongsMatch } from './bible.js';
-import { verseKey, parsePassage } from './refs.js';
+import { parsePassage, type VerseRef, verseKey } from './refs.js';
 import { assess, type Basis, type Confidence } from './rubric.js';
 import type { SourceTexts } from './texts.js';
 import type { Entity } from '../types.js';
@@ -80,8 +80,8 @@ export async function validateEntities(entities: Map<string, Entity>, context: V
 
     // Entity-level fields that hold passages or time ranges.
     for (const passage of (entity.passages as string[] | undefined) ?? []) {
-      const problem = checkPassage(context.bible, passage);
-      if (problem) add(problem, 'passages');
+      const verses = findVerses(context.bible, passage);
+      if (typeof verses === 'string') add(verses, 'passages');
     }
     for (const field of ['lifespan', 'time'] as const) {
       const range = entity[field] as { from: number; to: number } | undefined;
@@ -109,11 +109,55 @@ export async function validateEntities(entities: Map<string, Entity>, context: V
   return { errors, claims };
 }
 
-function checkPassage(bible: BibleIndex, text: string): string | undefined {
+/** The verses in a passage, or an error if it is malformed or names a verse that does not exist. */
+function findVerses(bible: BibleIndex, text: string): VerseRef[] | string {
   const passage = parsePassage(text);
   if (typeof passage === 'string') return passage;
-  const verses = expandPassage(bible, passage);
-  return typeof verses === 'string' ? verses : undefined;
+  return expandPassage(bible, passage);
+}
+
+/** Whether any of the verses contains one of the Strong's numbers. */
+function mentions(bible: BibleIndex, verses: VerseRef[], strongs: string[]): boolean {
+  const tagged = verses.flatMap((v) => [...(bible.verses.get(verseKey(v)) ?? [])]);
+  return tagged.some((t) => strongs.some((s) => strongsMatch(s, t)));
+}
+
+/** What is wrong with a citation of a source, if anything. */
+async function checkSource(evidence: Evidence, location: Position['location'], texts: SourceTexts): Promise<string[]> {
+  if (!evidence.source) return [];
+  const source = texts.source(evidence.source);
+  if (!source) return [`source "${evidence.source}" is not in sources/registry.yaml`];
+  if (source.status !== 'imported') {
+    return [`source "${evidence.source}" was rejected (${source.rejected_reason ?? 'see the registry'}) and cannot be cited`];
+  }
+
+  const problems: string[] = [];
+  if (evidence.quote && !(await texts.contains(source.id, evidence.quote))) {
+    problems.push(`the quote was not found in ${source.id}: "${evidence.quote.slice(0, 80)}${evidence.quote.length > 80 ? '…' : ''}"`);
+  }
+  const recordProblem = await checkRecord(source.id, evidence.record, location, texts);
+  if (recordProblem) problems.push(recordProblem);
+  return problems;
+}
+
+/** Checks that a cited record exists and is near the position's location, when both have one. */
+async function checkRecord(
+  sourceId: string,
+  id: string | undefined,
+  location: Position['location'],
+  texts: SourceTexts,
+): Promise<string | undefined> {
+  if (!id) return undefined;
+  if (!texts.supportsRecords(sourceId)) return `${sourceId} cannot be cited by record; cite it with a quote`;
+  const record = await texts.record(sourceId, id);
+  if (!record) return `record "${id}" does not exist in ${sourceId}`;
+  if (!location || !record.location) return undefined;
+  const km = distanceKm([location.lat, location.lon], record.location);
+  if (km <= MAX_RECORD_DISTANCE_KM) return undefined;
+  return (
+    `the location is ${km.toFixed(1)} km from ${sourceId} record "${id}" ` +
+    `(${record.location[0]}, ${record.location[1]}); cite the record that matches, or record this as a different position`
+  );
 }
 
 async function checkPosition(
@@ -127,57 +171,18 @@ async function checkPosition(
   let mentioned = false;
 
   for (const evidence of position.evidence) {
-    if (evidence.type === 'scripture' && evidence.ref) {
-      const passage = parsePassage(evidence.ref);
-      if (typeof passage === 'string') {
-        add(passage, where);
-        continue;
-      }
-      const verses = expandPassage(bible, passage);
-      if (typeof verses === 'string') {
-        add(verses, where);
-        continue;
-      }
-      scriptureCited = true;
-      if (verses.some((v) => [...(bible.verses.get(verseKey(v)) ?? [])].some((t) => strongs.some((s) => strongsMatch(s, t))))) {
-        mentioned = true;
-      }
+    if (evidence.type === 'source') {
+      for (const problem of await checkSource(evidence, position.location, texts)) add(problem, where);
       continue;
     }
-
-    if (evidence.type === 'source' && evidence.source) {
-      const source = texts.source(evidence.source);
-      if (!source) {
-        add(`source "${evidence.source}" is not in sources/registry.yaml`, where);
-        continue;
-      }
-      if (source.status !== 'imported') {
-        add(`source "${evidence.source}" was rejected (${source.rejected_reason ?? 'see the registry'}) and cannot be cited`, where);
-        continue;
-      }
-      if (evidence.quote && !(await texts.contains(source.id, evidence.quote))) {
-        add(`the quote was not found in ${source.id}: "${evidence.quote.slice(0, 80)}${evidence.quote.length > 80 ? '…' : ''}"`, where);
-      }
-      if (evidence.record) {
-        if (!texts.supportsRecords(source.id)) {
-          add(`${source.id} cannot be cited by record; cite it with a quote`, where);
-        } else {
-          const record = await texts.record(source.id, evidence.record);
-          if (!record) {
-            add(`record "${evidence.record}" does not exist in ${source.id}`, where);
-          } else if (position.location && record.location) {
-            const km = distanceKm([position.location.lat, position.location.lon], record.location);
-            if (km > MAX_RECORD_DISTANCE_KM) {
-              add(
-                `the location is ${km.toFixed(1)} km from ${source.id} record "${evidence.record}" ` +
-                  `(${record.location[0]}, ${record.location[1]}); cite the record that matches, or record this as a different position`,
-                where,
-              );
-            }
-          }
-        }
-      }
+    if (!evidence.ref) continue;
+    const verses = findVerses(bible, evidence.ref);
+    if (typeof verses === 'string') {
+      add(verses, where);
+      continue;
     }
+    scriptureCited = true;
+    mentioned ||= mentions(bible, verses, strongs);
   }
 
   if (scriptureCited && strongs.length > 0 && !mentioned) {

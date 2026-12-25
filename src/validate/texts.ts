@@ -33,10 +33,26 @@ export function stripMarkup(text: string): string {
     });
 }
 
-function jsonStrings(value: unknown, out: string[]): void {
-  if (typeof value === 'string') out.push(value);
-  else if (Array.isArray(value)) for (const v of value) jsonStrings(v, out);
-  else if (value && typeof value === 'object') for (const v of Object.values(value)) jsonStrings(v, out);
+/** Every string inside a JSON value, at any depth. */
+function jsonStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (!value || typeof value !== 'object') return [];
+  return Object.values(value).flatMap(jsonStrings);
+}
+
+/** The text of a source file, without markup or JSON structure. */
+function fileText(name: string, data: Buffer): string {
+  if (name.endsWith('.zip')) {
+    const entries = unzipSync(new Uint8Array(data), { filter: (f) => /\.(xml|txt)$/i.test(f.name) });
+    return Object.values(entries).map((entry) => stripMarkup(strFromU8(entry))).join('\n');
+  }
+  const text = data.toString('utf8');
+  if (name.endsWith('.json')) return stripMarkup(jsonStrings(JSON.parse(text)).join('\n'));
+  if (name.endsWith('.jsonl')) {
+    const lines = text.split('\n').filter(Boolean);
+    return stripMarkup(lines.flatMap((line) => jsonStrings(JSON.parse(line))).join('\n'));
+  }
+  return text;
 }
 
 export interface RecordInfo {
@@ -95,22 +111,8 @@ export class SourceTexts {
   }
 
   private async loadText(sourceId: string): Promise<string> {
-    const parts: string[] = [];
-    for (const { name, data } of await this.files(sourceId)) {
-      if (name.endsWith('.zip')) {
-        const entries = unzipSync(new Uint8Array(data), { filter: (f) => /\.(xml|txt)$/i.test(f.name) });
-        for (const entry of Object.values(entries)) parts.push(stripMarkup(strFromU8(entry)));
-      } else if (name.endsWith('.json') || name.endsWith('.jsonl')) {
-        const text = data.toString('utf8');
-        const values = name.endsWith('.jsonl') ? text.split('\n').filter(Boolean).map((l) => JSON.parse(l) as unknown) : [JSON.parse(text) as unknown];
-        const strings: string[] = [];
-        for (const v of values) jsonStrings(v, strings);
-        parts.push(stripMarkup(strings.join('\n')));
-      } else {
-        parts.push(data.toString('utf8'));
-      }
-    }
-    return normalizeText(parts.join('\n'));
+    const files = await this.files(sourceId);
+    return normalizeText(files.map(({ name, data }) => fileText(name, data)).join('\n'));
   }
 
   private async loadRecords(sourceId: string): Promise<Map<string, RecordInfo>> {
