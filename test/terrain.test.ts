@@ -269,6 +269,14 @@ describe('buildTerrain', () => {
     expect(() => tilesEndpoint('/terrain/tiles')).toThrow('is not an absolute URL');
     expect(() => tilesEndpoint('file:///tmp/tiles')).toThrow('must be an http or https URL');
     expect(() => tilesEndpoint('https://cdn.example/tiles?v=1')).toThrow('must not have a query or fragment');
+    expect(() => tilesEndpoint('https://cdn.example/tiles?')).toThrow('must not have a query or fragment');
+    expect(() => tilesEndpoint('https://cdn.example/tiles#')).toThrow('must not have a query or fragment');
+    expect(() => tilesEndpoint('https://user:pw@cdn.example/tiles')).toThrow('must not have credentials');
+  });
+
+  it('percent-encodes the tiles base URL path', () => {
+    expect(tilesEndpoint('https://cdn.example/my tiles/')).toBe('https://cdn.example/my%20tiles/{z}/{x}/{y}.png');
+    expect(tilesEndpoint('https://cdn.example')).toBe('https://cdn.example/{z}/{x}/{y}.png');
   });
 
   it('changes the outputs, and records it, when a correction changes the terrain', async () => {

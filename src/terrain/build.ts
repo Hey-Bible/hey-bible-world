@@ -76,10 +76,15 @@ export function tilesEndpoint(base?: string): string {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new Error(`--tiles-base-url ${JSON.stringify(base)} must be an http or https URL`);
   }
-  if (url.search !== '' || url.hash !== '') {
+  // url.search and url.hash are '' for a bare trailing '?' or '#', so check the raw string.
+  if (base.includes('?') || base.includes('#')) {
     throw new Error(`--tiles-base-url ${JSON.stringify(base)} must not have a query or fragment`);
   }
-  return `${base.replace(/\/+$/, '')}/{z}/{x}/{y}.png`;
+  if (url.username !== '' || url.password !== '') {
+    throw new Error(`--tiles-base-url ${JSON.stringify(base)} must not have credentials`);
+  }
+  // Built from the parsed URL, so the path comes out percent-encoded.
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}/{z}/{x}/{y}.png`;
 }
 
 /**
