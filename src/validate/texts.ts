@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
+import { ifExists } from '../files.js';
 import { cachePath, type Registry, type Source } from '../sources/registry.js';
 
 /** Makes quotes comparable across line wrapping and typographic variants. */
@@ -86,11 +87,9 @@ export class SourceTexts {
     if (!source?.files) return [];
     return Promise.all(
       source.files.map(async (file) => {
-        try {
-          return { name: file.name, data: await readFile(join(this.root, cachePath(source, file))) };
-        } catch {
-          throw new Error(`${sourceId}/${file.name} is not downloaded. Run \`bun run sources:fetch\` first.`);
-        }
+        const data = await ifExists(readFile(join(this.root, cachePath(source, file))));
+        if (!data) throw new Error(`${sourceId}/${file.name} is not downloaded. Run \`bun run sources:fetch\` first.`);
+        return { name: file.name, data };
       }),
     );
   }

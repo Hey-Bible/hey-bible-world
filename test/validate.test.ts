@@ -1,6 +1,6 @@
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, spyOn } from 'bun:test';
 import { addLines, emptyIndex, expandPassage, normalizeStrongs, strongsMatch } from '../src/validate/bible.js';
 import { parsePassage } from '../src/validate/refs.js';
 import { renderReport } from '../src/validate/report.js';
@@ -55,6 +55,33 @@ describe('the sample data', () => {
     await runValidation(bad, { cacheDerived: true });
     const cached = await runValidation(bad, { cacheDerived: true });
     expect(cached.content?.errors.map((e) => e.message)).toEqual(['Luke 2:99: verse 2:99 does not exist']);
+  });
+});
+
+describe('the files the validator reads', () => {
+  it('rebuilds a damaged Bible index and says so', async () => {
+    const root = await sampleWith();
+    await runValidation(root, { cacheDerived: true });
+    const folder = join(root, 'sources', 'cache', 'derived');
+    const path = join(folder, (await readdir(folder))[0]!);
+    const intact = await readFile(path, 'utf8');
+    await writeFile(path, intact.slice(0, 100));
+
+    const warn = spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      expect((await runValidation(root, { cacheDerived: true })).content?.errors).toEqual([]);
+      expect(warn.mock.calls.flat().join()).toContain('is damaged and will be rebuilt');
+    } finally {
+      warn.mockRestore();
+    }
+    expect(await readFile(path, 'utf8')).toBe(intact);
+    expect(await readdir(folder)).toHaveLength(1); // no temporary file left over
+  });
+
+  it('says how to download a missing source', async () => {
+    const root = await sampleWith();
+    await rm(join(root, 'sources', 'cache'), { recursive: true });
+    await expect(runValidation(root, { cacheDerived: false })).rejects.toThrow('Run `bun run sources:fetch` first');
   });
 });
 
