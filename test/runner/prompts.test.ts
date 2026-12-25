@@ -13,7 +13,7 @@ describe('prompt templates', () => {
   const common = { repo: 'Hey-Bible/hey-bible-world', branch: 'b', jobKey: 'k', runId: 'r', runnerName: 'mac-mini', runnerLabel: 'agent:runner' };
   // The variables each source provides (see the source tests).
   const vars = {
-    issue: { issueNumber: '1', issueTitle: 't', issueUrl: 'u' },
+    issue: { issueNumber: '1', issueTitle: 't', issueUrl: 'u', extraRepos: 'none' },
     research: { entityId: 'person.mary', entityName: 'Mary', entityPath: 'data/people/mary.yaml', entityNotes: 'n' },
     revise: { prNumber: '1', prTitle: 't', prUrl: 'u', headSha: 's', reviewers: 'r', reviewIds: '1', reviewUrl: 'u' },
   };

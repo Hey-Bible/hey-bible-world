@@ -11,7 +11,7 @@ import { reviewSource } from '../../src/runner/sources/review.js';
 import { cachedGitHub } from '../../src/runner/sources/source.js';
 import { fakeGitHub, fakeRepo, pr, testConfig } from './fakes.js';
 
-const issue = (number: number, title = `Issue ${number}`) => ({ number, title, url: `https://github.com/Hey-Bible/hey-bible-world/issues/${number}` });
+const issue = (number: number, title = `Issue ${number}`, labels = ['agent']) => ({ number, title, labels, url: `https://github.com/Hey-Bible/hey-bible-world/issues/${number}` });
 
 describe('issue source', () => {
   it('returns open agent issues in number order, skipping ones an open pull request handles', async () => {
@@ -28,10 +28,53 @@ describe('issue source', () => {
         key: 'issue:3',
         title: '#3 Issue 3',
         branch: 'agent/issue-3',
-        vars: { issueNumber: '3', issueTitle: 'Issue 3', issueUrl: 'https://github.com/Hey-Bible/hey-bible-world/issues/3' },
+        vars: { issueNumber: '3', issueTitle: 'Issue 3', issueUrl: 'https://github.com/Hey-Bible/hey-bible-world/issues/3', extraRepos: 'none' },
       },
       expect.objectContaining({ key: 'issue:9', branch: 'agent/issue-9' }),
     ]);
+  });
+});
+
+describe('issue source: other repositories', () => {
+  const discover = async (labels: string[], labelers: Record<string, { login: string; isBot: boolean }>) => {
+    const github = fakeGitHub({ issues: [issue(7, 'Fix the page', ['agent', ...labels])], labelers, writers: ['bobby', 'hey-bible-joseph[bot]'] });
+    const [job] = await issueSource.discover({ config: await testConfig(), github, repo: fakeRepo() });
+    return job!;
+  };
+
+  it('adds a repository when a person with write access added its label', async () => {
+    const job = await discover(['repo:hey-bible-web'], { '7:repo:hey-bible-web': { login: 'bobby', isBot: false } });
+    expect(job.extraRepos).toEqual(['hey-bible-web']);
+    expect(job.vars.extraRepos).toBe('Hey-Bible/hey-bible-web');
+  });
+
+  it.each([
+    ['a bot, even one that can write', { login: 'hey-bible-joseph[bot]', isBot: true }],
+    ['someone without write access', { login: 'stranger', isBot: false }],
+  ])('ignores a label added by %s', async (_, labeler) => {
+    const job = await discover(['repo:hey-bible-web'], { '7:repo:hey-bible-web': labeler });
+    expect(job.extraRepos).toBeUndefined();
+    expect(job.vars.extraRepos).toBe('none');
+  });
+
+  it('ignores a label nobody is on record as adding, and names that are not repositories', async () => {
+    expect((await discover(['repo:hey-bible-web'], {})).extraRepos).toBeUndefined();
+    const by = { login: 'bobby', isBot: false };
+    expect((await discover(['repo:../x', 'repo:', 'repo:hey-bible-world'], { '7:repo:../x': by, '7:repo:': by, '7:repo:hey-bible-world': by })).extraRepos).toBeUndefined();
+  });
+});
+
+describe('labeledBy', () => {
+  it('returns whoever added the label last, across pages', async () => {
+    const event = (id: number, event: string, label: string, login: string, type = 'User') => ({ id, event, label: { name: label }, actor: { login, type } });
+    const pages = [
+      [event(1, 'labeled', 'repo:hey-bible-web', 'bobby'), event(2, 'unlabeled', 'repo:hey-bible-web', 'bobby')],
+      [event(3, 'labeled', 'repo:hey-bible-web', 'hey-bible-joseph[bot]', 'Bot'), event(4, 'labeled', 'agent', 'bobby')],
+    ];
+    const run: CommandRunner = async () => ({ code: 0, stdout: JSON.stringify(pages), stderr: '' });
+    const github = ghGitHub('Hey-Bible/hey-bible-world', run);
+    expect(await github.labeledBy(7, 'repo:hey-bible-web')).toEqual({ login: 'hey-bible-joseph[bot]', isBot: true });
+    expect(await github.labeledBy(7, 'repo:other')).toBeNull();
   });
 });
 
@@ -234,7 +277,7 @@ describe('ghGitHub', () => {
 
   it('parses gh issue, pr and review output', async () => {
     const { run, calls } = fakeGh({
-      issue: [{ number: 3, title: 'Runner', url: 'u3', extra: true }],
+      issue: [{ number: 3, title: 'Runner', url: 'u3', labels: [{ name: 'agent', color: 'x' }], extra: true }],
       pr: [
         {
           number: 16,
@@ -253,7 +296,7 @@ describe('ghGitHub', () => {
       ],
     });
     const gh = ghGitHub('Hey-Bible/hey-bible-world', run);
-    expect(await gh.openIssuesWithLabel('agent')).toEqual([{ number: 3, title: 'Runner', url: 'u3' }]);
+    expect(await gh.openIssuesWithLabel('agent')).toEqual([{ number: 3, title: 'Runner', url: 'u3', labels: ['agent'] }]);
     expect(await gh.openPullRequests()).toEqual([
       { number: 16, title: 'Scaffold', url: 'u16', headRefName: 'feat/scaffold', headRefOid: 'abc', isCrossRepository: false, files: ['a.ts'], closesIssues: [2] },
     ]);
@@ -261,7 +304,7 @@ describe('ghGitHub', () => {
       { id: 7, author: 'bobby', authorIsBot: false, state: 'CHANGES_REQUESTED', commitSha: 'abc', url: 'u7' },
       { id: 8, author: null, authorIsBot: false, state: 'COMMENTED', commitSha: null, url: 'u8' },
     ]);
-    expect(calls[0]).toEqual(['gh', 'issue', 'list', '-R', 'Hey-Bible/hey-bible-world', '--state', 'open', '--label', 'agent', '--limit', '200', '--json', 'number,title,url']);
+    expect(calls[0]).toEqual(['gh', 'issue', 'list', '-R', 'Hey-Bible/hey-bible-world', '--state', 'open', '--label', 'agent', '--limit', '200', '--json', 'number,title,url,labels']);
     expect(calls[2]).toEqual(['gh', 'api', '--paginate', '--slurp', 'repos/Hey-Bible/hey-bible-world/pulls/16/reviews?per_page=100']);
   });
 

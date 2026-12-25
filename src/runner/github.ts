@@ -4,6 +4,7 @@ export interface Issue {
   number: number;
   title: string;
   url: string;
+  labels: string[];
 }
 
 export interface PullRequest {
@@ -36,6 +37,8 @@ export interface GitHub {
   openPullRequests(): Promise<PullRequest[]>;
   /** Every review on a pull request. */
   reviews(pullNumber: number): Promise<Review[]>;
+  /** Who most recently added `label` to an issue. Null when the account has been deleted or nobody did. */
+  labeledBy(issueNumber: number, label: string): Promise<{ login: string; isBot: boolean } | null>;
   /** Whether a person can push to the repository. */
   canWrite(login: string): Promise<boolean>;
 }
@@ -46,8 +49,9 @@ const LIMIT = '200';
 export function ghGitHub(repo: string, run: CommandRunner, gh = 'gh'): GitHub {
   return {
     async openIssuesWithLabel(label) {
-      const out = await mustRun(run, gh, ['issue', 'list', '-R', repo, '--state', 'open', '--label', label, '--limit', LIMIT, '--json', 'number,title,url']);
-      return (JSON.parse(out) as Issue[]).map(({ number, title, url }) => ({ number, title, url }));
+      const out = await mustRun(run, gh, ['issue', 'list', '-R', repo, '--state', 'open', '--label', label, '--limit', LIMIT, '--json', 'number,title,url,labels']);
+      type Raw = Omit<Issue, 'labels'> & { labels: { name: string }[] };
+      return (JSON.parse(out) as Raw[]).map(({ number, title, url, labels }) => ({ number, title, url, labels: labels.map((l) => l.name) }));
     },
 
     async openPullRequests() {
@@ -80,6 +84,17 @@ export function ghGitHub(repo: string, run: CommandRunner, gh = 'gh'): GitHub {
         commitSha: r.commit_id,
         url: r.html_url,
       }));
+    },
+
+    async labeledBy(issueNumber, label) {
+      const out = await mustRun(run, gh, ['api', '--paginate', '--slurp', `repos/${repo}/issues/${issueNumber}/events?per_page=100`]);
+      type Raw = { id: number; event: string; label?: { name: string }; actor: { login: string; type: string } | null };
+      const added = (JSON.parse(out) as Raw[][])
+        .flat()
+        .filter((e) => e.event === 'labeled' && e.label?.name === label)
+        .sort((a, b) => a.id - b.id)
+        .at(-1);
+      return added?.actor ? { login: added.actor.login, isBot: added.actor.type === 'Bot' } : null;
     },
 
     // Not the review's author_association: that hides private organization members from an app.

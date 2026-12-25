@@ -15,6 +15,14 @@ Resolve GitHub issue #{{issueNumber}}: "{{issueTitle}}" ({{issueUrl}}).
    - If a pull request from `{{branch}}` is already open, update it instead of opening another, and add the `{{runnerLabel}}` label if it is missing.
 7. Check whether the repository allows auto-merge: `gh api repos/{{repo}} --jq .allow_auto_merge`. Only if that prints `true`, run `gh pr merge --auto --squash` on your pull request. Never merge a pull request yourself in any other way. A person reviews and merges every pull request.
 
+## Other repositories
+
+Your GitHub sign-in can write to {{repo}} and to these other repositories: {{extraRepos}}.
+
+- If the issue needs a change in one of the repositories listed there, clone it into a new temporary folder (`mktemp -d`) and work there on a branch named `{{branch}}`. Read its README.md and CLAUDE.md, follow its conventions and run its checks. Open a pull request against its default branch, and link this issue by its full URL. Never push to its default branch and never merge there; step 7 does not apply to it.
+- If the issue needs a change in a repository that is not listed, do not look for another way in. Comment on the issue naming the repository, so a person can add the label `repo:<name>`, and stop.
+- If your only change is in another repository, end your final message with that pull request's URL.
+
 ## Rules
 
 - Git and `gh` are already signed in, and the commit author is already set. Do not run `gh auth login`, change git config or credentials, or set a commit author.

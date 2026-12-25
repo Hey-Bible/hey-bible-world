@@ -22,6 +22,7 @@ export function cachedGitHub(github: GitHub): GitHub {
     openIssuesWithLabel: (label) => github.openIssuesWithLabel(label),
     openPullRequests: () => (pulls ??= github.openPullRequests()),
     reviews: (pullNumber) => github.reviews(pullNumber),
+    labeledBy: (issueNumber, label) => github.labeledBy(issueNumber, label),
     canWrite: (login) => github.canWrite(login),
   };
 }

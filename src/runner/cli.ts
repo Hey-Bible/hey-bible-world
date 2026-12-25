@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, openSync } from 'node:fs';
 import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { authLayout, dispatcherEnv, resolveExecutable, runEnv, writeAuthScripts } from './auth.js';
+import { authLayout, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, writeAuthScripts } from './auth.js';
 import { loadConfig, paths, type RunnerConfig } from './config.js';
 import { tick } from './dispatcher.js';
 import { runCommand, withEnv, type CommandRunner } from './exec.js';
@@ -166,8 +166,8 @@ async function cmdRunJob(config: RunnerConfig, file: string | undefined): Promis
         ? {
             runEnv: async () => {
               const layout = await prepareAuth(config);
-              await app.token(); // Fail before the agent starts if the app cannot sign in.
-              return runEnv(process.env, layout, await app.botIdentity(), config.stateDir);
+              await app.token(job.extraRepos); // Fail before the agent starts if the app cannot sign in.
+              return runEnv(process.env, layout, await app.botIdentity(), config.stateDir, job.extraRepos);
             },
           }
         : {}),
@@ -193,19 +193,20 @@ async function cmdToken(config: RunnerConfig, args: string[]): Promise<number> {
     console.error('githubApp is not set in config.json; the runner uses the ambient gh and git sign-in.');
     return 1;
   }
+  const extraRepos = extraReposFrom(process.env);
   if (args[0] === '--check') {
-    console.log(await app.check());
+    console.log(await app.check(extraRepos));
     return 0;
   }
   if (args[0] === 'git-credential') {
-    process.stdout.write(await credentialHelperReply(args[1] ?? '', await readStdin(), async () => (await app.token()).token));
+    process.stdout.write(await credentialHelperReply(args[1] ?? '', await readStdin(), async () => (await app.token(extraRepos)).token));
     return 0;
   }
   if (args.length > 0) {
     console.error(USAGE);
     return 2;
   }
-  process.stdout.write(`${(await app.token()).token}\n`);
+  process.stdout.write(`${(await app.token(extraRepos)).token}\n`);
   return 0;
 }
 

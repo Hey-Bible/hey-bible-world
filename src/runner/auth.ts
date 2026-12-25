@@ -16,6 +16,11 @@ import type { BotIdentity } from './github-app.js';
  * The token helper is the runner's own CLI (`runner token`), so tokens refresh during long runs.
  */
 
+/** Tells `runner token` which other repositories this run's token covers: names, comma-separated. */
+export const EXTRA_REPOS_VAR = 'HBW_RUNNER_EXTRA_REPOS';
+
+export const extraReposFrom = (env: NodeJS.ProcessEnv): string[] => (env[EXTRA_REPOS_VAR] ?? '').split(',').filter(Boolean);
+
 export interface AuthLayout {
   /** Holds the gh shim and the credential helper. Goes first on the run's PATH. */
   binDir: string;
@@ -161,7 +166,7 @@ export function dispatcherEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, token
 }
 
 /** Environment for one agent run: shim first on PATH, the credential helper and commit hook, and the bot as author and committer. */
-export function runEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, bot: BotIdentity, stateDir: string): NodeJS.ProcessEnv {
+export function runEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, bot: BotIdentity, stateDir: string, extraRepos: string[] = []): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...base,
     PATH: [layout.binDir, base.PATH].filter(Boolean).join(delimiter),
@@ -180,6 +185,8 @@ export function runEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, bot: BotIden
     GH_PROMPT_DISABLED: '1',
     CLAUDE_ENV_FILE: layout.envFile,
     HBW_RUNNER_STATE_DIR: stateDir,
+    // Always set, so a value in the runner's own environment never widens a run.
+    [EXTRA_REPOS_VAR]: extraRepos.join(','),
   };
   // The shim sets GH_TOKEN per call; a static one would expire mid-run.
   delete env.GH_TOKEN;

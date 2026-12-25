@@ -3,7 +3,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { authLayout, authScripts, dispatcherEnv, resolveExecutable, runEnv, shellQuote, writeAuthScripts } from '../../src/runner/auth.js';
+import { authLayout, authScripts, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, shellQuote, writeAuthScripts } from '../../src/runner/auth.js';
 import { mergeConfig, defaultConfig } from '../../src/runner/config.js';
 import { DEFAULT_PRIVATE_KEY_PATH, type BotIdentity } from '../../src/runner/github-app.js';
 import { tempDir } from './fakes.js';
@@ -131,6 +131,12 @@ describe('runEnv', () => {
     });
     expect(env.GH_TOKEN).toBeUndefined();
     expect(env.GITHUB_TOKEN).toBeUndefined();
+  });
+
+  it('passes on only the job\'s extra repositories, not ones from the runner\'s own environment', () => {
+    const env = (extra?: string[]) => runEnv({ PATH: '/usr/bin', HBW_RUNNER_EXTRA_REPOS: 'hey-bible-api' }, authLayout('/state'), bot, '/state', extra);
+    expect(extraReposFrom(env())).toEqual([]);
+    expect(extraReposFrom(env(['hey-bible-web']))).toEqual(['hey-bible-web']);
   });
 
   it('dispatcherEnv gives gh the token and git the helper', () => {

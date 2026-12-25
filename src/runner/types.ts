@@ -15,6 +15,11 @@ export interface Job {
   title: string;
   /** The branch the run works on. New work starts it from the default branch. */
   branch: string;
+  /**
+   * Other repositories of the same owner, by name, that the run may write to. Its token
+   * always covers the runner's own repository.
+   */
+  extraRepos?: string[];
   /** Values for the job type's prompt template placeholders. */
   vars: Record<string, string>;
 }

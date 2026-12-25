@@ -93,7 +93,7 @@ You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not sig
    JSON
    ```
 
-5. Check the app works. This mints a token and prints the installation, its permissions, whether it can reach the repository, the bot identity commits will use, and when the token expires. It never prints the token.
+5. Check the app works. This mints a token and prints the installation, its permissions, the repositories the token reaches, the bot identity commits will use, and when the token expires. It never prints the token.
 
    ```sh
    npm run runner -- token --check
@@ -125,7 +125,9 @@ To try a single pass by hand before loading the job, run `npm run runner -- tick
 
 With `githubApp` in `config.json`, nothing in a run uses a person's sign-in:
 
-- **Tokens.** `src/runner/github-app.ts` signs an RS256 JWT with the app's key (Node's `crypto`, no dependencies), exchanges it for an installation token and caches the token in `<state dir>/github-app/token.json` (mode 0600). A cached token is reused until fewer than 10 minutes remain. Installation tokens last an hour and runs up to two, so every `git` and `gh` call asks for a token and gets a fresh one when needed. The installation id and the bot identity are looked up once and cached there too.
+- **Tokens.** `src/runner/github-app.ts` signs an RS256 JWT with the app's key (Node's `crypto`, no dependencies), exchanges it for an installation token and caches the token in `<state dir>/github-app/token-<hash>.json` (mode 0600). A cached token is reused until fewer than 10 minutes remain. Installation tokens last an hour and runs up to two, so every `git` and `gh` call asks for a token and gets a fresh one when needed. The installation id and the bot identity are looked up once and cached there too.
+- **Which repositories.** The app is installed on every Hey Bible repository, but each token is limited to `repo` from the config. To let an issue's run change another repository, a person adds a label such as `repo:hey-bible-web` to the issue. The runner's app can edit labels too, so a label counts only when the account that last added it is a person with write access. Tokens are cached separately for each set of repositories.
+- **A limit to know about.** Runs use the same macOS user that can read the app's key, so this narrows what a run gets, and does not stop one that goes looking for the key. Moving the key to a separate user would.
 - **The dispatcher** gives its own `gh` calls the token (GH_TOKEN) and its `git fetch` the credential helper.
 - **Each run** gets an environment that points at scripts the runner writes to `<state dir>/auth/`:
   - `bin/gh`, first on PATH: sets GH_TOKEN from `runner token` and execs the real `gh` (found on PATH when the script is written, so it never calls itself);
@@ -213,7 +215,7 @@ One template per agent job type in [`prompts/`](prompts): `issue.md`, `research.
 
 | Template | Values |
 |---|---|
-| `issue.md` | `issueNumber`, `issueTitle`, `issueUrl` |
+| `issue.md` | `issueNumber`, `issueTitle`, `issueUrl`, `extraRepos` |
 | `research.md` | `entityId`, `entityName`, `entityPath`, `entityNotes` |
 | `revise.md` | `prNumber`, `prTitle`, `prUrl`, `headSha`, `reviewers`, `reviewIds`, `reviewUrl` |
 
