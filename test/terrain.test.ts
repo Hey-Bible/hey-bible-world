@@ -3,7 +3,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { buildTerrain, writeTerrain, type TerrainInputs } from '../src/terrain/build.js';
 import { parseConfig, parseCorrections, type TerrainConfig } from '../src/terrain/config.js';
 import { applyCorrections, type Correction } from '../src/terrain/corrections.js';
