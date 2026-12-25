@@ -1,0 +1,7 @@
+# First-century corrections to the modern elevation data. Format: schema/terrain-corrections.schema.json.
+# See docs/terrain.md for the operations and the candidates we have not applied yet.
+#
+# Empty on purpose: every candidate so far (the modern Dead Sea level, the Sea of Galilee level,
+# quarries and highway cuts) still needs a registered source for what the first-century surface was.
+# Leave anything uncertain uncorrected.
+corrections: []
