@@ -30,9 +30,9 @@ export async function loadTerrainInputs(root: string, dataRoot = root): Promise<
     if (!file) throw new Error(`terrain/config.yaml: ${config.source} has no file "${name}" in the registry.`);
     const path = join(root, cachePath(source, file));
     const hash = await sha256File(path).catch(() => null);
-    if (hash === null) throw new Error(`${cachePath(source, file)} is missing. Run \`npm run sources:fetch ${source.id}\`.`);
+    if (hash === null) throw new Error(`${cachePath(source, file)} is missing. Run \`bun run sources:fetch ${source.id}\`.`);
     if (hash !== file.sha256) {
-      throw new Error(`${cachePath(source, file)} does not match its pinned hash. Run \`npm run sources:fetch ${source.id}\`.`);
+      throw new Error(`${cachePath(source, file)} does not match its pinned hash. Run \`bun run sources:fetch ${source.id}\`.`);
     }
     tiles.push(await readGeoTiff(name, await readFile(path)));
     sourceFiles.push({ name, sha256: file.sha256 });
@@ -46,7 +46,7 @@ export async function loadTerrainInputs(root: string, dataRoot = root): Promise<
     if (fileProblems.length === 0) places.push(file.data as Entity);
   }
   if (problems.length > 0) {
-    throw new Error(`Place data has problems (run \`npm run check\`):\n${problems.map((p) => `  ${p.path}: ${p.message}`).join('\n')}`);
+    throw new Error(`Place data has problems (run \`bun run check\`):\n${problems.map((p) => `  ${p.path}: ${p.message}`).join('\n')}`);
   }
 
   return { config, configText, corrections, correctionsText, tiles, sourceFiles, attribution: source.attribution ?? '', places };

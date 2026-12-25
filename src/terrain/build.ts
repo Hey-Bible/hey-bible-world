@@ -11,7 +11,9 @@ import { encodeRgba8 } from './png.js';
 import { renderTile, tileRange } from './tiles.js';
 
 export const TERRAIN_OUT_DIR = join('build', 'terrain');
-const GENERATOR = 'npm run terrain:build';
+const GENERATOR = 'bun run terrain:build';
+/** Generator strings of earlier builds that may still be replaced (before the move to Bun). */
+const EARLIER_GENERATORS = ['npm run terrain:build'];
 
 export interface TerrainInputs {
   config: TerrainConfig;
@@ -159,7 +161,7 @@ export async function assertReplaceable(outDir: string): Promise<void> {
     manifest = undefined;
   }
   const generator = (manifest as { generator?: unknown } | undefined)?.generator;
-  if (generator !== GENERATOR) {
+  if (generator !== GENERATOR && !EARLIER_GENERATORS.includes(generator as string)) {
     throw new Error(`${outDir} is not empty and is not an earlier terrain build (no manifest.json from ${GENERATOR}); refusing to replace it.`);
   }
 }

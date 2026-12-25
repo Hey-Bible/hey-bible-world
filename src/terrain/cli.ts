@@ -12,7 +12,7 @@ function option(name: string): string | undefined {
 
 async function main(): Promise<number> {
   if (args[0] !== 'build') {
-    console.error('Usage: tsx src/terrain/cli.ts build [--data <root with data/places>] [--out <dir>]');
+    console.error('Usage: bun src/terrain/cli.ts build [--data <root with data/places>] [--out <dir>]');
     return 2;
   }
   const dataRoot = resolve(option('--data') ?? root);

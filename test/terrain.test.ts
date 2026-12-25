@@ -432,6 +432,16 @@ describe('writeTerrain', () => {
     await expect(readFile(join(out, 'stale.txt'))).rejects.toThrow();
     expect(JSON.parse(await readFile(join(out, 'manifest.json'), 'utf8')).digest).toBe(build.manifest.digest);
   });
+
+  it('replaces a build written before the move to Bun', async () => {
+    const root = await sampleWith();
+    const out = join(root, 'terrain');
+    await mkdir(out, { recursive: true });
+    await writeFile(join(out, 'manifest.json'), JSON.stringify({ generator: 'npm run terrain:build' }));
+    const build = buildTerrain(await inputs());
+    await writeTerrain(out, build);
+    expect(JSON.parse(await readFile(join(out, 'manifest.json'), 'utf8')).generator).toBe('bun run terrain:build');
+  });
 });
 
 describe('loadTerrainInputs', () => {
@@ -446,7 +456,7 @@ describe('loadTerrainInputs', () => {
     const root = await sampleWith();
     await writeFixtureRepo(root);
     await rm(join(root, 'sources', 'cache', 'fixture-dem', 'n32e035.tif'));
-    await expect(loadTerrainInputs(root)).rejects.toThrow(/n32e035.tif is missing. Run `npm run sources:fetch fixture-dem`/);
+    await expect(loadTerrainInputs(root)).rejects.toThrow(/n32e035.tif is missing. Run `bun run sources:fetch fixture-dem`/);
   });
 
   it('refuses a tile that is not in the registry', async () => {

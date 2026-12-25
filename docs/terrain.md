@@ -1,13 +1,13 @@
 # Terrain
 
-`npm run terrain:build` turns pinned elevation data into terrain for the web viewer and for Blender, and places the data graph's places on it. The first slice covers first-century Galilee and Judea, from Nazareth to Bethlehem.
+`bun run terrain:build` turns pinned elevation data into terrain for the web viewer and for Blender, and places the data graph's places on it. The first slice covers first-century Galilee and Judea, from Nazareth to Bethlehem.
 
 ```sh
-npm run sources:fetch srtm-gl1   # 4 tiles, about 39 MB, checked against their pinned hashes
-npm run terrain:build            # writes build/terrain/ (about 62 MB), in a few seconds
+bun run sources:fetch srtm-gl1   # 4 tiles, about 39 MB, checked against their pinned hashes
+bun run terrain:build            # writes build/terrain/ (about 62 MB), in a few seconds
 ```
 
-`npm run terrain:build -- --data <dir>` reads places from `<dir>/data/places/` instead of this repository's, and `--out <dir>` writes somewhere other than `build/terrain/`.
+`bun run terrain:build -- --data <dir>` reads places from `<dir>/data/places/` instead of this repository's, and `--out <dir>` writes somewhere other than `build/terrain/`.
 
 ## Inputs
 
