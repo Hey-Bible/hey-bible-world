@@ -7,7 +7,7 @@ bun run sources:fetch srtm-gl1   # 4 tiles, about 39 MB, checked against their p
 bun run terrain:build            # writes build/terrain/ (about 62 MB), in a few seconds
 ```
 
-`bun run terrain:build -- --data <dir>` reads places from `<dir>/data/places/` instead of this repository's, and `--out <dir>` writes somewhere other than `build/terrain/`.
+`bun run terrain:build -- --data <dir>` reads places from `<dir>/data/places/` instead of this repository's, `--out <dir>` writes somewhere other than `build/terrain/`, and `--tiles-base-url <url>` sets where `tiles/` will be served from (see `tiles/tiles.json` below).
 
 ## Inputs
 
@@ -35,7 +35,7 @@ Everything goes to `build/terrain/`, which git ignores. Uploading it to R2 is is
 | File | What it is |
 |---|---|
 | `tiles/{z}/{x}/{y}.png` | Web Mercator XYZ tiles, 256 px, zooms 8–12, **Terrarium** encoded: `elevation = R * 256 + G + B / 256 - 32768` metres. MapLibre (`encoding: "terrarium"`) and three.js loaders read this directly. Every pixel is opaque: pixels outside the bbox repeat the nearest edge elevation, and `bounds` in `tiles.json` marks the coverage. (Transparent pixels would decode to -32768 m in browsers that read them through a canvas.) |
-| `tiles/tiles.json` | TileJSON 3.0 for the tiles. |
+| `tiles/tiles.json` | TileJSON 3.0 for the tiles. TileJSON requires absolute tile URLs, and MapLibre resolves a relative one against the page, not against `tiles.json`. So build with `--tiles-base-url https://host/path/tiles` to use it as a MapLibre `url`. Without that flag, `tiles` is the relative `{z}/{x}/{y}.png`, and a viewer has to pass absolute `tiles` itself instead of `url`. |
 | `heightmap.png` | 16-bit greyscale heightmap for Blender, north up, 2 x 2 source pixels averaged (about 60 m). Values stretch linearly from the minimum to the maximum elevation. |
 | `heightmap.json` | The heightmap's bbox, pixel size in degrees and metres, elevation range, how to decode a value, and Blender settings: plane size in metres, Displace strength and midlevel, and z offset. |
 | `places.json` | Each place's positions: elevation, heightmap pixel and UV, and the web tile and pixel at the highest zoom. |

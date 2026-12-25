@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { describe, expect, it } from 'bun:test';
-import { buildTerrain, writeTerrain, type TerrainInputs } from '../src/terrain/build.js';
+import { buildTerrain, tilesEndpoint, writeTerrain, type TerrainInputs } from '../src/terrain/build.js';
 import { parseConfig, parseCorrections, type TerrainConfig } from '../src/terrain/config.js';
 import { applyCorrections, type Correction } from '../src/terrain/corrections.js';
 import { readGeoTiff } from '../src/terrain/geotiff.js';
@@ -256,6 +256,19 @@ describe('buildTerrain', () => {
     }
     expect(files.has('tiles/tiles.json')).toBe(true);
     expect(manifest.web_tiles.zooms.map((z) => z.z)).toEqual([6, 7, 8]);
+  });
+
+  it('writes absolute tile endpoints in tiles.json when given a base URL', async () => {
+    const tilejson = (b: ReturnType<typeof buildTerrain>) => JSON.parse(b.files.get('tiles/tiles.json')!.toString());
+    expect(tilejson(buildTerrain(await inputs())).tiles).toEqual(['{z}/{x}/{y}.png']);
+    const built = buildTerrain(await inputs(), { tilesBaseUrl: 'https://cdn.example/terrain/tiles/' });
+    expect(tilejson(built).tiles).toEqual(['https://cdn.example/terrain/tiles/{z}/{x}/{y}.png']);
+  });
+
+  it('refuses a tiles base URL that is not an absolute http(s) URL', () => {
+    expect(() => tilesEndpoint('/terrain/tiles')).toThrow('is not an absolute URL');
+    expect(() => tilesEndpoint('file:///tmp/tiles')).toThrow('must be an http or https URL');
+    expect(() => tilesEndpoint('https://cdn.example/tiles?v=1')).toThrow('must not have a query or fragment');
   });
 
   it('changes the outputs, and records it, when a correction changes the terrain', async () => {

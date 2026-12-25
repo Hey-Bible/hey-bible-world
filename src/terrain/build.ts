@@ -55,12 +55,40 @@ export interface TerrainManifest {
 const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
 const json = (value: unknown) => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
 
+export interface TerrainBuildOptions {
+  /**
+   * Absolute URL the tiles/ directory will be served from. TileJSON 3.0 requires absolute
+   * endpoints, and MapLibre resolves a relative one against the page, not tiles.json. Without
+   * it, tiles.json holds the relative template `{z}/{x}/{y}.png`.
+   */
+  tilesBaseUrl?: string;
+}
+
+/** The `tiles` endpoint for tiles.json: absolute under `base`, or relative without one. */
+export function tilesEndpoint(base?: string): string {
+  if (base === undefined) return '{z}/{x}/{y}.png';
+  let url: URL;
+  try {
+    url = new URL(base);
+  } catch {
+    throw new Error(`--tiles-base-url ${JSON.stringify(base)} is not an absolute URL`);
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    throw new Error(`--tiles-base-url ${JSON.stringify(base)} must be an http or https URL`);
+  }
+  if (url.search !== '' || url.hash !== '') {
+    throw new Error(`--tiles-base-url ${JSON.stringify(base)} must not have a query or fragment`);
+  }
+  return `${base.replace(/\/+$/, '')}/{z}/{x}/{y}.png`;
+}
+
 /**
  * Builds the terrain outputs in memory. The result depends only on the inputs: no clocks,
  * no randomness, and every map iterated in sorted order.
  */
-export function buildTerrain(inputs: TerrainInputs): TerrainBuild {
+export function buildTerrain(inputs: TerrainInputs, options: TerrainBuildOptions = {}): TerrainBuild {
   const { config } = inputs;
+  const endpoint = tilesEndpoint(options.tilesBaseUrl);
   const files = new Map<string, Buffer>();
 
   const grid = mosaic(inputs.tiles, config.bbox);
@@ -92,7 +120,7 @@ export function buildTerrain(inputs: TerrainInputs): TerrainBuild {
       name: 'Hey Bible World terrain',
       encoding: 'terrarium',
       scheme: 'xyz',
-      tiles: ['{z}/{x}/{y}.png'],
+      tiles: [endpoint],
       tileSize: tile_size,
       minzoom: min_zoom,
       maxzoom: max_zoom,

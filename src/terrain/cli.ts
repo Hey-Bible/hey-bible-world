@@ -12,14 +12,14 @@ function option(name: string): string | undefined {
 
 async function main(): Promise<number> {
   if (args[0] !== 'build') {
-    console.error('Usage: bun src/terrain/cli.ts build [--data <root with data/places>] [--out <dir>]');
+    console.error('Usage: bun src/terrain/cli.ts build [--data <root with data/places>] [--out <dir>] [--tiles-base-url <url>]');
     return 2;
   }
   const dataRoot = resolve(option('--data') ?? root);
   const outDir = resolve(option('--out') ?? join(root, TERRAIN_OUT_DIR));
 
   const inputs = await loadTerrainInputs(root, dataRoot);
-  const build = buildTerrain(inputs);
+  const build = buildTerrain(inputs, { tilesBaseUrl: option('--tiles-base-url') });
   await writeTerrain(outDir, build);
 
   const { manifest } = build;
