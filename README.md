@@ -12,7 +12,7 @@ Planning. The first milestone is the Nativity, built end to end: data, world, sc
 
 ## Development
 
-Requires Node.js 22.12 or later.
+Requires Node.js 24 or later; CI runs on 26, the current LTS.
 
 ```sh
 npm install
