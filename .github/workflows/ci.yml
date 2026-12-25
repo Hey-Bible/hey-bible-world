@@ -10,20 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '26'
-          cache: npm
-      - run: npm ci
+      - uses: oven-sh/setup-bun@v2 # the version comes from packageManager in package.json
+      - run: bun install --frozen-lockfile
       - name: Typecheck
-        run: npm run typecheck
+        run: bun run typecheck
       - name: Test
-        run: npm test
+        run: bun test
       - name: Check the source registry and ATTRIBUTION.md
         run: |
-          npm run sources:check
-          npm run sources:attribution -- --check
+          bun run sources:check
+          bun run sources:attribution --check
       - name: Check data
-        run: npm run check
+        run: bun run check
       - name: Build data
-        run: npm run build:data
+        run: bun run build:data

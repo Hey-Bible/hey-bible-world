@@ -26,7 +26,7 @@ async function main(): Promise<number> {
     if (args.includes('--check')) {
       const actual = await readFile(path, 'utf8').catch(() => '');
       if (actual !== expected) {
-        console.error(`✗ ${ATTRIBUTION_PATH} is out of date. Run \`npm run sources:attribution\` and commit the result.`);
+        console.error(`✗ ${ATTRIBUTION_PATH} is out of date. Run \`bun run sources:attribution\` and commit the result.`);
         return 1;
       }
       console.log(`✓ ${ATTRIBUTION_PATH} matches the registry.`);
@@ -43,7 +43,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error('Usage: tsx src/sources/cli.ts <check|fetch [source-id...]|attribution [--check]>');
+  console.error('Usage: bun src/sources/cli.ts <check|fetch [source-id...]|attribution [--check]>');
   return 2;
 }
 

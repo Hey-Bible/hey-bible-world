@@ -12,13 +12,13 @@ Planning. The first milestone is the Nativity, built end to end: data, world, sc
 
 ## Development
 
-Requires Node.js 24 or later; CI runs on 26, the current LTS.
+Requires [Bun](https://bun.sh) 1.4 or later.
 
 ```sh
-npm install
-npm test            # unit tests
-npm run check       # structural checks on everything in data/
-npm run build:data  # check, then compile data/ into build/world.json
+bun install
+bun test            # unit tests
+bun run check       # structural checks on everything in data/
+bun run build:data  # check, then compile data/ into build/world.json
 ```
 
 The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema).
