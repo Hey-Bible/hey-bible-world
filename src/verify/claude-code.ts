@@ -30,7 +30,9 @@ const ResultSchema = z.object({
   modelUsage: z.record(z.string(), z.unknown()).default({}),
 });
 
-const JSON_SCHEMA = JSON.stringify(z.toJSONSchema(VerdictSchema));
+// The CLI rejects a schema that names its draft with `$schema`.
+const { $schema: _draft, ...verdictSchema } = z.toJSONSchema(VerdictSchema);
+const JSON_SCHEMA = JSON.stringify(verdictSchema);
 const TIMEOUT_MS = 5 * 60_000;
 
 /**

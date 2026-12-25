@@ -47,7 +47,9 @@ describe('claudeCodeJudge', () => {
     expect(args[args.indexOf('--tools') + 1]).toBe('');
     expect(args).toEqual(expect.arrayContaining(['--safe-mode', '--strict-mcp-config', '--no-session-persistence']));
     expect(args[args.indexOf('--system-prompt') + 1]).toBe(SYSTEM_PROMPT);
-    expect(JSON.parse(args[args.indexOf('--json-schema') + 1] as string).required).toEqual(['verdict', 'reasoning']);
+    const schema = JSON.parse(args[args.indexOf('--json-schema') + 1] as string);
+    expect(schema.required).toEqual(['verdict', 'reasoning']);
+    expect(schema).not.toHaveProperty('$schema'); // the CLI refuses to start with it
     expect(signInEnv({ PATH: '/bin', ANTHROPIC_API_KEY: 'x', ANTHROPIC_AUTH_TOKEN: 'y' })).toEqual({ PATH: '/bin' });
     const { judge, calls } = judgeWith(answer());
     await judge(input);
