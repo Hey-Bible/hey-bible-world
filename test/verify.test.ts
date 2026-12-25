@@ -69,6 +69,10 @@ describe('verify', () => {
     expect(birthplace?.evidence[0]).toContain('[Bethlehem,]');
     expect(birthplace?.evidence[0]).toContain('\n2:7 ');
 
+    // The verses before are there to say who "he" is, and are marked as not cited.
+    expect(birthplace?.evidence[0]).toMatch(/2:7 [^]*Context, the verses just before \(not cited\):\n2:1 [^]*\n2:3 /);
+    expect(birthplace?.evidence[0]?.match(/\n2:4 /g)).toHaveLength(1);
+
     const cave = judge.calls.find((c) => c.claim.includes('cave'));
     expect(cave?.isView).toBe(true);
     expect(cave?.evidence[0]).toContain('Dialogue with Trypho');

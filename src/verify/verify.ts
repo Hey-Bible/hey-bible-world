@@ -2,7 +2,7 @@ import { checkData } from '../check.js';
 import { loadRegistry } from '../sources/registry.js';
 import type { Entity } from '../types.js';
 import { type BibleIndex, expandPassage, loadBibleIndex } from '../validate/bible.js';
-import { parsePassage, verseKey } from '../validate/refs.js';
+import { parsePassage, verseKey, type VerseRef } from '../validate/refs.js';
 import { SourceTexts } from '../validate/texts.js';
 import { changedPositions, entityAt, type PositionRef } from './changes.js';
 import type { Judge, Judgement } from './judge.js';
@@ -57,6 +57,17 @@ function findPosition(entity: Entity, where: string): Position | undefined {
  */
 const isView = (where: string, position: Position) => where.includes('/alternative ') || position.basis === 'divided' || position.basis === 'tradition';
 
+/** How many verses before a passage are sent, so the judge can tell who "he" or "they" are. */
+const CONTEXT_VERSES = 10;
+
+/** The verses of the same chapter that lead up to a passage. */
+function versesBefore(refs: VerseRef[]): VerseRef[] {
+  const first = refs[0];
+  if (!first) return [];
+  const from = Math.max(1, first.verse - CONTEXT_VERSES);
+  return Array.from({ length: Math.max(0, first.verse - from) }, (_, i) => ({ ...first, verse: from + i }));
+}
+
 /** Resolves each piece of evidence to text the judge can read on its own. */
 export async function describeEvidence(
   evidence: Evidence[],
@@ -71,7 +82,9 @@ export async function describeEvidence(
         out.push(`${e.ref}: (could not be resolved: ${refs})`);
         continue;
       }
-      out.push(`${e.ref}\n${refs.map((r) => `${r.chapter}:${r.verse} ${verses.get(verseKey(r)) ?? '(text unavailable)'}`).join('\n')}`);
+      const lines = (list: VerseRef[]) => list.map((r) => `${r.chapter}:${r.verse} ${verses.get(verseKey(r)) ?? '(text unavailable)'}`).join('\n');
+      const before = versesBefore(refs).filter((r) => verses.has(verseKey(r)));
+      out.push(`${e.ref}\n${lines(refs)}${before.length > 0 ? `\n\nContext, the verses just before (not cited):\n${lines(before)}` : ''}`);
     } else if (e.type === 'source' && e.source) {
       const source = texts.source(e.source);
       const title = source ? `${source.title} (${source.publisher})` : e.source;
@@ -133,7 +146,7 @@ export async function verify(root: string, options: VerifyOptions): Promise<Veri
       if (e.type !== 'scripture' || !e.ref) continue;
       const passage = parsePassage(e.ref);
       const refs = typeof passage === 'string' ? [] : expandPassage(bible, passage);
-      if (typeof refs !== 'string') for (const r of refs) keys.add(verseKey(r));
+      if (typeof refs !== 'string') for (const r of [...versesBefore(refs), ...refs]) keys.add(verseKey(r));
     }
   }
   const verses = await verseTexts(root, registry, keys);

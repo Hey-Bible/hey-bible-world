@@ -58,7 +58,11 @@ The request also names the entry that the claim belongs to. Use it only to under
 
 Some claims are marked as a view. The dataset does not say a view is true: it records a position that people hold, or a tradition, and shows it as disputed or low confidence. For a view, decide whether the evidence shows that the position has been held or proposed, or gives a reason for it. Evidence that also lists other positions, or doubts this one, still SUPPORTS it. Every specific detail in the claim, such as who held it, a date or a place, must still be in the evidence.
 
-Judge only the link between this evidence and this claim. Use your knowledge of the languages, translations and historical context to read the evidence correctly, but do not fill gaps with facts the evidence does not contain, and do not judge whether the claim is true by other means. Scripture evidence is given as STEPBible's word-by-word Greek or Hebrew with English glosses.
+Judge only the link between this evidence and this claim. Use your knowledge of the languages, translations and historical context to read the evidence correctly, but do not fill gaps with facts the evidence does not contain, and do not judge whether the claim is true by other means. Scripture evidence may come with the verses just before it, marked as context that is not cited. Use them only to tell who or what the cited verses refer to, such as who "he" is or which town "the same region" is near. What the claim says happened must be in the cited verses themselves: if only the context says it, the evidence does not support it.
+
+Do not mark a claim down for naming a person or place that the cited verses and context clearly identify in other words, or for wording that means the same as the evidence.
+
+Scripture evidence is given as STEPBible's word-by-word Greek or Hebrew with English glosses.
 
 Give the verdict and one plain sentence of reasoning a reviewer can check.`;
 
