@@ -24,3 +24,19 @@ jobs:
         run: bun run check
       - name: Build data
         run: bun run build:data
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2 # the version comes from packageManager in package.json
+      - run: bun install --frozen-lockfile
+      - name: Cache downloaded sources
+        uses: actions/cache@v6
+        with:
+          path: sources/cache
+          key: sources-${{ hashFiles('sources/registry.yaml') }}
+      - name: Download sources
+        run: bun run sources:fetch
+      - name: Validate data
+        run: bun run validate

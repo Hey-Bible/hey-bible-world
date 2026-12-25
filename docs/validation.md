@@ -2,7 +2,7 @@
 
 Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
 
-> Status: design. The validator and verifier described here have not been built yet.
+> Status: the validator is built (`bun run validate`, the `validate` check in CI). The verifier and the Automate It review step are not built yet.
 
 ## An example entry
 
@@ -38,22 +38,27 @@ claims:
     evidence_kind: early-tradition
 ```
 
-The schema shown is a sketch. The real one will be settled while building the Nativity milestone. The coordinates and the Justin Martyr quote are placeholders until the validator checks them against the real sources.
+The schemas in [`schema/`](../schema) define the real format, described in [`data/README.md`](../data/README.md). Entries give a `basis` for each claim; the validator assigns the confidence level from it. A complete, validated version of this example lives in [`test/fixtures/sample`](../test/fixtures/sample).
 
 ## 1. The validator script
 
-The validator is plain code with no AI. It runs as a required GitHub Actions check on every pull request.
+The validator is plain code with no AI (`src/validate/`). It runs as the required `validate` check on every pull request, after downloading the pinned sources (`bun run sources:fetch`). Run it locally with `bun run validate`.
 
 | Check | What the code does |
 |---|---|
-| Format | Confirms required fields exist and values come from the allowed lists. |
-| Verse exists | Looks up each reference in a versification table (book, chapter, verse counts). |
-| Verse mentions the subject | Loads the cited verses from a Hebrew or Greek text tagged with Strong's numbers and confirms the entry's Strong's number (here H1035 or G965) appears. Works for every translation. |
-| Source is approved | Confirms the source is in the `sources/` registry, with its license recorded and its text stored in the repository. |
-| Quote is real | Finds the quoted passage in our copy of the source at the cited section. |
-| Coordinates are sane | Confirms points fall inside the project's map area, and flags any that are far from the OpenBible.info geocoding unless the entry records a competing position. |
-| Timeline is consistent | Confirms people are born before they die, parents are older than their children, people are alive during the events they take part in, and places exist in the periods they are used for. |
-| Confidence follows the rubric | Assigns each claim's confidence from its evidence. Agents supply evidence and never choose the level. |
+| Structure | Schema, unique ids, ids that match their folder and file name, and references to other entities that resolve (`bun run check`). |
+| Verse exists | Expands each passage (ranges may cross chapters) and confirms every verse exists, using English verse numbering from STEPBible's TAHOT and TAGNT. |
+| Passage mentions the subject | At least one cited passage for each position must contain one of the entity's Strong's numbers. A bare number such as `G2501` matches any STEPBible suffix (`G2501G`); a suffixed one matches only that suffix. Works for every translation. |
+| Source is approved | The source is in the registry with `status: imported`. Rejected sources cannot be cited. |
+| Quote is real | Finds the quote in our stored copy of the source, ignoring line wrapping, curly quotes, dash variants and markup. |
+| Record exists | A `record` must exist in the dataset (OpenBible.info by `friendly_id` or id, Theographic by id or `*Lookup`). Other sources must be cited with a quote. |
+| Coordinates are sane | Locations must be inside the map area, and within 5 km of the coordinates of any dataset record the same position cites. |
+| Timeline is consistent | Time ranges run forward, parents are born before their children, participants are alive during an event, and an event does not end before an event it follows begins. |
+| Confidence follows the rubric | Assigns each position's level from its basis, and checks that the evidence fits the basis (for example, `divided` needs the other positions recorded). |
+
+The report lists every problem by entity and claim, then the confidence level assigned to every claim. In CI it appears as the check's summary.
+
+Known limits: a quote is matched anywhere in the source, not only in the cited section. The passage check proves a verse *mentions* the entity, not that it supports the claim; that is the verifier's job.
 
 ## 2. The verifier agent
 
