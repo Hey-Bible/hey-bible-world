@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { ifExists } from '../files.js';
 import { cachePath, type Registry } from '../sources/registry.js';
 import { type Passage, type VerseRef, verseKey } from './refs.js';
 
@@ -19,7 +20,14 @@ export interface BibleIndex {
 
 export const BIBLE_SOURCES = ['stepbible-tagnt', 'stepbible-tahot'];
 
-const LINE = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\([^)]*\))?#/;
+/**
+ * Part of the derived index's cache key. Bump it whenever addLines or the stored JSON shape
+ * changes, so a cached index built by older parsing code is not reused (CI caches sources/cache/).
+ */
+export const INDEX_FORMAT = 1;
+
+/** The start of a word line in TAGNT and TAHOT: "Luk.2.4#01". */
+export const VERSE_LINE = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\([^)]*\))?#/;
 const STRONGS = /([HG])0*(\d+)([A-Za-z]?)/g;
 
 /** "G0965" → "G965", "H1035G" → "H1035G". */
@@ -39,7 +47,7 @@ export function strongsMatch(wanted: string, tagged: string): boolean {
 /** Parses TAGNT/TAHOT lines into the index. The Strong's column is the 4th (Greek) or 5th (Hebrew). */
 export function addLines(index: BibleIndex, lines: Iterable<string>, strongsColumn: number): void {
   for (const line of lines) {
-    const match = LINE.exec(line);
+    const match = VERSE_LINE.exec(line);
     if (!match) continue;
     const [, book, c, v] = match as unknown as [string, string, string, string];
     const key = `${book}.${c}.${v}`;
@@ -61,8 +69,31 @@ export function emptyIndex(): BibleIndex {
   return { verses: new Map(), chapters: new Map() };
 }
 
-async function* readLines(path: string): AsyncIterable<string> {
-  yield* createInterface({ input: createReadStream(path, 'utf8'), crlfDelay: Infinity });
+async function readLines(path: string): Promise<string[]> {
+  const lines: string[] = [];
+  for await (const line of createInterface({ input: createReadStream(path, 'utf8'), crlfDelay: Infinity })) lines.push(line);
+  return lines;
+}
+
+/** The index as saved by saveIndex, or undefined if it has not been saved yet or is damaged. */
+async function readSavedIndex(path: string): Promise<BibleIndex | undefined> {
+  const text = await ifExists(readFile(path, 'utf8'));
+  if (text === undefined) return undefined;
+  try {
+    const raw = JSON.parse(text) as { verses: [string, string[]][]; chapters: [string, number[]][] };
+    return { verses: new Map(raw.verses.map(([k, v]) => [k, new Set(v)])), chapters: new Map(raw.chapters) };
+  } catch (error) {
+    console.warn(`${path} is damaged and will be rebuilt: ${(error as Error).message}`);
+    return undefined;
+  }
+}
+
+/** Saves through a temporary file, so an interrupted run never leaves half an index behind. */
+async function saveIndex(path: string, index: BibleIndex): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  const temporary = `${path}.${process.pid}.tmp`;
+  await writeFile(temporary, JSON.stringify({ verses: [...index.verses].map(([k, v]) => [k, [...v]]), chapters: [...index.chapters] }));
+  await rename(temporary, path);
 }
 
 /**
@@ -75,32 +106,18 @@ export async function loadBibleIndex(root: string, registry: Registry, { cacheDe
     .flatMap((s) => (s.files ?? []).map((f) => ({ source: s.id, path: join(root, cachePath(s, f)), sha: f.sha256 })));
   if (inputs.length === 0) throw new Error(`The registry has none of ${BIBLE_SOURCES.join(', ')}.`);
 
-  const key = createHash('sha256').update(inputs.map((i) => i.sha).join(',')).digest('hex').slice(0, 16);
+  const key = createHash('sha256').update([`v${INDEX_FORMAT}`, ...inputs.map((i) => i.sha)].join(',')).digest('hex').slice(0, 16);
   const derived = join(root, 'sources', 'cache', 'derived', `bible-index-${key}.json`);
-  try {
-    if (!cacheDerived) throw new Error('derived cache disabled');
-    const raw = JSON.parse(await readFile(derived, 'utf8')) as { verses: [string, string[]][]; chapters: [string, number[]][] };
-    return { verses: new Map(raw.verses.map(([k, v]) => [k, new Set(v)])), chapters: new Map(raw.chapters) };
-  } catch {
-    // Not built yet, or unreadable: rebuild below.
-  }
+  const saved = cacheDerived ? await readSavedIndex(derived) : undefined;
+  if (saved) return saved;
 
   const index = emptyIndex();
   for (const input of inputs) {
-    const lines: string[] = [];
-    try {
-      for await (const line of readLines(input.path)) lines.push(line);
-    } catch {
-      throw new Error(`${input.path} is missing. Run \`npm run sources:fetch\` first.`);
-    }
+    const lines = await ifExists(readLines(input.path));
+    if (!lines) throw new Error(`${input.path} is missing. Run \`bun run sources:fetch\` first.`);
     addLines(index, lines, input.source === 'stepbible-tagnt' ? 3 : 4);
   }
-  if (!cacheDerived) return index;
-  await mkdir(dirname(derived), { recursive: true });
-  await writeFile(
-    derived,
-    JSON.stringify({ verses: [...index.verses].map(([k, v]) => [k, [...v]]), chapters: [...index.chapters] }),
-  );
+  if (cacheDerived) await saveIndex(derived, index);
   return index;
 }
 

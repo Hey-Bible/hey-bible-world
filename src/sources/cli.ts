@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ifExists } from '../files.js';
 import { ATTRIBUTION_PATH, renderAttribution } from './attribution.js';
 import { fetchSources } from './fetch.js';
 import { loadRegistry } from './registry.js';
@@ -24,9 +25,9 @@ async function main(): Promise<number> {
     const expected = renderAttribution(registry);
     const path = join(root, ATTRIBUTION_PATH);
     if (args.includes('--check')) {
-      const actual = await readFile(path, 'utf8').catch(() => '');
+      const actual = await ifExists(readFile(path, 'utf8'));
       if (actual !== expected) {
-        console.error(`✗ ${ATTRIBUTION_PATH} is out of date. Run \`npm run sources:attribution\` and commit the result.`);
+        console.error(`✗ ${ATTRIBUTION_PATH} is out of date. Run \`bun run sources:attribution\` and commit the result.`);
         return 1;
       }
       console.log(`✓ ${ATTRIBUTION_PATH} matches the registry.`);
@@ -43,7 +44,7 @@ async function main(): Promise<number> {
     return 0;
   }
 
-  console.error('Usage: tsx src/sources/cli.ts <check|fetch [source-id...]|attribution [--check]>');
+  console.error('Usage: bun src/sources/cli.ts <check|fetch [source-id...]|attribution [--check]>');
   return 2;
 }
 

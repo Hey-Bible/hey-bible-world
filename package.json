@@ -10,22 +10,20 @@
     "url": "https://github.com/Hey-Bible/hey-bible-world.git"
   },
   "scripts": {
-    "check": "tsx src/cli.ts check",
-    "build:data": "tsx src/cli.ts build",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "sources:check": "tsx src/sources/cli.ts check",
-    "sources:fetch": "tsx src/sources/cli.ts fetch",
-    "sources:attribution": "tsx src/sources/cli.ts attribution",
-    "validate": "tsx src/validate/cli.ts",
-    "verify": "tsx src/verify/cli.ts"
+    "check": "bun src/cli.ts check",
+    "build:data": "bun src/cli.ts build",
+    "typecheck": "bun --bun tsc --noEmit",
+    "test": "bun test",
+    "sources:check": "bun src/sources/cli.ts check",
+    "sources:fetch": "bun src/sources/cli.ts fetch",
+    "sources:attribution": "bun src/sources/cli.ts attribution",
+    "validate": "bun src/validate/cli.ts",
+    "verify": "bun src/verify/cli.ts"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "bun": ">=1.4"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fflate": "^0.8.4",
@@ -33,9 +31,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
-    "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
-  }
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  },
+  "packageManager": "bun@1.5.0"
 }

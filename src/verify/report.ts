@@ -1,3 +1,4 @@
+import { cell } from '../validate/report.js';
 import type { VerifyResult } from './verify.js';
 
 const ICONS: Record<string, string> = { SUPPORTS: '✅', PARTIAL: '⚠️', 'DOES NOT SUPPORT': '❌', UNVERIFIED: '❔' };
@@ -16,7 +17,6 @@ export function renderVerifyReport(result: VerifyResult): string {
     '',
   );
   lines.push('| | Entity | Claim | Verdict | Reasoning |', '|---|---|---|---|---|');
-  const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
   for (const p of result.positions) {
     lines.push(`| ${ICONS[p.verdict] ?? ''} | \`${p.entity}\` (${p.where}) | ${cell(p.claim)} | ${p.verdict} | ${cell(p.reasoning)} |`);
   }
@@ -24,6 +24,6 @@ export function renderVerifyReport(result: VerifyResult): string {
   const tokensOut = result.positions.reduce((n, p) => n + p.outputTokens, 0);
   const cost = result.positions.reduce((n, p) => n + p.costUsd, 0);
   const models = [...new Set(result.positions.map((p) => p.model))].join(', ');
-  lines.push('', `Model: ${models}. Tokens: ${tokensIn} in, ${tokensOut} out. Cost: $${cost.toFixed(4)}.`);
+  lines.push('', `Model: ${models}. Tokens: ${tokensIn} in, ${tokensOut} out. List price: $${cost.toFixed(4)}.`);
   return `${lines.join('\n')}\n`;
 }

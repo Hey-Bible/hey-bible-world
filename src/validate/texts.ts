@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { strFromU8, unzipSync } from 'fflate';
+import { ifExists } from '../files.js';
 import { cachePath, type Registry, type Source } from '../sources/registry.js';
 
 /** Makes quotes comparable across line wrapping and typographic variants. */
@@ -18,27 +19,58 @@ export function normalizeText(text: string): string {
 
 const INLINE_TAGS = /<\/?(?:i|b|em|strong|span|a|sup|sub|small|u)(?:\s[^>]*)?>/gi;
 
-function stripMarkup(text: string): string {
-  return text.replace(INLINE_TAGS, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
+const ENTITIES: Record<string, string> = { nbsp: ' ', quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
+
+/** Removes tags and decodes entities in one pass, so "&amp;quot;" becomes "&quot;", not a quote mark. */
+export function stripMarkup(text: string): string {
+  return text
+    .replace(INLINE_TAGS, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:#(\d+)|#x([0-9a-f]+)|(nbsp|quot|apos|lt|gt|amp));/gi, (m, dec?: string, hex?: string, name?: string) => {
+      if (name) return ENTITIES[name.toLowerCase()]!;
+      const n = dec ? Number(dec) : parseInt(hex!, 16);
+      return n <= 0x10ffff ? String.fromCodePoint(n) : m;
+    });
 }
 
-function jsonStrings(value: unknown, out: string[]): void {
-  if (typeof value === 'string') out.push(value);
-  else if (Array.isArray(value)) for (const v of value) jsonStrings(v, out);
-  else if (value && typeof value === 'object') for (const v of Object.values(value)) jsonStrings(v, out);
+/** Every string inside a JSON value, at any depth. */
+function jsonStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (!value || typeof value !== 'object') return [];
+  return Object.values(value).flatMap(jsonStrings);
+}
+
+/** The text of a source file, without markup or JSON structure. */
+function fileText(name: string, data: Buffer): string {
+  if (name.endsWith('.zip')) {
+    const entries = unzipSync(new Uint8Array(data), { filter: (f) => /\.(xml|txt)$/i.test(f.name) });
+    return Object.values(entries).map((entry) => stripMarkup(strFromU8(entry))).join('\n');
+  }
+  const text = data.toString('utf8');
+  if (name.endsWith('.json')) return stripMarkup(jsonStrings(JSON.parse(text)).join('\n'));
+  if (name.endsWith('.jsonl')) {
+    const lines = text.split('\n').filter(Boolean);
+    return stripMarkup(lines.flatMap((line) => jsonStrings(JSON.parse(line))).join('\n'));
+  }
+  return text;
 }
 
 export interface RecordInfo {
   /** [lat, lon] when the record has coordinates. */
   location?: [number, number];
-  /** The record itself as JSON, shortened, for showing to a reviewer or the verifier. */
-  raw?: string;
+  /** The record as text for the verifier: its coordinates, then its JSON, cut if long. */
+  text: string;
 }
 
-const shorten = (value: unknown, max = 2000): string => {
-  const text = JSON.stringify(value);
-  return text.length > max ? `${text.slice(0, max)}…` : text;
-};
+const MAX_RECORD_LENGTH = 2000;
+
+/** A long record can be cut off before its coordinates, so they go first. */
+function describeRecord(record: unknown, location?: [number, number]): RecordInfo {
+  const json = JSON.stringify(record);
+  const text = json.length > MAX_RECORD_LENGTH ? `${json.slice(0, MAX_RECORD_LENGTH)}…` : json;
+  if (!location) return { text };
+  return { location, text: `Coordinates in this record: latitude ${location[0]}, longitude ${location[1]}\n${text}` };
+}
 
 /** Searchable text and records for the imported sources, loaded on first use. */
 export class SourceTexts {
@@ -98,32 +130,16 @@ export class SourceTexts {
     if (!source?.files) return [];
     return Promise.all(
       source.files.map(async (file) => {
-        try {
-          return { name: file.name, data: await readFile(join(this.root, cachePath(source, file))) };
-        } catch {
-          throw new Error(`${sourceId}/${file.name} is not downloaded. Run \`npm run sources:fetch\` first.`);
-        }
+        const data = await ifExists(readFile(join(this.root, cachePath(source, file))));
+        if (!data) throw new Error(`${sourceId}/${file.name} is not downloaded. Run \`bun run sources:fetch\` first.`);
+        return { name: file.name, data };
       }),
     );
   }
 
   private async loadText(sourceId: string): Promise<string> {
-    const parts: string[] = [];
-    for (const { name, data } of await this.files(sourceId)) {
-      if (name.endsWith('.zip')) {
-        const entries = unzipSync(new Uint8Array(data), { filter: (f) => /\.(xml|txt)$/i.test(f.name) });
-        for (const entry of Object.values(entries)) parts.push(stripMarkup(strFromU8(entry)));
-      } else if (name.endsWith('.json') || name.endsWith('.jsonl')) {
-        const text = data.toString('utf8');
-        const values = name.endsWith('.jsonl') ? text.split('\n').filter(Boolean).map((l) => JSON.parse(l) as unknown) : [JSON.parse(text) as unknown];
-        const strings: string[] = [];
-        for (const v of values) jsonStrings(v, strings);
-        parts.push(stripMarkup(strings.join('\n')));
-      } else {
-        parts.push(data.toString('utf8'));
-      }
-    }
-    return normalizeText(parts.join('\n'));
+    const files = await this.files(sourceId);
+    return normalizeText(files.map(({ name, data }) => fileText(name, data)).join('\n'));
   }
 
   private async loadRecords(sourceId: string): Promise<Map<string, RecordInfo>> {
@@ -158,7 +174,7 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
           identifications?: { resolutions?: { lonlat?: string }[] }[];
         };
         const location = parseLonLat(r.lonlat ?? r.identifications?.[0]?.resolutions?.[0]?.lonlat);
-        const info: RecordInfo = { raw: shorten(r), ...(location ? { location } : {}) };
+        const info = describeRecord(r, location);
         records.set(r.id, info);
         if (r.friendly_id && !records.has(r.friendly_id)) records.set(r.friendly_id, info);
       }
@@ -172,12 +188,9 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
       if (name === 'easton.json') continue;
       const rows = JSON.parse(data.toString('utf8')) as { id: string; fields: Record<string, unknown> }[];
       for (const row of rows) {
-        const lat = Number(row.fields.latitude ?? row.fields.openBibleLat);
-        const lon = Number(row.fields.longitude ?? row.fields.openBibleLong);
-        const info: RecordInfo = {
-          raw: shorten(row.fields),
-          ...(Number.isFinite(lat) && Number.isFinite(lon) && row.fields.latitude !== undefined ? { location: [lat, lon] as [number, number] } : {}),
-        };
+        const lat = coordinate(row.fields.latitude ?? row.fields.openBibleLat);
+        const lon = coordinate(row.fields.longitude ?? row.fields.openBibleLong);
+        const info = describeRecord(row.fields, lat !== undefined && lon !== undefined ? [lat, lon] : undefined);
         records.set(row.id, info);
         for (const [key, value] of Object.entries(row.fields)) {
           if (key.endsWith('Lookup') && typeof value === 'string') records.set(value, info);
@@ -187,3 +200,10 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
     return records;
   },
 };
+
+/** A finite coordinate from a number or numeric string; undefined for missing, empty or non-numeric values. */
+function coordinate(value: unknown): number | undefined {
+  if (typeof value !== 'number' && (typeof value !== 'string' || value.trim() === '')) return undefined;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : undefined;
+}

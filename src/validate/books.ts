@@ -1,5 +1,5 @@
 /** The 66 books of the Protestant canon: the English name we cite with, and STEPBible's abbreviation. */
-export const BOOKS: ReadonlyArray<{ name: string; step: string }> = [
+export const BOOKS = [
   { name: 'Genesis', step: 'Gen' },
   { name: 'Exodus', step: 'Exo' },
   { name: 'Leviticus', step: 'Lev' },
@@ -66,11 +66,14 @@ export const BOOKS: ReadonlyArray<{ name: string; step: string }> = [
   { name: '3 John', step: '3Jn' },
   { name: 'Jude', step: 'Jud' },
   { name: 'Revelation', step: 'Rev' },
-];
+] as const;
 
-const BY_NAME = new Map(BOOKS.map((b) => [b.name, b.step]));
+/** STEPBible's abbreviation for one of the 66 books, such as "Luk" for Luke. */
+export type StepBook = (typeof BOOKS)[number]['step'];
+
+const BY_NAME = new Map<string, StepBook>(BOOKS.map((b) => [b.name, b.step]));
 
 /** The STEPBible abbreviation for an English book name, or undefined if we don't know the name. */
-export function stepBook(name: string): string | undefined {
+export function stepBook(name: string): StepBook | undefined {
   return BY_NAME.get(name);
 }

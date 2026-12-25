@@ -1,7 +1,7 @@
-import { stepBook } from './books.js';
+import { type StepBook, stepBook } from './books.js';
 
 export interface VerseRef {
-  book: string; // STEPBible abbreviation
+  book: StepBook;
   chapter: number;
   verse: number;
 }

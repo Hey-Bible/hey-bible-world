@@ -1,6 +1,6 @@
 # Attribution
 
-<!-- Generated from sources/registry.yaml by `npm run sources:attribution`. Do not edit by hand. -->
+<!-- Generated from sources/registry.yaml by `bun run sources:attribution`. Do not edit by hand. -->
 
 Hey Bible World builds on the following sources. We thank everyone who made them freely available.
 
