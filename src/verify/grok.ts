@@ -59,12 +59,13 @@ export function grokArgs(model: string): string[] {
  * Grok's loading of Claude and Cursor instructions, skills, hooks and MCP servers turned off.
  */
 export function grokEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const { XAI_API_KEY: _key, ...rest } = env;
+  const signInOnly = { ...env };
+  delete signInOnly.XAI_API_KEY; // with a key set, Grok could bill per claim
   const off: NodeJS.ProcessEnv = { GROK_MANAGED_MCPS_ENABLED: '0' };
   for (const app of ['CLAUDE', 'CURSOR']) {
     for (const part of ['SKILLS', 'RULES', 'AGENTS', 'MCPS', 'HOOKS']) off[`GROK_${app}_${part}_ENABLED`] = '0';
   }
-  return { ...rest, ...off };
+  return { ...signInOnly, ...off };
 }
 
 function readGrok({ code, stdout, stderr }: CliRun): CliAnswer {

@@ -42,8 +42,10 @@ export function claudeCodeArgs(model: string): string[] {
 
 /** The environment without API credentials, so that the CLI uses the machine's own sign-in. */
 export function signInEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const { ANTHROPIC_API_KEY: _key, ANTHROPIC_AUTH_TOKEN: _token, ...rest } = env;
-  return rest;
+  const signInOnly = { ...env };
+  delete signInOnly.ANTHROPIC_API_KEY; // with a key set, Claude Code could bill per claim
+  delete signInOnly.ANTHROPIC_AUTH_TOKEN;
+  return signInOnly;
 }
 
 function readClaude({ code, stdout, stderr }: CliRun): CliAnswer {
