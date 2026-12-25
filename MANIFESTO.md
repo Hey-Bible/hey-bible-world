@@ -69,7 +69,7 @@ Automatic checks will miss some mistakes, most likely a claim that is cited corr
 
 ## How we work
 
-- **One machine.** An M6 Mac Mini (32 GB) is the Hey Bible World box. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We add hardware only after the pipeline shows we would use it enough to justify the cost.
+- **Self-hosted.** The agents run on our own Mac hardware. Heavy jobs, such as long cinematic renders and local 3D model generation, run on rented cloud GPUs by the hour. We add hardware only after the pipeline shows we would use it enough to justify the cost.
 - **A fresh agent run for each job.** A small dispatcher script on the box checks for work on a schedule: open issues, the next entity on the research list, scene specs waiting for a render, and work a reviewer rejected. A webhook relay will also wake it as soon as a decision is made, as described in [docs/review.md](docs/review.md). For each job it starts a fresh agent run with a prompt written for that kind of job, or calls Blender directly for a render. Everything an agent needs to remember lives in the repository, the pull request and the review task, never in a session.
 - **Work queue.** Work is tracked as GitHub issues. The repository history is the project's memory.
 - **Spending.** Recurring spending (AI agents, generation credits, cloud GPU time) starts at about $500 a month. Limits are set in each provider's dashboard. The runner records the tokens, cost and logs of every run so we can see where the money and time went.

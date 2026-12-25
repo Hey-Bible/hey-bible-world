@@ -1,6 +1,6 @@
 # How work gets approved
 
-Agents on our Mac Mini are meant to work around the clock. A person can't approve work at that pace, so most of it has to merge without one. This page says what a person decides, what merges by itself, and how a person's decision gets back to the agent.
+Our agents run on self-hosted Mac hardware and are meant to work around the clock. A person can't approve work at that pace, so most of it has to merge without one. This page says what a person decides, what merges by itself, and how a person's decision gets back to the agent.
 
 ## Where things stand
 
@@ -10,7 +10,7 @@ The rules below are the design, and **automatic merging is off**. A person merge
 |---|---|
 | Validator: citations, quotes, dates, coordinates | Built ([#18](https://github.com/Hey-Bible/hey-bible-world/pull/18)) |
 | Verifier: does the evidence support the claim? | Built ([#20](https://github.com/Hey-Bible/hey-bible-world/pull/20)), but the GitHub check skips itself without an API key and still shows green |
-| Runner on the Mac Mini | Built ([#19](https://github.com/Hey-Bible/hey-bible-world/pull/19)), paused, no unattended run yet |
+| Self-hosted runner | Built ([#19](https://github.com/Hey-Bible/hey-bible-world/pull/19)), paused, no unattended run yet |
 | Webhook relay | Built and tested locally ([#25](https://github.com/Hey-Bible/hey-bible-world/pull/25)), not deployed |
 | Merge gate: required checks, protected files, second-agent review | Not built ([#10](https://github.com/Hey-Bible/hey-bible-world/issues/10)) |
 | Visual review tasks in Automate It | Not built ([#9](https://github.com/Hey-Bible/hey-bible-world/issues/9)) |
@@ -52,7 +52,7 @@ The task is the only record of the decision. Git records the outcome. Code that 
 
 ## Waking the agent without polling
 
-The runner starts a fresh agent run for each job. Without the relay it finds jobs only by checking GitHub on a schedule, which means a delay after every decision and a steady stream of calls that mostly find nothing. Automate It and GitHub can both announce a decision the moment it happens with a webhook, but a webhook needs a public address to call, and the Mac Mini doesn't have one.
+The runner starts a fresh agent run for each job. Without the relay it finds jobs only by checking GitHub on a schedule, which means a delay after every decision and a steady stream of calls that mostly find nothing. Automate It and GitHub can both announce a decision the moment it happens with a webhook, but a webhook needs a public address to call, and the self-hosted runner doesn't have one.
 
 A small relay on Cloudflare will bridge the gap:
 
@@ -61,7 +61,7 @@ sequenceDiagram
     participant R as Reviewer
     participant A as Automate It / GitHub
     participant W as Cloudflare Worker (public URL)
-    participant L as Listener on the Mac Mini
+    participant L as Listener on the runner's machine
     participant J as Runner
     L->>W: opens a WebSocket and keeps it open (outbound only)
     R->>A: rejects a render with a comment
@@ -75,11 +75,11 @@ sequenceDiagram
 ```
 
 - **The Worker** has the public URL. It checks every request's signature (Automate It signs the body with HMAC-SHA256 and a timestamp; GitHub sends `X-Hub-Signature-256`) and turns anything unsigned, forged or stale away. It keeps only a small envelope (which system, which event, which ids) in a Durable Object queue.
-- **The listener** on the Mac Mini opens a WebSocket to the Worker and keeps it open. The Mac Mini makes the connection, so no port on the home network is ever opened. If the Mac Mini is off, envelopes wait in the queue and arrive in order when it reconnects.
+- **The listener** runs on the same machine as the runner. It opens a WebSocket to the Worker and keeps it open. The connection goes outward, so no port on our network is ever opened. If the machine is off, envelopes wait in the queue and arrive in order when it reconnects.
 - **Events are hints, never instructions.** The listener doesn't pass the webhook's contents to an agent. It tells the runner which job to look at, and the runner reads the real state from GitHub or Automate It before it acts, the same as a scheduled pass. A forged, repeated or out-of-order event can at most trigger a pass that finds nothing to do.
 - **A slow backstop.** The scheduled pass still runs (every 5 minutes today, every 30 once the relay is live), to catch anything a webhook missed.
 
-Nothing in the relay runs AI, and nothing on the Mac Mini accepts incoming connections.
+Nothing in the relay runs AI, and nothing on the runner's machine accepts incoming connections.
 
 ### Status
 
