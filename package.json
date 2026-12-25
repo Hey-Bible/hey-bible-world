@@ -1,0 +1,34 @@
+{
+  "name": "@hey-bible/world",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A 3D reconstruction of the lands of the Bible, built from cited data",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hey-Bible/hey-bible-world.git"
+  },
+  "scripts": {
+    "check": "bun src/cli.ts check",
+    "build:data": "bun src/cli.ts build",
+    "typecheck": "bun --bun tsc --noEmit",
+    "test": "bun test",
+    "sources:check": "bun src/sources/cli.ts check",
+    "sources:fetch": "bun src/sources/cli.ts fetch",
+    "sources:attribution": "bun src/sources/cli.ts attribution"
+  },
+  "engines": {
+    "bun": ">=1.4"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  },
+  "packageManager": "bun@1.5.0"
+}

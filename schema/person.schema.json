@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heybible.org/world/schema/person.schema.json",
+  "title": "A person (or group of people, such as the shepherds) in the Bible",
+  "type": "object",
+  "$ref": "common.schema.json#/$defs/entityBase",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/personId"
+    },
+    "name": true,
+    "names_original": true,
+    "aliases": true,
+    "summary": true,
+    "claims": true,
+    "kind": {
+      "enum": [
+        "individual",
+        "group"
+      ],
+      "default": "individual"
+    },
+    "sex": {
+      "enum": [
+        "male",
+        "female",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "lifespan": {
+      "$ref": "common.schema.json#/$defs/timeRange"
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "person"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "father",
+              "mother",
+              "spouse",
+              "child",
+              "sibling",
+              "relative",
+              "betrothed"
+            ]
+          },
+          "person": {
+            "$ref": "common.schema.json#/$defs/personId"
+          },
+          "claim": {
+            "$ref": "common.schema.json#/$defs/slug",
+            "description": "The id of the claim in this entity that supports the relation."
+          }
+        }
+      }
+    }
+  },
+  "unevaluatedProperties": false
+}

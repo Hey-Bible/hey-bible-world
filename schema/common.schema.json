@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heybible.org/world/schema/common.schema.json",
+  "title": "Shared definitions for Hey Bible World entities",
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "entityId": {
+      "description": "A stable id: the entity type, a dot, and a kebab-case slug. Never reuse or change an id once merged.",
+      "type": "string",
+      "pattern": "^(person|place|event|period)\\.[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "personId": { "type": "string", "pattern": "^person\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+    "placeId": { "type": "string", "pattern": "^place\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+    "eventId": { "type": "string", "pattern": "^event\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+    "periodId": { "type": "string", "pattern": "^period\\.[a-z0-9]+(-[a-z0-9]+)*$" },
+    "strongs": {
+      "description": "A Strong's number: H for Hebrew/Aramaic, G for Greek, with an optional letter suffix (STEPBible style), e.g. H1035 or G965.",
+      "type": "string",
+      "pattern": "^[HG][0-9]{1,5}[A-Za-z]?$"
+    },
+    "originalName": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lang", "text"],
+      "properties": {
+        "lang": { "enum": ["hebrew", "aramaic", "greek", "latin"] },
+        "text": { "type": "string", "minLength": 1 },
+        "transliteration": { "type": "string" },
+        "strongs": { "$ref": "#/$defs/strongs" }
+      }
+    },
+    "year": {
+      "description": "A year in historical numbering: negative is BC, positive is AD, and there is no year 0.",
+      "type": "integer",
+      "not": { "const": 0 }
+    },
+    "timeRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "$ref": "#/$defs/year" },
+        "to": { "$ref": "#/$defs/year" },
+        "approximate": { "type": "boolean", "default": true }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon"],
+      "properties": {
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "scriptureRef": {
+      "description": "A passage in the form 'Book chapter:verse', 'Book chapter:verse-verse' or 'Book chapter:verse-chapter:verse'. The validator checks that it exists.",
+      "type": "string",
+      "pattern": "^([1-3] )?[A-Z][A-Za-z]*( (of )?[A-Z][A-Za-z]*)* [0-9]+:[0-9]+(-([0-9]+:)?[0-9]+)?$"
+    },
+    "evidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "ref"],
+          "properties": {
+            "type": { "const": "scripture" },
+            "ref": { "$ref": "#/$defs/scriptureRef" },
+            "note": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "source"],
+          "anyOf": [{ "required": ["quote"] }, { "required": ["record"] }],
+          "properties": {
+            "type": { "const": "source" },
+            "source": { "$ref": "#/$defs/slug", "description": "An id from sources/registry.yaml." },
+            "section": { "type": "string", "description": "Where in the source: chapter, section, page or entry." },
+            "quote": { "type": "string", "minLength": 1, "description": "Exact text from the source, which the validator finds in our stored copy." },
+            "record": { "type": "string", "minLength": 1, "description": "A record id in a structured dataset." },
+            "note": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "basis": {
+      "description": "What kind of support the claim has. The validator assigns the confidence level from this and the evidence; entries never state a confidence level themselves.",
+      "enum": [
+        "scripture-explicit",
+        "scholarly-consensus",
+        "scholarly-majority",
+        "tradition",
+        "single-source",
+        "divided"
+      ]
+    },
+    "position": {
+      "description": "One position on a question: a claim with its own evidence.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim", "basis", "evidence"],
+      "properties": {
+        "claim": { "type": "string", "minLength": 1 },
+        "basis": { "$ref": "#/$defs/basis" },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } },
+        "location": { "$ref": "#/$defs/location" },
+        "time": { "$ref": "#/$defs/timeRange" }
+      }
+    },
+    "claim": {
+      "description": "A claim is the default position on one question, plus any competing positions in alternatives.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "claim", "basis", "evidence"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slug", "description": "Unique within the entity; stable once merged." },
+        "claim": { "type": "string", "minLength": 1 },
+        "basis": { "$ref": "#/$defs/basis" },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } },
+        "location": { "$ref": "#/$defs/location" },
+        "time": { "$ref": "#/$defs/timeRange" },
+        "alternatives": { "type": "array", "items": { "$ref": "#/$defs/position" } }
+      }
+    },
+    "entityBase": {
+      "type": "object",
+      "required": ["id", "name", "claims"],
+      "properties": {
+        "id": { "$ref": "#/$defs/entityId" },
+        "name": { "type": "string", "minLength": 1 },
+        "names_original": { "type": "array", "items": { "$ref": "#/$defs/originalName" } },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "summary": { "type": "string", "maxLength": 500 },
+        "claims": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/claim" } }
+      }
+    }
+  }
+}

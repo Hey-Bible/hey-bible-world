@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2 # the version comes from packageManager in package.json
+      - run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Test
+        run: bun test
+      - name: Check the source registry and ATTRIBUTION.md
+        run: |
+          bun run sources:check
+          bun run sources:attribution --check
+      - name: Check data
+        run: bun run check
+      - name: Build data
+        run: bun run build:data

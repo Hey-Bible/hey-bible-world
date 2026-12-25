@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://heybible.org/world/schema/event.schema.json",
+  "title": "An event in the biblical narrative",
+  "type": "object",
+  "$ref": "common.schema.json#/$defs/entityBase",
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/eventId"
+    },
+    "name": true,
+    "names_original": true,
+    "aliases": true,
+    "summary": true,
+    "claims": true,
+    "passages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "common.schema.json#/$defs/scriptureRef"
+      }
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/personId"
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/placeId"
+      }
+    },
+    "period": {
+      "$ref": "common.schema.json#/$defs/periodId"
+    },
+    "follows": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/eventId"
+      },
+      "description": "Events this one comes after."
+    }
+  },
+  "unevaluatedProperties": false,
+  "required": [
+    "passages"
+  ]
+}

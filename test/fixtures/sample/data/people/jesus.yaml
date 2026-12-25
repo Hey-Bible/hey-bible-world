@@ -1,0 +1,9 @@
+id: person.jesus
+name: Jesus
+sex: male
+claims:
+  - id: born-in-bethlehem
+    claim: Born in Bethlehem of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }

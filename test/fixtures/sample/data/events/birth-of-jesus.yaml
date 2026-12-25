@@ -1,0 +1,12 @@
+id: event.birth-of-jesus
+name: The birth of Jesus
+passages: ["Luke 2:1-7", "Matthew 1:18-25"]
+participants: [person.jesus]
+places: [place.bethlehem-judah]
+claims:
+  - id: year
+    claim: Jesus was born before the death of Herod the Great
+    basis: divided
+    time: { from: -7, to: -4 }
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
