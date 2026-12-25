@@ -89,7 +89,7 @@ export class SourceTexts {
         try {
           return { name: file.name, data: await readFile(join(this.root, cachePath(source, file))) };
         } catch {
-          throw new Error(`${sourceId}/${file.name} is not downloaded. Run \`npm run sources:fetch\` first.`);
+          throw new Error(`${sourceId}/${file.name} is not downloaded. Run \`bun run sources:fetch\` first.`);
         }
       }),
     );

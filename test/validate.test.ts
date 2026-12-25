@@ -1,6 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { addLines, emptyIndex, expandPassage, normalizeStrongs, strongsMatch } from '../src/validate/bible.js';
 import { parsePassage } from '../src/validate/refs.js';
 import { renderReport } from '../src/validate/report.js';

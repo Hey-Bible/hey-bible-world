@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { checkData } from '../src/check.js';
 import { SAMPLE_ROOT, sampleWith } from './helpers.js';
 

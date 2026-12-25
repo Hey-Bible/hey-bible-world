@@ -7,7 +7,7 @@ const command = process.argv[2];
 
 async function main(): Promise<number> {
   if (command !== 'check' && command !== 'build') {
-    console.error('Usage: tsx src/cli.ts <check|build>');
+    console.error('Usage: bun src/cli.ts <check|build>');
     return 2;
   }
   const { entities, problems } = await checkData(root);

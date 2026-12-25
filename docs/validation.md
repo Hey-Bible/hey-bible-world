@@ -2,7 +2,7 @@
 
 Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
 
-> Status: the validator is built (`npm run validate`, the `validate` check in CI). The verifier and the Automate It review step are not built yet.
+> Status: the validator is built (`bun run validate`, the `validate` check in CI). The verifier and the Automate It review step are not built yet.
 
 ## An example entry
 
@@ -42,11 +42,11 @@ The schemas in [`schema/`](../schema) define the real format, described in [`dat
 
 ## 1. The validator script
 
-The validator is plain code with no AI (`src/validate/`). It runs as the required `validate` check on every pull request, after downloading the pinned sources (`npm run sources:fetch`). Run it locally with `npm run validate`.
+The validator is plain code with no AI (`src/validate/`). It runs as the required `validate` check on every pull request, after downloading the pinned sources (`bun run sources:fetch`). Run it locally with `bun run validate`.
 
 | Check | What the code does |
 |---|---|
-| Structure | Schema, unique ids, ids that match their folder and file name, and references to other entities that resolve (`npm run check`). |
+| Structure | Schema, unique ids, ids that match their folder and file name, and references to other entities that resolve (`bun run check`). |
 | Verse exists | Expands each passage (ranges may cross chapters) and confirms every verse exists, using English verse numbering from STEPBible's TAHOT and TAGNT. |
 | Passage mentions the subject | At least one cited passage for each position must contain one of the entity's Strong's numbers. A bare number such as `G2501` matches any STEPBible suffix (`G2501G`); a suffixed one matches only that suffix. Works for every translation. |
 | Source is approved | The source is in the registry with `status: imported`. Rejected sources cannot be cited. |

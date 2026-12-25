@@ -97,7 +97,7 @@ export async function loadBibleIndex(root: string, registry: Registry, { cacheDe
     try {
       for await (const line of readLines(input.path)) lines.push(line);
     } catch {
-      throw new Error(`${input.path} is missing. Run \`npm run sources:fetch\` first.`);
+      throw new Error(`${input.path} is missing. Run \`bun run sources:fetch\` first.`);
     }
     addLines(index, lines, input.source === 'stepbible-tagnt' ? 3 : 4);
   }
