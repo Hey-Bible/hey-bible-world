@@ -33,11 +33,13 @@ class Kit:
         obj.location = location
         return obj
 
-    def mesh(self, name, mesh, material, parent=None, line=LINE, smooth=True, shadow=True):
+    def mesh(self, name, mesh, material, parent=None, line=LINE, smooth=True, shadow=True, normals=None):
         data = bpy.data.meshes.new(name)
         data.from_pydata(mesh[0], [], mesh[1])
         data.polygons.foreach_set("use_smooth", [smooth] * len(data.polygons))
         data.materials.append(material)
+        if normals:
+            data.normals_split_custom_set_from_vertices(normals)
         obj = self.link(bpy.data.objects.new(name, data), parent)
         obj.visible_shadow = shadow
         if line:
@@ -66,15 +68,15 @@ HEAD_R = (0.15, 0.148, 0.172)
 
 LOOKS = {
     "shepherd-elder": {
-        "robe": "sage", "under": "cream", "sash": "terracotta", "cloth": "cream", "band": "brown",
+        "robe": "sage", "fold": "sage-deep", "under": "cream", "sash": "terracotta", "cloth": "cream", "band": "brown",
         "hair": "grey-hair", "beard": 1.55, "height": 1.0,
     },
     "shepherd-adult": {
-        "robe": "terracotta", "under": "cream", "sash": "wheat", "cloth": "wheat", "band": "brown",
+        "robe": "terracotta", "fold": "terracotta-deep", "under": "cream", "sash": "wheat", "cloth": "wheat", "band": "brown",
         "hair": "hair", "beard": 1.15, "height": 1.04,
     },
     "shepherd-youth": {
-        "robe": "wheat", "under": "cream", "sash": "brown", "cloth": None, "band": None,
+        "robe": "wheat", "fold": "wheat-deep", "under": "cream", "sash": "brown", "cloth": None, "band": None,
         "hair": "hair", "beard": None, "height": 0.9,
     },
 }
@@ -120,11 +122,23 @@ class Figure:
             kit.mesh(name + "-robe", g.lathe(robe, 48, 0.9, 7, 0.05), s(look["robe"]), self.body)
             knees = [(-0.27, 0.10, 0.12, 0.13), (-0.2, 0.33, 0.2, 0.125), (0, 0.39, 0.2, 0.12), (0.2, 0.33, 0.2, 0.125), (0.27, 0.10, 0.12, 0.13)]
             kit.mesh(name + "-knees", g.tube(knees, 18), s(look["robe"]), self.body)
+            for k, (deg, top, foot) in enumerate(((60, 0.62, 0.42), (88, 0.6, 0.36), (118, 0.63, 0.44), (200, 0.5, 0.12), (232, 0.56, 0.08), (268, 0.52, 0.12), (305, 0.56, 0.08), (340, 0.5, 0.12))):
+                path = [(*g.lathe_point(robe, math.radians(deg), top + (foot - top) * i / 4, 0.9, 7, 0.05, 0.001), 0.006 * math.sin(math.pi * (0.12 + 0.2 * i))) for i in range(5)]
+                kit.mesh(f"{name}-fold{k}", g.tube(path, 6, 4), s(look["fold"]), self.body, line=0, shadow=False)
+            for side in (-1, 1):
+                kit.mesh(f"{name}-foot{side}", g.ellipsoid((side * 0.1, 0.5, 0.06), (0.11, 0.055, 0.045), 16, 10), s("skin"), self.body, line=0.008)
         else:
             under = [(0.255, 0.05), (0.262, 0.07), (0.235, 0.3)]
-            kit.mesh(name + "-under", g.lathe(under, 48, 0.82, 9, 0.06), s(look["under"]), self.body)
+            kit.mesh(name + "-under", g.lathe(under, 72, 0.82, 9, 0.085), s(look["under"]), self.body)
             robe = [(0.285, 0.16), (0.29, 0.18), (0.25, 0.5), (0.205, 0.86), (0.215, 0.98), (0.21, 1.1), (0.17, 1.2), (0.075, 1.265)]
-            kit.mesh(name + "-robe", g.lathe(robe, 48, 0.82, 7, 0.07), s(look["robe"]), self.body)
+            kit.mesh(name + "-robe", g.lathe(robe, 72, 0.82, 9, 0.085), s(look["robe"]), self.body)
+            # Drawn folds, falling from the sash to different heights.
+            for k, (deg, top, foot) in enumerate(((52, 0.74, 0.3), (72, 0.8, 0.44), (99, 0.7, 0.22), (121, 0.79, 0.36), (142, 0.66, 0.26))):
+                path = []
+                for step in range(6):
+                    z = top + (foot - top) * step / 5
+                    path.append((*g.lathe_point(robe, math.radians(deg + 3 * step / 5), z, 0.82, 9, 0.085, 0.001), 0.0065 * math.sin(math.pi * (0.12 + 0.8 * step / 5))))
+                kit.mesh(f"{name}-fold{k}", g.tube(path, 6, 4), s(look["fold"]), self.body, line=0, shadow=False)
             for side in (-1, 1):
                 foot = g.ellipsoid((side * 0.1, 0.17, 0.045), (0.062, 0.125, 0.045), 16, 10)
                 kit.mesh(f"{name}-foot{side}", foot, s("skin"), self.body)
@@ -138,25 +152,27 @@ class Figure:
                 end = g.tube([(x0, 0.175, waist, 0.02), (x0 + 0.01, 0.205, waist - 0.12, 0.022), (x0 + 0.015, 0.215, waist - 0.2 - 0.04 * k, 0.026)], 8)
                 kit.mesh(f"{name}-sash-end{k}", end, s(look["sash"]), self.body, line=0.007)
 
+        # The neckline: a V of the under-tunic.
+        chest = 1.2 + drop
+        collar = [(-0.062, 0.128, chest + 0.03, 0.013), (-0.03, 0.158, chest - 0.045, 0.013), (0.0, 0.17, chest - 0.09, 0.012), (0.03, 0.158, chest - 0.045, 0.013), (0.062, 0.128, chest + 0.03, 0.013)]
+        kit.mesh(name + "-collar", g.tube(collar, 8), s(look["fold"]), self.body, line=0)
+
         self.blends = []
         self.hands = []
         for side, sign in (("east", 1), ("west", -1)):
             shoulder = (sign * 0.135, 0.0, 1.135 + drop)
-            shapes = []
+            shapes, arms = [], []
             for elbow, hand, *_ in pose[side]:
                 wrist = lerp(elbow, hand, 0.86)
-                shapes.append(g.tube([(*shoulder, 0.085), (*lerp(shoulder, elbow, 0.55), 0.082), (*elbow, 0.08), (*wrist, 0.088)], 18))
+                shapes.append(g.tube([(*shoulder, 0.088), (*lerp(shoulder, elbow, 0.55), 0.078), (*elbow, 0.066), (*lerp(elbow, hand, 0.68), 0.098)], 20))
+                arms.append(g.tube([(*lerp(elbow, hand, 0.3), 0.04), (*lerp(elbow, hand, 0.66), 0.036), (*wrist, 0.031), (*lerp(elbow, hand, 0.98), 0.03)], 14))
             sleeve = kit.mesh(f"{name}-sleeve-{side}", shapes[0], s(look["robe"]), self.body)
             self.blends.append(kit.blend(sleeve, shapes[1]))
+            arm = kit.mesh(f"{name}-arm-{side}", arms[0], s("skin"), self.body, line=0.008)
+            self.blends.append(kit.blend(arm, arms[1]))
             angles = [(-(tips[0] or 0), tips[1] if len(tips) > 1 else 0, 0) for _, _, *tips in pose[side]]
-            if pose[side][0][2] is FIST:
-                shape = g.ellipsoid((0, 0, 0), (0.05, 0.054, 0.056), 16, 10)
-            else:  # a mitten: fingers together, thumb on the inside
-                shape = g.merge(
-                    g.ellipsoid((0, 0, 0.035), (0.044, 0.028, 0.072), 18, 12),
-                    g.tube([(-sign * 0.025, 0.004, 0.0, 0.017), (-sign * 0.055, 0.008, 0.03, 0.016), (-sign * 0.062, 0.008, 0.052, 0.01)], 10),
-                )
-            hand = kit.mesh(f"{name}-hand-{side}", shape, s("skin"), self.body, line=0.009)
+            shape = g.fist() if pose[side][0][2] is FIST else g.hand(sign)
+            hand = kit.mesh(f"{name}-hand-{side}", shape, s("skin"), self.body, line=0.006)
             self.hands.append((hand, pose[side][0][1], pose[side][1][1], angles))
         if pose.get("staff"):
             staff = [(0.41, 0.33, -0.02, 0.017), (0.385, 0.33, 0.7, 0.018), (0.375, 0.335, 1.5, 0.019), (0.375, 0.36, 1.72, 0.019),
@@ -170,7 +186,10 @@ class Figure:
         s, neck = kit.style.surface, self.neck
         kit.mesh(name + "-head", g.ellipsoid(HEAD, HEAD_R, 32, 20), s("skin"), neck)
         kit.mesh(name + "-throat", g.lathe([(0.07, -0.24), (0.065, -0.1)], 16), s("skin"), neck, line=0)
-        kit.mesh(name + "-nose", g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.02), (0.021, 0.026, 0.022), 12, 8), s("skin"), neck, line=0.004)
+        kit.mesh(name + "-nose", g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.02), (0.024, 0.032, 0.025), 16, 10), s("skin"), neck, line=0)
+        under_nose = [(-0.021, -0.03), (-0.008, -0.045), (0.01, -0.045), (0.022, -0.031)]
+        path = [(px, g.on_ellipsoid(HEAD, HEAD_R, px, pz)[1] + 0.019, pz, 0.0045) for px, pz in under_nose]
+        kit.mesh(name + "-nostrils", g.tube(path, 6, 4), s("skin-deep"), neck, line=0)
 
         def stroke(points, radius):
             path = [(*g.on_ellipsoid(HEAD, HEAD_R, px, pz, 0.002), radius) for px, pz in points]
@@ -180,17 +199,17 @@ class Figure:
         for side in (-1, 1):
             ex = side * 0.06
             kit.mesh(f"{name}-cheek{side}", self._cheek(side), s("blush"), neck, line=0)
-            closed = stroke([(ex - 0.026, 0.012), (ex - 0.013, 0.028), (ex + 0.013, 0.028), (ex + 0.026, 0.012)], 0.0062)
+            closed = stroke([(ex - 0.028, 0.008), (ex - 0.014, 0.027), (ex + 0.014, 0.027), (ex + 0.028, 0.008)], 0.0068)
             self.calm.append(kit.mesh(f"{name}-closed{side}", closed, s("ink"), neck, line=0))
             spot = g.on_ellipsoid(HEAD, HEAD_R, ex, 0.018, -0.003)
             self.awed.append(kit.mesh(f"{name}-open{side}", g.ellipsoid(spot, (0.0165, 0.011, 0.0235), 14, 10), s("ink"), neck, line=0))
             glint = g.on_ellipsoid(HEAD, HEAD_R, ex + 0.004, 0.026, 0.0045)
             self.awed.append(kit.mesh(f"{name}-glint{side}", g.ellipsoid(glint, (0.005, 0.0038, 0.006), 8, 6), kit.style.emissive("white"), neck, line=0))
             brow = [(ex - 0.03, 0.062 + side * 0.003), (ex, 0.074), (ex + 0.03, 0.062 - side * 0.003)]
-            obj = kit.mesh(f"{name}-brow{side}", stroke(brow, 0.0085), s(look["hair"]), neck, line=0)
+            obj = kit.mesh(f"{name}-brow{side}", stroke(brow, 0.0105), s(look["hair"]), neck, line=0)
             self.awed.append(None)
             setattr(self, f"brow{side}", obj)
-        smile = stroke([(-0.03, -0.068), (-0.012, -0.08), (0.012, -0.08), (0.03, -0.068)], 0.006)
+        smile = stroke([(-0.036, -0.07), (-0.015, -0.087), (0.015, -0.087), (0.036, -0.07)], 0.0062)
         self.calm.append(kit.mesh(name + "-smile", smile, s("ink"), neck, line=0))
         mouth = g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.078, -0.002), (0.015, 0.01, 0.019), 12, 8)
         self.awed.append(kit.mesh(name + "-gasp", mouth, s("ink"), neck, line=0))
@@ -219,14 +238,14 @@ class Figure:
             band = kit.mesh(name + "-band", ring, s(look["band"]), neck, line=0.006)
             band.rotation_euler = (math.radians(6), 0, 0)
         else:
-            hair = g.puff((0, -0.022, 0.048), (0.166, 0.158, 0.15), 26, 0.16, 5, 48, 30)
+            hair = g.puff((0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44)
             kit.mesh(name + "-hair", hair, s(look["hair"]), neck, line=0.009)
             for side in (-1, 1):
                 kit.mesh(f"{name}-ear{side}", g.ellipsoid((side * 0.152, 0.01, -0.01), (0.022, 0.03, 0.038), 12, 8), s("skin"), neck, line=0.006)
 
     @staticmethod
     def _cheek(side):
-        return g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, side * 0.094, -0.03, -0.004), (0.026, 0.012, 0.02), 14, 8)
+        return g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, side * 0.094, -0.03, -0.004), (0.03, 0.012, 0.024), 18, 10)
 
     def update(self, f):
         facing = turn(self.member["facing_deg"], bearing(self.member["at"], self.light_at), f.awe * (0.6 if self.seated else 0.92))
@@ -269,7 +288,8 @@ class Flock:
             root.rotation_euler = (0, 0, -math.radians(p.get("facing_deg", 0)))
             height = 0.2 if lying else 0.5
             if fleece is None:
-                fleece = kit.mesh(name + "-fleece", g.puff((0, 0, 0), (0.285, 0.41, 0.27), 46, 0.2, 3, 72, 48), s("wool"), root)
+                wool = g.puff((0, 0, 0), (0.295, 0.41, 0.28), 52, 0.22, 3, 110, 72)
+                fleece = kit.mesh(name + "-fleece", wool, s("wool"), root, normals=g.soft_normals(wool, (0, 0, 0), (0.295, 0.41, 0.28), 0.38))
                 body = fleece
             else:
                 body = kit.copy(fleece, name + "-fleece", root)
@@ -296,7 +316,7 @@ class Flock:
         s = kit.style.surface
         centre, r = (0, 0.12, 0.05), (0.112, 0.155, 0.125)
         kit.mesh(name + "-face", g.ellipsoid(centre, r, 24, 16), s("face-wool"), neck)
-        kit.mesh(name + "-cap", g.puff((0, 0.02, 0.135), (0.13, 0.125, 0.085), 18, 0.2, 8, 40, 24), s("wool"), neck, line=0.009)
+        kit.mesh(name + "-cap", g.puff((0, 0.02, 0.135), (0.142, 0.13, 0.09), 20, 0.26, 8, 60, 36), s("wool"), neck, line=0.009)
         for side in (-1, 1):
             ear = kit.mesh(f"{name}-ear{side}", g.ellipsoid((side * 0.075, 0, 0), (0.085, 0.028, 0.04), 14, 8), s("face-wool"), neck, line=0.008)
             ear.location = (side * 0.085, 0.04, 0.075)
@@ -307,7 +327,7 @@ class Flock:
 
             lid = [(*spot(px, pz, 0.001), 0.006) for px, pz in ((0.042, 0.062), (0.053, 0.075), (0.068, 0.075), (0.08, 0.06))]
             kit.mesh(f"{name}-eye{side}", g.tube(lid, 8, 4), s("ink"), neck, line=0)
-            kit.mesh(f"{name}-cheek{side}", g.ellipsoid(spot(0.07, 0.025, -0.006), (0.02, 0.012, 0.015), 12, 8), s("blush"), neck, line=0)
+            kit.mesh(f"{name}-cheek{side}", g.ellipsoid(spot(0.07, 0.025, -0.006), (0.024, 0.012, 0.019), 14, 8), s("blush"), neck, line=0)
         kit.mesh(name + "-nose", g.ellipsoid(g.on_ellipsoid(centre, r, 0, 0.035), (0.022, 0.014, 0.014), 12, 8), s("hair"), neck, line=0)
         mouth = [(*g.on_ellipsoid(centre, r, px, pz, 0.001), 0.0045) for px, pz in ((-0.022, 0.0), (-0.008, -0.009), (0.008, -0.009), (0.022, 0.0))]
         kit.mesh(name + "-mouth", g.tube(mouth, 8, 4), s("ink"), neck, line=0)
@@ -382,17 +402,23 @@ class Trees(Still):
             root = kit.empty(f"{prop['id']}-{i}", (x, y, kit.ground(x, y) - 0.05))
             root.scale = (p.get("scale", 1.0),) * 3
             root.rotation_euler = (0, 0, -math.radians(p.get("facing_deg", 0)))
-            trunk = [(0, 0, -0.1, 0.34), (0.05, 0, 0.35, 0.23), (-0.06, 0.04, 0.9, 0.19), (0.05, 0, 1.5, 0.15)]
-            branches = [
-                [(-0.02, 0, 1.0, 0.15), (-0.45, 0.05, 1.6, 0.1), (-0.8, 0, 2.1, 0.06)],
-                [(0.02, 0, 1.2, 0.14), (0.5, -0.1, 1.75, 0.1), (0.85, 0, 2.2, 0.06)],
+            # An olive: a thick, twisted trunk that forks low, and small two-toned leaves.
+            wood = [
+                [(0, 0, -0.1, 0.4), (0.07, 0, 0.3, 0.27), (-0.07, 0.04, 0.75, 0.22), (0.04, 0, 1.15, 0.19)],
+                [(-0.14, 0.05, -0.1, 0.24), (-0.1, 0.07, 0.4, 0.17), (0.08, 0.02, 0.85, 0.15), (0.02, 0, 1.2, 0.12)],
+                [(0, 0, 1.0, 0.17), (-0.4, 0.05, 1.5, 0.12), (-0.62, 0, 1.95, 0.08), (-0.95, 0.05, 2.4, 0.035)],
+                [(0.03, 0, 1.05, 0.16), (0.42, -0.1, 1.55, 0.11), (0.6, 0, 2.0, 0.08), (0.95, 0.05, 2.5, 0.035)],
+                [(-0.03, 0, 1.4, 0.09), (0.08, 0.1, 2.0, 0.07), (0.0, 0.1, 2.8, 0.03)],
             ]
-            kit.mesh(f"{prop['id']}-{i}-trunk", g.merge(*(g.tube(t, 14) for t in [trunk, *branches])), s("brown"), root, line=0.025)
-            crowns = [(-0.85, 0.1, 2.35, 0.8), (0.9, 0, 2.4, 0.82), (0, 0.25, 2.85, 0.95), (0.1, -0.45, 2.3, 0.7)]
+            kit.mesh(f"{prop['id']}-{i}-trunk", g.merge(*(g.tube(t, 14) for t in wood)), s("brown"), root, line=0.02)
+            crowns = []
+            for cx, cy, cz, r in ((-1.0, 0.1, 2.35, 0.68), (1.0, 0, 2.45, 0.7), (-0.35, 0.2, 2.95, 0.72), (0.5, 0.15, 3.0, 0.68), (0.05, -0.4, 2.45, 0.6)):
+                crowns.append((cx + rng.uniform(-0.1, 0.1), cy, cz + rng.uniform(-0.1, 0.1), r * rng.uniform(0.92, 1.08)))
             for k, (cx, cy, cz, r) in enumerate(crowns):
-                r *= rng.uniform(0.92, 1.08)
-                role = "sage" if k == 3 else "olive"
-                kit.mesh(f"{prop['id']}-{i}-crown{k}", g.puff((cx, cy, cz), (r, r * 0.9, r * 0.72), 40, 0.2, i * 7 + k, 64, 40), s(role), root, line=0.03)
+                kit.mesh(f"{prop['id']}-{i}-crown{k}", g.puff((cx, cy, cz), (r * 0.9, r * 0.9, r * 0.72), 30, 0.18, i * 7 + k, 48, 30), s("olive"), root, line=0)
+            for k, (role, count) in enumerate((("sage", 230), ("leaf", 200), ("olive", 80))):
+                leaves, normals = g.foliage(crowns, count, 0.25, i * 11 + k)
+                kit.mesh(f"{prop['id']}-{i}-leaves-{role}", leaves, s(role), root, line=0, shadow=k == 0, normals=normals)
 
 
 class Rocks(Still):
@@ -406,13 +432,28 @@ class Rocks(Still):
 
 
 class Grass(Still):
+    """Tufts in clumps, joined into one mesh per colour, and lit like the ground they grow from."""
+
+    ROLES = (("meadow", 0.46), ("grass", 0.3), ("meadow-deep", 0.17), ("wheat", 0.07))
+
     def __init__(self, kit, keep_clear):
-        tufts = [g.grass_tuft(k) for k in range(5)]
-        for i, (x, y) in enumerate(layout.scatter(260, 24, keep_clear, 11)):
-            role = "wheat" if i % 4 == 0 else "olive"
-            v, faces = tufts[i % 5]
-            obj = kit.mesh(f"grass-{i}", (v, faces), kit.style.surface(role), line=0, shadow=False)
-            obj.location = (x, y, kit.ground(x, y))
+        rng = random.Random(11)
+        tufts = [g.grass_tuft(k) for k in range(9)]
+        spots = [(x, y, 1.0) for x, y in layout.scatter(4200, 27, keep_clear, 11)]
+        for x, y in layout.scatter(330, 24, keep_clear, 12):  # clumps, taller in the middle
+            for _ in range(7):
+                a, r = rng.uniform(0, math.tau), 0.42 * math.sqrt(rng.random())
+                spots.append((x + r * math.cos(a), y + r * math.sin(a), 1.75 - 1.6 * r))
+        parts = {role: [] for role, _ in self.ROLES}
+        for x, y, size in spots:
+            if any(math.hypot(x - cx, y - cy) < c * 0.8 for cx, cy, c in keep_clear):
+                continue
+            role = rng.choices([r for r, _ in self.ROLES], [w for _, w in self.ROLES])[0]
+            k = size * rng.uniform(0.6, 1.1)
+            parts[role].append(g.moved(rng.choice(tufts), (x, y, kit.ground(x, y)), (k, k, k)))
+        for role, tufted in parts.items():
+            mesh = g.merge(*tufted)
+            kit.mesh(f"grass-{role}", mesh, kit.style.surface(role), line=0, shadow=False, normals=[(0, 0, 1)] * len(mesh[0]))
 
 
 class Village(Still):
@@ -433,7 +474,7 @@ class Village(Still):
             house.location, house.rotation_euler = (x, y, foot), (0, 0, across + math.radians(turned))
             rim = kit.mesh(f"{prop['id']}-{i}-rim", g.box(((w + 0.5) * k, (d + 0.5) * k, 0.5 * k)), kit.style.surface("stone"), root, line=0, smooth=False)
             rim.location, rim.rotation_euler = (x, y, foot + (h + 3) * k), house.rotation_euler
-            if rng.random() < 0.6:
+            if rng.random() < 0.85:
                 window = kit.mesh(f"{prop['id']}-{i}-window", g.box((0.9 * k, 0.2 * k, 1.2 * k)), kit.style.emissive("flame-core"), house, line=0, smooth=False, shadow=False)
                 window.location = (rng.uniform(-0.2, 0.2) * w * k, -d / 2 * k - 0.1 * k, 3 * k + (h - 2.1) * k)
 
@@ -459,6 +500,30 @@ class Stars(Still):
         self.group.location = self.camera.location
 
 
+class Clouds(Still):
+    """Flat storybook clouds, far off, at fixed directions around the viewpoint."""
+
+    # Degrees right of forward, degrees up, width in degrees, colour.
+    PLACES = (
+        (-13.5, 6.4, 11, "cloud"), (-9.5, 5.9, 6, "cloud-rose"), (17, 7.2, 10, "cloud"), (20.5, 6.8, 5.5, "cloud-rose"),
+        (-1, 17.5, 11, "cloud"), (-66, 9.0, 13, "cloud"), (-61, 8.4, 7, "cloud-rose"), (-27, 14.0, 13, "cloud"), (-23, 13.2, 7, "cloud-rose"),
+        (31, 15.5, 12, "cloud"), (62, 10, 16, "cloud"),
+    )
+
+    def __init__(self, kit, camera):
+        self.camera = camera
+        self.group = kit.empty("clouds")
+        for i, (azimuth, up, wide, role) in enumerate(self.PLACES):
+            far = 8600 - 60 * i
+            a, e = math.radians(azimuth), math.radians(up)
+            obj = kit.mesh(f"cloud-{i}", g.cloud(i + 2, far * math.radians(wide), 5 + i % 3), kit.style.emissive(role), self.group, line=0, shadow=False)
+            obj.location = (far * math.cos(e) * math.sin(a), far * math.cos(e) * math.cos(a), far * math.sin(e))
+            obj.rotation_euler = (0, 0, -a)
+
+    def update(self, f):
+        self.group.location = self.camera.location
+
+
 class Light:
     """The angel, the glory of the Lord and the heavenly host: light, and never a figure."""
 
@@ -471,26 +536,26 @@ class Light:
         style = kit.style
         self.layers = []
 
-        def layer(name, mesh, role, opacity, z=0.0, depth=0.0, additive=False):
-            glow = style.glow(role, opacity, additive)
+        def layer(name, mesh, role, opacity, z=0.0, depth=0.0, additive=False, soft=False):
+            glow = style.glow(role, opacity, additive, soft)
             obj = kit.mesh(f"{cast['id']}-{name}", mesh, glow.material, self.facing, line=0, shadow=False)
             obj.location = (0, depth, z)
             self.layers.append((name, glow, obj))
             return obj
 
-        # A shaft of light standing on the ground, brightest at about head height, with rays.
+        # A tall light standing on the ground, brightest at its heart, with rays all round it.
         middle = 1.75
         self.middle = middle
         # The wide glow hangs just in front of the camera, like bloom in a lens, so that it has no
         # edge where it would meet the ground.
         self.soft = style.glow("light-edge", 0.45, additive=True, soft=True)
         self.halo = kit.mesh(f"{cast['id']}-halo", g.disc(1.0), self.soft.material, line=0, shadow=False)
-        layer("rays", g.rays(19, 1.0, 3.5, 0.15, 0.66, math.radians(220), math.radians(-20)), "light", 0.65, middle, 0.4)
-        layer("disc-outer", g.disc(1.2), "light-edge", 0.35, middle, 0.38)
-        layer("disc", g.disc(0.8), "light", 0.6, middle, 0.36)
-        layer("shaft-outer", g.column(1.35, 0.9, 26), "light-edge", 0.45, 0.06, 0.34)
-        layer("shaft", g.column(0.92, 0.58, 26), "light", 0.8, 0.04, 0.32)
-        layer("shaft-core", g.column(0.5, 0.28, 26), "light-core", 1.0, 0.03, 0.30)
+        # Behind it a soft glow, so that the rays grow out of brightness.
+        layer("disc-outer", g.disc(1.0), "light", 0.95, middle, 0.42, additive=True, soft=True)
+        for name, count, inner, outer, width, opacity, spin in (("rays", 20, 0.5, 3.0, 0.15, 0.42, 0.0), ("rays-fine", 20, 0.5, 2.3, 0.06, 0.55, math.pi / 20)):
+            layer(name, g.rays(count, inner, outer, width, 0.68, start=math.pi / 2 + spin), "light", opacity, middle, 0.4)
+        for k, (role, wide, high, pinch, opacity) in enumerate((("light", 3.0, 4.3, 0.62, 0.5), ("light", 2.0, 3.6, 0.7, 0.8), ("light-core", 1.2, 3.0, 0.78, 1.0))):
+            layer(f"star-{k}", g.star_light(wide, high, middle, pinch), role, opacity, 0.0, 0.36 - 0.02 * k)
 
         pool = style.glow("light", 1.1, additive=True, soft=True)
         puddle = kit.mesh(f"{cast['id']}-pool", g.disc(1.0), pool.material, self.facing, line=0, shadow=False)
@@ -520,14 +585,14 @@ class Light:
             # In a shot framed on something else, only its glow and the light it casts are seen:
             # a ray poking in from the side would look like a mistake.
             obj.hide_render = f.glory <= 0.001 or self.id not in f.shows
-            if name == "rays":
+            if name.startswith("rays"):
                 obj.scale = (grow * (1.02 - 0.04 * math.sin(f.time * 2.9)),) * 3
             elif name == "pool":
                 obj.scale = (2.6 * grow * pulse,) * 3
-            elif name.startswith("shaft"):
-                obj.scale = (grow * pulse, 1, 1)
+            elif name.startswith("star"):
+                obj.scale = (grow * pulse, 1, grow * pulse)
             else:
-                obj.scale = (grow * pulse,) * 3
+                obj.scale = (2.9 * grow * pulse,) * 3
         self.soft.set(f.glory)
         eye, target = self.camera.location, Vector(self.at) + Vector((0, 0, self.middle))
         near = 0.3 / (target - eye).length

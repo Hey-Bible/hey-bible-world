@@ -77,7 +77,7 @@ class Geometry(unittest.TestCase):
         self.assertEqual(len(verts), 25)
 
     def test_flat_shapes_face_the_viewer(self):
-        for mesh in (g.disc(1), g.flame(0.4, 0.6), g.column(1, 0.5, 20), g.sparkle(1)):
+        for mesh in (g.disc(1), g.flame(0.4, 0.6), g.column(1, 0.5, 20), g.sparkle(1), g.star_light(2, 4), g.cloud(3), g.sprig()[0], g.sprig()[1]):
             verts, faces = mesh
             outline = [verts[i] for i in faces[0]]
             area = sum(a[0] * b[2] - b[0] * a[2] for a, b in zip(outline, outline[1:] + outline[:1])) / 2
@@ -91,7 +91,53 @@ class Geometry(unittest.TestCase):
         for (x0, z0), (x1, z1) in zip(window, edge):
             self.assertAlmostEqual(math.hypot(x1 - x0, z1 - z0), 0.02, places=6)
 
+    def test_star_light_fills_its_size_and_curves_inwards(self):
+        verts, _ = g.star_light(2, 4, center=1)
+        self.assertAlmostEqual(max(x for x, _, _ in verts), 1)
+        self.assertAlmostEqual(min(z for _, _, z in verts), -1)
+        self.assertAlmostEqual(max(z for _, _, z in verts), 3)
+        for x, _, z in verts:  # never outside the straight-sided diamond
+            self.assertLessEqual(abs(x) + abs(z - 1) / 2, 1 + 1e-9)
+
+    def test_clouds_stand_on_their_base(self):
+        low, high = g.bounds(g.cloud(4, width=2))
+        self.assertAlmostEqual(low[2], 0)
+        self.assertLess(high[0] - low[0], 2.3)
+
+    def test_foliage_has_a_normal_for_every_vertex_and_stays_near_its_crowns(self):
+        crowns = [(0, 0, 2, 0.8), (0.7, 0, 2.2, 0.7)]
+        (verts, faces), normals = g.foliage(crowns, 60, 0.2, 1)
+        self.assertEqual(len(verts), len(normals))
+        self.assertGreater(len(faces), 40)
+        for v in verts:
+            self.assertLess(min(math.dist(v, c[:3]) - c[3] for c in crowns), 0.3)
+        for n in normals:
+            self.assertAlmostEqual(math.hypot(*n), 1)
+
+    def test_soft_normals_are_unit_and_point_outwards(self):
+        wool = g.puff((0, 0, 0), (0.3, 0.4, 0.28), 30, 0.2, 3, 40, 24)
+        normals = g.soft_normals(wool, (0, 0, 0), (0.3, 0.4, 0.28))
+        self.assertEqual(len(normals), len(wool[0]))
+        for p, n in zip(wool[0], normals):
+            self.assertAlmostEqual(math.hypot(*n), 1)
+            self.assertGreater(sum(a * b for a, b in zip(p, n)), 0)
+
+    def test_left_and_right_hands_mirror_each_other(self):
+        right, left = g.bounds(g.hand(1)), g.bounds(g.hand(-1))
+        self.assertAlmostEqual(right[0][0], -left[1][0], places=3)
+        self.assertLess(right[0][0], -right[1][0])  # the thumb of the +x hand points to the body
+
+    def test_drawn_folds_lie_on_the_robe(self):
+        profile = [(0.3, 0.0), (0.2, 1.0)]
+        x, y, z = g.lathe_point(profile, math.pi / 2, 0.5, depth=0.8)
+        self.assertAlmostEqual(x, 0)
+        self.assertAlmostEqual(y, 0.25 * 0.8)
+        self.assertEqual(z, 0.5)
+        with self.assertRaises(ValueError):
+            g.lathe_point(profile, 0, 1.5)
+
     def test_shapes_are_the_same_every_time(self):
+        self.assertEqual(g.foliage([(0, 0, 0, 1)], 20, 0.2, 5), g.foliage([(0, 0, 0, 1)], 20, 0.2, 5))
         self.assertEqual(g.rock(4), g.rock(4))
         self.assertEqual(g.grass_tuft(2), g.grass_tuft(2))
         self.assertNotEqual(g.rock(4), g.rock(5))

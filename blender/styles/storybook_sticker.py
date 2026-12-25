@@ -16,6 +16,8 @@ role ("wool", "skin") and never by value, so a new look is a new module and noth
 bpy is imported inside the class, so the palette can be read and tested without Blender.
 """
 
+import math
+
 # The Hey Bible sticker palette (the "Storybook Sticker Style" art spec). Roles marked * are
 # darker or lighter members of the same families, needed for a night scene.
 PALETTE = {
@@ -28,10 +30,10 @@ PALETTE = {
     "brown": "#574133",
     "skin": "#CE9164",
     "white": "#FFFFFF",
-    "ink": "#2A2130",  # *
-    "night": "#232B3D",  # the app's night ground
-    "night-low": "#4B5C78",  # *
-    "night-mid": "#344059",  # *
+    "ink": "#33241F",  # *
+    "night": "#3B465E",  # *
+    "night-low": "#7F95AE",  # *
+    "night-mid": "#586A86",  # *
     "wool": "#F1E8DA",  # *
     "face-wool": "#D9B899",  # *
     "blush": "#C4795F",  # *
@@ -43,17 +45,29 @@ PALETTE = {
     "light": "#F8E2AE",  # *
     "light-edge": "#E6BC72",  # *
     "stone": "#A79C8C",  # *
-    "house": "#CDB591",  # *
+    "house": "#E0CBA6",  # *
+    "sage-deep": "#7A7B5D",  # *
+    "terracotta-deep": "#8A5540",  # *
+    "wheat-deep": "#AD8C45",  # *
+    "cream-deep": "#CDBFA8",  # *
+    "skin-deep": "#A96E48",  # *
+    "leaf": "#A3A67F",  # *
+    "meadow": "#83875F",  # *
+    "meadow-deep": "#6C724F",  # *
+    "grass": "#9BA06B",  # *
+    "cloud": "#8598B2",  # *
+    "cloud-rose": "#A897A8",  # *
+    "paper-shade": "#D6C9B3",  # *
 }
 
 # Bands of light: (brightness where the band starts, colour the surface is multiplied by).
 # The dark band is blue and the bright ones warm, which is what makes it read as night.
 NIGHT_BANDS = [
-    (0.0, (0.24, 0.29, 0.47)),
-    (0.045, (0.43, 0.48, 0.64)),
-    (0.16, (0.80, 0.72, 0.64)),
-    (0.42, (1.04, 0.95, 0.80)),
-    (1.5, (1.28, 1.16, 0.90)),
+    (0.0, (0.46, 0.51, 0.66)),
+    (0.045, (0.68, 0.72, 0.84)),
+    (0.2, (0.90, 0.84, 0.77)),
+    (0.46, (1.04, 0.96, 0.82)),
+    (1.5, (1.24, 1.13, 0.90)),
 ]
 DAY_BANDS = [
     (0.0, (0.55, 0.55, 0.66)),
@@ -63,6 +77,7 @@ DAY_BANDS = [
 ]
 BAND_RANGE = 2.0  # a colour ramp covers 0 to 1, so brightness is divided by this
 FOG_M = (60.0, 7000.0)
+GRAIN, GRAIN_SCALE = 0.07, 26.0  # strength, and how fine it is
 FRAME_INSET = 0.05  # cream around the sticker, as a share of half the picture's width
 FRAME_EDGE = 0.02  # width of the white edge, on the same scale
 
@@ -134,8 +149,6 @@ class Style:
 
     def _setup_sun(self):
         """A faint light from the upper left, so shapes read before any other light arrives."""
-        import math
-
         data = self.bpy.data.lights.new("sky-light", "SUN")
         data.energy = 0.42 if self.night else 3.0
         data.angle = 0
@@ -207,8 +220,24 @@ class Style:
         squeeze.inputs[1].default_value = BAND_RANGE
         link(grey.outputs[0], squeeze.inputs[0])
         link(squeeze.outputs[0], ramp.inputs["Fac"])
-        link(base_socket, mix.inputs["A"])
+        link(self._grain(tree, base_socket), mix.inputs["A"])
         link(ramp.outputs["Color"], mix.inputs["B"])
+        return mix.outputs["Result"]
+
+    @staticmethod
+    def _grain(tree, socket):
+        """A faint paper grain, fixed to the object so that it does not crawl as the camera moves."""
+        n, link = tree.nodes.new, tree.links.new
+        coords, noise, span, mix = n("ShaderNodeTexCoord"), n("ShaderNodeTexNoise"), n("ShaderNodeMapRange"), n("ShaderNodeMix")
+        noise.inputs["Scale"].default_value, noise.inputs["Detail"].default_value = GRAIN_SCALE, 3.0
+        span.inputs["From Min"].default_value, span.inputs["From Max"].default_value = 0.3, 0.7
+        span.inputs["To Min"].default_value, span.inputs["To Max"].default_value = 1 - GRAIN, 1 + GRAIN
+        mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+        mix.inputs["Factor"].default_value = 1
+        link(coords.outputs["Object"], noise.inputs["Vector"])
+        link(noise.outputs["Fac"], span.inputs["Value"])
+        link(socket, mix.inputs["A"])
+        link(span.outputs["Result"], mix.inputs["B"])
         return mix.outputs["Result"]
 
     def surface(self, role):
@@ -309,16 +338,35 @@ class Style:
         from hbw import geometry as g
 
         width, height = 2.0, 2.0 / aspect
-        window, edge = (g.cloud_outline(width - 2 * FRAME_INSET, height - 2 * FRAME_INSET, grow=k) for k in (0, FRAME_EDGE))
+        def outline(grow):
+            return g.cloud_outline(width - 2 * FRAME_INSET, height - 2 * FRAME_INSET, grow=grow)
+
+        window, edge = outline(0), outline(FRAME_EDGE)
         sheet_edge = [self._push_to_rim(x, z, width * 0.75, height * 0.75) for x, z in edge]
+        shadow = [(x + 0.002, z - 0.007) for x, z in outline(FRAME_EDGE + 0.003)]
+        # (name, mesh, material, how far in front of the sheet). The steps are tiny, or perspective
+        # would slide the layers apart toward the corners.
         parts = [
-            ("sticker-edge", g.band(window, edge), self.emissive("white")),
-            ("sticker-sheet", g.band(edge, sheet_edge), self.emissive("cream")),
+            ("sticker-sheet", g.band(edge, sheet_edge), self.emissive("cream"), 0.0),
+            ("sticker-shadow", g.band(window, shadow), self.emissive("paper-shade"), 0.00005),
+            ("sticker-edge", g.band(window, edge), self.emissive("white"), 0.0001),
         ]
+        # Olive sprigs over two corners, the one decoration the art spec allows.
+        low = -height / 2 + FRAME_INSET
+        for i, (x, z, size, lean, bend) in enumerate((
+            (-0.9, low + 0.05, 0.24, 0.12, 0.12), (-0.88, low + 0.045, 0.17, 0.95, -0.15),
+            (0.9, low + 0.05, 0.24, -0.12, -0.12), (0.88, low + 0.045, 0.17, -0.95, 0.15),
+        )):
+            c, d = math.cos(lean), math.sin(lean)
+            stem, leaves = g.sprig(5, size, bend)
+            layers = [(g.merge(*g.sprig(5, size, bend, 1.9)), "white"), (stem, "brown"), (leaves, "sage" if i % 2 else "sage-deep")]
+            for k, (mesh, role) in enumerate(layers):
+                turned = [(x + vx * c + vz * d, 0.0, z - vx * d + vz * c) for vx, _, vz in mesh[0]]
+                parts.append((f"sprig-{i}-{k}", (turned, mesh[1]), self.emissive(role), 0.00015 + 0.0001 * (i % 2) + 0.00003 * k))
         self._mounted = []
-        for name, (verts, faces), material in parts:
+        for name, (verts, faces), material, front in parts:
             mesh = self.bpy.data.meshes.new(name)
-            mesh.from_pydata([(x, z, 0) for x, _, z in verts], [], faces)
+            mesh.from_pydata([(x, z, front) for x, _, z in verts], [], faces)
             mesh.materials.append(material)
             obj = self.bpy.data.objects.new(name, mesh)
             obj.parent = camera
