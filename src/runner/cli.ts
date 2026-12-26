@@ -89,7 +89,7 @@ async function cmdWork(config: RunnerConfig): Promise<number> {
   const app = githubApp(config);
   const repo = gitRepo(config.repoDir, run, 'main', config.gitBin);
   const github = ghGitHub(config.repo, run, config.ghBin);
-  const boss = await openQueue({ connectionString: await databaseUrl(config), useListenNotify: true });
+  const boss = await openQueue({ connectionString: await databaseUrl(config), useListenNotify: true, persistQueueStats: true });
   const stopped = new Promise<string>((stop) => {
     for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => stop(signal));
   });
