@@ -82,6 +82,22 @@ describe('LockDir', () => {
     expect(await readdir(locks.dir)).toEqual([lockFileName('live')]);
   });
 
+  it('leaves a lock that is still being written alone, and breaks it once it is old', async () => {
+    let now = Date.now();
+    const locks = await lockDir({ now: () => now });
+    await mkdir(locks.dir, { recursive: true });
+    await writeFile(join(locks.dir, lockFileName('k')), '{"key":');
+    expect(await locks.acquire('k')).toBeNull();
+    now += 2 * 60_000;
+    expect(await locks.acquire('k')).not.toBeNull();
+  });
+
+  it('fails rather than reporting no runs in progress when the lock folder cannot be read', async () => {
+    const locks = await lockDir();
+    await writeFile(locks.dir, 'a file, not a folder');
+    await expect(locks.active()).rejects.toThrow('ENOTDIR');
+  });
+
   it('hands a lock to another process, which adopts it by token', async () => {
     const locks = await lockDir({ isAlive: () => true });
     const lock = (await locks.acquire('k'))!;

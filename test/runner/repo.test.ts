@@ -34,6 +34,14 @@ describe('gitRepo', () => {
     expect(await repo.readFile('data/people/mary.yaml')).toBeNull();
   });
 
+  it('fails when git cannot read, rather than calling the file or branch missing', async () => {
+    const { dir } = await setup();
+    const broken = gitRepo(join(dir, 'not-a-clone'), runCommand);
+    await expect(broken.readFile('research/queue.yaml')).rejects.toThrow('exited with 128');
+    await expect(broken.fileExists('research/queue.yaml')).rejects.toThrow('exited with 128');
+    await expect(broken.remoteBranchExists('main')).rejects.toThrow('exited with 128');
+  });
+
   it('creates a worktree on a new branch, and can check the branch out again after a kept run is detached', async () => {
     const { dir, repo } = await setup();
     const first = join(dir, 'wt', 'run-1');

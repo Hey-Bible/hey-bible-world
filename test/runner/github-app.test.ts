@@ -140,6 +140,22 @@ describe('GitHubApp', () => {
     expect((await app.token()).token).not.toBe('ghs_other');
   });
 
+  it('replaces a damaged cache file instead of failing on it forever', async () => {
+    const { app, cacheDir } = await setup();
+    await app.token();
+    const file = join(cacheDir, (await readdir(cacheDir)).find((name) => name.startsWith('token-'))!);
+    await writeFile(file, '{"token":"ghs_cut');
+    const { token } = await app.token();
+    expect(JSON.parse(await readFile(file, 'utf8')).token).toBe(token);
+  });
+
+  it('reports the status when an error response is not JSON', async () => {
+    const { app } = await setup();
+    const fetch = (async () => new Response('<html>blocked</html>', { status: 403, statusText: 'Forbidden' })) as unknown as typeof globalThis.fetch;
+    const behindProxy = new GitHubApp(app.app, app.repo, join(await tempDir(), 'cache'), { fetch });
+    await expect(behindProxy.token()).rejects.toThrow('returned 403: Forbidden');
+  });
+
   it('limits a token to this repo plus the extra ones, and never reuses a wider token for a narrower request', async () => {
     const { app, api } = await setup();
     const wide = await app.token(['hey-bible-web']);

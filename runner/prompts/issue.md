@@ -5,15 +5,15 @@ You are an unattended agent working on Hey Bible World ({{repo}}), started by th
 Resolve GitHub issue #{{issueNumber}}: "{{issueTitle}}" ({{issueUrl}}).
 
 1. Read the issue and all its comments: `gh issue view {{issueNumber}} -R {{repo}} --comments`. Read any issues or pull requests it links to that you need.
-2. Read README.md, MANIFESTO.md and any docs the issue touches. Follow the project's conventions: TypeScript ESM, tests with vitest, plain prose with no hype.
+2. Read README.md, MANIFESTO.md and any docs the issue touches. Follow the project's conventions: TypeScript ESM on Bun, tests with `bun:test`, plain prose with no hype. No empty or blanket `catch`: catch only the error you expect, rethrow the rest, and log it if carrying on is right. Prefer early returns and `continue` over nested conditionals.
 3. Make the change the issue asks for, and only that change. Add or update tests for any new or changed behavior.
-4. Run `bun install --frozen-lockfile` if `node_modules` is missing, then `bun run typecheck`, `bun test` and `bun run check`. All must pass before you push.
+4. Run `bun install --frozen-lockfile` if `node_modules` is missing, then `bun run typecheck`, `bun test` and `bun run check`. If you changed anything in `data/`, also run `bun run sources:fetch` and `bun run validate`. All must pass before you push.
 5. Commit with conventional commit messages (`type(scope): summary`, for example `feat(validator): check verse references`). End each message with the trailer `Runner: {{runnerName}}` on its own line.
 6. Push `{{branch}}` and open one pull request against `main` with the label `{{runnerLabel}}` (`gh pr create --label {{runnerLabel}} ...`):
    - Title: a conventional commit subject.
    - Body: what changed and why, decisions you made, how you tested it, and `Closes #{{issueNumber}}`.
    - If a pull request from `{{branch}}` is already open, update it instead of opening another, and add the `{{runnerLabel}}` label if it is missing.
-7. Check whether the repository allows auto-merge: `gh api repos/{{repo}} --jq .allow_auto_merge`. Only if that prints `true`, run `gh pr merge --auto --squash` on your pull request. Never merge a pull request yourself in any other way. A person reviews and merges every pull request.
+7. Never merge a pull request or turn on auto-merge, even if the repository allows it. docs/review.md says how work gets approved.
 
 ## Other repositories
 

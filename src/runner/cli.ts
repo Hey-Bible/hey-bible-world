@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, openSync } from 'node:fs';
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { ifExists } from '../files.js';
 import { authLayout, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, writeAuthScripts } from './auth.js';
 import { loadConfig, paths, type RunnerConfig } from './config.js';
 import { tick } from './dispatcher.js';
@@ -54,24 +55,23 @@ function tickLogger(config: RunnerConfig) {
 }
 
 async function isPaused(config: RunnerConfig): Promise<string | null> {
-  try {
-    return (await readFile(paths(config).pause, 'utf8')).trim() || 'paused';
-  } catch {
-    return null;
-  }
+  const reason = await ifExists(readFile(paths(config).pause, 'utf8'));
+  return reason === undefined ? null : reason.trim() || 'paused';
 }
 
 const githubApp = (config: RunnerConfig) => (config.githubApp ? new GitHubApp(config.githubApp, config.repo, paths(config).githubApp) : null);
 
-/** How to start this CLI again: same Node, same flags (tsx's loader), same entry file. */
-const selfCommand = () => [process.execPath, ...process.execArgv, resolve(process.argv[1]!)];
+/** How to start this CLI again: the same Bun, the same entry file. */
+const SELF_COMMAND = [process.execPath, import.meta.filename];
+/** The runner's own clone. */
+const SELF_DIR = resolve(import.meta.dirname, '..', '..');
 
 /** Writes the gh shim, credential helper and commit hook for GitHub App mode. */
 async function prepareAuth(config: RunnerConfig) {
   const layout = authLayout(config.stateDir);
   const realGh = resolveExecutable(config.ghBin, process.env.PATH, [layout.binDir]);
   if (!realGh) throw new Error(`Could not find ${config.ghBin} on PATH.`);
-  await writeAuthScripts({ layout, selfCommand: selfCommand(), stateDir: config.stateDir, realGh, runnerName: config.runnerName });
+  await writeAuthScripts({ layout, selfCommand: SELF_COMMAND, selfDir: SELF_DIR, stateDir: config.stateDir, realGh, runnerName: config.runnerName });
   return layout;
 }
 
@@ -84,7 +84,7 @@ async function dispatcherRunner(config: RunnerConfig): Promise<CommandRunner> {
   return withEnv(runCommand, dispatcherEnv(process.env, layout, token));
 }
 
-/** Starts `run-job` as a detached process with the same Node flags (tsx's loader), so the tick can exit. */
+/** Starts `run-job` as a detached process, so the tick can exit. */
 function workerStarter(config: RunnerConfig) {
   return async (job: Job, lock: Lock): Promise<void> => {
     const runId = makeRunId(job, new Date());
@@ -95,7 +95,8 @@ function workerStarter(config: RunnerConfig) {
     const contents: JobFile = { job, runId, lockKey: lock.info.key, lockToken: lock.info.token };
     await writeFile(jobFile, JSON.stringify(contents, null, 2));
     const out = openSync(join(config.logDir, 'worker.log'), 'a');
-    const child = spawn(process.execPath, [...process.execArgv, process.argv[1]!, 'run-job', jobFile], {
+    const [bun, ...self] = SELF_COMMAND;
+    const child = spawn(bun!, [...self, 'run-job', jobFile], {
       detached: true,
       stdio: ['ignore', out, out],
       env: process.env,
@@ -108,6 +109,10 @@ function workerStarter(config: RunnerConfig) {
 
 async function cmdTick(config: RunnerConfig): Promise<number> {
   const log = tickLogger(config);
+  if (await isPaused(config)) {
+    log('Tick: paused.');
+    return 0;
+  }
   const { locks, tickLocks } = lockDirs(config);
   let run: CommandRunner;
   try {
@@ -118,7 +123,7 @@ async function cmdTick(config: RunnerConfig): Promise<number> {
   }
   const labelMarker = join(config.stateDir, `label-${config.runnerLabel.replace(/[^A-Za-z0-9]+/g, '-')}.ok`);
   await ensureLabel(run, config.ghBin, config.repo, config.runnerLabel, {
-    has: () => access(labelMarker).then(() => true, () => false),
+    has: async () => (await ifExists(stat(labelMarker))) !== undefined,
     set: async () => {
       await mkdir(config.stateDir, { recursive: true });
       await writeFile(labelMarker, `${new Date().toISOString()}\n`);
@@ -132,7 +137,6 @@ async function cmdTick(config: RunnerConfig): Promise<number> {
     tickLocks,
     runLog: new RunLog(paths(config).runs),
     sources: config.sources.map((type) => SOURCES[type]),
-    isPaused: async () => (await isPaused(config)) !== null,
     startWorker: workerStarter(config),
     log,
   });

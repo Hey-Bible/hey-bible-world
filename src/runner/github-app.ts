@@ -2,6 +2,7 @@ import { createHash, createSign } from 'node:crypto';
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { ifExists } from '../files.js';
 
 /** `githubApp` in config.json. When it is absent the runner uses the ambient `gh` and `git` sign-in. */
 export interface GitHubAppConfig {
@@ -69,11 +70,27 @@ async function writePrivate(path: string, data: string): Promise<void> {
   await rename(tmp, path);
 }
 
-async function readJson<T>(path: string): Promise<T | null> {
+/** Reads a cache file. A damaged one counts as missing, since everything cached here can be looked up again. */
+async function readCache<T>(path: string): Promise<T | null> {
+  const text = await ifExists(readFile(path, 'utf8'));
+  if (text === undefined) return null;
   try {
-    return JSON.parse(await readFile(path, 'utf8')) as T;
-  } catch {
+    return JSON.parse(text) as T;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    // Not the error's message: it can quote the file, which may hold a token.
+    console.error(`${path} is not valid JSON; looking its contents up again.`);
     return null;
+  }
+}
+
+/** GitHub's message from an error response, or `fallback` when the body is not GitHub's JSON (a proxy's error page, say). */
+function errorMessage(body: string, fallback: string): string {
+  try {
+    return (JSON.parse(body) as { message?: string } | null)?.message ?? fallback;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return fallback;
   }
 }
 
@@ -154,8 +171,7 @@ export class GitHubApp {
         await this.sleep(1000 * 2 ** (attempt - 1));
         continue;
       }
-      const reply = (await response.json().catch(() => null)) as { message?: string } | null;
-      throw new GitHubApiError(response.status, `${method} ${path} returned ${response.status}: ${reply?.message ?? response.statusText}`);
+      throw new GitHubApiError(response.status, `${method} ${path} returned ${response.status}: ${errorMessage(await response.text(), response.statusText)}`);
     }
   }
 
@@ -167,7 +183,7 @@ export class GitHubApp {
   async installationId(): Promise<number> {
     if (this.app.installationId) return this.app.installationId;
     type Cached = { appId: string; owner: string; installationId: number };
-    const cached = await readJson<Cached>(this.file('installation.json'));
+    const cached = await readCache<Cached>(this.file('installation.json'));
     if (cached && cached.appId === String(this.app.appId) && cached.owner === this.owner) return cached.installationId;
     const found = await this.request<{ id: number }>('GET', `/orgs/${encodeURIComponent(this.owner)}/installation`, `Bearer ${await this.jwt()}`);
     await this.ensureDir();
@@ -187,7 +203,7 @@ export class GitHubApp {
     const file = this.file(`token-${createHash('sha256').update(repositories.join(',')).digest('hex').slice(0, 16)}.json`);
     const installationId = await this.installationId();
     type Cached = InstallationToken & { appId: string };
-    const cached = await readJson<Cached>(file);
+    const cached = await readCache<Cached>(file);
     if (
       cached &&
       cached.appId === String(this.app.appId) &&
@@ -215,7 +231,7 @@ export class GitHubApp {
   /** The app's bot user, from GET /app (its slug) and GET /users/<slug>[bot] (its id). Looked up once, then cached. */
   async botIdentity(): Promise<BotIdentity> {
     type Cached = BotIdentity & { appId: string };
-    const cached = await readJson<Cached>(this.file('bot.json'));
+    const cached = await readCache<Cached>(this.file('bot.json'));
     if (cached && cached.appId === String(this.app.appId)) {
       const { appId: _, ...bot } = cached;
       return bot;
@@ -241,7 +257,8 @@ export class GitHubApp {
       const repo = await this.request<{ full_name: string; permissions?: Record<string, boolean> }>('GET', `/repos/${this.repo}`, auth);
       repoAccess = `yes (${repo.full_name})`;
     } catch (error) {
-      repoAccess = `NO: ${(error as Error).message}`;
+      if (!(error instanceof GitHubApiError)) throw error;
+      repoAccess = `NO: ${error.message}`;
     }
     const minutes = Math.round((Date.parse(token.expiresAt) - this.now()) / 60_000);
     const permissions = Object.entries(token.permissions)

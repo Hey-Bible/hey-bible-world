@@ -1,6 +1,6 @@
 # The runner
 
-The runner finds work for agents and starts one fresh agent run per job. It is a small dispatcher that `launchd` starts every 5 minutes on the Mac Mini, not a long-running Claude session. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
+The runner finds work for agents and starts one fresh agent run per job. It is a small dispatcher that `launchd` starts every 5 minutes on a self-hosted Mac. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
 
 ## What a pass does
 
@@ -10,14 +10,14 @@ The runner finds work for agents and starts one fresh agent run per job. It is a
    1. **revise**: open pull requests on `agent/` branches where a person requested changes on the current head commit, in a GitHub review. Only reviewers with write access count, because anyone can review a public repository. The agent reads the review, revises the same pull request and asks for another review. Each review is handled once; requesting changes again is a new job.
    2. **issue**: open issues labeled `agent` that no open pull request already closes.
    3. **research**: the next entities in [`research/queue.yaml`](../research/queue.yaml) on `main` that have no data file on `main` and no open pull request. At most 3 research pull requests are open at a time, so reviews do not pile up.
-   4. **render**: scene specs with no render. Not built yet; it waits for scene specs and the renderer (#13).
+   4. **render**: scene specs with no render. Not built yet; it waits for scene specs and the renderer ([#13](https://github.com/Hey-Bible/hey-bible-world/issues/13)).
 4. For each job, up to the free slots, it takes a lock on the job's branch and starts a worker process, then exits. The worker:
    - creates a git worktree for the branch under the state dir,
    - fills in the job type's prompt from [`prompts/`](prompts),
    - runs `claude -p --output-format stream-json --verbose --permission-mode auto --permission-prompts none` with the prompt on stdin,
    - records the run, removes the worktree (failed runs keep theirs for inspection), and releases the lock.
 
-The agent opens or updates one pull request and exits. A person reviews and merges every pull request; the runner never merges anything.
+The agent opens or updates one pull request and exits. Neither the runner nor its agents merge anything or turn on auto-merge. [How work gets approved](../docs/review.md) says who does.
 
 A job is not started again once a run for it has succeeded, or after 2 unsuccessful runs. `bun run runner reset <job key>` clears that history for one job.
 
@@ -54,11 +54,11 @@ bun run runner runs --json       # for analysis
 bun run runner status            # paused or not, runs in progress, last 5 runs
 ```
 
-## Install on the Mac Mini
+## Install on a Mac
 
-You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not signed in) and Claude Code (`claude`, signed in). The runner signs in to GitHub as a GitHub App, not as a person, so do not run `gh auth login` for the runner's user.
+You need [Bun](https://bun.sh) 1.4 or later, `git`, the GitHub CLI (`gh`, installed but not signed in) and Claude Code (`claude`, signed in). The runner signs in to GitHub as a GitHub App, not as a person, so do not run `gh auth login` for the runner's user.
 
-1. Create the GitHub App, once, in the Hey-Bible organization's settings (Settings > Developer settings > GitHub Apps > New GitHub App). Give it a name (for example `bezalel`); its bot account is `<name>[bot]` and every runner commit and pull request comes from it.
+1. Create the GitHub App, once, in the Hey-Bible organization's settings (Settings > Developer settings > GitHub Apps > New GitHub App). Give it a name (for example `joseph`); its bot account is `<name>[bot]` and every runner commit and pull request comes from it.
    - Homepage URL: the repository URL. Webhook: untick **Active**.
    - Repository permissions: Contents read and write, Pull requests read and write, Issues read and write, Commit statuses read-only, Checks read-only, Actions read-only, Metadata read-only. Leave Workflows at no access: pushes that change `.github/workflows/` are rejected, and the prompts tell agents to describe such changes in the pull request instead.
    - Where can this app be installed: only this account.
@@ -106,10 +106,10 @@ You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not sig
 
    ```sh
    REPO="$HOME/hey-bible-world-runner"
-   NODE="$(command -v node)"
-   PATH_FOR_LAUNCHD="$(dirname "$NODE"):$(dirname "$(command -v claude)"):$(dirname "$(command -v gh)"):/usr/bin:/bin:/usr/sbin:/sbin"
+   BUN="$(command -v bun)"
+   PATH_FOR_LAUNCHD="$(dirname "$BUN"):$(dirname "$(command -v claude)"):$(dirname "$(command -v gh)"):/usr/bin:/bin:/usr/sbin:/sbin"
    mkdir -p ~/Library/Logs/hey-bible-world-runner
-   sed -e "s|__NODE__|$NODE|g" -e "s|__REPO_DIR__|$REPO|g" -e "s|__PATH__|$PATH_FOR_LAUNCHD|g" -e "s|__HOME__|$HOME|g" \
+   sed -e "s|__BUN__|$BUN|g" -e "s|__REPO_DIR__|$REPO|g" -e "s|__PATH__|$PATH_FOR_LAUNCHD|g" -e "s|__HOME__|$HOME|g" \
      "$REPO/runner/org.heybible.world-runner.plist.template" > ~/Library/LaunchAgents/org.heybible.world-runner.plist
    plutil -lint ~/Library/LaunchAgents/org.heybible.world-runner.plist
    launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/org.heybible.world-runner.plist
@@ -125,7 +125,7 @@ To try a single pass by hand before loading the job, run `bun run runner tick` f
 
 With `githubApp` in `config.json`, nothing in a run uses a person's sign-in:
 
-- **Tokens.** `src/runner/github-app.ts` signs an RS256 JWT with the app's key (Node's `crypto`, no dependencies), exchanges it for an installation token and caches the token in `<state dir>/github-app/token-<hash>.json` (mode 0600). A cached token is reused until fewer than 10 minutes remain. Installation tokens last an hour and runs up to two, so every `git` and `gh` call asks for a token and gets a fresh one when needed. The installation id and the bot identity are looked up once and cached there too.
+- **Tokens.** `src/runner/github-app.ts` signs an RS256 JWT with the app's key (`node:crypto`, no dependencies), exchanges it for an installation token and caches the token in `<state dir>/github-app/token-<hash>.json` (mode 0600). A cached token is reused until fewer than 10 minutes remain. Installation tokens last an hour and runs up to two, so every `git` and `gh` call asks for a token and gets a fresh one when needed. The installation id and the bot identity are looked up once and cached there too.
 - **Which repositories.** The app is installed on every Hey Bible repository, but each token is limited to `repo` from the config. To let an issue's run change another repository, a person adds a label such as `repo:hey-bible-web` to the issue. The runner's app can edit labels too, so a label counts only when the account that last added it is a person with write access. Tokens are cached separately for each set of repositories.
 - **A limit to know about.** Runs use the same macOS user that can read the app's key, so this narrows what a run gets, and does not stop one that goes looking for the key. Moving the key to a separate user would.
 - **The dispatcher** gives its own `gh` calls the token (GH_TOKEN) and its `git fetch` the credential helper.
@@ -133,7 +133,8 @@ With `githubApp` in `config.json`, nothing in a run uses a person's sign-in:
   - `bin/gh`, first on PATH: sets GH_TOKEN from `runner token` and execs the real `gh` (found on PATH when the script is written, so it never calls itself);
   - `bin/git-credential-hey-bible-runner`: the git credential helper for `https://github.com`, user `x-access-token`. It is set with `GIT_CONFIG_*` variables, after an empty entry that clears other helpers (such as the macOS keychain);
   - `hooks/commit-msg` (as `core.hooksPath`): adds a `Runner: <runnerName>` trailer to every commit;
-  - `claude-env.sh`, set as `CLAUDE_ENV_FILE`: Claude Code sources it before each Bash command, and it keeps `bin/` first on PATH even if a shell profile reorders PATH.
+  - `claude-env.sh`, set as `CLAUDE_ENV_FILE`: Claude Code sources it before each Bash command, and it keeps `bin/` first on PATH even if a shell profile reorders PATH;
+  - the scripts switch to the runner's own clone before starting Bun. Bun loads `.env` and runs the preloads in `bunfig.toml` from the folder it starts in, so starting in the agent's worktree would let a pull request run code while a token is made.
   - `GIT_AUTHOR_*` and `GIT_COMMITTER_*` are the bot: `<slug>[bot]` and `<bot user id>+<slug>[bot]@users.noreply.github.com`, with the slug from `GET /app`.
   - `GH_CONFIG_DIR` is an empty folder, so a `gh` that somehow bypasses the shim has no sign-in to fall back on, and GH_TOKEN and GITHUB_TOKEN are removed.
 - **Labels.** The tick creates the `runnerLabel` label (`agent:runner`) once, and the prompts tell agents to put it on every pull request they open.
@@ -190,7 +191,7 @@ The run records and logs stay where they are until you delete them.
   "ghBin": "gh",
   "gitBin": "git",
   "githubApp": null,
-  "runnerName": "mac-mini",
+  "runnerName": "self-hosted-mac",
   "runnerLabel": "agent:runner"
 }
 ```

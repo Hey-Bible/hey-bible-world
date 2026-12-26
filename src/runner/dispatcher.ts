@@ -3,7 +3,7 @@ import type { GitHub } from './github.js';
 import type { Lock, LockDir } from './locks.js';
 import type { RunLog } from './records.js';
 import type { Repo } from './repo.js';
-import { cachedGitHub, type JobSource } from './sources/source.js';
+import { cachedGitHub, type JobSource, type SourceContext } from './sources/source.js';
 import type { Job } from './types.js';
 
 export interface TickDeps {
@@ -16,7 +16,6 @@ export interface TickDeps {
   tickLocks: LockDir;
   runLog: RunLog;
   sources: JobSource[];
-  isPaused(): Promise<boolean>;
   /** Hands a claimed job to a worker. Must not wait for the run to finish. */
   startWorker(job: Job, lock: Lock): Promise<void>;
   log(message: string): void;
@@ -24,7 +23,7 @@ export interface TickDeps {
 
 export interface TickResult {
   /** Why nothing was started, when the tick stopped early. */
-  skipped: 'paused' | 'another tick is running' | 'no free slots' | null;
+  skipped: 'another tick is running' | 'no free slots' | null;
   active: number;
   started: Job[];
   /** Problems with a source or a worker. The tick carries on past them. */
@@ -42,64 +41,64 @@ export function attemptLimit(job: Job, config: RunnerConfig): number {
  * by branch, so two runs never take the same job or work on the same branch.
  */
 export async function tick(deps: TickDeps): Promise<TickResult> {
-  const { config, locks, runLog, log } = deps;
   const result: TickResult = { skipped: null, active: 0, started: [], errors: [] };
-
-  if (await deps.isPaused()) {
-    result.skipped = 'paused';
-    return result;
-  }
   const tickLock = await deps.tickLocks.acquire('tick');
-  if (!tickLock) {
-    result.skipped = 'another tick is running';
-    return result;
-  }
+  if (!tickLock) return { ...result, skipped: 'another tick is running' };
 
   try {
-    let active = (await locks.active()).length;
-    result.active = active;
-    if (active >= config.concurrency) {
-      result.skipped = 'no free slots';
-      return result;
-    }
+    result.active = (await deps.locks.active()).length;
+    if (result.active >= deps.config.concurrency) return { ...result, skipped: 'no free slots' };
 
     await deps.repo.fetch();
-    const context = { config, github: cachedGitHub(deps.github), repo: deps.repo };
-
-    for (const source of deps.sources) {
-      if (active >= config.concurrency) break;
-      let jobs: Job[];
-      try {
-        jobs = await source.discover(context);
-      } catch (error) {
-        const message = `${source.type} source failed: ${(error as Error).message}`;
-        result.errors.push(message);
-        log(message);
-        continue;
-      }
-      for (const job of jobs) {
-        if (active >= config.concurrency) break;
-        const history = await runLog.history(job.key);
-        if (history.succeeded || history.unsuccessful >= attemptLimit(job, config)) continue;
-        const lock = await locks.acquire(job.branch, job.key);
-        if (!lock) continue;
-        try {
-          await deps.startWorker(job, lock);
-        } catch (error) {
-          await lock.release();
-          const message = `Could not start ${job.key}: ${(error as Error).message}`;
-          result.errors.push(message);
-          log(message);
-          continue;
-        }
-        active++;
-        result.started.push(job);
-        log(`Started ${job.key} on ${job.branch}`);
-      }
-    }
-    result.active = active;
+    await fillSlots(deps, result);
     return result;
   } finally {
     await tickLock.release();
+  }
+}
+
+/** Starts jobs until the slots are full or the sources run out, recording each in `result`. */
+async function fillSlots(deps: TickDeps, result: TickResult): Promise<void> {
+  const context: SourceContext = { config: deps.config, github: cachedGitHub(deps.github), repo: deps.repo };
+  const fail = (message: string) => {
+    result.errors.push(message);
+    deps.log(message);
+  };
+
+  for (const source of deps.sources) {
+    if (result.active >= deps.config.concurrency) return;
+    for (const job of await discover(source, context, fail)) {
+      if (result.active >= deps.config.concurrency) return;
+      if (!(await startJob(deps, job, fail))) continue;
+      result.active++;
+      result.started.push(job);
+      deps.log(`Started ${job.key} on ${job.branch}`);
+    }
+  }
+}
+
+/** A source's jobs. One that fails is reported and gives none, so the other sources still run. */
+async function discover(source: JobSource, context: SourceContext, fail: (message: string) => void): Promise<Job[]> {
+  try {
+    return await source.discover(context);
+  } catch (error) {
+    fail(`${source.type} source failed: ${(error as Error).message}`);
+    return [];
+  }
+}
+
+/** Locks a job and hands it to a worker. False if it is finished, out of attempts, locked by another run, or failed to start. */
+async function startJob(deps: TickDeps, job: Job, fail: (message: string) => void): Promise<boolean> {
+  const history = await deps.runLog.history(job.key);
+  if (history.succeeded || history.unsuccessful >= attemptLimit(job, deps.config)) return false;
+  const lock = await deps.locks.acquire(job.branch, job.key);
+  if (!lock) return false;
+  try {
+    await deps.startWorker(job, lock);
+    return true;
+  } catch (error) {
+    await lock.release();
+    fail(`Could not start ${job.key}: ${(error as Error).message}`);
+    return false;
   }
 }

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, open, readdir, readFile, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
+import { ifExists } from '../files.js';
 
 export interface LockInfo {
   key: string;
@@ -37,7 +38,10 @@ export function processIsAlive(pid: number): boolean {
     process.kill(pid, 0);
     return true;
   } catch (error) {
-    return (error as NodeJS.ErrnoException).code === 'EPERM';
+    const { code } = error as NodeJS.ErrnoException;
+    if (code === 'ESRCH') return false;
+    if (code === 'EPERM') return true; // Running, as another user.
+    throw error;
   }
 }
 
@@ -102,22 +106,17 @@ export class LockDir {
 
   /** Every live lock. Stale locks are removed on the way. */
   async active(): Promise<LockInfo[]> {
-    let names: string[];
-    try {
-      names = await readdir(this.dir);
-    } catch {
-      return [];
-    }
+    const names = (await ifExists(readdir(this.dir))) ?? [];
     const live: LockInfo[] = [];
     for (const name of names.filter((n) => n.endsWith('.lock')).sort()) {
       const path = join(this.dir, name);
       const info = await readLock(path);
       if (!info) continue;
-      if (this.isStale(info)) {
-        await this.breakIfStale(path, info.token);
-      } else {
+      if (!this.isStale(info)) {
         live.push(info);
+        continue;
       }
+      await this.breakIfStale(path, info.token);
     }
     return live;
   }
@@ -180,8 +179,8 @@ export class LockDir {
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
       // Someone else is breaking it. Clear a breaker left by a crash, and let this caller lose the round.
-      const age = await stat(breaker).then((s) => this.now() - s.mtimeMs, () => 0);
-      if (age > BREAKER_STALE_MS) await rmdir(breaker).catch(() => undefined);
+      const made = await ifExists(stat(breaker));
+      if (made && this.now() - made.mtimeMs > BREAKER_STALE_MS) await ifExists(rmdir(breaker));
       return false;
     }
     try {
@@ -191,32 +190,35 @@ export class LockDir {
       await rm(path, { force: true });
       return true;
     } finally {
-      await rmdir(breaker).catch(() => undefined);
+      await ifExists(rmdir(breaker)); // Another caller may have cleared it as stale.
     }
   }
 }
 
 async function readLock(path: string): Promise<LockInfo | null> {
-  let text: string;
-  try {
-    text = await readFile(path, 'utf8');
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw error;
-  }
+  const text = await ifExists(readFile(path, 'utf8'));
+  if (text === undefined) return null;
   try {
     return JSON.parse(text) as LockInfo;
-  } catch {
-    // Created but not yet written (or truncated by a crash). Treat it as expiring now
-    // only if it is old; a lock being written this instant must not be broken.
-    const mtime = await stat(path).then((s) => s.mtimeMs, () => 0);
-    return {
-      key: '',
-      token: `unreadable:${mtime}`,
-      pid: -1,
-      host: '',
-      acquiredAt: new Date(mtime).toISOString(),
-      expiresAt: new Date(mtime + BREAKER_STALE_MS).toISOString(),
-    };
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return unreadableLock(path);
   }
+}
+
+/**
+ * Stands in for a lock that was created but not yet written, or cut short by a crash. It expires
+ * a minute after the file was last touched, so a lock being written this instant is never broken.
+ */
+async function unreadableLock(path: string): Promise<LockInfo | null> {
+  const file = await ifExists(stat(path));
+  if (!file) return null;
+  return {
+    key: '',
+    token: `unreadable:${file.mtimeMs}`,
+    pid: -1,
+    host: '',
+    acquiredAt: file.mtime.toISOString(),
+    expiresAt: new Date(file.mtimeMs + BREAKER_STALE_MS).toISOString(),
+  };
 }

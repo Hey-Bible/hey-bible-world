@@ -12,8 +12,7 @@
 
   <key>ProgramArguments</key>
   <array>
-    <string>__NODE__</string>
-    <string>__REPO_DIR__/node_modules/tsx/dist/cli.mjs</string>
+    <string>__BUN__</string>
     <string>__REPO_DIR__/src/runner/cli.ts</string>
     <string>tick</string>
   </array>
@@ -23,7 +22,7 @@
 
   <key>EnvironmentVariables</key>
   <dict>
-    <!-- launchd starts with a bare PATH. Include the folders that hold node, git, gh and claude. -->
+    <!-- launchd starts with a bare PATH. Include the folders that hold bun, git, gh and claude. -->
     <key>PATH</key>
     <string>__PATH__</string>
     <key>HOME</key>

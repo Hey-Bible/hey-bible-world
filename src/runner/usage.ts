@@ -1,3 +1,4 @@
+import { parseJsonLines } from './jsonl.js';
 import type { TokenUsage } from './types.js';
 
 /** What the runner keeps from a `claude -p --output-format stream-json` transcript. */
@@ -25,6 +26,13 @@ interface ModelUsage {
   outputTokens?: number;
   cacheReadInputTokens?: number;
   cacheCreationInputTokens?: number;
+}
+
+interface StreamMessage {
+  type?: string;
+  subtype?: string;
+  model?: string;
+  session_id?: string;
 }
 
 interface ResultMessage {
@@ -57,14 +65,8 @@ export function summarizeTranscript(text: string): TranscriptSummary {
   let sessionId: string | null = null;
   let result: ResultMessage | null = null;
 
-  for (const line of text.split('\n')) {
-    if (!line.startsWith('{')) continue;
-    let message: { type?: string; subtype?: string; model?: string; session_id?: string };
-    try {
-      message = JSON.parse(line) as typeof message;
-    } catch {
-      continue;
-    }
+  const reportDamaged = (line: number) => console.error(`Transcript line ${line} is not JSON; skipped it.`);
+  for (const message of parseJsonLines<StreamMessage>(text, reportDamaged)) {
     if (message.type === 'system' && message.subtype === 'init') {
       model = message.model ?? model;
       sessionId = message.session_id ?? sessionId;
