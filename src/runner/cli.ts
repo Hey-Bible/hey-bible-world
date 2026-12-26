@@ -1,8 +1,9 @@
 import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, openSync } from 'node:fs';
-import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { authLayout, dispatcherEnv, resolveExecutable, runEnv, writeAuthScripts } from './auth.js';
+import { ifExists } from '../files.js';
+import { authLayout, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, writeAuthScripts } from './auth.js';
 import { loadConfig, paths, type RunnerConfig } from './config.js';
 import { tick } from './dispatcher.js';
 import { runCommand, withEnv, type CommandRunner } from './exec.js';
@@ -17,7 +18,7 @@ import { gitRepo } from './repo.js';
 import { SOURCES } from './sources/index.js';
 import { JOB_TYPES, type Job } from './types.js';
 
-const USAGE = `Usage: npm run runner -- <command>
+const USAGE = `Usage: bun run runner <command>
 
   tick [--only <job>]...
                    One dispatcher pass: start runs for new jobs, up to the concurrency limit.
@@ -28,7 +29,7 @@ const USAGE = `Usage: npm run runner -- <command>
   runs [--limit N] [--json]
                    Recorded runs, newest first, with token and cost totals.
   pause [reason]   Stop starting new runs. Runs in progress finish.
-  resume           Start runs again.
+  resume           Start runs again, beginning with a pass now.
   reset <job key>  Let a job that succeeded or used up its attempts run again.
   token --check    Mint a GitHub App token and show the installation, repo access and expiry (not the token).
   token            (Internal) Print a GitHub App installation token, for the gh shim.
@@ -39,8 +40,11 @@ const USAGE = `Usage: npm run runner -- <command>
 /** `tick`'s exit code when work may be left (sysexits' EX_TEMPFAIL). The listener makes another pass later. */
 const WORK_LEFT = 75;
 
-/** A pass the listener started is stopped after this long. Runs it already started carry on. */
+/** A pass started by the listener or a finished run is stopped after this long. Runs it already started carry on. */
 const PASS_TIMEOUT_MS = 10 * 60_000;
+
+/** How long a finished run waits before trying its follow-up pass once more. */
+const RETRY_PASS_MS = 5_000;
 
 interface JobFile {
   job: Job;
@@ -64,24 +68,23 @@ function fileLogger(file: string) {
 }
 
 async function isPaused(config: RunnerConfig): Promise<string | null> {
-  try {
-    return (await readFile(paths(config).pause, 'utf8')).trim() || 'paused';
-  } catch {
-    return null;
-  }
+  const reason = await ifExists(readFile(paths(config).pause, 'utf8'));
+  return reason === undefined ? null : reason.trim() || 'paused';
 }
 
 const githubApp = (config: RunnerConfig) => (config.githubApp ? new GitHubApp(config.githubApp, config.repo, paths(config).githubApp) : null);
 
-/** How to start this CLI again: same Node, same flags (tsx's loader), same entry file. */
-const selfCommand = () => [process.execPath, ...process.execArgv, resolve(process.argv[1]!)];
+/** How to start this CLI again: the same Bun, the same entry file. */
+const SELF_COMMAND = [process.execPath, import.meta.filename];
+/** The runner's own clone. */
+const SELF_DIR = resolve(import.meta.dirname, '..', '..');
 
 /** Writes the gh shim, credential helper and commit hook for GitHub App mode. */
 async function prepareAuth(config: RunnerConfig) {
   const layout = authLayout(config.stateDir);
   const realGh = resolveExecutable(config.ghBin, process.env.PATH, [layout.binDir]);
   if (!realGh) throw new Error(`Could not find ${config.ghBin} on PATH.`);
-  await writeAuthScripts({ layout, selfCommand: selfCommand(), stateDir: config.stateDir, realGh, runnerName: config.runnerName });
+  await writeAuthScripts({ layout, selfCommand: SELF_COMMAND, selfDir: SELF_DIR, stateDir: config.stateDir, realGh, runnerName: config.runnerName });
   return layout;
 }
 
@@ -94,7 +97,7 @@ async function dispatcherRunner(config: RunnerConfig): Promise<CommandRunner> {
   return withEnv(runCommand, dispatcherEnv(process.env, layout, token));
 }
 
-/** Starts `run-job` as a detached process with the same Node flags (tsx's loader), so the tick can exit. */
+/** Starts `run-job` as a detached process, so the tick can exit. */
 function workerStarter(config: RunnerConfig) {
   return async (job: Job, lock: Lock): Promise<void> => {
     const runId = makeRunId(job, new Date());
@@ -105,7 +108,8 @@ function workerStarter(config: RunnerConfig) {
     const contents: JobFile = { job, runId, lockKey: lock.info.key, lockToken: lock.info.token };
     await writeFile(jobFile, JSON.stringify(contents, null, 2));
     const out = openSync(join(config.logDir, 'worker.log'), 'a');
-    const child = spawn(process.execPath, [...process.execArgv, process.argv[1]!, 'run-job', jobFile], {
+    const [bun, ...self] = SELF_COMMAND;
+    const child = spawn(bun!, [...self, 'run-job', jobFile], {
       detached: true,
       stdio: ['ignore', out, out],
       env: process.env,
@@ -134,6 +138,10 @@ async function cmdTick(config: RunnerConfig, args: string[]): Promise<number> {
     return 2;
   }
   const log = fileLogger(paths(config).tickLog);
+  if (await isPaused(config)) {
+    log('Tick: paused.');
+    return 0;
+  }
   const { locks, tickLocks } = lockDirs(config);
   let run: CommandRunner;
   try {
@@ -144,7 +152,7 @@ async function cmdTick(config: RunnerConfig, args: string[]): Promise<number> {
   }
   const labelMarker = join(config.stateDir, `label-${config.runnerLabel.replace(/[^A-Za-z0-9]+/g, '-')}.ok`);
   await ensureLabel(run, config.ghBin, config.repo, config.runnerLabel, {
-    has: () => access(labelMarker).then(() => true, () => false),
+    has: async () => (await ifExists(stat(labelMarker))) !== undefined,
     set: async () => {
       await mkdir(config.stateDir, { recursive: true });
       await writeFile(labelMarker, `${new Date().toISOString()}\n`);
@@ -159,7 +167,6 @@ async function cmdTick(config: RunnerConfig, args: string[]): Promise<number> {
     runLog: new RunLog(paths(config).runs),
     sources: config.sources.map((type) => SOURCES[type]),
     ...(only.length > 0 ? { only } : {}),
-    isPaused: async () => (await isPaused(config)) !== null,
     startWorker: workerStarter(config),
     log,
   });
@@ -172,17 +179,16 @@ async function cmdTick(config: RunnerConfig, args: string[]): Promise<number> {
   return result.skipped || result.waiting ? WORK_LEFT : 0;
 }
 
-/** Runs `tick` as its own process, so a pass uses the code and config on disk and cannot take the listener down. */
-function passStarter(): (only: string[] | null) => Promise<PassResult> {
-  const [command, ...args] = selfCommand();
-  return (only) =>
-    new Promise((resolve, reject) => {
-      const flags = (only ?? []).flatMap((job) => ['--only', job]);
-      // The tick writes its own log (tick.log).
-      const child = spawn(command!, [...args, 'tick', ...flags], { stdio: ['ignore', 'ignore', 'inherit'], timeout: PASS_TIMEOUT_MS });
-      child.on('error', reject);
-      child.on('exit', (code) => resolve(code === 0 ? 'done' : 'retry'));
-    });
+/** Runs `tick` as its own process, so a pass uses the code and config on disk and cannot take its caller down. Null makes a full pass. */
+function runPass(only: string[] | null): Promise<PassResult> {
+  const [bun, ...self] = SELF_COMMAND;
+  const flags = (only ?? []).flatMap((job) => ['--only', job]);
+  return new Promise((resolve, reject) => {
+    // The tick writes its own log (tick.log).
+    const child = spawn(bun!, [...self, 'tick', ...flags], { stdio: ['ignore', 'ignore', 'inherit'], timeout: PASS_TIMEOUT_MS });
+    child.on('error', reject);
+    child.on('exit', (code) => resolve(code === 0 ? 'done' : 'retry'));
+  });
 }
 
 async function cmdListen(config: RunnerConfig): Promise<number> {
@@ -194,7 +200,7 @@ async function cmdListen(config: RunnerConfig): Promise<number> {
   const listener = new Listener({
     url: relay.url,
     token: async () => (await readFile(relay.tokenPath, 'utf8')).trim(),
-    pass: passStarter(),
+    pass: runPass,
     log: fileLogger(paths(config).listenLog),
   });
   // Runs until launchd or a person kills it. Nothing needs cleaning up: the relay keeps whatever was not acknowledged.
@@ -224,8 +230,8 @@ async function cmdRunJob(config: RunnerConfig, file: string | undefined): Promis
         ? {
             runEnv: async () => {
               const layout = await prepareAuth(config);
-              await app.token(); // Fail before the agent starts if the app cannot sign in.
-              return runEnv(process.env, layout, await app.botIdentity(), config.stateDir);
+              await app.token(job.extraRepos); // Fail before the agent starts if the app cannot sign in.
+              return runEnv(process.env, layout, await app.botIdentity(), config.stateDir, job.extraRepos);
             },
           }
         : {}),
@@ -236,7 +242,14 @@ async function cmdRunJob(config: RunnerConfig, file: string | undefined): Promis
   );
   await rm(file, { force: true });
   console.log(`${finish.endedAt} ${runId}: ${finish.status}, $${(finish.costUsd ?? 0).toFixed(4)}${finish.error ? `, ${finish.error}` : ''}`);
-  return finish.status === 'succeeded' ? 0 : 1;
+  // A failed run does not start another. If the cause is an outage or an expired sign-in, that
+  // would use up the attempts of every job in the queue within minutes.
+  if (finish.status !== 'succeeded') return 1;
+  if ((await runPass(null)) === 'done') return 0;
+  // Another pass may have been counting slots just before this run gave its own back.
+  await Bun.sleep(RETRY_PASS_MS);
+  await runPass(null);
+  return 0;
 }
 
 async function readStdin(): Promise<string> {
@@ -251,19 +264,20 @@ async function cmdToken(config: RunnerConfig, args: string[]): Promise<number> {
     console.error('githubApp is not set in config.json; the runner uses the ambient gh and git sign-in.');
     return 1;
   }
+  const extraRepos = extraReposFrom(process.env);
   if (args[0] === '--check') {
-    console.log(await app.check());
+    console.log(await app.check(extraRepos));
     return 0;
   }
   if (args[0] === 'git-credential') {
-    process.stdout.write(await credentialHelperReply(args[1] ?? '', await readStdin(), async () => (await app.token()).token));
+    process.stdout.write(await credentialHelperReply(args[1] ?? '', await readStdin(), async () => (await app.token(extraRepos)).token));
     return 0;
   }
   if (args.length > 0) {
     console.error(USAGE);
     return 2;
   }
-  process.stdout.write(`${(await app.token()).token}\n`);
+  process.stdout.write(`${(await app.token(extraRepos)).token}\n`);
   return 0;
 }
 
@@ -320,7 +334,8 @@ async function main(argv: string[]): Promise<number> {
       return 0;
     case 'resume':
       await rm(paths(config).pause, { force: true });
-      console.log('Resumed.');
+      console.log('Resumed. Looking for work.');
+      await runPass(null); // Events that arrived while paused were acknowledged without starting anything.
       return 0;
     case 'reset':
       if (!args[0]) break;

@@ -17,6 +17,10 @@ export const reviewEvent = (pullRequest: number, review: number) => ({
 
 export const labeledEvent = (issue: number) => ({ action: 'labeled', label: { name: 'agent' }, issue: { number: issue, title: 'SECRET-TEXT' } });
 
+export const closedEvent = (pullRequest: number) => ({ action: 'closed', pull_request: { number: pullRequest, title: 'SECRET-TEXT', merged: true } });
+
+export const pushEvent = (ref: string) => ({ ref, repository: { default_branch: 'main' }, commits: [{ message: 'SECRET-TEXT' }] });
+
 /** Automate It's payload, as documented in workingdevshero/automate-it#1782. */
 export const automateItEvent = (type: string, id: string = randomUUID()) => ({
   id,

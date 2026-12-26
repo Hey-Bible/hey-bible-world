@@ -1,6 +1,7 @@
 import { accessSync, constants } from 'node:fs';
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { delimiter, isAbsolute, join, resolve } from 'node:path';
+import { ifExists } from '../files.js';
 import type { BotIdentity } from './github-app.js';
 
 /**
@@ -15,6 +16,11 @@ import type { BotIdentity } from './github-app.js';
  *
  * The token helper is the runner's own CLI (`runner token`), so tokens refresh during long runs.
  */
+
+/** Tells `runner token` which other repositories this run's token covers: names, comma-separated. */
+export const EXTRA_REPOS_VAR = 'HBW_RUNNER_EXTRA_REPOS';
+
+export const extraReposFrom = (env: NodeJS.ProcessEnv): string[] => (env[EXTRA_REPOS_VAR] ?? '').split(',').filter(Boolean);
 
 export interface AuthLayout {
   /** Holds the gh shim and the credential helper. Goes first on the run's PATH. */
@@ -62,15 +68,23 @@ function canExecute(path: string): boolean {
   try {
     accessSync(path, constants.X_OK);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    // Missing, not executable, or a PATH entry that is not a folder.
+    if (['ENOENT', 'EACCES', 'ENOTDIR'].includes((error as NodeJS.ErrnoException).code ?? '')) return false;
+    throw error;
   }
 }
 
 export interface ScriptOptions {
   layout: AuthLayout;
-  /** The command that runs the runner CLI, e.g. [node, ...tsx flags, cli.ts]. `token` and its arguments are appended. */
+  /** The command that runs the runner CLI, e.g. [bun, /path/to/cli.ts]. `token` and its arguments are appended. */
   selfCommand: string[];
+  /**
+   * The folder the scripts run `selfCommand` in. Bun loads `.env` and runs the preloads in
+   * `bunfig.toml` from the folder it starts in, and git and gh run inside whatever repository
+   * the agent checked out. Starting there would let a pull request run code in the sign-in process.
+   */
+  selfDir: string;
   stateDir: string;
   /** The real gh, resolved when the scripts are written. */
   realGh: string;
@@ -80,14 +94,15 @@ export interface ScriptOptions {
 
 /** The scripts' contents, by path. Pure, so tests can check them without writing files. */
 export function authScripts(options: ScriptOptions): Record<string, string> {
-  const { layout, selfCommand, stateDir, realGh, runnerName } = options;
+  const { layout, selfCommand, selfDir, stateDir, realGh, runnerName } = options;
+  const cd = `cd ${shellQuote(selfDir)}`;
   const self = `${selfCommand.map(shellQuote).join(' ')} token`;
   const stateLine = `HBW_RUNNER_STATE_DIR=${shellQuote(stateDir)}; export HBW_RUNNER_STATE_DIR`;
   const gh = [
     '#!/bin/sh',
     '# Written by the Hey Bible World runner. Gives gh a fresh GitHub App installation token on every call.',
     stateLine,
-    `GH_TOKEN="$(${self})" || { echo "gh shim: could not get a GitHub App token" >&2; exit 1; }`,
+    `GH_TOKEN="$(${cd} && ${self})" || { echo "gh shim: could not get a GitHub App token" >&2; exit 1; }`,
     'export GH_TOKEN',
     'unset GITHUB_TOKEN',
     `exec ${shellQuote(realGh)} "$@"`,
@@ -97,7 +112,7 @@ export function authScripts(options: ScriptOptions): Record<string, string> {
     '#!/bin/sh',
     '# Written by the Hey Bible World runner. A git credential helper for https://github.com.',
     stateLine,
-    `exec ${self} git-credential "$@"`,
+    `${cd} && exec ${self} git-credential "$@"`,
     '',
   ].join('\n');
   const commitMsg = [
@@ -124,7 +139,7 @@ export async function writeAuthScripts(options: ScriptOptions): Promise<void> {
   const { layout } = options;
   for (const dir of [layout.binDir, layout.hooksDir, layout.ghConfigDir]) await mkdir(dir, { recursive: true, mode: 0o700 });
   for (const [path, contents] of Object.entries(authScripts(options))) {
-    if ((await readFile(path, 'utf8').catch(() => null)) === contents) continue;
+    if ((await ifExists(readFile(path, 'utf8'))) === contents) continue;
     // Write and rename, so a run calling the script while another rewrites it never sees half a file.
     const tmp = `${path}.${process.pid}.tmp`;
     await writeFile(tmp, contents, { mode: 0o700 });
@@ -161,7 +176,7 @@ export function dispatcherEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, token
 }
 
 /** Environment for one agent run: shim first on PATH, the credential helper and commit hook, and the bot as author and committer. */
-export function runEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, bot: BotIdentity, stateDir: string): NodeJS.ProcessEnv {
+export function runEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, bot: BotIdentity, stateDir: string, extraRepos: string[] = []): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...base,
     PATH: [layout.binDir, base.PATH].filter(Boolean).join(delimiter),
@@ -180,6 +195,8 @@ export function runEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, bot: BotIden
     GH_PROMPT_DISABLED: '1',
     CLAUDE_ENV_FILE: layout.envFile,
     HBW_RUNNER_STATE_DIR: stateDir,
+    // Always set, so a value in the runner's own environment never widens a run.
+    [EXTRA_REPOS_VAR]: extraRepos.join(','),
   };
   // The shim sets GH_TOKEN per call; a static one would expire mid-run.
   delete env.GH_TOKEN;

@@ -6,3 +6,4 @@ coverage/
 .env
 .dev.vars
 .wrangler/
+sources/cache

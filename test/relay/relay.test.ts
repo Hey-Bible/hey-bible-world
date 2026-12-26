@@ -1,27 +1,66 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createTestHarness } from 'wrangler';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
 import type { QueuedEnvelope } from '../../relay/src/envelope.js';
+import { ifExists } from '../../src/files.js';
 import { tempDir } from '../runner/fakes.js';
 import { automateItEvent, automateItWebhook, gitHubWebhook, labeledEvent, reviewEvent, SECRETS, type Webhook } from './webhooks.js';
 
+/** Repeats a check until it passes, then gives its last error. */
+async function waitFor(check: () => unknown, { timeout = 1_000, interval = 50 } = {}): Promise<void> {
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    try {
+      await check();
+      return;
+    } catch (error) {
+      if (Date.now() >= deadline) throw error;
+      await Bun.sleep(interval);
+    }
+  }
+}
+
 // The real Worker in the local Workers runtime (workerd), reached over real HTTP and WebSockets.
-process.env.WRANGLER_SEND_METRICS = 'false';
-const configPath = resolve(import.meta.dirname, '../../relay/wrangler.jsonc');
-const server = createTestHarness({ workers: [{ configPath, secrets: SECRETS }] });
+const worker = { configPath: resolve(import.meta.dirname, '../../relay/wrangler.jsonc'), secrets: SECRETS };
+let server: ChildProcess;
 let base: URL;
+let calls = 0;
+
+/** Calls one of the functions in server.mjs. */
+function callServer(call: string, ...args: unknown[]): Promise<unknown> {
+  const id = ++calls;
+  return new Promise((done, fail) => {
+    const onMessage = (message: { id: number; result?: unknown; error?: string }) => {
+      if (message.id !== id) return;
+      server.off('message', onMessage);
+      if (message.error) fail(new Error(message.error));
+      else done(message.result);
+    };
+    server.on('message', onMessage);
+    server.send({ id, call, args });
+  });
+}
 
 const start = async () => {
-  base = (await server.listen()).url;
+  base = new URL(String(await callServer('listen')));
 };
-beforeAll(start, 60_000);
-afterEach(async () => {
-  await server.reset();
+beforeAll(async () => {
+  server = spawn('node', [join(import.meta.dirname, 'server.mjs'), JSON.stringify({ workers: [worker], className: 'EventQueue' })], {
+    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+    serialization: 'json',
+  });
   await start();
 }, 60_000);
-afterAll(() => server.close());
+afterEach(async () => {
+  await callServer('reset');
+  await start();
+}, 60_000);
+afterAll(async () => {
+  await callServer('close');
+  server.disconnect();
+});
 
 const post = ({ path, headers, body }: Webhook) => fetch(new URL(path, base), { method: 'POST', headers, body });
 const status = async (webhook: Webhook) => (await post(webhook)).status;
@@ -47,7 +86,7 @@ async function connect(token = SECRETS.LISTENER_TOKEN) {
     async settle() {
       const before = messages.filter((m) => m === 'pong').length;
       socket.send('ping');
-      await vi.waitFor(() => expect(messages.filter((m) => m === 'pong').length).toBeGreaterThan(before));
+      await waitFor(() => expect(messages.filter((m) => m === 'pong').length).toBeGreaterThan(before));
     },
   };
 }
@@ -118,7 +157,7 @@ describe('the queue', () => {
   it('keeps each envelope until it is acknowledged, and sends the rest again in order', async () => {
     const first = await connect();
     for (const n of [1, 2, 3]) expect(await status(gitHubWebhook('issues', labeledEvent(n)))).toBe(202);
-    await vi.waitFor(() => expect(first.events().map((e) => e.ids.issue)).toEqual([1, 2, 3]));
+    await waitFor(() => expect(first.events().map((e) => e.ids.issue)).toEqual([1, 2, 3]));
     first.ack(first.events()[1]!.id);
     await first.settle();
 
@@ -132,28 +171,26 @@ describe('the queue', () => {
     const listener = await connect();
     const early = gitHubWebhook('issues', labeledEvent(1));
     await post(early);
-    const worker = server.getWorker<Record<string, never>>();
-    const [id] = await worker.listDurableObjectIds('EventQueue');
-    await worker.evictDurableObject('EventQueue', { id: id!, webSockets: 'hibernate' });
+    await callServer('evict');
 
     expect(await status(early)).toBe(200);
     expect(await status(gitHubWebhook('issues', labeledEvent(2)))).toBe(202);
-    await vi.waitFor(() => expect(listener.events().map((e) => e.ids.issue)).toEqual([1, 2]));
+    await waitFor(() => expect(listener.events().map((e) => e.ids.issue)).toEqual([1, 2]));
     expect(listener.socket.readyState).toBe(WebSocket.OPEN);
   });
 
   it('deletes envelopes nobody collects', async () => {
-    await server.update({ workers: [{ configPath, secrets: SECRETS, vars: { EVENT_TTL_SECONDS: 1 } }] });
+    await callServer('update', { EVENT_TTL_SECONDS: 1 });
     await start();
     const event = gitHubWebhook('issues', labeledEvent(1));
     expect(await status(event)).toBe(202);
     // The alarm also forgets the delivery, so the same event is new again.
-    await vi.waitFor(async () => expect(await status(event)).toBe(202), { timeout: 8_000, interval: 500 });
+    await waitFor(async () => expect(await status(event)).toBe(202), { timeout: 8_000, interval: 500 });
     await new Promise((done) => setTimeout(done, 1_100));
     const listener = await connect();
     await listener.settle();
     expect(listener.events()).toEqual([]);
-    await server.update({ workers: [{ configPath, secrets: SECRETS }] });
+    await callServer('update');
   }, 20_000);
 });
 
@@ -184,21 +221,23 @@ describe('end to end', () => {
 
     const repo = resolve(import.meta.dirname, '../..');
     const startListener = () => {
-      listener = spawn(process.execPath, [join(repo, 'node_modules/tsx/dist/cli.mjs'), join(repo, 'src/runner/cli.ts'), 'listen'], {
+      listener = spawn(process.execPath, [join(repo, 'src/runner/cli.ts'), 'listen'], {
         env: { ...process.env, HBW_RUNNER_STATE_DIR: stateDir },
         stdio: 'ignore',
       });
     };
-    const log = (name: string) => readFile(join(dir, 'logs', name), 'utf8').catch(() => '');
+    const log = async (name: string) => (await ifExists(readFile(join(dir, 'logs', name), 'utf8'))) ?? '';
     const connections = async () => (await log('listen.log')).split('Listener: connected.').length - 1;
     const jobs = async () => [...(await log('listen.log')).matchAll(/-> (.+)/g)].map((m) => m[1]);
     const passes = async () => (await log('tick.log')).split('Tick: started 0, 0 running, 0 error(s).').length - 1;
 
     startListener();
-    await vi.waitFor(async () => expect(await connections()).toBe(1), { timeout: 15_000 });
+    await waitFor(async () => expect(await connections()).toBe(1), { timeout: 15_000 });
+    await waitFor(async () => expect(await passes()).toBe(1), { timeout: 10_000 }); // The new connection's full pass.
+    await writeFile(ghLog, '');
     const sentAt = Date.now();
     expect(await status(gitHubWebhook('pull_request_review', reviewEvent(30, 1)))).toBe(202);
-    await vi.waitFor(async () => expect(await passes()).toBe(1), { timeout: 10_000 });
+    await waitFor(async () => expect(await passes()).toBe(2), { timeout: 10_000 });
     expect(Date.now() - sentAt).toBeLessThan(10_000);
     expect(await jobs()).toEqual(['revise:30']);
     // The pass asked GitHub for pull requests, and not for issues: it looked for revise work only.
@@ -215,13 +254,13 @@ describe('end to end', () => {
     expect(await status(automateItWebhook(automateItEvent('task.rejected'), { ageSeconds: 600 }))).toBe(401);
 
     startListener();
-    await vi.waitFor(async () => expect(await passes()).toBeGreaterThanOrEqual(2), { timeout: 15_000 });
+    await waitFor(async () => expect(await passes()).toBeGreaterThanOrEqual(3), { timeout: 15_000 });
     // In order, and the first event is not sent again because it was acknowledged.
     expect(await jobs()).toEqual(['revise:30', 'issue:12', 'full pass']);
 
     // Everything was acknowledged, so a new connection gets nothing. (It also takes the listener's place, so wait for the passes first.)
     const lastId = async () => /event (\d+) \["automate-it"/.exec(await log('listen.log'))![1];
-    await vi.waitFor(async () => expect(await log('listen.log')).toMatch(new RegExp(`pass done for .*\\b${await lastId()}\\.`)), { timeout: 15_000 });
+    await waitFor(async () => expect(await log('listen.log')).toMatch(new RegExp(`pass done for .*\\b${await lastId()}\\.`)), { timeout: 15_000 });
     const probe = await connect();
     await probe.settle();
     expect(probe.events()).toEqual([]);

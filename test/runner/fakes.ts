@@ -36,7 +36,7 @@ export interface FakeGitHub extends GitHub {
   calls: string[];
 }
 
-export function fakeGitHub(data: { issues?: Issue[]; pulls?: PullRequest[]; reviews?: Record<number, Review[]>; writers?: string[] } = {}): FakeGitHub {
+export function fakeGitHub(data: { issues?: Issue[]; pulls?: PullRequest[]; reviews?: Record<number, Review[]>; writers?: string[]; labelers?: Record<string, { login: string; isBot: boolean }> } = {}): FakeGitHub {
   const calls: string[] = [];
   return {
     calls,
@@ -51,6 +51,10 @@ export function fakeGitHub(data: { issues?: Issue[]; pulls?: PullRequest[]; revi
     async reviews(pullNumber) {
       calls.push(`reviews:${pullNumber}`);
       return data.reviews?.[pullNumber] ?? [];
+    },
+    async labeledBy(issueNumber, label) {
+      calls.push(`labeledBy:${issueNumber}:${label}`);
+      return data.labelers?.[`${issueNumber}:${label}`] ?? null;
     },
     async canWrite(login) {
       calls.push(`canWrite:${login}`);

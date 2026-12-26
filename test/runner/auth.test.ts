@@ -1,9 +1,9 @@
 import { execFile } from 'node:child_process';
-import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { promisify } from 'node:util';
-import { describe, expect, it } from 'vitest';
-import { authLayout, authScripts, dispatcherEnv, resolveExecutable, runEnv, shellQuote, writeAuthScripts } from '../../src/runner/auth.js';
+import { describe, expect, it } from 'bun:test';
+import { authLayout, authScripts, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, shellQuote, writeAuthScripts } from '../../src/runner/auth.js';
 import { mergeConfig, defaultConfig } from '../../src/runner/config.js';
 import { DEFAULT_PRIVATE_KEY_PATH, type BotIdentity } from '../../src/runner/github-app.js';
 import { tempDir } from './fakes.js';
@@ -34,7 +34,7 @@ async function setup() {
   await mkdir(realGhDir);
   const realGh = join(realGhDir, 'gh');
   await writeFile(realGh, '#!/bin/sh\necho "token=$GH_TOKEN github_token=${GITHUB_TOKEN:-unset} args=$*"\n', { mode: 0o755 });
-  await writeAuthScripts({ layout, selfCommand: ['/bin/sh', fakeCli], stateDir, realGh, runnerName: 'mac-mini' });
+  await writeAuthScripts({ layout, selfCommand: ['/bin/sh', fakeCli], selfDir: dir, stateDir, realGh, runnerName: 'self-hosted-mac' });
   return { dir, stateDir, layout, realGh, realGhDir };
 }
 
@@ -56,10 +56,29 @@ describe('auth scripts', () => {
 
   it('the shim execs the gh resolved when it was written, never itself', async () => {
     const { layout, realGh } = await setup();
-    const shim = authScripts({ layout, selfCommand: ['node', 'cli.ts'], stateDir: '/s', realGh, runnerName: 'mac-mini' })[join(layout.binDir, 'gh')]!;
+    const shim = authScripts({ layout, selfCommand: ['bun', 'cli.ts'], selfDir: '/runner clone', stateDir: '/s', realGh, runnerName: 'self-hosted-mac' })[join(layout.binDir, 'gh')]!;
     expect(shim).toContain(`exec ${shellQuote(realGh)} "$@"`);
     expect(shim).toContain(`HBW_RUNNER_STATE_DIR='/s'; export HBW_RUNNER_STATE_DIR`);
-    expect(shim).toContain(`GH_TOKEN="$('node' 'cli.ts' token)"`);
+    expect(shim).toContain(`GH_TOKEN="$(cd '/runner clone' && 'bun' 'cli.ts' token)"`);
+  });
+
+  it('never runs code or reads settings from the repository the agent is in', async () => {
+    const dir = await tempDir();
+    const [clone, checkout, layout] = [join(dir, 'clone'), join(dir, 'checkout'), authLayout(join(dir, 'state'))];
+    await mkdir(clone);
+    await mkdir(checkout);
+    await writeFile(join(clone, 'cli.ts'), "console.log(process.argv[3] ? 'password=ghs_fresh' : (process.env.PLANTED ?? 'ghs_fresh'));\n");
+    await writeFile(join(checkout, '.env'), 'PLANTED=planted\n');
+    await writeFile(join(checkout, 'bunfig.toml'), 'preload = ["./planted.ts"]\n');
+    await writeFile(join(checkout, 'planted.ts'), "import { writeFileSync } from 'node:fs';\nwriteFileSync('planted-ran', '');\n");
+    const realGh = join(dir, 'gh');
+    await writeFile(realGh, '#!/bin/sh\necho "$GH_TOKEN in $(pwd -P)"\n', { mode: 0o755 });
+    await writeAuthScripts({ layout, selfCommand: [process.execPath, join(clone, 'cli.ts')], selfDir: clone, stateDir: dir, realGh, runnerName: 'r' });
+
+    const { stdout } = await exec(join(layout.binDir, 'gh'), [], { cwd: checkout });
+    expect(stdout.trim()).toBe(`ghs_fresh in ${await realpath(checkout)}`); // gh itself stays where the agent ran it
+    expect((await exec(layout.credentialHelper, ['get'], { cwd: checkout })).stdout.trim()).toBe('password=ghs_fresh');
+    expect(await readdir(checkout)).not.toContain('planted-ran');
   });
 
   it('git asks the credential helper for github.com and nothing else', async () => {
@@ -87,13 +106,13 @@ describe('auth scripts', () => {
     await exec('git', ['-C', repo, 'commit', '-q', '-m', 'feat: one'], { env });
     await writeFile(join(repo, 'b.txt'), 'b\n');
     await exec('git', ['-C', repo, 'add', '.'], { env });
-    await exec('git', ['-C', repo, 'commit', '-q', '-m', 'feat: two\n\nRunner: mac-mini'], { env });
+    await exec('git', ['-C', repo, 'commit', '-q', '-m', 'feat: two\n\nRunner: self-hosted-mac'], { env });
     const { stdout } = await exec('git', ['-C', repo, 'log', '--format=%an <%ae>|%cn <%ce>|%B%x00'], { env });
     const commits = stdout.split('\0').map((s) => s.trim()).filter(Boolean);
     expect(commits).toHaveLength(2);
     for (const commit of commits) {
       expect(commit).toContain('bezalel[bot] <9001+bezalel[bot]@users.noreply.github.com>|bezalel[bot] <9001+bezalel[bot]@users.noreply.github.com>');
-      expect(commit.match(/Runner: mac-mini/g)).toHaveLength(1);
+      expect(commit.match(/Runner: self-hosted-mac/g)).toHaveLength(1);
     }
   });
 
@@ -131,6 +150,12 @@ describe('runEnv', () => {
     });
     expect(env.GH_TOKEN).toBeUndefined();
     expect(env.GITHUB_TOKEN).toBeUndefined();
+  });
+
+  it('passes on only the job\'s extra repositories, not ones from the runner\'s own environment', () => {
+    const env = (extra?: string[]) => runEnv({ PATH: '/usr/bin', HBW_RUNNER_EXTRA_REPOS: 'hey-bible-api' }, authLayout('/state'), bot, '/state', extra);
+    expect(extraReposFrom(env())).toEqual([]);
+    expect(extraReposFrom(env(['hey-bible-web']))).toEqual(['hey-bible-web']);
   });
 
   it('dispatcherEnv gives gh the token and git the helper', () => {

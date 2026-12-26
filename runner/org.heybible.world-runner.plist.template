@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  The Hey Bible World runner's launchd job: one dispatcher pass every 5 minutes.
+  The Hey Bible World runner's launchd job: one dispatcher pass every hour, to catch what webhooks missed.
   Fill in the __PLACEHOLDERS__ (see runner/README.md), then copy to
   ~/Library/LaunchAgents/org.heybible.world-runner.plist.
 -->
@@ -12,8 +12,7 @@
 
   <key>ProgramArguments</key>
   <array>
-    <string>__NODE__</string>
-    <string>__REPO_DIR__/node_modules/tsx/dist/cli.mjs</string>
+    <string>__BUN__</string>
     <string>__REPO_DIR__/src/runner/cli.ts</string>
     <string>tick</string>
   </array>
@@ -23,7 +22,7 @@
 
   <key>EnvironmentVariables</key>
   <dict>
-    <!-- launchd starts with a bare PATH. Include the folders that hold node, git, gh and claude. -->
+    <!-- launchd starts with a bare PATH. Include the folders that hold bun, git, gh and claude. -->
     <key>PATH</key>
     <string>__PATH__</string>
     <key>HOME</key>
@@ -31,7 +30,7 @@
   </dict>
 
   <key>StartInterval</key>
-  <integer>300</integer>
+  <integer>3600</integer>
   <key>RunAtLoad</key>
   <true/>
 

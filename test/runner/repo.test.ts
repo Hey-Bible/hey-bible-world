@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { runCommand } from '../../src/runner/exec.js';
 import { gitRepo } from '../../src/runner/repo.js';
 import { tempDir } from './fakes.js';
@@ -32,6 +32,14 @@ describe('gitRepo', () => {
     expect(await repo.fileExists('research/queue.yaml')).toBe(true);
     expect(await repo.fileExists('local-only.txt')).toBe(false);
     expect(await repo.readFile('data/people/mary.yaml')).toBeNull();
+  });
+
+  it('fails when git cannot read, rather than calling the file or branch missing', async () => {
+    const { dir } = await setup();
+    const broken = gitRepo(join(dir, 'not-a-clone'), runCommand);
+    await expect(broken.readFile('research/queue.yaml')).rejects.toThrow('exited with 128');
+    await expect(broken.fileExists('research/queue.yaml')).rejects.toThrow('exited with 128');
+    await expect(broken.remoteBranchExists('main')).rejects.toThrow('exited with 128');
   });
 
   it('creates a worktree on a new branch, and can check the branch out again after a kept run is detached', async () => {

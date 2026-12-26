@@ -9,17 +9,37 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2 # the version comes from packageManager in package.json
+      - uses: actions/setup-node@v7 # Wrangler, which runs the relay in its tests, needs Node
         with:
-          node-version: '22'
-          cache: npm
-      - run: npm ci
+          node-version: 26
+      - run: bun install --frozen-lockfile
       - name: Typecheck
-        run: npm run typecheck
+        run: bun run typecheck
       - name: Test
-        run: npm test
+        run: bun test
+      - name: Check the source registry and ATTRIBUTION.md
+        run: |
+          bun run sources:check
+          bun run sources:attribution --check
       - name: Check data
-        run: npm run check
+        run: bun run check
       - name: Build data
-        run: npm run build:data
+        run: bun run build:data
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2 # the version comes from packageManager in package.json
+      - run: bun install --frozen-lockfile
+      - name: Cache downloaded sources
+        uses: actions/cache@v6
+        with:
+          path: sources/cache
+          key: sources-${{ hashFiles('sources/registry.yaml') }}
+      - name: Download sources
+        run: bun run sources:fetch
+      - name: Validate data
+        run: bun run validate

@@ -1,6 +1,6 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { formatRuns } from '../../src/runner/format.js';
 import { resetEvent, RunLog, totals } from '../../src/runner/records.js';
 import type { RunFinished, RunStarted, RunStatus } from '../../src/runner/types.js';

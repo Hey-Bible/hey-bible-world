@@ -1,7 +1,7 @@
 import { createVerify, generateKeyPairSync } from 'node:crypto';
-import { readFile, stat, writeFile } from 'node:fs/promises';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { appJwt, credentialHelperReply, GitHubApp, REFRESH_MARGIN_MS } from '../../src/runner/github-app.js';
 import { tempDir } from './fakes.js';
 
@@ -35,6 +35,7 @@ interface Call {
   method: string;
   url: string;
   auth: string;
+  body: unknown;
 }
 
 /** A fake GitHub API. Each handler returns [status, body]. */
@@ -42,7 +43,7 @@ function fakeApi(handlers: Record<string, (call: Call) => [number, unknown]>) {
   const calls: Call[] = [];
   const fetch = (async (url: string, init: RequestInit) => {
     const headers = init.headers as Record<string, string>;
-    const call = { method: init.method ?? 'GET', url: url.replace('https://api.github.com', ''), auth: headers.Authorization ?? '' };
+    const call = { method: init.method ?? 'GET', url: url.replace('https://api.github.com', ''), auth: headers.Authorization ?? '', body: init.body ? JSON.parse(String(init.body)) : undefined };
     calls.push(call);
     const handler = handlers[`${call.method} ${call.url}`];
     const [status, body] = handler ? handler(call) : [404, { message: 'Not Found' }];
@@ -54,7 +55,7 @@ function fakeApi(handlers: Record<string, (call: Call) => [number, unknown]>) {
 let minted = 0;
 const tokenHandler = (clock: { now: number }) => (): [number, unknown] => {
   minted++;
-  return [201, { token: `ghs_token${minted}`, expires_at: new Date(clock.now + 60 * 60_000).toISOString(), permissions: { contents: 'write', metadata: 'read' }, repository_selection: 'all' }];
+  return [201, { token: `ghs_token${minted}`, expires_at: new Date(clock.now + 60 * 60_000).toISOString(), permissions: { contents: 'write', metadata: 'read' } }];
 };
 
 async function setup(handlers: Record<string, (call: Call) => [number, unknown]> = {}, appExtra: { installationId?: number } = {}) {
@@ -86,14 +87,17 @@ describe('GitHubApp', () => {
   it('looks up the installation from the repo owner, mints a token with the app JWT and caches both with mode 0600', async () => {
     const { app, api, cacheDir } = await setup();
     const token = await app.token();
-    expect(token).toMatchObject({ installationId: 777, repositorySelection: 'all', permissions: { contents: 'write' } });
+    expect(token).toMatchObject({ installationId: 777, repositories: ['hey-bible-world'], permissions: { contents: 'write' } });
     expect(token.token).toMatch(/^ghs_token\d+$/);
+    expect(api.calls[1]!.body).toEqual({ repositories: ['hey-bible-world'] });
     expect(api.calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET /orgs/Hey-Bible/installation', 'POST /app/installations/777/access_tokens']);
     for (const call of api.calls) {
       expect(call.auth).toMatch(/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/);
       expect(decode(call.auth.slice(7).split('.')[1]!).iss).toBe(12345);
     }
-    for (const file of ['token.json', 'installation.json']) {
+    const files = await readdir(cacheDir);
+    expect(files).toHaveLength(2);
+    for (const file of files) {
       expect((await stat(join(cacheDir, file))).mode & 0o777).toBe(0o600);
     }
     expect((await stat(cacheDir)).mode & 0o777).toBe(0o700);
@@ -130,9 +134,41 @@ describe('GitHubApp', () => {
   it('ignores a cached token from another app', async () => {
     const { app, cacheDir } = await setup();
     await app.token();
-    const cached = JSON.parse(await readFile(join(cacheDir, 'token.json'), 'utf8'));
-    await writeFile(join(cacheDir, 'token.json'), JSON.stringify({ ...cached, appId: '999', token: 'ghs_other' }));
+    const file = join(cacheDir, (await readdir(cacheDir)).find((name) => name.startsWith('token-'))!);
+    const cached = JSON.parse(await readFile(file, 'utf8'));
+    await writeFile(file, JSON.stringify({ ...cached, appId: '999', token: 'ghs_other' }));
     expect((await app.token()).token).not.toBe('ghs_other');
+  });
+
+  it('replaces a damaged cache file instead of failing on it forever', async () => {
+    const { app, cacheDir } = await setup();
+    await app.token();
+    const file = join(cacheDir, (await readdir(cacheDir)).find((name) => name.startsWith('token-'))!);
+    await writeFile(file, '{"token":"ghs_cut');
+    const { token } = await app.token();
+    expect(JSON.parse(await readFile(file, 'utf8')).token).toBe(token);
+  });
+
+  it('reports the status when an error response is not JSON', async () => {
+    const { app } = await setup();
+    const fetch = (async () => new Response('<html>blocked</html>', { status: 403, statusText: 'Forbidden' })) as unknown as typeof globalThis.fetch;
+    const behindProxy = new GitHubApp(app.app, app.repo, join(await tempDir(), 'cache'), { fetch });
+    await expect(behindProxy.token()).rejects.toThrow('returned 403: Forbidden');
+  });
+
+  it('limits a token to this repo plus the extra ones, and never reuses a wider token for a narrower request', async () => {
+    const { app, api } = await setup();
+    const wide = await app.token(['hey-bible-web']);
+    expect(wide.repositories).toEqual(['hey-bible-web', 'hey-bible-world']);
+    const narrow = await app.token();
+    expect(narrow.token).not.toBe(wide.token);
+    expect(narrow.repositories).toEqual(['hey-bible-world']);
+    expect((await app.token(['hey-bible-web', 'hey-bible-world'])).token).toBe(wide.token);
+    expect(api.calls.filter((c) => c.method === 'POST').map((c) => c.body)).toEqual([
+      { repositories: ['hey-bible-web', 'hey-bible-world'] },
+      { repositories: ['hey-bible-world'] },
+    ]);
+    await expect(app.token(['../other'])).rejects.toThrow('Not a repository name');
   });
 
   it('retries 5xx responses with backoff, and reports 4xx without the token or key', async () => {
@@ -168,11 +204,11 @@ describe('GitHubApp', () => {
 
   it('check reports the installation, permissions, repo access and expiry but never the token', async () => {
     const { app } = await setup({
-      'GET /installation/repositories?per_page=1': () => [200, { total_count: 5 }],
+      'GET /installation/repositories?per_page=100': () => [200, { repositories: [{ full_name: 'Hey-Bible/hey-bible-world' }] }],
       'GET /repos/Hey-Bible/hey-bible-world': () => [200, { full_name: 'Hey-Bible/hey-bible-world' }],
     });
     const report = await app.check();
-    expect(report).toContain('Installation:  777 on Hey-Bible, all repositories (5 reachable)');
+    expect(report).toContain('Installation:  777 on Hey-Bible\nToken reaches: Hey-Bible/hey-bible-world\n');
     expect(report).toContain('contents:write, metadata:read');
     expect(report).toContain('Repo Hey-Bible/hey-bible-world: yes');
     expect(report).toContain('bezalel[bot] <9001+bezalel[bot]@users.noreply.github.com>');

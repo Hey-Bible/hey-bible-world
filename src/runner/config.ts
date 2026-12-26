@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { ifExists } from '../files.js';
 import { DEFAULT_PRIVATE_KEY_PATH, type GitHubAppConfig } from './github-app.js';
 import type { JobType } from './types.js';
 
@@ -99,7 +100,7 @@ export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
     ghBin: 'gh',
     gitBin: 'git',
     githubApp: null,
-    runnerName: 'mac-mini',
+    runnerName: 'self-hosted-mac',
     runnerLabel: 'agent:runner',
     relay: null,
   };
@@ -118,15 +119,17 @@ type Overrides = Partial<Omit<RunnerConfig, 'claude' | 'githubApp' | 'relay'>> &
 export async function loadConfig(env: NodeJS.ProcessEnv = process.env): Promise<RunnerConfig> {
   const stateDir = env.HBW_RUNNER_STATE_DIR || DEFAULT_STATE_DIR;
   const base = defaultConfig(stateDir);
-  let overrides: Overrides = {};
+  const file = join(stateDir, 'config.json');
+  const text = await ifExists(readFile(file, 'utf8'));
+  return text === undefined ? base : mergeConfig(base, parseOverrides(text, file));
+}
+
+function parseOverrides(text: string, file: string): Overrides {
   try {
-    overrides = JSON.parse(await readFile(join(stateDir, 'config.json'), 'utf8')) as Overrides;
+    return JSON.parse(text) as Overrides;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-      throw new Error(`Could not read ${join(stateDir, 'config.json')}: ${(error as Error).message}`);
-    }
+    throw new Error(`${file} is not valid JSON: ${(error as Error).message}`);
   }
-  return mergeConfig(base, overrides);
 }
 
 export function mergeConfig(base: RunnerConfig, overrides: Overrides): RunnerConfig {

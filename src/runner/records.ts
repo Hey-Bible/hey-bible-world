@@ -1,16 +1,18 @@
 import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { ifExists } from '../files.js';
+import { parseJsonLines } from './jsonl.js';
 import type { JobReset, JobType, RunEvent, RunFinished, RunStarted, TokenUsage } from './types.js';
 
 /**
  * The run history: one JSON object per line, appended and never rewritten.
- *
- * JSON Lines rather than node:sqlite because node:sqlite needs a flag on
- * Node 22.12 (the oldest version package.json allows) and prints an
- * experimental warning on later 22.x releases. Each line is a single small
- * append, so concurrent workers do not interleave.
+ * Each line is a single small append, so concurrent workers do not interleave,
+ * and any text tool can read it.
  */
 export class RunLog {
+  /** Damaged lines already reported, so reading the file again does not repeat them. */
+  private readonly reported = new Set<number>();
+
   constructor(readonly path: string) {}
 
   async append(event: RunEvent): Promise<void> {
@@ -19,23 +21,12 @@ export class RunLog {
   }
 
   async events(): Promise<RunEvent[]> {
-    let text: string;
-    try {
-      text = await readFile(this.path, 'utf8');
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
-      throw error;
-    }
-    const events: RunEvent[] = [];
-    for (const line of text.split('\n')) {
-      if (!line.trim()) continue;
-      try {
-        events.push(JSON.parse(line) as RunEvent);
-      } catch {
-        // A line cut short by a crash. Skip it rather than lose the rest of the history.
-      }
-    }
-    return events;
+    const text = (await ifExists(readFile(this.path, 'utf8'))) ?? '';
+    return parseJsonLines<RunEvent>(text, (line) => {
+      if (this.reported.has(line)) return;
+      this.reported.add(line);
+      console.error(`${this.path}:${line} is not complete JSON, probably cut short by a crash; skipped it.`);
+    });
   }
 
   /** Every run, newest first, with its start and (if it ended) its finish. */
@@ -72,10 +63,11 @@ export function summarizeRuns(events: RunEvent[]): RunSummary[] {
         logPath: event.logPath,
         finished: null,
       });
-    } else if (event.event === 'finished') {
-      const run = byId.get(event.runId);
-      if (run) run.finished = event;
+      continue;
     }
+    if (event.event !== 'finished') continue;
+    const run = byId.get(event.runId);
+    if (run) run.finished = event;
   }
   return [...byId.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
 }
@@ -94,11 +86,10 @@ export function jobHistory(events: RunEvent[], key: string): JobHistory {
     if (event.event === 'reset') {
       started = [];
       finished.clear();
-    } else if (event.event === 'started') {
-      started.push(event);
-    } else {
-      finished.set(event.runId, event);
+      continue;
     }
+    if (event.event === 'started') started.push(event);
+    else finished.set(event.runId, event);
   }
   const succeeded = started.some((s) => finished.get(s.runId)?.status === 'succeeded');
   const unsuccessful = started.filter((s) => finished.get(s.runId)?.status !== 'succeeded').length;

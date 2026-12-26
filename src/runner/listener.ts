@@ -47,6 +47,7 @@ export function jobFor({ source, event, ids }: Pick<Envelope, 'source' | 'event'
       return selector('revise', ids?.pullRequest);
     case 'github:issues':
       return selector('issue', ids?.issue);
+    // `pull_request` (closed) and `push` (to main) can free or add any kind of work, so they get a full pass.
     // TODO(#9): map Automate It's task events to that source's jobs (ids.task). Until the runner
     // has an Automate It source, they fall through to a full pass.
     default:
@@ -58,11 +59,14 @@ export function jobFor({ source, event, ids }: Pick<Envelope, 'source' | 'event'
  * Keeps a WebSocket open to the relay and turns each event into a dispatcher pass.
  * An event is acknowledged only after a pass that started after it arrived has finished,
  * so an event that lands during a pass gets another one, and a crash loses nothing.
+ * Each new connection also gets a full pass, to find work no event announced while it was down.
  */
 export class Listener {
   private readonly timings: ListenerTimings;
   /** Events not yet acknowledged, oldest first, with the job each one is about. */
   private readonly pending = new Map<number, string | null>();
+  /** A full pass is due, for a new connection rather than an event. */
+  private catchUp = false;
   private socket: WebSocket | null = null;
   private arrived = false;
   private wake: () => void = () => undefined;
@@ -97,7 +101,7 @@ export class Listener {
     const token = await this.deps.token();
     if (signal.aborted) return { reason: 'stopping', openMs: 0 };
     return new Promise((resolve) => {
-      // Node's WebSocket takes headers; the DOM type that wins here does not know that.
+      // Bun's WebSocket takes headers; the DOM type that wins here does not know that.
       const socket = new WebSocket(this.deps.url, { headers: { Authorization: `Bearer ${token}` } } as unknown as string[]);
       this.socket = socket;
       let openedAt = 0;
@@ -111,13 +115,15 @@ export class Listener {
         if (Date.now() - heardAt > this.timings.deadMs) {
           socket.close();
           end('the relay stopped answering'); // A dead connection may never finish closing, so do not wait for it.
-        } else if (socket.readyState === WebSocket.OPEN) {
-          socket.send('ping');
+          return;
         }
+        if (socket.readyState === WebSocket.OPEN) socket.send('ping');
       }, this.timings.pingMs);
       socket.onopen = () => {
         openedAt = heardAt = Date.now();
         this.deps.log('Listener: connected.');
+        this.catchUp = true;
+        this.wakeForWork();
       };
       socket.onmessage = ({ data }) => {
         heardAt = Date.now();
@@ -129,11 +135,8 @@ export class Listener {
   }
 
   private receive(data: string): void {
-    let envelope: QueuedEnvelope;
-    try {
-      envelope = JSON.parse(data) as QueuedEnvelope;
-      if (!Number.isSafeInteger(envelope.id)) throw new Error('no id');
-    } catch {
+    const envelope = parseEnvelope(data);
+    if (!envelope) {
       this.deps.log('Listener: ignored a message that is not an event.');
       return;
     }
@@ -141,6 +144,10 @@ export class Listener {
     const job = jobFor(envelope);
     this.deps.log(`Listener: event ${envelope.id} ${JSON.stringify([envelope.source, envelope.event, envelope.ids])} -> ${job ?? 'full pass'}`);
     this.pending.set(envelope.id, job);
+    this.wakeForWork();
+  }
+
+  private wakeForWork(): void {
     this.arrived = true;
     this.wake();
   }
@@ -148,26 +155,38 @@ export class Listener {
   private async runPasses(signal: AbortSignal): Promise<void> {
     let failures = 0;
     while (!signal.aborted) {
-      if (this.pending.size === 0) {
+      if (this.pending.size === 0 && !this.catchUp) {
         await this.nextEvent();
         continue;
       }
+      const { catchUp } = this;
       this.arrived = false;
+      this.catchUp = false;
       const batch = [...this.pending];
       const jobs = new Set(batch.map(([, job]) => job));
-      const result = await this.deps.pass(jobs.has(null) ? null : ([...jobs] as string[])).catch((error: Error): PassResult => {
-        this.deps.log(`Listener: the pass failed: ${error.message}`);
-        return 'retry';
-      });
+      const what = batch.length > 0 ? `event(s) ${batch.map(([id]) => id).join(', ')}` : 'the new connection';
+      const result = await this.pass(catchUp || jobs.has(null) ? null : ([...jobs] as string[]));
       if (result === 'done') {
         failures = 0;
         for (const [id] of batch) this.acknowledge(id);
-        this.deps.log(`Listener: pass done for event(s) ${batch.map(([id]) => id).join(', ')}.`);
-      } else if (!this.arrived) {
-        const wait = backoff(this.timings.retryMs, failures++);
-        this.deps.log(`Listener: work may be left for ${batch.length} event(s); another pass in ${wait / 1000}s.`);
-        await this.nextEvent(wait);
+        this.deps.log(`Listener: pass done for ${what}.`);
+        continue;
       }
+      this.catchUp ||= catchUp;
+      if (this.arrived) continue;
+      const wait = backoff(this.timings.retryMs, failures++);
+      this.deps.log(`Listener: work may be left for ${what}; another pass in ${wait / 1000}s.`);
+      await this.nextEvent(wait);
+    }
+  }
+
+  /** One pass. One that cannot run is logged and tried again, like one that left work. */
+  private async pass(only: string[] | null): Promise<PassResult> {
+    try {
+      return await this.deps.pass(only);
+    } catch (error) {
+      this.deps.log(`Listener: the pass failed: ${(error as Error).message}`);
+      return 'retry';
     }
   }
 
@@ -186,6 +205,17 @@ export class Listener {
         resolve();
       };
     });
+  }
+}
+
+/** An envelope from the relay, or null if the message is not one. */
+function parseEnvelope(data: string): QueuedEnvelope | null {
+  try {
+    const envelope = JSON.parse(data) as QueuedEnvelope | null;
+    return Number.isSafeInteger(envelope?.id) ? envelope : null;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return null;
   }
 }
 

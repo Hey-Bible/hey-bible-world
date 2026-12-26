@@ -1,7 +1,8 @@
-import { createSign } from 'node:crypto';
+import { createHash, createSign } from 'node:crypto';
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { ifExists } from '../files.js';
 
 /** `githubApp` in config.json. When it is absent the runner uses the ambient `gh` and `git` sign-in. */
 export interface GitHubAppConfig {
@@ -18,6 +19,9 @@ export const DEFAULT_PRIVATE_KEY_PATH = join(homedir(), '.config', 'hey-bible-wo
 /** A token is reused until fewer than this many milliseconds remain. Runs last up to 2 hours, so every git and gh call asks again. */
 export const REFRESH_MARGIN_MS = 10 * 60_000;
 
+/** A GitHub repository name, without the owner. */
+export const REPO_NAME = /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}$/;
+
 const API = 'https://api.github.com';
 
 export interface InstallationToken {
@@ -26,7 +30,8 @@ export interface InstallationToken {
   expiresAt: string;
   installationId: number;
   permissions: Record<string, string>;
-  repositorySelection: string | null;
+  /** The repositories the token can reach, by name, sorted. */
+  repositories: string[];
 }
 
 /** The app's bot user: commits by the runner are authored as this account. */
@@ -65,11 +70,27 @@ async function writePrivate(path: string, data: string): Promise<void> {
   await rename(tmp, path);
 }
 
-async function readJson<T>(path: string): Promise<T | null> {
+/** Reads a cache file. A damaged one counts as missing, since everything cached here can be looked up again. */
+async function readCache<T>(path: string): Promise<T | null> {
+  const text = await ifExists(readFile(path, 'utf8'));
+  if (text === undefined) return null;
   try {
-    return JSON.parse(await readFile(path, 'utf8')) as T;
-  } catch {
+    return JSON.parse(text) as T;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    // Not the error's message: it can quote the file, which may hold a token.
+    console.error(`${path} is not valid JSON; looking its contents up again.`);
     return null;
+  }
+}
+
+/** GitHub's message from an error response, or `fallback` when the body is not GitHub's JSON (a proxy's error page, say). */
+function errorMessage(body: string, fallback: string): string {
+  try {
+    return (JSON.parse(body) as { message?: string } | null)?.message ?? fallback;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    return fallback;
   }
 }
 
@@ -124,7 +145,7 @@ export class GitHubApp {
   }
 
   /** Calls the API, retrying network errors and 5xx responses with backoff. */
-  private async request<T>(method: string, path: string, auth: string): Promise<T> {
+  private async request<T>(method: string, path: string, auth: string, body?: unknown): Promise<T> {
     const attempts = 4;
     for (let attempt = 1; ; attempt++) {
       let response: Response;
@@ -136,7 +157,9 @@ export class GitHubApp {
             Authorization: auth,
             'User-Agent': 'hey-bible-world-runner',
             'X-GitHub-Api-Version': '2022-11-28',
+            ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
           },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         });
       } catch (error) {
         if (attempt >= attempts) throw new Error(`${method} ${path} failed: ${(error as Error).message}`);
@@ -148,8 +171,7 @@ export class GitHubApp {
         await this.sleep(1000 * 2 ** (attempt - 1));
         continue;
       }
-      const body = (await response.json().catch(() => null)) as { message?: string } | null;
-      throw new GitHubApiError(response.status, `${method} ${path} returned ${response.status}: ${body?.message ?? response.statusText}`);
+      throw new GitHubApiError(response.status, `${method} ${path} returned ${response.status}: ${errorMessage(await response.text(), response.statusText)}`);
     }
   }
 
@@ -161,7 +183,7 @@ export class GitHubApp {
   async installationId(): Promise<number> {
     if (this.app.installationId) return this.app.installationId;
     type Cached = { appId: string; owner: string; installationId: number };
-    const cached = await readJson<Cached>(this.file('installation.json'));
+    const cached = await readCache<Cached>(this.file('installation.json'));
     if (cached && cached.appId === String(this.app.appId) && cached.owner === this.owner) return cached.installationId;
     const found = await this.request<{ id: number }>('GET', `/orgs/${encodeURIComponent(this.owner)}/installation`, `Bearer ${await this.jwt()}`);
     await this.ensureDir();
@@ -169,38 +191,47 @@ export class GitHubApp {
     return found.id;
   }
 
-  /** A cached installation token with at least 10 minutes left, or a new one. */
-  async token(): Promise<InstallationToken> {
+  /**
+   * A cached installation token with at least 10 minutes left, or a new one. The app is
+   * installed on every repository, so each token is limited to this runner's repository
+   * plus `extraRepos` (names in the same organization). Each set of repositories has its own cache file.
+   */
+  async token(extraRepos: string[] = []): Promise<InstallationToken> {
+    const repositories = [...new Set([this.repo.split('/')[1]!, ...extraRepos])].sort();
+    const bad = repositories.find((name) => !REPO_NAME.test(name));
+    if (bad !== undefined) throw new Error(`Not a repository name: ${JSON.stringify(bad)}`);
+    const file = this.file(`token-${createHash('sha256').update(repositories.join(',')).digest('hex').slice(0, 16)}.json`);
     const installationId = await this.installationId();
     type Cached = InstallationToken & { appId: string };
-    const cached = await readJson<Cached>(this.file('token.json'));
+    const cached = await readCache<Cached>(file);
     if (
       cached &&
       cached.appId === String(this.app.appId) &&
       cached.installationId === installationId &&
+      cached.repositories.join() === repositories.join() &&
       Date.parse(cached.expiresAt) - this.now() >= REFRESH_MARGIN_MS
     ) {
       const { appId: _, ...token } = cached;
       return token;
     }
-    type Raw = { token: string; expires_at: string; permissions?: Record<string, string>; repository_selection?: string };
-    const raw = await this.request<Raw>('POST', `/app/installations/${installationId}/access_tokens`, `Bearer ${await this.jwt()}`);
+    type Raw = { token: string; expires_at: string; permissions?: Record<string, string> };
+    const raw = await this.request<Raw>('POST', `/app/installations/${installationId}/access_tokens`, `Bearer ${await this.jwt()}`, { repositories });
     const token: InstallationToken = {
       token: raw.token,
       expiresAt: raw.expires_at,
       installationId,
       permissions: raw.permissions ?? {},
-      repositorySelection: raw.repository_selection ?? null,
+      repositories,
     };
     await this.ensureDir();
-    await writePrivate(this.file('token.json'), JSON.stringify({ ...token, appId: String(this.app.appId) }));
+    await writePrivate(file, JSON.stringify({ ...token, appId: String(this.app.appId) }));
     return token;
   }
 
   /** The app's bot user, from GET /app (its slug) and GET /users/<slug>[bot] (its id). Looked up once, then cached. */
   async botIdentity(): Promise<BotIdentity> {
     type Cached = BotIdentity & { appId: string };
-    const cached = await readJson<Cached>(this.file('bot.json'));
+    const cached = await readCache<Cached>(this.file('bot.json'));
     if (cached && cached.appId === String(this.app.appId)) {
       const { appId: _, ...bot } = cached;
       return bot;
@@ -216,17 +247,18 @@ export class GitHubApp {
   }
 
   /** For `runner token --check`: mints a token and reports what it can reach, never the token itself. */
-  async check(): Promise<string> {
-    const token = await this.token();
+  async check(extraRepos: string[] = []): Promise<string> {
+    const token = await this.token(extraRepos);
     const bot = await this.botIdentity();
     const auth = `token ${token.token}`;
-    const repos = await this.request<{ total_count: number }>('GET', '/installation/repositories?per_page=1', auth);
+    const repos = await this.request<{ repositories: { full_name: string }[] }>('GET', '/installation/repositories?per_page=100', auth);
     let repoAccess: string;
     try {
       const repo = await this.request<{ full_name: string; permissions?: Record<string, boolean> }>('GET', `/repos/${this.repo}`, auth);
       repoAccess = `yes (${repo.full_name})`;
     } catch (error) {
-      repoAccess = `NO: ${(error as Error).message}`;
+      if (!(error instanceof GitHubApiError)) throw error;
+      repoAccess = `NO: ${error.message}`;
     }
     const minutes = Math.round((Date.parse(token.expiresAt) - this.now()) / 60_000);
     const permissions = Object.entries(token.permissions)
@@ -235,7 +267,8 @@ export class GitHubApp {
       .join(', ');
     return [
       `App:           ${this.app.appId} (${bot.slug})`,
-      `Installation:  ${token.installationId} on ${this.owner}, ${token.repositorySelection ?? 'unknown'} repositories (${repos.total_count} reachable)`,
+      `Installation:  ${token.installationId} on ${this.owner}`,
+      `Token reaches: ${repos.repositories.map((r) => r.full_name).join(', ') || '(nothing)'}`,
       `Permissions:   ${permissions || '(none reported)'}`,
       `Repo ${this.repo}: ${repoAccess}`,
       `Commits as:    ${bot.name} <${bot.email}>`,

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { createWriteStream } from 'node:fs';
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ifExists } from '../files.js';
 import type { RunnerConfig } from './config.js';
 import type { Lock } from './locks.js';
 import { loadPromptTemplate, renderPrompt } from './prompts.js';
@@ -74,6 +75,9 @@ export function claudeExecutor(config: RunnerConfig): AgentExecutor {
         stdout.end(done);
         stderr.end(done);
       });
+      // An agent that exits before reading its prompt breaks the pipe. `close` still reports how it ended.
+      // Goes to the worker's log, since this can arrive after the run's own logs are closed.
+      child.stdin.on('error', (error) => console.error(`Could not send ${config.claude.bin} its prompt: ${error.message}`));
       child.stdin.end(request.prompt);
     });
 }
@@ -160,7 +164,7 @@ export async function runJob(deps: RunJobDeps, job: Job, runId: string, lock: Lo
     });
     exitCode = result.exitCode;
     signal = result.signal;
-    summary = summarizeTranscript(await readFile(logPath, 'utf8').catch(() => ''));
+    summary = summarizeTranscript((await ifExists(readFile(logPath, 'utf8'))) ?? '');
     if (result.timedOut) {
       status = 'timed-out';
       error = `Stopped after ${config.runTimeoutMinutes} minutes.`;

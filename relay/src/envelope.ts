@@ -31,6 +31,11 @@ function numberId(value: unknown, what: string): number {
   return value as number;
 }
 
+function textField(value: unknown, what: string): string {
+  if (typeof value !== 'string' || !value) throw new MalformedEvent(`${what} is missing`);
+  return value;
+}
+
 function textId(value: unknown, what: string): string {
   if (typeof value !== 'string' || !/^[\w-]{1,64}$/.test(value)) throw new MalformedEvent(`${what} is missing`);
   return value;
@@ -51,6 +56,15 @@ export function fromGitHub(event: string | null, body: unknown, receivedAt: stri
   if (event === 'issues') {
     if (action !== 'labeled' || field(field(body, 'label'), 'name') !== ISSUE_LABEL) return null;
     return { source: 'github', event, ids: { issue: numberId(field(field(body, 'issue'), 'number'), 'issue.number') }, receivedAt };
+  }
+  // A merged or closed pull request can make room for more research.
+  if (event === 'pull_request' && action === 'closed') {
+    return { source: 'github', event, ids: { pullRequest: numberId(field(field(body, 'pull_request'), 'number'), 'pull_request.number') }, receivedAt };
+  }
+  // A change to main can add to the research queue. A push has no id the runner needs.
+  if (event === 'push') {
+    const branch = textField(field(field(body, 'repository'), 'default_branch'), 'repository.default_branch');
+    return field(body, 'ref') === `refs/heads/${branch}` ? { source: 'github', event, ids: {}, receivedAt } : null;
   }
   return null;
 }

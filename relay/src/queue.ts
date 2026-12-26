@@ -48,11 +48,14 @@ export class EventQueue extends DurableObject<Env> {
     let ack: unknown;
     try {
       ack = (JSON.parse(String(message)) as { ack?: unknown } | null)?.ack;
-    } catch {
-      // Falls through to the warning.
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error; // Not JSON falls through to the warning.
     }
-    if (Number.isSafeInteger(ack)) this.ctx.storage.sql.exec('DELETE FROM events WHERE id = ?', ack as number);
-    else console.warn(JSON.stringify({ message: 'unexpected message from the listener' }));
+    if (!Number.isSafeInteger(ack)) {
+      console.warn(JSON.stringify({ message: 'unexpected message from the listener' }));
+      return;
+    }
+    this.ctx.storage.sql.exec('DELETE FROM events WHERE id = ?', ack as number);
   }
 
   override webSocketClose(_ws: WebSocket, code: number): void {
@@ -82,7 +85,8 @@ export class EventQueue extends DurableObject<Env> {
 function send(ws: WebSocket, envelope: QueuedEnvelope): void {
   try {
     ws.send(JSON.stringify(envelope));
-  } catch {
+  } catch (error) {
     // The socket is closing. The envelope stays queued for the next connection.
+    console.warn(JSON.stringify({ message: 'could not send an envelope', id: envelope.id, reason: (error as Error).message }));
   }
 }

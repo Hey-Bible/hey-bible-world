@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { automateItEventId, fromAutomateIt, fromGitHub, MalformedEvent } from '../../relay/src/envelope.js';
-import { automateItEvent, labeledEvent, reviewEvent } from './webhooks.js';
+import { automateItEvent, closedEvent, labeledEvent, pushEvent, reviewEvent } from './webhooks.js';
 
 const AT = '2026-12-19T12:00:00.000Z';
 
@@ -18,7 +18,15 @@ describe('fromGitHub', () => {
     expect(fromGitHub('issues', labeledEvent(12), AT)).toEqual({ source: 'github', event: 'issues', ids: { issue: 12 }, receivedAt: AT });
   });
 
+  it('keeps a closed pull request and a push to main, which can make room for work or add it', () => {
+    expect(fromGitHub('pull_request', closedEvent(30), AT)).toEqual({ source: 'github', event: 'pull_request', ids: { pullRequest: 30 }, receivedAt: AT });
+    expect(fromGitHub('push', pushEvent('refs/heads/main'), AT)).toEqual({ source: 'github', event: 'push', ids: {}, receivedAt: AT });
+  });
+
   it.each([
+    ['an opened pull request', 'pull_request', { ...closedEvent(30), action: 'opened' }],
+    ['a push to another branch', 'push', pushEvent('refs/heads/agent/issue-12')],
+    ['a tag named like the branch', 'push', pushEvent('refs/tags/main')],
     ['an approval', 'pull_request_review', { ...reviewEvent(30, 99), review: { id: 99, state: 'approved' } }],
     ['a dismissed review', 'pull_request_review', { ...reviewEvent(30, 99), action: 'dismissed' }],
     ['another label', 'issues', { ...labeledEvent(12), label: { name: 'bug' } }],
@@ -33,6 +41,7 @@ describe('fromGitHub', () => {
   it('rejects an id that is not a whole number', () => {
     expect(() => fromGitHub('issues', { ...labeledEvent(12), issue: { number: '12; rm -rf /' } }, AT)).toThrow(MalformedEvent);
     expect(() => fromGitHub('pull_request_review', { ...reviewEvent(30, 99), pull_request: undefined }, AT)).toThrow(MalformedEvent);
+    expect(() => fromGitHub('push', { ref: 'refs/heads/undefined' }, AT)).toThrow(MalformedEvent);
   });
 });
 

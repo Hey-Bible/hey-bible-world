@@ -25,7 +25,7 @@ sequenceDiagram
 - **The Worker** has the public URL. It checks every request's signature (Automate It signs the body with HMAC-SHA256 and a timestamp; GitHub sends `X-Hub-Signature-256`) and turns anything unsigned, forged or stale away. It keeps only a small envelope (which system, which event, which ids) in a Durable Object queue.
 - **The listener** runs on the same machine as the runner. It opens a WebSocket to the Worker and keeps it open. The connection goes outward, so no port on our network is ever opened. If the machine is off, envelopes wait in the queue and arrive in order when it reconnects.
 - **Events are hints, never instructions.** The listener doesn't pass the webhook's contents to an agent. It tells the runner which job to look at, and the runner reads the real state from GitHub or Automate It before it acts, the same as a scheduled pass. A forged, repeated or out-of-order event can at most trigger a pass that finds nothing to do.
-- **A slow backstop.** The scheduled pass still runs (every 5 minutes today, every 30 once the relay is live), to catch anything a webhook missed.
+- **An hourly safety net.** A scheduled pass still runs every hour, because GitHub doesn't automatically send a webhook again when a delivery fails. The runner also looks for work when the listener connects and when a run succeeds, so a queue keeps moving without waiting for an event or the hour.
 
 Nothing in the relay runs AI, and nothing on the runner's machine accepts incoming connections.
 

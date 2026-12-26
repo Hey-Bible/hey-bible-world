@@ -1,7 +1,7 @@
 import { readFile, writeFile, copyFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { claudeArgs, makeRunId, runJob, type AgentExecutor, type AgentRequest } from '../../src/runner/job.js';
+import { describe, expect, it } from 'bun:test';
+import { claudeArgs, claudeExecutor, makeRunId, runJob, type AgentExecutor, type AgentRequest } from '../../src/runner/job.js';
 import { LockDir } from '../../src/runner/locks.js';
 import { RunLog } from '../../src/runner/records.js';
 import type { Job } from '../../src/runner/types.js';
@@ -89,7 +89,7 @@ describe('runJob', () => {
     const runEnv = async () => ({ PATH: '/state/auth/bin:/usr/bin', GIT_AUTHOR_NAME: 'bezalel[bot]' });
     await runJob({ config, repo, runLog, executor, runEnv }, researchJob, 'run-env', lock);
     expect(executor.requests[0]!.env).toEqual({ PATH: '/state/auth/bin:/usr/bin', GIT_AUTHOR_NAME: 'bezalel[bot]' });
-    expect(executor.requests[0]!.prompt).toContain('`Runner: mac-mini`');
+    expect(executor.requests[0]!.prompt).toContain('`Runner: self-hosted-mac`');
   });
 
   it('leaves the environment alone without runEnv (ambient sign-in)', async () => {
@@ -138,6 +138,25 @@ describe('runJob', () => {
     const finish = await runJob({ config: { ...config, promptsDir }, repo, runLog, executor: fakeClaude() }, researchJob, 'run-5', lock);
     expect(finish).toMatchObject({ status: 'error', error: 'Prompt has no value for: nonsense' });
     expect(repo.worktrees).toEqual([]);
+  });
+});
+
+describe('claudeExecutor', () => {
+  it('reports how the agent ended when it exits without reading its prompt', async () => {
+    const config = await testConfig();
+    await mkdir(config.stateDir, { recursive: true });
+    const bin = join(config.stateDir, 'claude');
+    await writeFile(bin, '#!/bin/sh\nexec <&-\necho "not signed in" >&2\nexit 3\n', { mode: 0o755 });
+    const stderrPath = join(config.stateDir, 'stderr.log');
+    const result = await claudeExecutor({ ...config, claude: { ...config.claude, bin } })({
+      cwd: config.stateDir,
+      prompt: 'x'.repeat(1_000_000), // More than a pipe holds, so the write cannot finish.
+      transcriptPath: join(config.stateDir, 'transcript.jsonl'),
+      stderrPath,
+      timeoutMs: 10_000,
+    });
+    expect(result).toEqual({ exitCode: 3, signal: null, timedOut: false });
+    expect(await readFile(stderrPath, 'utf8')).toContain('not signed in');
   });
 });
 

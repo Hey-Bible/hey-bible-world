@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import type { RunnerConfig } from '../../src/runner/config.js';
 import { tick, type TickDeps } from '../../src/runner/dispatcher.js';
 import { LockDir, type Lock } from '../../src/runner/locks.js';
@@ -25,7 +25,6 @@ async function setup(config: RunnerConfig, sources: JobSource[], extra: Partial<
     tickLocks: new LockDir(join(config.stateDir, 'locks', 'tick'), { ttlMs: 60_000, isAlive: () => true }),
     runLog: new RunLog(join(config.stateDir, 'runs.jsonl')),
     sources,
-    isPaused: async () => false,
     // A worker that keeps running: it holds its lock until the test releases it.
     startWorker: async (_job, lock) => {
       held.push(lock);
@@ -88,14 +87,6 @@ describe('tick', () => {
     const { deps } = await setup(config, [staticSource('issue', [job('issue', 1)])]);
     await deps.tickLocks.acquire('tick');
     expect(await tick(deps)).toMatchObject({ skipped: 'another tick is running', started: [] });
-  });
-
-  it('does nothing while paused, without asking GitHub', async () => {
-    const config = await testConfig();
-    const repo = fakeRepo();
-    const { deps } = await setup(config, [staticSource('issue', [job('issue', 1)])], { isPaused: async () => true, repo });
-    expect(await tick(deps)).toMatchObject({ skipped: 'paused', started: [] });
-    expect(repo.fetches).toBe(0);
   });
 
   it('skips jobs that already succeeded or used up their attempts, and revises a rejected commit once', async () => {

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { defaultConfig, mergeConfig } from '../../src/runner/config.js';
 import { jobFor, Listener, type PassResult } from '../../src/runner/listener.js';
 
@@ -37,18 +37,29 @@ class FakeSocket {
 const sockets = () => FakeSocket.all;
 const latest = () => FakeSocket.all.at(-1)!;
 /** Lets promises settle without moving the clock. */
-const settle = () => vi.advanceTimersByTimeAsync(0);
+async function settle() {
+  for (let i = 0; i < 50; i++) await Promise.resolve();
+}
+/** Moves the clock in small steps, so timers set by promises along the way run too. */
+async function advance(ms: number) {
+  await settle();
+  for (let left = ms; left > 0; left -= 1_000) {
+    vi.advanceTimersByTime(Math.min(left, 1_000));
+    await settle();
+  }
+}
 
+const RealWebSocket = globalThis.WebSocket;
 let stop: AbortController;
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.stubGlobal('WebSocket', FakeSocket);
+  globalThis.WebSocket = FakeSocket as unknown as typeof WebSocket;
   FakeSocket.all = [];
   stop = new AbortController();
 });
 afterEach(() => {
   stop.abort();
-  vi.unstubAllGlobals();
+  globalThis.WebSocket = RealWebSocket;
   vi.useRealTimers();
 });
 
@@ -67,12 +78,25 @@ async function listen() {
   return { passes, logs, setToken: (next: string) => (token = next) };
 }
 
+/** A listener that is connected and has finished the full pass a new connection gets. `passes` starts empty. */
+async function connected() {
+  const listener = await listen();
+  latest().open();
+  await settle();
+  const [first] = listener.passes.splice(0);
+  expect(first!.only).toBeNull();
+  await first!.finish('done');
+  return listener;
+}
+
 describe('jobFor', () => {
   it.each([
     ['a review to its pull request', { source: 'github', event: 'pull_request_review', ids: { pullRequest: 30, review: 99 } }, 'revise:30'],
     ['a labeled issue to its issue', { source: 'github', event: 'issues', ids: { issue: 12 } }, 'issue:12'],
     ['an Automate It decision to a full pass', { source: 'automate-it', event: 'task.rejected', ids: { workspace: 'w', task: 't' } }, null],
-    ['an event it does not know to a full pass', { source: 'github', event: 'push', ids: {} }, null],
+    ['a closed pull request to a full pass', { source: 'github', event: 'pull_request', ids: { pullRequest: 30 } }, null],
+    ['a push to main to a full pass', { source: 'github', event: 'push', ids: {} }, null],
+    ['an event it does not know to a full pass', { source: 'github', event: 'star', ids: {} }, null],
     ['an id that is not a number to a full pass', { source: 'github', event: 'issues', ids: { issue: '12 --only x' } }, null],
   ] as const)('maps %s', (_name, envelope, job) => {
     expect(jobFor(envelope)).toBe(job);
@@ -81,9 +105,8 @@ describe('jobFor', () => {
 
 describe('Listener', () => {
   it('makes a pass for the event and acknowledges it only when the pass is done', async () => {
-    const { passes } = await listen();
+    const { passes } = await connected();
     expect(latest().init.headers.Authorization).toBe('Bearer one');
-    latest().open();
     latest().event(1, { issue: 12 });
     await settle();
     expect(passes.map((p) => p.only)).toEqual([['issue:12']]);
@@ -93,8 +116,7 @@ describe('Listener', () => {
   });
 
   it('makes one more pass for everything that arrives during a pass', async () => {
-    const { passes } = await listen();
-    latest().open();
+    const { passes } = await connected();
     latest().event(1, { issue: 12 });
     await settle();
     latest().event(2, { issue: 12 });
@@ -108,9 +130,33 @@ describe('Listener', () => {
     expect(passes).toHaveLength(2);
   });
 
-  it('makes a full pass when any event needs one', async () => {
+  it('looks for work no event announced each time it connects, and tries again if that pass left some', async () => {
     const { passes } = await listen();
+    expect(passes).toHaveLength(0);
     latest().open();
+    await settle();
+    expect(passes.map((p) => p.only)).toEqual([null]);
+    await passes[0]!.finish('retry');
+    await advance(5_000);
+    expect(passes.map((p) => p.only)).toEqual([null, null]);
+    await passes[1]!.finish('done');
+    latest().drop();
+    await advance(1_000);
+    latest().open();
+    await settle();
+    expect(passes).toHaveLength(3);
+  });
+
+  it('ignores messages that are not events', async () => {
+    const { passes, logs } = await connected();
+    for (const data of ['{', 'null', '{"id":"1"}']) latest().onmessage?.({ data });
+    await settle();
+    expect(passes).toHaveLength(0);
+    expect(logs.filter((m) => m.includes('not an event'))).toHaveLength(3);
+  });
+
+  it('makes a full pass when any event needs one', async () => {
+    const { passes } = await connected();
     latest().event(1, { issue: 12 });
     latest().event(2, { task: 't' }, 'task.rejected', 'automate-it');
     await settle();
@@ -118,16 +164,15 @@ describe('Listener', () => {
   });
 
   it('keeps an event whose pass could not finish the work, and tries again with growing waits', async () => {
-    const { passes } = await listen();
-    latest().open();
+    const { passes } = await connected();
     latest().event(1, { issue: 12 });
     await settle();
     await passes[0]!.finish('retry');
-    await vi.advanceTimersByTimeAsync(4_999);
+    await advance(4_999);
     expect(passes).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(1);
+    await advance(1);
     await passes[1]!.finish('retry');
-    await vi.advanceTimersByTimeAsync(9_999);
+    await advance(9_999);
     expect(passes).toHaveLength(2);
     // A new event does not wait for the timer.
     latest().event(2, { issue: 13 });
@@ -143,20 +188,20 @@ describe('Listener', () => {
     setToken('two');
     latest().drop();
     for (const [wait, count] of [[1_000, 2], [2_000, 3], [4_000, 4]] as const) {
-      await vi.advanceTimersByTimeAsync(wait - 1);
+      await advance(wait - 1);
       expect(sockets()).toHaveLength(count - 1);
-      await vi.advanceTimersByTimeAsync(1);
+      await advance(1);
       expect(sockets()).toHaveLength(count);
       if (count < 4) latest().drop();
     }
     expect(latest().init.headers.Authorization).toBe('Bearer two');
     latest().open();
     for (let i = 0; i < 4; i++) {
-      await vi.advanceTimersByTimeAsync(30_000);
+      await advance(30_000);
       latest().onmessage?.({ data: 'pong' });
     }
     latest().drop();
-    await vi.advanceTimersByTimeAsync(1_000);
+    await advance(1_000);
     expect(sockets()).toHaveLength(5);
     expect(logs[0]).toBe('Listener: could not connect (check the relay URL, the token and the network); reconnecting in 1s.');
     expect(logs.at(-1)).toBe('Listener: disconnected (code 1006); reconnecting in 1s.');
@@ -165,24 +210,23 @@ describe('Listener', () => {
   it('gives up on a connection that went silent', async () => {
     await listen();
     latest().open();
-    await vi.advanceTimersByTimeAsync(60_000);
+    await advance(60_000);
     expect(latest().sent).toEqual(['ping', 'ping']);
-    await vi.advanceTimersByTimeAsync(31_000);
+    await advance(31_000);
     expect(sockets()).toHaveLength(2);
   });
 
   it('does not repeat work for an event the relay sends again after a reconnect', async () => {
-    const { passes } = await listen();
-    latest().open();
+    const { passes } = await connected();
     latest().event(1, { issue: 12 });
     await settle();
     latest().drop();
-    await vi.advanceTimersByTimeAsync(1_000);
+    await advance(1_000);
     latest().open();
     latest().event(1, { issue: 12 });
     await passes[0]!.finish('done');
     expect(latest().acks()).toEqual([1]);
-    expect(passes).toHaveLength(1);
+    expect(passes.map((p) => p.only)).toEqual([['issue:12'], null]); // Only the new connection's own pass follows.
   });
 });
 

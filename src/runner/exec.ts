@@ -20,12 +20,12 @@ export const runCommand: CommandRunner = (cmd, args, options = {}) =>
     });
   });
 
-/** Runs a command and returns stdout, or throws with its stderr. */
 /** A runner that gives every command `env` (for example, GitHub App credentials). */
 export function withEnv(run: CommandRunner, env: NodeJS.ProcessEnv): CommandRunner {
   return (cmd, args, options = {}) => run(cmd, args, { ...options, env: options.env ?? env });
 }
 
+/** Runs a command and returns stdout, or throws with its stderr. */
 export async function mustRun(run: CommandRunner, cmd: string, args: string[], options?: { cwd?: string; env?: NodeJS.ProcessEnv }): Promise<string> {
   const result = await run(cmd, args, options);
   if (result.code !== 0) {

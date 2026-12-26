@@ -1,7 +1,7 @@
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { LockDir, lockFileName, type LockInfo } from '../../src/runner/locks.js';
 import { tempDir } from './fakes.js';
 
@@ -80,6 +80,22 @@ describe('LockDir', () => {
     await plantLock(locks.dir, { key: 'dead', pid: 999_999 });
     expect((await locks.active()).map((l) => l.key)).toEqual(['live']);
     expect(await readdir(locks.dir)).toEqual([lockFileName('live')]);
+  });
+
+  it('leaves a lock that is still being written alone, and breaks it once it is old', async () => {
+    let now = Date.now();
+    const locks = await lockDir({ now: () => now });
+    await mkdir(locks.dir, { recursive: true });
+    await writeFile(join(locks.dir, lockFileName('k')), '{"key":');
+    expect(await locks.acquire('k')).toBeNull();
+    now += 2 * 60_000;
+    expect(await locks.acquire('k')).not.toBeNull();
+  });
+
+  it('fails rather than reporting no runs in progress when the lock folder cannot be read', async () => {
+    const locks = await lockDir();
+    await writeFile(locks.dir, 'a file, not a folder');
+    await expect(locks.active()).rejects.toThrow('ENOTDIR');
   });
 
   it('hands a lock to another process, which adopts it by token', async () => {

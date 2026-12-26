@@ -1,6 +1,6 @@
 # The runner
 
-The runner finds work for agents and starts one fresh agent run per job. It is a small dispatcher that `launchd` starts every 5 minutes on a self-hosted Mac, not a long-running Claude session. An optional [wake relay](#the-wake-relay) also starts a pass within seconds of a review. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
+The runner finds work for agents and starts one fresh agent run per job. It runs on a self-hosted Mac. GitHub and Automate It [wake it](#the-wake-relay) when something changes, and a run that succeeds starts the next one. `launchd` also starts a pass every hour, to catch anything those missed. When there is no work, a pass reads a few things from GitHub and exits, and costs nothing.
 
 ## What a pass does
 
@@ -10,16 +10,16 @@ The runner finds work for agents and starts one fresh agent run per job. It is a
    1. **revise**: open pull requests on `agent/` branches where a person requested changes on the current head commit, in a GitHub review. Only reviewers with write access count, because anyone can review a public repository. The agent reads the review, revises the same pull request and asks for another review. Each review is handled once; requesting changes again is a new job.
    2. **issue**: open issues labeled `agent` that no open pull request already closes.
    3. **research**: the next entities in [`research/queue.yaml`](../research/queue.yaml) on `main` that have no data file on `main` and no open pull request. At most 3 research pull requests are open at a time, so reviews do not pile up.
-   4. **render**: scene specs with no render. Not built yet; it waits for scene specs and the renderer (#13).
+   4. **render**: scene specs with no render. Not built yet; it waits for scene specs and the renderer ([#13](https://github.com/Hey-Bible/hey-bible-world/issues/13)).
 4. For each job, up to the free slots, it takes a lock on the job's branch and starts a worker process, then exits. The worker:
    - creates a git worktree for the branch under the state dir,
    - fills in the job type's prompt from [`prompts/`](prompts),
    - runs `claude -p --output-format stream-json --verbose --permission-mode auto --permission-prompts none` with the prompt on stdin,
    - records the run, removes the worktree (failed runs keep theirs for inspection), and releases the lock.
 
-The agent opens or updates one pull request and exits. A person reviews and merges every pull request; the runner never merges anything.
+The agent opens or updates one pull request and exits. Neither the runner nor its agents merge anything or turn on auto-merge. [How work gets approved](../docs/review.md) says who does.
 
-A job is not started again once a run for it has succeeded, or after 2 unsuccessful runs. `npm run runner -- reset <job key>` clears that history for one job.
+A job is not started again once a run for it has succeeded, or after 2 unsuccessful runs. `bun run runner reset <job key>` clears that history for one job.
 
 ## Where things live
 
@@ -49,17 +49,17 @@ Set `HBW_RUNNER_STATE_DIR` to use another state dir. Run ids look like `20261213
 There is no spending limit in this code. Set limits in the AI provider's dashboard.
 
 ```sh
-npm run runner -- runs              # every run, newest first, with totals
-npm run runner -- runs --limit 20
-npm run runner -- runs --json       # for analysis
-npm run runner -- status            # paused or not, runs in progress, last 5 runs
+bun run runner runs              # every run, newest first, with totals
+bun run runner runs --limit 20
+bun run runner runs --json       # for analysis
+bun run runner status            # paused or not, runs in progress, last 5 runs
 ```
 
-## Install
+## Install on a Mac
 
-You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not signed in) and Claude Code (`claude`, signed in). The runner signs in to GitHub as a GitHub App, not as a person, so do not run `gh auth login` for the runner's user.
+You need [Bun](https://bun.sh) 1.4 or later, `git`, the GitHub CLI (`gh`, installed but not signed in) and Claude Code (`claude`, signed in). The runner signs in to GitHub as a GitHub App, not as a person, so do not run `gh auth login` for the runner's user.
 
-1. Create the GitHub App, once, in the Hey-Bible organization's settings (Settings > Developer settings > GitHub Apps > New GitHub App). Give it a name (for example `bezalel`); its bot account is `<name>[bot]` and every runner commit and pull request comes from it.
+1. Create the GitHub App, once, in the Hey-Bible organization's settings (Settings > Developer settings > GitHub Apps > New GitHub App). Give it a name (for example `joseph`); its bot account is `<name>[bot]` and every runner commit and pull request comes from it.
    - Homepage URL: the repository URL. Webhook: untick **Active**.
    - Repository permissions: Contents read and write, Pull requests read and write, Issues read and write, Commit statuses read-only, Checks read-only, Actions read-only, Metadata read-only. Leave Workflows at no access: pushes that change `.github/workflows/` are rejected, and the prompts tell agents to describe such changes in the pull request instead.
    - Where can this app be installed: only this account.
@@ -80,7 +80,7 @@ You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not sig
    ```sh
    git clone https://github.com/Hey-Bible/hey-bible-world.git ~/hey-bible-world-runner
    cd ~/hey-bible-world-runner
-   npm ci
+   bun install --frozen-lockfile
    ```
 
 4. Add `githubApp` to `config.json` in the state dir, with the App ID from step 1 (the installation id is looked up; `privateKeyPath` defaults to the path above):
@@ -94,71 +94,78 @@ You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not sig
    JSON
    ```
 
-5. Check the app works. This mints a token and prints the installation, its permissions, whether it can reach the repository, the bot identity commits will use, and when the token expires. It never prints the token.
+5. Check the app works. This mints a token and prints the installation, its permissions, the repositories the token reaches, the bot identity commits will use, and when the token expires. It never prints the token.
 
    ```sh
-   npm run runner -- token --check
-   npm run runner -- status
+   bun run runner token --check
+   bun run runner status
    ```
 
-   The clone from step 3 runs the runner and is the base for every run's worktree. The runner fetches it but never changes its working tree. To update the runner itself, `git pull && npm ci` there.
+   The clone from step 3 runs the runner and is the base for every run's worktree. The runner fetches it but never changes its working tree. To update the runner itself, `git pull && bun install --frozen-lockfile` there.
 
 6. Fill in the launchd job and load it:
 
    ```sh
    REPO="$HOME/hey-bible-world-runner"
-   NODE="$(command -v node)"
-   PATH_FOR_LAUNCHD="$(dirname "$NODE"):$(dirname "$(command -v claude)"):$(dirname "$(command -v gh)"):/usr/bin:/bin:/usr/sbin:/sbin"
+   BUN="$(command -v bun)"
+   PATH_FOR_LAUNCHD="$(dirname "$BUN"):$(dirname "$(command -v claude)"):$(dirname "$(command -v gh)"):/usr/bin:/bin:/usr/sbin:/sbin"
    mkdir -p ~/Library/Logs/hey-bible-world-runner
-   sed -e "s|__NODE__|$NODE|g" -e "s|__REPO_DIR__|$REPO|g" -e "s|__PATH__|$PATH_FOR_LAUNCHD|g" -e "s|__HOME__|$HOME|g" \
+   sed -e "s|__BUN__|$BUN|g" -e "s|__REPO_DIR__|$REPO|g" -e "s|__PATH__|$PATH_FOR_LAUNCHD|g" -e "s|__HOME__|$HOME|g" \
      "$REPO/runner/org.heybible.world-runner.plist.template" > ~/Library/LaunchAgents/org.heybible.world-runner.plist
    plutil -lint ~/Library/LaunchAgents/org.heybible.world-runner.plist
    launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/org.heybible.world-runner.plist
    ```
 
-   It runs a pass at load and then every 300 seconds. Check it with `launchctl print "gui/$(id -u)/org.heybible.world-runner"` and `tail -f ~/Library/Logs/hey-bible-world-runner/tick.log`.
+   It runs a pass at load and then every hour. Check it with `launchctl print "gui/$(id -u)/org.heybible.world-runner"` and `tail -f ~/Library/Logs/hey-bible-world-runner/tick.log`.
 
    Keep the Mac from sleeping (System Settings > Energy, or `sudo pmset -a sleep 0`), or passes stop while it sleeps.
 
-To try a single pass by hand before loading the job, run `npm run runner -- tick` from the clone.
+To try a single pass by hand before loading the job, run `bun run runner tick` from the clone.
 
 ## GitHub sign-in
 
 With `githubApp` in `config.json`, nothing in a run uses a person's sign-in:
 
-- **Tokens.** `src/runner/github-app.ts` signs an RS256 JWT with the app's key (Node's `crypto`, no dependencies), exchanges it for an installation token and caches the token in `<state dir>/github-app/token.json` (mode 0600). A cached token is reused until fewer than 10 minutes remain. Installation tokens last an hour and runs up to two, so every `git` and `gh` call asks for a token and gets a fresh one when needed. The installation id and the bot identity are looked up once and cached there too.
+- **Tokens.** `src/runner/github-app.ts` signs an RS256 JWT with the app's key (`node:crypto`, no dependencies), exchanges it for an installation token and caches the token in `<state dir>/github-app/token-<hash>.json` (mode 0600). A cached token is reused until fewer than 10 minutes remain. Installation tokens last an hour and runs up to two, so every `git` and `gh` call asks for a token and gets a fresh one when needed. The installation id and the bot identity are looked up once and cached there too.
+- **Which repositories.** The app is installed on every Hey Bible repository, but each token is limited to `repo` from the config. To let an issue's run change another repository, a person adds a label such as `repo:hey-bible-web` to the issue. The runner's app can edit labels too, so a label counts only when the account that last added it is a person with write access. Tokens are cached separately for each set of repositories.
+- **A limit to know about.** Runs use the same macOS user that can read the app's key, so this narrows what a run gets, and does not stop one that goes looking for the key. Moving the key to a separate user would.
 - **The dispatcher** gives its own `gh` calls the token (GH_TOKEN) and its `git fetch` the credential helper.
 - **Each run** gets an environment that points at scripts the runner writes to `<state dir>/auth/`:
   - `bin/gh`, first on PATH: sets GH_TOKEN from `runner token` and execs the real `gh` (found on PATH when the script is written, so it never calls itself);
   - `bin/git-credential-hey-bible-runner`: the git credential helper for `https://github.com`, user `x-access-token`. It is set with `GIT_CONFIG_*` variables, after an empty entry that clears other helpers (such as the macOS keychain);
   - `hooks/commit-msg` (as `core.hooksPath`): adds a `Runner: <runnerName>` trailer to every commit;
-  - `claude-env.sh`, set as `CLAUDE_ENV_FILE`: Claude Code sources it before each Bash command, and it keeps `bin/` first on PATH even if a shell profile reorders PATH.
+  - `claude-env.sh`, set as `CLAUDE_ENV_FILE`: Claude Code sources it before each Bash command, and it keeps `bin/` first on PATH even if a shell profile reorders PATH;
+  - the scripts switch to the runner's own clone before starting Bun. Bun loads `.env` and runs the preloads in `bunfig.toml` from the folder it starts in, so starting in the agent's worktree would let a pull request run code while a token is made.
   - `GIT_AUTHOR_*` and `GIT_COMMITTER_*` are the bot: `<slug>[bot]` and `<bot user id>+<slug>[bot]@users.noreply.github.com`, with the slug from `GET /app`.
   - `GH_CONFIG_DIR` is an empty folder, so a `gh` that somehow bypasses the shim has no sign-in to fall back on, and GH_TOKEN and GITHUB_TOKEN are removed.
 - **Labels.** The tick creates the `runnerLabel` label (`agent:runner`) once, and the prompts tell agents to put it on every pull request they open.
 
 Without `githubApp`, the runner uses the ambient `gh` and `git` sign-in of the user it runs as, and writes none of this.
 
-`npm run runner -- token` prints a token (the shim uses it); `npm run runner -- token git-credential get` is the credential helper. Neither is meant to be run by hand.
+`bun run runner token` prints a token (the shim uses it); `bun run runner token git-credential get` is the credential helper. Neither is meant to be run by hand.
 
 ## Pause and resume
 
 ```sh
-npm run runner -- pause "reviewing the first research PRs"
-npm run runner -- resume
+bun run runner pause "reviewing the first research PRs"
+bun run runner resume
 ```
 
 Pausing writes a `paused` file in the state dir. Passes do nothing while it exists. Runs already in progress finish. To stop a run in progress, find its pid with `status` and `kill` it; the next pass clears its lock.
 
 ## The wake relay
 
-Without the relay, a review waits for the next scheduled pass. With it, GitHub and Automate It tell a small Cloudflare Worker ([`../relay`](../relay)) about a decision, and a listener next to the runner that holds a WebSocket open to the Worker starts a pass straight away. The listener makes the connection, so no port on the network is opened. [`docs/relay.md`](../docs/relay.md) explains the design.
+Without the relay, a review waits for the next hourly pass. With it, GitHub and Automate It tell a small Cloudflare Worker ([`../relay`](../relay)) about a decision, and a listener next to the runner that holds a WebSocket open to the Worker starts a pass straight away. The listener makes the connection, so no port on the network is opened. [`docs/relay.md`](../docs/relay.md) explains the design.
 
 | Event | What the listener runs |
 |---|---|
 | GitHub: a review that requests changes | `tick --only revise:<pull request>` |
 | GitHub: an issue labeled `agent` | `tick --only issue:<issue>` |
+| GitHub: a pull request is merged or closed, which can make room for more research | a full `tick` |
+| GitHub: a push to `main`, which can add to the research queue | a full `tick` |
 | Automate It: `task.approved`, `task.rejected`, `task.commented` | a full `tick`, until the runner has an Automate It source (#9) |
+
+The runner also starts full passes itself: when the listener connects or reconnects, when a run succeeds and frees its slot, and on `resume`. A failed run does not start another, so an outage or an expired sign-in can't use up every job's attempts within minutes. The hourly pass picks up from there.
 
 - **Events are hints.** The Worker checks the signature and keeps only the source, the event name and the ids. The listener turns those into one of the commands above, and the pass reads GitHub and decides for itself as usual.
 - **Nothing is lost.** The Worker keeps an event for 7 days until the listener acknowledges it, which it does after a pass that started after the event arrived. Events that arrive during a pass get one more pass. If a pass fails, or every slot or the job's branch is busy, the listener tries again after 5 seconds, then with longer waits up to 5 minutes.
@@ -166,7 +173,7 @@ Without the relay, a review waits for the next scheduled pass. With it, GitHub a
 
 ### Set it up
 
-Run steps 1 to 4 on a machine signed in to Cloudflare (`npx wrangler login`), in a clone with `npm ci` done. Wrangler needs Node 22.19 or later. Steps 5 to 7 are on the runner's machine.
+Run steps 1 to 4 on a machine signed in to Cloudflare (`bun run relay login`), in a clone with `bun install --frozen-lockfile` done. Wrangler needs Node.js 22.19 or later. Steps 5 and 6 are on the runner's machine.
 
 1. Make the secrets. Automate It creates its own in step 4, so the file holds a random placeholder for now:
 
@@ -178,19 +185,19 @@ Run steps 1 to 4 on a machine signed in to Cloudflare (`npx wrangler login`), in
 2. Deploy the Worker with them. The command prints the Worker's address, `https://hey-bible-world-relay.<your subdomain>.workers.dev`:
 
    ```sh
-   npm run relay -- deploy --secrets-file ~/relay-secrets.env
+   bun run relay deploy --secrets-file ~/relay-secrets.env
    ```
 
 3. Add the GitHub webhook: repository Settings > Webhooks > Add webhook.
    - Payload URL: `<worker address>/hooks/github`. Content type: `application/json`. Secret: `GITHUB_WEBHOOK_SECRET` from the file.
-   - Choose **Let me select individual events**, tick **Issues** and **Pull request reviews**, and untick **Pushes**.
+   - Choose **Let me select individual events**, tick **Issues**, **Pull requests** and **Pull request reviews**, and leave **Pushes** ticked.
 
    GitHub sends a ping at once. Under **Recent Deliveries** it should show 200.
 
 4. Add the Automate It webhook: in the Hey Bible World workspace, Settings > Integrations > Webhooks > Add, with the URL `<worker address>/hooks/automate-it`. Copy the `whsec_...` signing secret it shows, all of it, and paste it when this asks:
 
    ```sh
-   npm run relay -- secret put AUTOMATE_IT_WEBHOOK_SECRET
+   bun run relay secret put AUTOMATE_IT_WEBHOOK_SECRET
    ```
 
 5. On the runner's machine, save `LISTENER_TOKEN` from the file and point the runner at the Worker:
@@ -207,25 +214,14 @@ Run steps 1 to 4 on a machine signed in to Cloudflare (`npx wrangler login`), in
 
    Then delete `~/relay-secrets.env` on the first machine.
 
-6. Install the listener, with `REPO`, `NODE` and `PATH_FOR_LAUNCHD` set as in step 6 of the runner's install:
+6. Install the listener, with `REPO`, `BUN` and `PATH_FOR_LAUNCHD` set as in step 6 of the runner's install:
 
    ```sh
-   sed -e "s|__NODE__|$NODE|g" -e "s|__REPO_DIR__|$REPO|g" -e "s|__PATH__|$PATH_FOR_LAUNCHD|g" -e "s|__HOME__|$HOME|g" \
+   sed -e "s|__BUN__|$BUN|g" -e "s|__REPO_DIR__|$REPO|g" -e "s|__PATH__|$PATH_FOR_LAUNCHD|g" -e "s|__HOME__|$HOME|g" \
      "$REPO/runner/org.heybible.world-listener.plist.template" > ~/Library/LaunchAgents/org.heybible.world-listener.plist
    plutil -lint ~/Library/LaunchAgents/org.heybible.world-listener.plist
    launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/org.heybible.world-listener.plist
    ```
-
-7. Once events arrive, slow the scheduled pass from every 5 minutes to every 30. It is now only there to catch what a webhook missed:
-
-   ```sh
-   PLIST=~/Library/LaunchAgents/org.heybible.world-runner.plist
-   plutil -replace StartInterval -integer 1800 "$PLIST"
-   launchctl bootout "gui/$(id -u)/org.heybible.world-runner"
-   launchctl bootstrap "gui/$(id -u)" "$PLIST"
-   ```
-
-   Set it back to 300 if you remove the listener.
 
 After updating the runner's clone, restart the listener: `launchctl kickstart -k "gui/$(id -u)/org.heybible.world-listener"`. Passes it starts always use the code on disk.
 
@@ -236,7 +232,7 @@ After updating the runner's clone, restart the listener: `launchctl kickstart -k
 | The Worker is up and refuses strangers | `curl -i -X POST <worker address>/hooks/github` answers 401 |
 | GitHub to the Worker | The webhook's **Recent Deliveries**: 202 `queued`, or 200 with `ignored` or `duplicate` |
 | Automate It to the Worker | **Webhook deliveries** on the task's page. 401 means the secret from step 4 is wrong |
-| Inside the Worker | `npm run relay -- tail` shows each webhook, connect and disconnect |
+| Inside the Worker | `bun run relay tail` shows each webhook, connect and disconnect |
 | The Worker to the listener | `listen.log` says `Listener: connected.` and then has a line for each event and the job it maps to |
 | The listener to the runner | `tick.log` has a pass right after the event, then `listen.log` says `pass done` |
 
@@ -251,7 +247,7 @@ launchctl bootout "gui/$(id -u)/org.heybible.world-listener"   # if installed
 rm -f ~/Library/LaunchAgents/org.heybible.world-listener.plist
 ```
 
-To remove the relay as well, delete both webhooks, then run `npm run relay -- delete`.
+To remove the relay as well, delete both webhooks, then run `bun run relay delete`.
 
 The run records and logs stay where they are until you delete them.
 
@@ -285,7 +281,7 @@ The run records and logs stay where they are until you delete them.
   "ghBin": "gh",
   "gitBin": "git",
   "githubApp": null,
-  "runnerName": "mac-mini",
+  "runnerName": "self-hosted-mac",
   "runnerLabel": "agent:runner",
   "relay": null
 }
@@ -312,7 +308,7 @@ One template per agent job type in [`prompts/`](prompts): `issue.md`, `research.
 
 | Template | Values |
 |---|---|
-| `issue.md` | `issueNumber`, `issueTitle`, `issueUrl` |
+| `issue.md` | `issueNumber`, `issueTitle`, `issueUrl`, `extraRepos` |
 | `research.md` | `entityId`, `entityName`, `entityPath`, `entityNotes` |
 | `revise.md` | `prNumber`, `prTitle`, `prUrl`, `headSha`, `reviewers`, `reviewIds`, `reviewUrl` |
 
@@ -322,4 +318,4 @@ A placeholder with no value fails the run before the agent starts.
 
 The code is in [`../src/runner`](../src/runner) and the tests in [`../test/runner`](../test/runner). Tests never start `claude` or call GitHub: `gh`, `git` and the agent are injected, and usage parsing is tested against a recorded transcript in `test/runner/fixtures/`.
 
-The relay's Worker is in [`../relay`](../relay) and its tests in [`../test/relay`](../test/relay). Those run the Worker in the local Workers runtime and connect the real listener to it, with fake `gh` and `git`. After changing `relay/wrangler.jsonc`, run `npm run relay:types`.
+The relay's Worker is in [`../relay`](../relay) and its tests in [`../test/relay`](../test/relay). Those run the Worker in the local Workers runtime and connect the real listener to it, with fake `gh` and `git`. After changing `relay/wrangler.jsonc`, run `bun run relay:types`.
