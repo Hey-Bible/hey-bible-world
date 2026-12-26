@@ -1,8 +1,8 @@
 # Data validation
 
-Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
+Every pull request that changes data must pass two checks before it can merge: a **validator** (plain code) and a **verifier** (a second AI model).
 
-> Status: the validator is built (`bun run validate`, the `validate` check in CI). The verifier and the Automate It review step are not built yet.
+> Status: the validator is built and runs on every pull request (`bun run validate`, the `validate` check). The verifier is built but is started by hand (`bun run verify`). It does not run on pull requests yet, so nothing stops a merge when it fails.
 
 ## An example entry
 
@@ -60,7 +60,7 @@ The report lists every problem by entity and claim, then the confidence level as
 
 Known limits: a quote is matched anywhere in the source, not only in the cited section. The passage check proves a verse *mentions* the entity, not that it supports the claim; that is the verifier's job.
 
-## 2. The verifier agent
+## 2. The verifier
 
 The script can prove that Micah 5:2 mentions Bethlehem. It cannot prove that Micah 5:2 says Bethlehem was Micah's home (it does not; Micah 1:1 calls him "Micah of Moresheth"). A second model, which never sees the first agent's reasoning, gets only the claim and the full text of its evidence:
 
@@ -70,11 +70,27 @@ The script can prove that Micah 5:2 mentions Bethlehem. It cannot prove that Mic
 
 Any answer other than SUPPORTS fails the check.
 
-## 3. Human review
+`bun run verify` checks the claims and alternatives that are new or changed compared with `origin/main`. Add `--all` to check every claim, or set `VERIFY_BASE_REF` to compare with another ref.
 
-A person reviews and merges every pull request. The reviewer focuses on what the checks cannot catch: a claim that is well-sourced but wrong because the source is wrong, a disputed question presented too confidently, and anything touching how Jesus or God's presence is depicted.
+**Who answers.** Grok 4.7, through the Grok CLI and the machine's own sign-in. Claude writes the data, so a model from another company is a more independent check. `--claude-code` asks Claude Opus 5.5 through the Claude Code CLI instead. Neither uses an API key: the verifier removes any key from the environment, and the cost it reports is the list price of the tokens, not a charge. `VERIFIER_MODEL` picks another model.
 
-We record every case where the checks passed something the reviewer rejected. That record is the only basis on which we would ever consider merging some kinds of data automatically.
+**What it sees.** Each claim gets a fresh session outside the checkout, with no tools, web search, local settings or memory. Grok ignores an empty tool list, so its tools are removed by name, the rest are denied, and it gets one turn in a read-only sandbox.
+
+- **Scripture** is sent as STEPBible's word-by-word Greek or Hebrew with English glosses, so no copyrighted translation is involved. Up to 10 verses before the passage go along to show who "he" is. They are marked as not cited and cannot support the claim themselves.
+- **A quote** is sent with about 600 characters of the source on each side.
+- **A record** is sent as its coordinates followed by the record itself, cut at 2,000 characters.
+- **The entry's name** is sent as context, not as part of the claim.
+- **An alternative**, or a claim whose basis is `divided` or `tradition`, is sent as a *view*. The data does not say a view is true, so the question is whether the evidence shows that people have held or proposed it.
+
+**When it cannot answer.** A failed call is tried three times. If that fails, or the model declines or gives an unreadable answer, the verdict is UNVERIFIED and the run fails. Every verdict, with its reasoning, tokens and list price, is saved to `build/verifier.json`.
+
+**What it cannot catch.** A claim that is well-sourced but wrong because the source is wrong. It also does not judge a claim's `basis`, which the agent picks and the confidence level follows from.
+
+## 3. After the checks
+
+A person merges every pull request for now. Once automatic merging is on, a data pull request that passes both checks and a second agent's review merges without a person. [`review.md`](review.md) lists the conditions and the changes that still wait for a person.
+
+People spot-check merged claims for the mistakes the checks cannot catch, such as a disputed question presented too confidently. We record every one they find, and use that record to decide which check to tighten.
 
 ## Confidence rubric (draft)
 

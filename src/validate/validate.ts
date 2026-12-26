@@ -110,7 +110,7 @@ export async function validateEntities(entities: Map<string, Entity>, context: V
 }
 
 /** The verses in a passage, or an error if it is malformed or names a verse that does not exist. */
-function findVerses(bible: BibleIndex, text: string): VerseRef[] | string {
+export function findVerses(bible: BibleIndex, text: string): VerseRef[] | string {
   const passage = parsePassage(text);
   if (typeof passage === 'string') return passage;
   return expandPassage(bible, passage);

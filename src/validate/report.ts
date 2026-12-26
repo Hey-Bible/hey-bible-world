@@ -31,6 +31,6 @@ export function renderReport(structural: Problem[], result: ValidationResult | u
 }
 
 /** Text safe inside one Markdown table cell: pipes escaped, line breaks folded to spaces. */
-function cell(text: string): string {
+export function cell(text: string): string {
   return text.trim().replace(/\s*\r?\n\s*/g, ' ').replace(/\|/g, '\\|');
 }

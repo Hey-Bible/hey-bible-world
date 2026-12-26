@@ -58,6 +58,18 @@ function fileText(name: string, data: Buffer): string {
 export interface RecordInfo {
   /** [lat, lon] when the record has coordinates. */
   location?: [number, number];
+  /** The record as text for the verifier: its coordinates, then its JSON, cut if long. */
+  text: string;
+}
+
+const MAX_RECORD_LENGTH = 2000;
+
+/** A long record can be cut off before its coordinates, so they go first. */
+function describeRecord(record: unknown, location?: [number, number]): RecordInfo {
+  const json = JSON.stringify(record);
+  const text = json.length > MAX_RECORD_LENGTH ? `${json.slice(0, MAX_RECORD_LENGTH)}…` : json;
+  if (!location) return { text };
+  return { location, text: `Coordinates in this record: latitude ${location[0]}, longitude ${location[1]}\n${text}` };
 }
 
 /** Searchable text and records for the imported sources, loaded on first use. */
@@ -74,14 +86,29 @@ export class SourceTexts {
     return this.registry.sources.find((s) => s.id === id);
   }
 
-  /** Whether the normalized quote appears in the source's stored text. */
-  async contains(sourceId: string, quote: string): Promise<boolean> {
+  private text(sourceId: string): Promise<string> {
     let text = this.texts.get(sourceId);
     if (!text) {
       text = this.loadText(sourceId);
       this.texts.set(sourceId, text);
     }
-    return (await text).includes(normalizeText(quote));
+    return text;
+  }
+
+  /** Whether the normalized quote appears in the source's stored text. */
+  async contains(sourceId: string, quote: string): Promise<boolean> {
+    return (await this.text(sourceId)).includes(normalizeText(quote));
+  }
+
+  /** The quote with up to `radius` characters of surrounding text on each side, or undefined if absent. */
+  async excerpt(sourceId: string, quote: string, radius = 600): Promise<string | undefined> {
+    const text = await this.text(sourceId);
+    const needle = normalizeText(quote);
+    const at = text.indexOf(needle);
+    if (at < 0) return undefined;
+    const start = Math.max(0, at - radius);
+    const end = Math.min(text.length, at + needle.length + radius);
+    return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
   }
 
   /** Looks up a record id in a structured dataset. Returns undefined if the dataset has no such record. */
@@ -147,7 +174,7 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
           identifications?: { resolutions?: { lonlat?: string }[] }[];
         };
         const location = parseLonLat(r.lonlat ?? r.identifications?.[0]?.resolutions?.[0]?.lonlat);
-        const info: RecordInfo = location ? { location } : {};
+        const info = describeRecord(r, location);
         records.set(r.id, info);
         if (r.friendly_id && !records.has(r.friendly_id)) records.set(r.friendly_id, info);
       }
@@ -163,7 +190,7 @@ const RECORD_LOADERS: Record<string, RecordLoader> = {
       for (const row of rows) {
         const lat = coordinate(row.fields.latitude ?? row.fields.openBibleLat);
         const lon = coordinate(row.fields.longitude ?? row.fields.openBibleLong);
-        const info: RecordInfo = lat !== undefined && lon !== undefined ? { location: [lat, lon] } : {};
+        const info = describeRecord(row.fields, lat !== undefined && lon !== undefined ? [lat, lon] : undefined);
         records.set(row.id, info);
         for (const [key, value] of Object.entries(row.fields)) {
           if (key.endsWith('Lookup') && typeof value === 'string') records.set(value, info);

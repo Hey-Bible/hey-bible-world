@@ -26,7 +26,8 @@ export const BIBLE_SOURCES = ['stepbible-tagnt', 'stepbible-tahot'];
  */
 export const INDEX_FORMAT = 1;
 
-const LINE = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\([^)]*\))?#/;
+/** The start of a word line in TAGNT and TAHOT: "Luk.2.4#01". */
+export const VERSE_LINE = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\([^)]*\))?#/;
 const STRONGS = /([HG])0*(\d+)([A-Za-z]?)/g;
 
 /** "G0965" → "G965", "H1035G" → "H1035G". */
@@ -46,7 +47,7 @@ export function strongsMatch(wanted: string, tagged: string): boolean {
 /** Parses TAGNT/TAHOT lines into the index. The Strong's column is the 4th (Greek) or 5th (Hebrew). */
 export function addLines(index: BibleIndex, lines: Iterable<string>, strongsColumn: number): void {
   for (const line of lines) {
-    const match = LINE.exec(line);
+    const match = VERSE_LINE.exec(line);
     if (!match) continue;
     const [, book, c, v] = match as unknown as [string, string, string, string];
     const key = `${book}.${c}.${v}`;
