@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The Hey Bible World runner's launchd job: keeps the queue worker running.
+  Fill in the __PLACEHOLDERS__ (see runner/README.md), then copy to
+  ~/Library/LaunchAgents/org.heybible.world-runner.plist.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>org.heybible.world-runner</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__BUN__</string>
+    <string>__REPO_DIR__/src/runner/cli.ts</string>
+    <string>work</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>__REPO_DIR__</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- launchd starts with a bare PATH. Include the folders that hold bun, git, gh and claude. -->
+    <key>PATH</key>
+    <string>__PATH__</string>
+    <key>HOME</key>
+    <string>__HOME__</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <!-- Start it again if it ever exits, for example when the network is not up yet after a restart. -->
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <!-- Time for running agents to stop. -->
+  <key>ExitTimeOut</key>
+  <integer>45</integer>
+
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/hey-bible-world-runner/runner.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/hey-bible-world-runner/runner.err.log</string>
+</dict>
+</plist>

@@ -19,9 +19,12 @@ bun install
 bun test            # unit tests
 bun run check       # structural checks on everything in data/
 bun run build:data  # check, then compile data/ into build/world.json
+bun run runner status  # the agent runner; see runner/README.md
 ```
 
 The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema).
+
+Agents do the work through the runner, a service on a self-hosted Mac that takes jobs from a queue and starts one agent for each. See [runner/README.md](runner/README.md).
 
 ## License
 

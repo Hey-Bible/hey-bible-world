@@ -18,7 +18,8 @@
     "sources:fetch": "bun src/sources/cli.ts fetch",
     "sources:attribution": "bun src/sources/cli.ts attribution",
     "validate": "bun src/validate/cli.ts",
-    "verify": "bun src/verify/cli.ts"
+    "verify": "bun src/verify/cli.ts",
+    "runner": "bun src/runner/cli.ts"
   },
   "engines": {
     "bun": ">=1.4"
@@ -27,10 +28,12 @@
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fflate": "^0.8.4",
+    "pg-boss": "12.43.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
     "@types/bun": "^1.5.0",
     "typescript": "^7.1.2"
   },
