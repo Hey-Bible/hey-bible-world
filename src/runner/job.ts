@@ -76,7 +76,8 @@ export function claudeExecutor(config: RunnerConfig): AgentExecutor {
         stderr.end(done);
       });
       // An agent that exits before reading its prompt breaks the pipe. `close` still reports how it ended.
-      child.stdin.on('error', (error) => stderr.write(`The runner could not send the prompt: ${error.message}\n`));
+      // Goes to the worker's log, since this can arrive after the run's own logs are closed.
+      child.stdin.on('error', (error) => console.error(`Could not send ${config.claude.bin} its prompt: ${error.message}`));
       child.stdin.end(request.prompt);
     });
 }
