@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { runCommand } from '../../src/runner/exec.js';
 import { gitRepo } from '../../src/runner/repo.js';
 import { tempDir } from './fakes.js';

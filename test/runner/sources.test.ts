@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import type { CommandRunner } from '../../src/runner/exec.js';
 import type { PullRequest, Review } from '../../src/runner/github.js';
 import { withEnv } from '../../src/runner/exec.js';

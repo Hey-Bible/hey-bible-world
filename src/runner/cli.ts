@@ -16,7 +16,7 @@ import { gitRepo } from './repo.js';
 import { SOURCES } from './sources/index.js';
 import type { Job } from './types.js';
 
-const USAGE = `Usage: npm run runner -- <command>
+const USAGE = `Usage: bun run runner <command>
 
   tick             One dispatcher pass: start runs for new jobs, up to the concurrency limit.
   status           Paused or not, runs in progress, and the last few runs.

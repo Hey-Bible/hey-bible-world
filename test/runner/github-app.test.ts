@@ -1,7 +1,7 @@
 import { createVerify, generateKeyPairSync } from 'node:crypto';
 import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { appJwt, credentialHelperReply, GitHubApp, REFRESH_MARGIN_MS } from '../../src/runner/github-app.js';
 import { tempDir } from './fakes.js';
 

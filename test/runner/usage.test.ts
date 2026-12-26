@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { summarizeTranscript } from '../../src/runner/usage.js';
 
 const fixture = () => readFile(new URL('./fixtures/claude-stream.jsonl', import.meta.url), 'utf8');

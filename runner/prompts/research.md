@@ -27,7 +27,7 @@ Notes from the research queue: {{entityNotes}}
 
 ## Finish
 
-1. Run `npm ci` if `node_modules` is missing, then `npm run check`. Fix every problem it reports in your file. Do not change other files to make it pass.
+1. Run `bun install --frozen-lockfile` if `node_modules` is missing, then `bun run check`. Fix every problem it reports in your file. Do not change other files to make it pass.
 2. Commit with a conventional commit message, for example `feat(data): add {{entityId}}`, ending with the trailer `Runner: {{runnerName}}` on its own line.
 3. Push `{{branch}}` and open one pull request against `main` with the label `{{runnerLabel}}` (`gh pr create --label {{runnerLabel}} ...`):
    - Title: `feat(data): add {{entityName}} ({{entityId}})`.

@@ -10,16 +10,36 @@ function readSchema(name: string): Record<string, unknown> {
   return JSON.parse(readFileSync(fileURLToPath(new URL(name, schemaDir)), 'utf8'));
 }
 
+let ajvInstance: Ajv2020 | undefined;
+
+function getAjv(): Ajv2020 {
+  if (ajvInstance) return ajvInstance;
+  const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
+  (addFormats as unknown as (a: Ajv2020) => void)(ajv);
+  ajv.addSchema(readSchema('common.schema.json'));
+  ajvInstance = ajv;
+  return ajv;
+}
+
+/** Compiles a schema file from schema/ (sharing common.schema.json). */
+const compiled = new Map<string, ValidateFunction>();
+
+export function compileSchema(name: string): ValidateFunction {
+  let validate = compiled.get(name);
+  if (!validate) {
+    validate = getAjv().compile(readSchema(name));
+    compiled.set(name, validate);
+  }
+  return validate;
+}
+
 let validators: Record<EntityKind, ValidateFunction> | undefined;
 
 function getValidators(): Record<EntityKind, ValidateFunction> {
   if (validators) return validators;
-  const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false, allowUnionTypes: true });
-  (addFormats as unknown as (a: Ajv2020) => void)(ajv);
-  ajv.addSchema(readSchema('common.schema.json'));
   const built = {} as Record<EntityKind, ValidateFunction>;
   for (const kind of ENTITY_KINDS) {
-    built[kind] = ajv.compile(readSchema(`${kind}.schema.json`));
+    built[kind] = compileSchema(`${kind}.schema.json`);
   }
   validators = built;
   return built;

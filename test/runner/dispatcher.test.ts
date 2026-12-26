@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import type { RunnerConfig } from '../../src/runner/config.js';
 import { tick, type TickDeps } from '../../src/runner/dispatcher.js';
 import { LockDir, type Lock } from '../../src/runner/locks.js';

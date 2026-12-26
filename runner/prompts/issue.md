@@ -7,7 +7,7 @@ Resolve GitHub issue #{{issueNumber}}: "{{issueTitle}}" ({{issueUrl}}).
 1. Read the issue and all its comments: `gh issue view {{issueNumber}} -R {{repo}} --comments`. Read any issues or pull requests it links to that you need.
 2. Read README.md, MANIFESTO.md and any docs the issue touches. Follow the project's conventions: TypeScript ESM, tests with vitest, plain prose with no hype.
 3. Make the change the issue asks for, and only that change. Add or update tests for any new or changed behavior.
-4. Run `npm ci` if `node_modules` is missing, then `npm run typecheck`, `npm test` and `npm run check`. All must pass before you push.
+4. Run `bun install --frozen-lockfile` if `node_modules` is missing, then `bun run typecheck`, `bun test` and `bun run check`. All must pass before you push.
 5. Commit with conventional commit messages (`type(scope): summary`, for example `feat(validator): check verse references`). End each message with the trailer `Runner: {{runnerName}}` on its own line.
 6. Push `{{branch}}` and open one pull request against `main` with the label `{{runnerLabel}}` (`gh pr create --label {{runnerLabel}} ...`):
    - Title: a conventional commit subject.

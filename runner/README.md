@@ -19,7 +19,7 @@ The runner finds work for agents and starts one fresh agent run per job. It is a
 
 The agent opens or updates one pull request and exits. A person reviews and merges every pull request; the runner never merges anything.
 
-A job is not started again once a run for it has succeeded, or after 2 unsuccessful runs. `npm run runner -- reset <job key>` clears that history for one job.
+A job is not started again once a run for it has succeeded, or after 2 unsuccessful runs. `bun run runner reset <job key>` clears that history for one job.
 
 ## Where things live
 
@@ -48,10 +48,10 @@ Set `HBW_RUNNER_STATE_DIR` to use another state dir. Run ids look like `20261213
 There is no spending limit in this code. Set limits in the AI provider's dashboard.
 
 ```sh
-npm run runner -- runs              # every run, newest first, with totals
-npm run runner -- runs --limit 20
-npm run runner -- runs --json       # for analysis
-npm run runner -- status            # paused or not, runs in progress, last 5 runs
+bun run runner runs              # every run, newest first, with totals
+bun run runner runs --limit 20
+bun run runner runs --json       # for analysis
+bun run runner status            # paused or not, runs in progress, last 5 runs
 ```
 
 ## Install on the Mac Mini
@@ -79,7 +79,7 @@ You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not sig
    ```sh
    git clone https://github.com/Hey-Bible/hey-bible-world.git ~/hey-bible-world-runner
    cd ~/hey-bible-world-runner
-   npm ci
+   bun install --frozen-lockfile
    ```
 
 4. Add `githubApp` to `config.json` in the state dir, with the App ID from step 1 (the installation id is looked up; `privateKeyPath` defaults to the path above):
@@ -96,11 +96,11 @@ You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not sig
 5. Check the app works. This mints a token and prints the installation, its permissions, the repositories the token reaches, the bot identity commits will use, and when the token expires. It never prints the token.
 
    ```sh
-   npm run runner -- token --check
-   npm run runner -- status
+   bun run runner token --check
+   bun run runner status
    ```
 
-   The clone from step 3 runs the runner and is the base for every run's worktree. The runner fetches it but never changes its working tree. To update the runner itself, `git pull && npm ci` there.
+   The clone from step 3 runs the runner and is the base for every run's worktree. The runner fetches it but never changes its working tree. To update the runner itself, `git pull && bun install --frozen-lockfile` there.
 
 6. Fill in the launchd job and load it:
 
@@ -119,7 +119,7 @@ You need Node 22.12 or later, `git`, the GitHub CLI (`gh`, installed but not sig
 
    Keep the Mac from sleeping (System Settings > Energy, or `sudo pmset -a sleep 0`), or passes stop while it sleeps.
 
-To try a single pass by hand before loading the job, run `npm run runner -- tick` from the clone.
+To try a single pass by hand before loading the job, run `bun run runner tick` from the clone.
 
 ## GitHub sign-in
 
@@ -140,13 +140,13 @@ With `githubApp` in `config.json`, nothing in a run uses a person's sign-in:
 
 Without `githubApp`, the runner uses the ambient `gh` and `git` sign-in of the user it runs as, and writes none of this.
 
-`npm run runner -- token` prints a token (the shim uses it); `npm run runner -- token git-credential get` is the credential helper. Neither is meant to be run by hand.
+`bun run runner token` prints a token (the shim uses it); `bun run runner token git-credential get` is the credential helper. Neither is meant to be run by hand.
 
 ## Pause and resume
 
 ```sh
-npm run runner -- pause "reviewing the first research PRs"
-npm run runner -- resume
+bun run runner pause "reviewing the first research PRs"
+bun run runner resume
 ```
 
 Pausing writes a `paused` file in the state dir. Passes do nothing while it exists. Runs already in progress finish. To stop a run in progress, find its pid with `status` and `kill` it; the next pass clears its lock.

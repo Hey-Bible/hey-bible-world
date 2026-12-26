@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { defaultConfig } from '../../src/runner/config.js';
 import { loadPromptTemplate, renderPrompt } from '../../src/runner/prompts.js';
 
@@ -33,7 +33,7 @@ describe('prompt templates', () => {
 
   it('tells research agents to follow the data rules', async () => {
     const template = await loadPromptTemplate(defaultConfig().promptsDir, 'research');
-    for (const phrase of ['data/README.md', 'schema/', 'sources/registry.yaml', 'Never invent support', 'npm run check', 'allow_auto_merge']) {
+    for (const phrase of ['data/README.md', 'schema/', 'sources/registry.yaml', 'Never invent support', 'bun run check', 'allow_auto_merge']) {
       expect(template).toContain(phrase);
     }
   });

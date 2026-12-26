@@ -1,6 +1,6 @@
 import { readFile, writeFile, copyFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { claudeArgs, makeRunId, runJob, type AgentExecutor, type AgentRequest } from '../../src/runner/job.js';
 import { LockDir } from '../../src/runner/locks.js';
 import { RunLog } from '../../src/runner/records.js';

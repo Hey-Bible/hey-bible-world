@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { promisify } from 'node:util';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { authLayout, authScripts, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, shellQuote, writeAuthScripts } from '../../src/runner/auth.js';
 import { mergeConfig, defaultConfig } from '../../src/runner/config.js';
 import { DEFAULT_PRIVATE_KEY_PATH, type BotIdentity } from '../../src/runner/github-app.js';
