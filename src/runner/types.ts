@@ -1,17 +1,12 @@
-/** The kinds of work the runner knows how to start. */
-export const JOB_TYPES = ['revise', 'issue', 'research', 'render'] as const;
-export type JobType = (typeof JOB_TYPES)[number];
+/** The kinds of work the runner knows how to start. Each has a prompt template of the same name. */
+export type JobType = 'revise' | 'issue' | 'research';
 
-/** One unit of work found by a job source. */
+/** One unit of work, stored as a pg-boss job's data. */
 export interface Job {
   type: JobType;
-  /**
-   * Identifies the job across ticks. Two runs never hold the same key at once,
-   * and attempts are counted per key. Examples: `issue:12`, `research:person.mary`,
-   * `revise:34@<review id>`.
-   */
+  /** Identifies the work, and gives the job its id. Examples: `issue:12`, `research:person.mary`, `revise:34@<review id>`. */
   key: string;
-  /** A short human-readable description, shown in `status` and `runs`. */
+  /** A short human-readable description, shown in `status`, `runs` and the dashboard. */
   title: string;
   /** The branch the run works on. New work starts it from the default branch. */
   branch: string;
@@ -32,30 +27,25 @@ export interface TokenUsage {
   cacheRead: number;
 }
 
-export type RunStatus = 'succeeded' | 'failed' | 'timed-out' | 'error';
+/** `stopped` means the job was cancelled or the runner shut down; `error` means the agent never got to run. */
+export type RunStatus = 'succeeded' | 'failed' | 'timed-out' | 'stopped' | 'error';
 
-/** Written when a run starts. */
+/** What is known when a run starts. */
 export interface RunStarted {
-  event: 'started';
   runId: string;
-  jobType: JobType;
-  jobKey: string;
-  title: string;
-  branch: string;
-  startedAt: string;
+  /** The pg-boss job. */
+  jobId: string;
+  /** 1 for the job's first run, 2 for its retry. */
+  attempt: number;
+  job: Job;
+  startedAt: Date;
   logPath: string;
-  worktree: string;
 }
 
-/** Written when a run ends, whether or not the agent succeeded. */
+/** How a run ended, whether or not the agent succeeded. */
 export interface RunFinished {
-  event: 'finished';
   runId: string;
-  jobType: JobType;
-  jobKey: string;
-  startedAt: string;
-  endedAt: string;
-  durationMs: number;
+  endedAt: Date;
   status: RunStatus;
   exitCode: number | null;
   signal: string | null;
@@ -65,17 +55,6 @@ export interface RunFinished {
   numTurns: number | null;
   tokens: TokenUsage;
   costUsd: number | null;
-  logPath: string;
-  stderrPath: string;
   pullRequestUrl: string | null;
   error: string | null;
 }
-
-/** Written by `runner reset <key>`: attempts before it no longer count. */
-export interface JobReset {
-  event: 'reset';
-  jobKey: string;
-  at: string;
-}
-
-export type RunEvent = RunStarted | RunFinished | JobReset;

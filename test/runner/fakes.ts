@@ -1,8 +1,11 @@
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { fromPglite, type PgBoss } from 'pg-boss';
 import { defaultConfig, type RunnerConfig } from '../../src/runner/config.js';
 import type { GitHub, Issue, PullRequest, Review } from '../../src/runner/github.js';
+import { defineQueues, openQueue } from '../../src/runner/queue.js';
 import type { Repo } from '../../src/runner/repo.js';
 
 export async function tempDir(): Promise<string> {
@@ -82,9 +85,6 @@ export function fakeRepo(files: Record<string, string> = {}): FakeRepo {
     async fetch() {
       repo.fetches++;
     },
-    async readFile(path) {
-      return repo.files.get(path) ?? null;
-    },
     async fileExists(path) {
       return repo.files.has(path);
     },
@@ -102,4 +102,35 @@ export function fakeRepo(files: Record<string, string> = {}): FakeRepo {
     },
   };
   return repo;
+}
+
+const MIGRATIONS = join(import.meta.dirname, '../../supabase/migrations');
+
+export interface TestQueue extends AsyncDisposable {
+  boss: PgBoss;
+  /** Waits for `check` to return something truthy. */
+  until<T>(what: string, check: () => Promise<T | null | undefined>): Promise<T>;
+}
+
+/** The real queue on an in-process Postgres (PGlite), with this repository's migrations applied. */
+export async function testQueue(): Promise<TestQueue> {
+  const db = new PGlite();
+  for (const file of (await readdir(MIGRATIONS)).sort()) await db.exec(await readFile(join(MIGRATIONS, file), 'utf8'));
+  const boss = await openQueue({ db: fromPglite(db), backend: 'pglite', useListenNotify: true, flowIntervalSeconds: 1 });
+  await defineQueues(boss, 120);
+  return {
+    boss,
+    async until(what, check) {
+      for (let i = 0; i < 400; i++) {
+        const found = await check();
+        if (found) return found;
+        await Bun.sleep(20);
+      }
+      throw new Error(`Timed out waiting for ${what}`);
+    },
+    async [Symbol.asyncDispose]() {
+      await boss.stop({ timeout: 1000 });
+      await db.close();
+    },
+  };
 }

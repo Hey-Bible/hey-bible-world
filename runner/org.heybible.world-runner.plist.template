@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
-  The Hey Bible World runner's launchd job: one dispatcher pass every 5 minutes.
+  The Hey Bible World runner's launchd job: keeps the queue worker running.
   Fill in the __PLACEHOLDERS__ (see runner/README.md), then copy to
   ~/Library/LaunchAgents/org.heybible.world-runner.plist.
 -->
@@ -14,7 +14,7 @@
   <array>
     <string>__BUN__</string>
     <string>__REPO_DIR__/src/runner/cli.ts</string>
-    <string>tick</string>
+    <string>work</string>
   </array>
 
   <key>WorkingDirectory</key>
@@ -29,18 +29,20 @@
     <string>__HOME__</string>
   </dict>
 
-  <key>StartInterval</key>
-  <integer>300</integer>
   <key>RunAtLoad</key>
   <true/>
-
-  <!-- The tick starts each run as its own process and exits. Keep launchd from killing those runs when it does. -->
-  <key>AbandonProcessGroup</key>
+  <!-- Start it again if it ever exits, for example when the network is not up yet after a restart. -->
+  <key>KeepAlive</key>
   <true/>
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <!-- Time for running agents to stop. -->
+  <key>ExitTimeOut</key>
+  <integer>45</integer>
 
   <key>StandardOutPath</key>
-  <string>__HOME__/Library/Logs/hey-bible-world-runner/launchd.out.log</string>
+  <string>__HOME__/Library/Logs/hey-bible-world-runner/runner.log</string>
   <key>StandardErrorPath</key>
-  <string>__HOME__/Library/Logs/hey-bible-world-runner/launchd.err.log</string>
+  <string>__HOME__/Library/Logs/hey-bible-world-runner/runner.err.log</string>
 </dict>
 </plist>

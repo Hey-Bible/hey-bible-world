@@ -105,19 +105,7 @@ export function ghGitHub(repo: string, run: CommandRunner, gh = 'gh'): GitHub {
   };
 }
 
-/**
- * Creates or updates `label` in `repo` (`gh label create --force`), once: the marker
- * keeps the tick from asking GitHub on every pass. Needs issues: write.
- */
-export async function ensureLabel(
-  run: CommandRunner,
-  gh: string,
-  repo: string,
-  label: string,
-  marker: { has(): Promise<boolean>; set(): Promise<void> },
-): Promise<boolean> {
-  if (await marker.has()) return false;
+/** Creates `label` in `repo`, or leaves it as described if it exists. Needs issues: write. */
+export async function ensureLabel(run: CommandRunner, gh: string, repo: string, label: string): Promise<void> {
   await mustRun(run, gh, ['label', 'create', label, '-R', repo, '--force', '--color', '5319e7', '--description', 'Opened by the Hey Bible World runner']);
-  await marker.set();
-  return true;
 }

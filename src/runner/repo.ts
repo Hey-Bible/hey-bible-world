@@ -1,10 +1,9 @@
 import { mustRun, type CommandRunner } from './exec.js';
 
-/** The git operations the runner needs. Files are read from the remote default branch, not the working tree. */
+/** The git operations the runner needs. Files are looked up on the remote default branch, not the working tree. */
 export interface Repo {
   fetch(): Promise<void>;
-  /** Reads a file from origin's default branch, or null if it does not exist there. */
-  readFile(path: string): Promise<string | null>;
+  /** Whether origin's default branch has the file, as of the last fetch. */
   fileExists(path: string): Promise<boolean>;
   remoteBranchExists(branch: string): Promise<boolean>;
   /** Creates a worktree at `dir` on a local `branch` that starts from `origin/<branch>` if it exists, else from the default branch. */
@@ -18,12 +17,15 @@ export function gitRepo(repoDir: string, run: CommandRunner, baseBranch = 'main'
   const must = (args: string[]) => mustRun(run, git, ['-C', repoDir, ...args]);
   const base = `origin/${baseBranch}`;
 
+  let fetching: Promise<unknown> | null = null;
+
   const repo: Repo = {
+    // Two fetches at once would fail on each other's ref locks, so they share one.
     async fetch() {
-      await must(['fetch', '--prune', '--quiet', 'origin']);
-    },
-    async readFile(path) {
-      return (await repo.fileExists(path)) ? must(['show', `${base}:${path}`]) : null;
+      fetching ??= must(['fetch', '--prune', '--quiet', 'origin']).finally(() => {
+        fetching = null;
+      });
+      await fetching;
     },
     // ls-tree prints nothing for a missing path and fails for anything else. `git show` fails for both.
     async fileExists(path) {

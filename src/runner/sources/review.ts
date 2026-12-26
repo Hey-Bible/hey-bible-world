@@ -1,5 +1,6 @@
 import type { GitHub, Review } from '../github.js';
-import type { JobSource } from './source.js';
+import type { Job } from '../types.js';
+import type { SourceContext } from './source.js';
 
 /** Review states that replace a reviewer's earlier verdict. A plain comment does not. */
 const VERDICTS = new Set<Review['state']>(['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED']);
@@ -28,34 +29,31 @@ async function fromTrustedPeople(reviews: Review[], github: GitHub): Promise<Rev
  * on the current head count. The key is the review's id: each request is revised once,
  * and a second request on the same commit is a new job.
  */
-export const reviewSource: JobSource = {
-  type: 'revise',
-  async discover({ config, github }) {
-    const pulls = (await github.openPullRequests())
-      .filter((pr) => !pr.isCrossRepository && pr.headRefName.startsWith(config.reviseBranchPrefix))
-      .sort((a, b) => a.number - b.number);
-    const jobs = [];
-    for (const pr of pulls) {
-      const onHead = outstandingRequests(await github.reviews(pr.number)).filter((r) => r.commitSha === pr.headRefOid);
-      const requests = await fromTrustedPeople(onHead, github);
-      const newest = requests.at(-1);
-      if (!newest) continue;
-      jobs.push({
-        type: 'revise' as const,
-        key: `revise:${pr.number}@${newest.id}`,
-        title: `Revise #${pr.number} ${pr.title}`,
-        branch: pr.headRefName,
-        vars: {
-          prNumber: String(pr.number),
-          prTitle: pr.title,
-          prUrl: pr.url,
-          headSha: pr.headRefOid,
-          reviewers: requests.map((r) => r.author).join(', '),
-          reviewIds: requests.map((r) => r.id).join(', '),
-          reviewUrl: newest.url,
-        },
-      });
-    }
-    return jobs;
-  },
-};
+export async function reviseJobs({ config, github, pulls }: SourceContext): Promise<Job[]> {
+  const ours = pulls
+    .filter((pr) => !pr.isCrossRepository && pr.headRefName.startsWith(config.reviseBranchPrefix))
+    .sort((a, b) => a.number - b.number);
+  const jobs: Job[] = [];
+  for (const pr of ours) {
+    const onHead = outstandingRequests(await github.reviews(pr.number)).filter((r) => r.commitSha === pr.headRefOid);
+    const requests = await fromTrustedPeople(onHead, github);
+    const newest = requests.at(-1);
+    if (!newest) continue;
+    jobs.push({
+      type: 'revise',
+      key: `revise:${pr.number}@${newest.id}`,
+      title: `Revise #${pr.number} ${pr.title}`,
+      branch: pr.headRefName,
+      vars: {
+        prNumber: String(pr.number),
+        prTitle: pr.title,
+        prUrl: pr.url,
+        headSha: pr.headRefOid,
+        reviewers: requests.map((r) => r.author).join(', '),
+        reviewIds: requests.map((r) => r.id).join(', '),
+        reviewUrl: newest.url,
+      },
+    });
+  }
+  return jobs;
+}

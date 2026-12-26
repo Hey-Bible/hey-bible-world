@@ -1,125 +1,81 @@
-import { appendFile, mkdir, readFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
-import { ifExists } from '../files.js';
-import { parseJsonLines } from './jsonl.js';
-import type { JobReset, JobType, RunEvent, RunFinished, RunStarted, TokenUsage } from './types.js';
+import type { Db } from 'pg-boss';
+import type { JobType, RunFinished, RunStarted, RunStatus, TokenUsage } from './types.js';
 
-/**
- * The run history: one JSON object per line, appended and never rewritten.
- * Each line is a single small append, so concurrent workers do not interleave,
- * and any text tool can read it.
- */
-export class RunLog {
-  /** Damaged lines already reported, so reading the file again does not repeat them. */
-  private readonly reported = new Set<number>();
-
-  constructor(readonly path: string) {}
-
-  async append(event: RunEvent): Promise<void> {
-    await mkdir(dirname(this.path), { recursive: true });
-    await appendFile(this.path, `${JSON.stringify(event)}\n`);
-  }
-
-  async events(): Promise<RunEvent[]> {
-    const text = (await ifExists(readFile(this.path, 'utf8'))) ?? '';
-    return parseJsonLines<RunEvent>(text, (line) => {
-      if (this.reported.has(line)) return;
-      this.reported.add(line);
-      console.error(`${this.path}:${line} is not complete JSON, probably cut short by a crash; skipped it.`);
-    });
-  }
-
-  /** Every run, newest first, with its start and (if it ended) its finish. */
-  async runs(): Promise<RunSummary[]> {
-    return summarizeRuns(await this.events());
-  }
-
-  /** What the dispatcher needs to decide whether to try a job again. */
-  async history(key: string): Promise<JobHistory> {
-    return jobHistory(await this.events(), key);
-  }
-}
-
-export interface RunSummary {
-  runId: string;
-  jobType: JobType;
+/** A row of `runner.runs` (see supabase/migrations). */
+export interface RunRecord {
+  id: string;
   jobKey: string;
+  jobType: JobType;
   title: string;
-  startedAt: string;
+  attempt: number;
+  /** `running` also covers a run whose Mac lost power before it could record an end. */
+  status: RunStatus | 'running';
+  startedAt: Date;
+  endedAt: Date | null;
+  model: string | null;
+  tokens: TokenUsage;
+  costUsd: number | null;
+  pullRequestUrl: string | null;
+  error: string | null;
   logPath: string;
-  finished: RunFinished | null;
 }
 
-export function summarizeRuns(events: RunEvent[]): RunSummary[] {
-  const byId = new Map<string, RunSummary>();
-  for (const event of events) {
-    if (event.event === 'started') {
-      byId.set(event.runId, {
-        runId: event.runId,
-        jobType: event.jobType,
-        jobKey: event.jobKey,
-        title: event.title,
-        startedAt: event.startedAt,
-        logPath: event.logPath,
-        finished: null,
-      });
-      continue;
-    }
-    if (event.event !== 'finished') continue;
-    const run = byId.get(event.runId);
-    if (run) run.finished = event;
+/** The run history: one row per run, with its tokens and cost. */
+export class RunStore {
+  constructor(private readonly db: Db) {}
+
+  async start({ runId, jobId, attempt, job, startedAt, logPath }: RunStarted): Promise<void> {
+    await this.db.executeSql(
+      `insert into runner.runs (id, job_id, job_key, job_type, title, branch, attempt, started_at, log_path)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [runId, jobId, job.key, job.type, job.title, job.branch, attempt, startedAt.toISOString(), logPath],
+    );
   }
-  return [...byId.values()].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-}
 
-export interface JobHistory {
-  /** Runs since the last reset that did not succeed, including runs that never recorded a finish. */
-  unsuccessful: number;
-  succeeded: boolean;
-}
-
-export function jobHistory(events: RunEvent[], key: string): JobHistory {
-  let started: RunStarted[] = [];
-  const finished = new Map<string, RunFinished>();
-  for (const event of events) {
-    if (event.jobKey !== key) continue;
-    if (event.event === 'reset') {
-      started = [];
-      finished.clear();
-      continue;
-    }
-    if (event.event === 'started') started.push(event);
-    else finished.set(event.runId, event);
+  async finish(run: RunFinished): Promise<void> {
+    await this.db.executeSql(
+      `update runner.runs set ended_at = $2, status = $3, exit_code = $4, signal = $5, model = $6, models = $7, session_id = $8,
+         num_turns = $9, input_tokens = $10, output_tokens = $11, cache_creation_tokens = $12, cache_read_tokens = $13,
+         cost_usd = $14, pull_request_url = $15, error = $16
+       where id = $1`,
+      [
+        run.runId, run.endedAt.toISOString(), run.status, run.exitCode, run.signal, run.model, run.models, run.sessionId,
+        run.numTurns, run.tokens.input, run.tokens.output, run.tokens.cacheCreation, run.tokens.cacheRead,
+        run.costUsd, run.pullRequestUrl, run.error,
+      ],
+    );
   }
-  const succeeded = started.some((s) => finished.get(s.runId)?.status === 'succeeded');
-  const unsuccessful = started.filter((s) => finished.get(s.runId)?.status !== 'succeeded').length;
-  return { succeeded, unsuccessful };
+
+  /** Runs, newest first. */
+  async list(limit: number | null = null): Promise<RunRecord[]> {
+    // Postgres drivers return bigint and numeric as text, so ask for floats.
+    const { rows } = await this.db.executeSql(
+      `select id, job_key as "jobKey", job_type as "jobType", title, attempt, status, started_at as "startedAt", ended_at as "endedAt",
+         model, cost_usd::float8 as "costUsd", pull_request_url as "pullRequestUrl", error, log_path as "logPath",
+         json_build_object('input', input_tokens, 'output', output_tokens, 'cacheCreation', cache_creation_tokens, 'cacheRead', cache_read_tokens) as tokens
+       from runner.runs order by started_at desc limit $1`,
+      [limit],
+    );
+    return rows as RunRecord[];
+  }
 }
 
 export interface Totals {
   runs: number;
-  finished: number;
   succeeded: number;
   costUsd: number;
   tokens: TokenUsage;
 }
 
-export function totals(runs: RunSummary[]): Totals {
-  const t: Totals = { runs: runs.length, finished: 0, succeeded: 0, costUsd: 0, tokens: { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 } };
+export function totals(runs: RunRecord[]): Totals {
+  const t: Totals = { runs: runs.length, succeeded: 0, costUsd: 0, tokens: { input: 0, output: 0, cacheCreation: 0, cacheRead: 0 } };
   for (const run of runs) {
-    const f = run.finished;
-    if (!f) continue;
-    t.finished++;
-    if (f.status === 'succeeded') t.succeeded++;
-    t.costUsd += f.costUsd ?? 0;
-    t.tokens.input += f.tokens.input;
-    t.tokens.output += f.tokens.output;
-    t.tokens.cacheCreation += f.tokens.cacheCreation;
-    t.tokens.cacheRead += f.tokens.cacheRead;
+    if (run.status === 'succeeded') t.succeeded++;
+    t.costUsd += run.costUsd ?? 0;
+    t.tokens.input += run.tokens.input;
+    t.tokens.output += run.tokens.output;
+    t.tokens.cacheCreation += run.tokens.cacheCreation;
+    t.tokens.cacheRead += run.tokens.cacheRead;
   }
   return t;
-}
-
-export function resetEvent(jobKey: string, at: Date): JobReset {
-  return { event: 'reset', jobKey, at: at.toISOString() };
 }

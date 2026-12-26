@@ -158,8 +158,8 @@ export function gitConfigEnv(entries: [string, string][]): Record<string, string
   return env;
 }
 
-/** Environment for git and gh calls made by the dispatcher itself. */
-export function dispatcherEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, token: string): NodeJS.ProcessEnv {
+/** Environment for git and gh calls the runner makes itself. */
+export function ownEnv(base: NodeJS.ProcessEnv, layout: AuthLayout, token: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...base,
     ...gitConfigEnv([

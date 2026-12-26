@@ -1,20 +1,24 @@
-import { totals, type RunSummary } from './records.js';
+import { totals, type RunRecord } from './records.js';
 
 export const fmtTokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}k` : String(n));
 
-export function formatRuns(runs: RunSummary[]): string {
-  const lines = runs.map((run) => {
-    const f = run.finished;
-    const status = f ? f.status : 'running or abandoned';
-    const cost = f?.costUsd != null ? `$${f.costUsd.toFixed(4)}` : '-';
-    const tokens = f ? `in ${fmtTokens(f.tokens.input)} out ${fmtTokens(f.tokens.output)} cache r/w ${fmtTokens(f.tokens.cacheRead)}/${fmtTokens(f.tokens.cacheCreation)}` : '';
-    const minutes = f ? `${(f.durationMs / 60_000).toFixed(1)} min` : '';
-    const pr = f?.pullRequestUrl ? ` ${f.pullRequestUrl}` : '';
-    return `${run.startedAt}  ${status.padEnd(9)} ${run.jobKey}  ${f?.model ?? ''} ${minutes} ${cost} ${tokens}${pr}\n    log: ${run.logPath}`;
-  });
+function formatRun(run: RunRecord): string {
+  const { tokens } = run;
+  const details = [
+    run.model,
+    run.endedAt && `${((run.endedAt.getTime() - run.startedAt.getTime()) / 60_000).toFixed(1)} min`,
+    run.costUsd !== null && `$${run.costUsd.toFixed(4)}`,
+    run.endedAt && `in ${fmtTokens(tokens.input)} out ${fmtTokens(tokens.output)} cache r/w ${fmtTokens(tokens.cacheRead)}/${fmtTokens(tokens.cacheCreation)}`,
+    run.pullRequestUrl,
+    run.error,
+  ].filter(Boolean);
+  return `${run.startedAt.toISOString()}  ${run.status.padEnd(9)} ${run.jobKey}  ${details.join('  ')}\n    log: ${run.logPath}`;
+}
+
+export function formatRuns(runs: RunRecord[]): string {
   const t = totals(runs);
-  lines.push(
+  return [
+    ...runs.map(formatRun),
     `\n${t.runs} run(s), ${t.succeeded} succeeded, $${t.costUsd.toFixed(2)} total. Tokens: in ${fmtTokens(t.tokens.input)}, out ${fmtTokens(t.tokens.output)}, cache read ${fmtTokens(t.tokens.cacheRead)}, cache write ${fmtTokens(t.tokens.cacheCreation)}.`,
-  );
-  return lines.join('\n');
+  ].join('\n');
 }

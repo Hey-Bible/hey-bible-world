@@ -24,7 +24,7 @@ bun run runner status  # the agent runner; see runner/README.md
 
 The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema).
 
-Agents do the work through the runner, a dispatcher that starts one agent run per job. See [runner/README.md](runner/README.md).
+Agents do the work through the runner, a service on a self-hosted Mac that takes jobs from a queue and starts one agent for each. See [runner/README.md](runner/README.md).
 
 ## License
 

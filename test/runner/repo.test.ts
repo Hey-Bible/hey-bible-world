@@ -13,8 +13,8 @@ const git = (cwd: string, ...args: string[]) =>
 async function setup() {
   const dir = await tempDir();
   const seed = join(dir, 'seed');
-  await mkdir(join(seed, 'research'), { recursive: true });
-  await writeFile(join(seed, 'research', 'queue.yaml'), '- { id: person.mary, name: Mary }\n');
+  await mkdir(join(seed, 'data', 'people'), { recursive: true });
+  await writeFile(join(seed, 'data', 'people', 'mary.yaml'), 'id: person.mary\n');
   git(dir, 'init', '--quiet', seed);
   git(seed, 'add', '.');
   git(seed, 'commit', '--quiet', '-m', 'seed');
@@ -24,22 +24,32 @@ async function setup() {
 }
 
 describe('gitRepo', () => {
-  it('reads files from origin/main, not the working tree', async () => {
+  it('looks for files on origin/main, not the working tree', async () => {
     const { clone, repo } = await setup();
     await writeFile(join(clone, 'local-only.txt'), 'x');
     await repo.fetch();
-    expect(await repo.readFile('research/queue.yaml')).toContain('person.mary');
-    expect(await repo.fileExists('research/queue.yaml')).toBe(true);
+    expect(await repo.fileExists('data/people/mary.yaml')).toBe(true);
     expect(await repo.fileExists('local-only.txt')).toBe(false);
-    expect(await repo.readFile('data/people/mary.yaml')).toBeNull();
   });
 
   it('fails when git cannot read, rather than calling the file or branch missing', async () => {
     const { dir } = await setup();
     const broken = gitRepo(join(dir, 'not-a-clone'), runCommand);
-    await expect(broken.readFile('research/queue.yaml')).rejects.toThrow('exited with 128');
-    await expect(broken.fileExists('research/queue.yaml')).rejects.toThrow('exited with 128');
+    await expect(broken.fileExists('data/people/mary.yaml')).rejects.toThrow('exited with 128');
     await expect(broken.remoteBranchExists('main')).rejects.toThrow('exited with 128');
+  });
+
+  it('shares one git fetch between callers that ask at the same time', async () => {
+    let fetches = 0;
+    const repo = gitRepo('/clone', async () => {
+      fetches++;
+      await Bun.sleep(5);
+      return { code: 0, stdout: '', stderr: '' };
+    });
+    await Promise.all([repo.fetch(), repo.fetch()]);
+    expect(fetches).toBe(1);
+    await repo.fetch();
+    expect(fetches).toBe(2);
   });
 
   it('creates a worktree on a new branch, and can check the branch out again after a kept run is detached', async () => {

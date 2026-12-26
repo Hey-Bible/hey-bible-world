@@ -3,7 +3,6 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ifExists } from '../files.js';
 import { DEFAULT_PRIVATE_KEY_PATH, type GitHubAppConfig } from './github-app.js';
-import type { JobType } from './types.js';
 
 export interface RunnerConfig {
   /** GitHub repository, `owner/name`. */
@@ -12,30 +11,22 @@ export interface RunnerConfig {
   repoDir: string;
   /** Where each run's git worktree is created. */
   worktreesDir: string;
-  /** Holds runs.jsonl, locks, job files and the pause file. */
+  /** Holds config.json, worktrees and the GitHub sign-in scripts. */
   stateDir: string;
-  /** Holds one transcript and one stderr log per run, plus tick.log. */
+  /** Holds one transcript and one stderr log per run, plus the runner's own log. */
   logDir: string;
   /** Prompt templates, one `<job type>.md` per agent job type. */
   promptsDir: string;
-  /** How many runs may be in progress at once. */
-  concurrency: number;
+  /** A file holding the Postgres connection string for the queue. Readable only by the runner's user. */
+  databaseUrlPath: string;
   /** A run killed after this long is recorded as timed out. */
   runTimeoutMinutes: number;
-  /** A job lock older than this is stale even if its process still seems alive. Keep it above runTimeoutMinutes. */
-  lockTtlMinutes: number;
-  /** A job key is not tried again after this many unsuccessful runs (until `runner reset <key>`). */
-  maxAttempts: number;
-  /** Which sources the tick checks, in priority order. */
-  sources: JobType[];
-  /** Research jobs stop starting while this many research pull requests are open. */
+  /** At most this many research pull requests are open at once. Applied when research is added to the queue. */
   maxOpenResearchPullRequests: number;
   /** Only pull requests whose branch starts with this are revised. Empty string means every branch in the repo. */
   reviseBranchPrefix: string;
   /** The label that marks issues for the runner. */
   issueLabel: string;
-  /** The research queue file, relative to the repository root. */
-  researchQueuePath: string;
   /** Keep a failed run's worktree for inspection. Successful runs' worktrees are always removed. */
   keepFailedWorktrees: boolean;
   claude: {
@@ -48,6 +39,8 @@ export interface RunnerConfig {
     extraArgs: string[];
   };
   ghBin: string;
+  /** Must be at least as new as the database's Postgres. */
+  pgDumpBin: string;
   gitBin: string;
   /**
    * Sign in to GitHub as this GitHub App. When null, runs use the ambient `gh` and `git`
@@ -56,7 +49,7 @@ export interface RunnerConfig {
   githubApp: GitHubAppConfig | null;
   /** Added to every runner commit as a `Runner: <name>` trailer (GitHub App mode adds it with a hook; prompts ask for it too). */
   runnerName: string;
-  /** Every pull request the runner opens gets this label. The tick creates it if it is missing. */
+  /** Every pull request the runner opens gets this label. The runner creates it if it is missing. */
   runnerLabel: string;
 }
 
@@ -71,15 +64,11 @@ export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
     stateDir,
     logDir: DEFAULT_LOG_DIR,
     promptsDir: resolve(import.meta.dirname, '..', '..', 'runner', 'prompts'),
-    concurrency: 2,
+    databaseUrlPath: join(homedir(), '.config', 'hey-bible-world-runner', 'database-url'),
     runTimeoutMinutes: 120,
-    lockTtlMinutes: 180,
-    maxAttempts: 2,
-    sources: ['revise', 'issue', 'research', 'render'],
     maxOpenResearchPullRequests: 3,
     reviseBranchPrefix: 'agent/',
     issueLabel: 'agent',
-    researchQueuePath: 'research/queue.yaml',
     keepFailedWorktrees: true,
     claude: {
       bin: 'claude',
@@ -88,6 +77,7 @@ export function defaultConfig(stateDir = DEFAULT_STATE_DIR): RunnerConfig {
       extraArgs: ['--permission-prompts', 'none'],
     },
     ghBin: 'gh',
+    pgDumpBin: 'pg_dump',
     gitBin: 'git',
     githubApp: null,
     runnerName: 'self-hosted-mac',
@@ -131,11 +121,8 @@ export function mergeConfig(base: RunnerConfig, overrides: Overrides): RunnerCon
   if (overrides.stateDir && overrides.stateDir !== base.stateDir) {
     throw new Error('Set the state dir with HBW_RUNNER_STATE_DIR, not in config.json (config.json lives inside it).');
   }
-  if (!Number.isInteger(config.concurrency) || config.concurrency < 1) {
-    throw new Error(`concurrency must be a positive integer, got ${String(config.concurrency)}`);
-  }
-  if (config.lockTtlMinutes <= config.runTimeoutMinutes) {
-    throw new Error('lockTtlMinutes must be greater than runTimeoutMinutes, or a live run could lose its lock.');
+  for (const name of ['runTimeoutMinutes', 'maxOpenResearchPullRequests'] as const) {
+    if (!Number.isInteger(config[name]) || config[name] < 1) throw new Error(`${name} must be a positive integer, got ${String(config[name])}`);
   }
   return config;
 }
@@ -152,11 +139,13 @@ function githubAppConfig(raw: Partial<GitHubAppConfig>): GitHubAppConfig {
   };
 }
 
-export const paths = (config: RunnerConfig) => ({
-  runs: join(config.stateDir, 'runs.jsonl'),
-  locks: join(config.stateDir, 'locks'),
-  jobs: join(config.stateDir, 'jobs'),
-  pause: join(config.stateDir, 'paused'),
-  githubApp: join(config.stateDir, 'github-app'),
-  tickLog: join(config.logDir, 'tick.log'),
-});
+/** The queue's connection string. Agents never get it in their environment. */
+export async function databaseUrl({ databaseUrlPath }: RunnerConfig): Promise<string> {
+  const text = await ifExists(readFile(databaseUrlPath, 'utf8'));
+  if (!text?.trim()) throw new Error(`Put the queue's Postgres connection string in ${databaseUrlPath} (see runner/README.md).`);
+  return text.trim();
+}
+
+export const backupsDir = (config: RunnerConfig) => join(config.stateDir, 'backups');
+
+export const githubAppDir = (config: RunnerConfig) => join(config.stateDir, 'github-app');

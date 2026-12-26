@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/pro
 import { delimiter, join } from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'bun:test';
-import { authLayout, authScripts, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, shellQuote, writeAuthScripts } from '../../src/runner/auth.js';
+import { authLayout, authScripts, ownEnv, extraReposFrom, resolveExecutable, runEnv, shellQuote, writeAuthScripts } from '../../src/runner/auth.js';
 import { mergeConfig, defaultConfig } from '../../src/runner/config.js';
 import { DEFAULT_PRIVATE_KEY_PATH, type BotIdentity } from '../../src/runner/github-app.js';
 import { tempDir } from './fakes.js';
@@ -158,8 +158,8 @@ describe('runEnv', () => {
     expect(extraReposFrom(env(['hey-bible-web']))).toEqual(['hey-bible-web']);
   });
 
-  it('dispatcherEnv gives gh the token and git the helper', () => {
-    const env = dispatcherEnv({ PATH: '/usr/bin', GITHUB_TOKEN: 'y' }, authLayout('/state'), 'ghs_t');
+  it('ownEnv gives gh the token and git the helper', () => {
+    const env = ownEnv({ PATH: '/usr/bin', GITHUB_TOKEN: 'y' }, authLayout('/state'), 'ghs_t');
     expect(env).toMatchObject({ PATH: '/usr/bin', GH_TOKEN: 'ghs_t', GIT_CONFIG_COUNT: '2', GIT_TERMINAL_PROMPT: '0' });
     expect(env.GITHUB_TOKEN).toBeUndefined();
   });

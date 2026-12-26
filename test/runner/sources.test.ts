@@ -1,26 +1,22 @@
-import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'bun:test';
 import type { CommandRunner } from '../../src/runner/exec.js';
 import type { PullRequest, Review } from '../../src/runner/github.js';
 import { withEnv } from '../../src/runner/exec.js';
 import { ensureLabel, ghGitHub } from '../../src/runner/github.js';
-import { issueSource } from '../../src/runner/sources/issues.js';
-import { renderSource } from '../../src/runner/sources/renders.js';
-import { dataPath, parseQueue, researchSource } from '../../src/runner/sources/research.js';
-import { reviewSource } from '../../src/runner/sources/review.js';
-import { cachedGitHub } from '../../src/runner/sources/source.js';
-import { fakeGitHub, fakeRepo, pr, testConfig } from './fakes.js';
+import { issueJobs } from '../../src/runner/sources/issues.js';
+import { reviseJobs } from '../../src/runner/sources/review.js';
+import { fakeGitHub, pr, testConfig } from './fakes.js';
 
 const issue = (number: number, title = `Issue ${number}`, labels = ['agent']) => ({ number, title, labels, url: `https://github.com/Hey-Bible/hey-bible-world/issues/${number}` });
 
-describe('issue source', () => {
+describe('issueJobs', () => {
   it('returns open agent issues in number order, skipping ones an open pull request handles', async () => {
     const config = await testConfig();
     const github = fakeGitHub({
       issues: [issue(9), issue(3), issue(4), issue(5)],
       pulls: [pr({ number: 20, closesIssues: [4] }), pr({ number: 21, headRefName: 'agent/issue-5' })],
     });
-    const jobs = await issueSource.discover({ config, github, repo: fakeRepo() });
+    const jobs = await issueJobs({ config, github, pulls: await github.openPullRequests() });
     expect(github.calls).toContain('issues:agent');
     expect(jobs).toEqual([
       {
@@ -35,10 +31,10 @@ describe('issue source', () => {
   });
 });
 
-describe('issue source: other repositories', () => {
+describe('issueJobs: other repositories', () => {
   const discover = async (labels: string[], labelers: Record<string, { login: string; isBot: boolean }>) => {
     const github = fakeGitHub({ issues: [issue(7, 'Fix the page', ['agent', ...labels])], labelers, writers: ['bobby', 'hey-bible-joseph[bot]'] });
-    const [job] = await issueSource.discover({ config: await testConfig(), github, repo: fakeRepo() });
+    const [job] = await issueJobs({ config: await testConfig(), github, pulls: [] });
     return job!;
   };
 
@@ -78,79 +74,7 @@ describe('labeledBy', () => {
   });
 });
 
-describe('research source', () => {
-  const queue = `
-- id: place.nazareth
-  name: Nazareth
-- id: person.mary
-  name: Mary
-  notes: Mother of Jesus.
-- id: person.joseph
-  name: Joseph
-- id: event.visitation
-  name: The visitation
-`;
-
-  it('returns queue entries with no data file and no open pull request, in queue order', async () => {
-    const config = await testConfig();
-    const repo = fakeRepo({ 'research/queue.yaml': queue, 'data/places/nazareth.yaml': 'id: place.nazareth' });
-    const github = fakeGitHub({ pulls: [pr({ number: 30, files: ['data/people/joseph.yaml'] })] });
-    const jobs = await researchSource.discover({ config, github, repo });
-    expect(jobs.map((j) => j.key)).toEqual(['research:person.mary', 'research:event.visitation']);
-    expect(jobs[0]).toEqual({
-      type: 'research',
-      key: 'research:person.mary',
-      title: 'Research Mary (person.mary)',
-      branch: 'agent/research-person-mary',
-      vars: { entityId: 'person.mary', entityName: 'Mary', entityPath: 'data/people/mary.yaml', entityNotes: 'Mother of Jesus.' },
-    });
-    expect(jobs[1]!.vars.entityNotes).toBe('None.');
-  });
-
-  it('skips an entity whose research branch already has an open pull request', async () => {
-    const config = await testConfig();
-    const repo = fakeRepo({ 'research/queue.yaml': queue });
-    const github = fakeGitHub({ pulls: [pr({ number: 31, headRefName: 'agent/research-place-nazareth' })] });
-    const jobs = await researchSource.discover({ config, github, repo });
-    expect(jobs[0]?.key).toBe('research:person.mary');
-  });
-
-  it('stops at the open research pull request limit', async () => {
-    const config = await testConfig({ maxOpenResearchPullRequests: 3 });
-    const repo = fakeRepo({ 'research/queue.yaml': queue });
-    const open = (n: number) => pr({ number: n, headRefName: `agent/research-x-${n}` });
-    expect(await researchSource.discover({ config, github: fakeGitHub({ pulls: [open(1), open(2), open(3)] }), repo })).toEqual([]);
-    const jobs = await researchSource.discover({ config, github: fakeGitHub({ pulls: [open(1)] }), repo });
-    expect(jobs.map((j) => j.key)).toEqual(['research:place.nazareth', 'research:person.mary']);
-  });
-
-  it('returns nothing when the default branch has no queue yet', async () => {
-    const config = await testConfig();
-    expect(await researchSource.discover({ config, github: fakeGitHub(), repo: fakeRepo() })).toEqual([]);
-  });
-
-  it('maps ids to data paths and rejects a malformed queue', () => {
-    expect(dataPath('person.herod-the-great')).toBe('data/people/herod-the-great.yaml');
-    expect(dataPath('period.reign-of-herod')).toBe('data/periods/reign-of-herod.yaml');
-    expect(() => parseQueue('id: person.mary')).toThrow('must be a YAML list');
-    expect(() => parseQueue('- { id: Mary, name: Mary }')).toThrow('needs an id');
-    expect(() => parseQueue('- { id: person.mary }')).toThrow('needs a name');
-    expect(() => parseQueue('- { id: person.mary, name: Mary }\n- { id: person.mary, name: Mary }')).toThrow('twice');
-  });
-
-  it('accepts the real research queue, which seeds the Nativity entities from #8', async () => {
-    const entries = parseQueue(await readFile(new URL('../../research/queue.yaml', import.meta.url), 'utf8'));
-    const ids = entries.map((e) => e.id);
-    expect(ids).toContain('person.mary');
-    expect(ids).toContain('place.bethlehem-judah');
-    expect(ids).toContain('event.massacre-of-the-innocents');
-    // Events refer to people and places, so they come last.
-    const firstEvent = ids.findIndex((id) => id.startsWith('event.'));
-    expect(ids.slice(firstEvent).every((id) => id.startsWith('event.'))).toBe(true);
-  });
-});
-
-describe('review source', () => {
+describe('reviseJobs', () => {
   const head = 'f'.repeat(40);
   const old = 'e'.repeat(40);
   const review = (id: number, author: string | null, state: Review['state'], overrides: Partial<Review> = {}): Review => ({
@@ -168,7 +92,7 @@ describe('review source', () => {
       reviews: { 40: reviews },
       writers: ['bobby', 'ruth'],
     });
-    return { github, jobs: await reviewSource.discover({ config: await testConfig(), github, repo: fakeRepo() }) };
+    return { github, jobs: await reviseJobs({ config: await testConfig(), github, pulls: await github.openPullRequests() }) };
   };
 
   it('returns an agent pull request with changes requested, keyed by review id', async () => {
@@ -245,22 +169,7 @@ describe('review source', () => {
       reviews: { 43: [review(7, 'ruth', 'CHANGES_REQUESTED')] },
       writers: ['ruth'],
     });
-    expect((await reviewSource.discover({ config, github, repo: fakeRepo() })).map((j) => j.key)).toEqual(['revise:43@7']);
-  });
-});
-
-describe('render source', () => {
-  it('has no jobs until scene specs exist (#13)', async () => {
-    expect(await renderSource.discover({ config: await testConfig(), github: fakeGitHub(), repo: fakeRepo() })).toEqual([]);
-  });
-});
-
-describe('cachedGitHub', () => {
-  it('lists open pull requests once per tick', async () => {
-    const github = fakeGitHub();
-    const cached = cachedGitHub(github);
-    await Promise.all([cached.openPullRequests(), cached.openPullRequests()]);
-    expect(github.calls).toEqual(['pulls']);
+    expect((await reviseJobs({ config, github, pulls: await github.openPullRequests() })).map((j) => j.key)).toEqual(['revise:43@7']);
   });
 });
 
@@ -321,27 +230,19 @@ describe('ghGitHub', () => {
 });
 
 describe('ensureLabel', () => {
-  it('creates the runner label once, then trusts the marker', async () => {
+  it('creates the runner label, or updates it if it exists', async () => {
     const calls: string[][] = [];
     const run: CommandRunner = async (cmd, args) => {
       calls.push([cmd, ...args]);
       return { code: 0, stdout: '', stderr: '' };
     };
-    let marked = false;
-    const marker = { has: async () => marked, set: async () => void (marked = true) };
-    expect(await ensureLabel(run, 'gh', 'Hey-Bible/hey-bible-world', 'agent:runner', marker)).toBe(true);
-    expect(await ensureLabel(run, 'gh', 'Hey-Bible/hey-bible-world', 'agent:runner', marker)).toBe(false);
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.slice(0, 6)).toEqual(['gh', 'label', 'create', 'agent:runner', '-R', 'Hey-Bible/hey-bible-world']);
-    expect(calls[0]).toContain('--force');
+    await ensureLabel(run, 'gh', 'Hey-Bible/hey-bible-world', 'agent:runner');
+    expect(calls[0]!.slice(0, 7)).toEqual(['gh', 'label', 'create', 'agent:runner', '-R', 'Hey-Bible/hey-bible-world', '--force']);
   });
 
-  it('does not set the marker when creating fails', async () => {
+  it('fails when GitHub refuses', async () => {
     const run: CommandRunner = async () => ({ code: 1, stdout: '', stderr: 'HTTP 403: Resource not accessible by integration' });
-    let marked = false;
-    const marker = { has: async () => marked, set: async () => void (marked = true) };
-    await expect(ensureLabel(run, 'gh', 'o/r', 'agent:runner', marker)).rejects.toThrow('HTTP 403');
-    expect(marked).toBe(false);
+    await expect(ensureLabel(run, 'gh', 'o/r', 'agent:runner')).rejects.toThrow('HTTP 403');
   });
 });
 

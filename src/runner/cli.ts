@@ -1,65 +1,46 @@
-import { spawn } from 'node:child_process';
-import { appendFileSync, mkdirSync, openSync } from 'node:fs';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
-import { ifExists } from '../files.js';
-import { authLayout, dispatcherEnv, extraReposFrom, resolveExecutable, runEnv, writeAuthScripts } from './auth.js';
-import { loadConfig, paths, type RunnerConfig } from './config.js';
-import { tick } from './dispatcher.js';
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import type { PgBoss } from 'pg-boss';
+import { authLayout, ownEnv, extraReposFrom, resolveExecutable, runEnv, writeAuthScripts } from './auth.js';
+import { backUp, listBackups } from './backup.js';
+import { backupsDir, databaseUrl, githubAppDir, loadConfig, type RunnerConfig } from './config.js';
 import { runCommand, withEnv, type CommandRunner } from './exec.js';
+import { formatRuns } from './format.js';
 import { credentialHelperReply, GitHubApp } from './github-app.js';
 import { ensureLabel, ghGitHub } from './github.js';
-import { claudeExecutor, makeRunId, runJob } from './job.js';
-import { LockDir, type Lock } from './locks.js';
-import { formatRuns } from './format.js';
-import { resetEvent, RunLog, totals } from './records.js';
+import { claudeExecutor, runJob } from './job.js';
+import { AGENT_QUEUES, defineQueues, jobsInState, openQueue, runAgain, SYNC } from './queue.js';
+import { RunStore, totals } from './records.js';
 import { gitRepo } from './repo.js';
-import { SOURCES } from './sources/index.js';
+import { markMerged, parseSeed, seedResearch } from './research.js';
+import { startService } from './service.js';
+import { sync } from './sync.js';
 import type { Job } from './types.js';
 
 const USAGE = `Usage: bun run runner <command>
 
-  tick             One dispatcher pass: start runs for new jobs, up to the concurrency limit.
-  status           Paused or not, runs in progress, and the last few runs.
+  work             Work the queue until stopped. launchd keeps this running.
+  status           Each queue's counts, runs in progress, failed jobs and the last few runs.
   runs [--limit N] [--json]
                    Recorded runs, newest first, with token and cost totals.
-  pause [reason]   Stop starting new runs. Runs in progress finish.
-  resume           Start runs again.
-  reset <job key>  Let a job that succeeded or used up its attempts run again.
+  pause            Stop starting agents. Runs in progress finish.
+  resume           Start agents again.
+  sync             Look at GitHub for new work now, instead of at the next event or hour.
+  seed <file>      Add a list of entities to research, such as runner/seeds/nativity.json.
+  again <job key>  Run a job again, such as research:person.mary.
+  backup           Copy the queue and run history to this Mac now, instead of tonight.
+  merged <id>      Let research that waits for an entity start without it being on main.
   token --check    Mint a GitHub App token and show the installation, repo access and expiry (not the token).
   token            (Internal) Print a GitHub App installation token, for the gh shim.
   token git-credential <action>
-                   (Internal) The git credential helper for https://github.com.
-  run-job <file>   (Internal) Run one claimed job. The tick starts this.`;
+                   (Internal) The git credential helper for https://github.com.`;
 
-interface JobFile {
-  job: Job;
-  runId: string;
-  lockKey: string;
-  lockToken: string;
-}
+/** How long agents get to stop when the runner is told to. launchd's ExitTimeOut is longer. */
+const STOP_TIMEOUT_MS = 5_000;
 
-const lockDirs = (config: RunnerConfig) => ({
-  locks: new LockDir(join(paths(config).locks, 'jobs'), { ttlMs: config.lockTtlMinutes * 60_000 }),
-  tickLocks: new LockDir(join(paths(config).locks, 'tick'), { ttlMs: 10 * 60_000 }),
-});
+const log = (message: string) => console.log(`${new Date().toISOString()} ${message}`);
 
-function tickLogger(config: RunnerConfig) {
-  const file = paths(config).tickLog;
-  mkdirSync(dirname(file), { recursive: true });
-  return (message: string) => {
-    const line = `${new Date().toISOString()} ${message}`;
-    console.log(line);
-    appendFileSync(file, `${line}\n`);
-  };
-}
-
-async function isPaused(config: RunnerConfig): Promise<string | null> {
-  const reason = await ifExists(readFile(paths(config).pause, 'utf8'));
-  return reason === undefined ? null : reason.trim() || 'paused';
-}
-
-const githubApp = (config: RunnerConfig) => (config.githubApp ? new GitHubApp(config.githubApp, config.repo, paths(config).githubApp) : null);
+const githubApp = (config: RunnerConfig) => (config.githubApp ? new GitHubApp(config.githubApp, config.repo, githubAppDir(config)) : null);
 
 /** How to start this CLI again: the same Bun, the same entry file. */
 const SELF_COMMAND = [process.execPath, import.meta.filename];
@@ -75,114 +56,54 @@ async function prepareAuth(config: RunnerConfig) {
   return layout;
 }
 
-/** The command runner for the dispatcher's own git and gh calls: the app's token when configured, else the ambient sign-in. */
-async function dispatcherRunner(config: RunnerConfig): Promise<CommandRunner> {
+/** Runs the runner's own git and gh commands: with a fresh app token when configured, else the ambient sign-in. */
+function signedInRunner(config: RunnerConfig): CommandRunner {
   const app = githubApp(config);
   if (!app) return runCommand;
-  const layout = await prepareAuth(config);
-  const { token } = await app.token();
-  return withEnv(runCommand, dispatcherEnv(process.env, layout, token));
-}
-
-/** Starts `run-job` as a detached process, so the tick can exit. */
-function workerStarter(config: RunnerConfig) {
-  return async (job: Job, lock: Lock): Promise<void> => {
-    const runId = makeRunId(job, new Date());
-    const jobsDir = paths(config).jobs;
-    await mkdir(jobsDir, { recursive: true });
-    await mkdir(config.logDir, { recursive: true });
-    const jobFile = join(jobsDir, `${runId}.json`);
-    const contents: JobFile = { job, runId, lockKey: lock.info.key, lockToken: lock.info.token };
-    await writeFile(jobFile, JSON.stringify(contents, null, 2));
-    const out = openSync(join(config.logDir, 'worker.log'), 'a');
-    const [bun, ...self] = SELF_COMMAND;
-    const child = spawn(bun!, [...self, 'run-job', jobFile], {
-      detached: true,
-      stdio: ['ignore', out, out],
-      env: process.env,
-    });
-    if (child.pid === undefined) throw new Error('the worker process did not start');
-    await lock.handOff(child.pid, `${runId} ${job.key}`);
-    child.unref();
+  return async (...command) => {
+    const layout = await prepareAuth(config);
+    const { token } = await app.token();
+    return withEnv(runCommand, ownEnv(process.env, layout, token))(...command);
   };
 }
 
-async function cmdTick(config: RunnerConfig): Promise<number> {
-  const log = tickLogger(config);
-  if (await isPaused(config)) {
-    log('Tick: paused.');
-    return 0;
-  }
-  const { locks, tickLocks } = lockDirs(config);
-  let run: CommandRunner;
-  try {
-    run = await dispatcherRunner(config);
-  } catch (error) {
-    log(`Tick: GitHub App sign-in failed: ${(error as Error).message}`);
-    return 1;
-  }
-  const labelMarker = join(config.stateDir, `label-${config.runnerLabel.replace(/[^A-Za-z0-9]+/g, '-')}.ok`);
-  await ensureLabel(run, config.ghBin, config.repo, config.runnerLabel, {
-    has: async () => (await ifExists(stat(labelMarker))) !== undefined,
-    set: async () => {
-      await mkdir(config.stateDir, { recursive: true });
-      await writeFile(labelMarker, `${new Date().toISOString()}\n`);
-    },
-  }).catch((error: Error) => log(`Could not create the ${config.runnerLabel} label: ${error.message}`));
-  const result = await tick({
-    config,
-    github: ghGitHub(config.repo, run, config.ghBin),
-    repo: gitRepo(config.repoDir, run, 'main', config.gitBin),
-    locks,
-    tickLocks,
-    runLog: new RunLog(paths(config).runs),
-    sources: config.sources.map((type) => SOURCES[type]),
-    startWorker: workerStarter(config),
-    log,
-  });
-  if (result.skipped) {
-    log(`Tick: ${result.skipped} (${result.active} running).`);
-  } else {
-    log(`Tick: started ${result.started.length}, ${result.active} running, ${result.errors.length} error(s).`);
-  }
-  return result.errors.length > 0 ? 1 : 0;
+/** The environment for one agent run, signed in as the app. */
+async function agentEnv(config: RunnerConfig, app: GitHubApp, job: Job): Promise<NodeJS.ProcessEnv> {
+  const layout = await prepareAuth(config);
+  await app.token(job.extraRepos); // Fail before the agent starts if the app cannot sign in.
+  return runEnv(process.env, layout, await app.botIdentity(), config.stateDir, job.extraRepos);
 }
 
-async function cmdRunJob(config: RunnerConfig, file: string | undefined): Promise<number> {
-  if (!file) {
-    console.error(USAGE);
-    return 2;
+/** For commands that look or make one change: no maintenance or schedules, and closed afterwards. */
+async function withQueue(config: RunnerConfig, use: (boss: PgBoss) => Promise<number>): Promise<number> {
+  const boss = await openQueue({ connectionString: await databaseUrl(config), supervise: false, schedule: false });
+  try {
+    return await use(boss);
+  } finally {
+    await boss.stop({ graceful: false });
   }
-  const { job, runId, lockKey, lockToken } = JSON.parse(await readFile(file, 'utf8')) as JobFile;
-  const lock = await lockDirs(config).locks.adopt(lockKey, lockToken);
-  if (!lock) {
-    console.error(`${new Date().toISOString()} ${runId}: the lock for ${lockKey} is no longer ours; not running.`);
-    return 1;
-  }
+}
+
+async function cmdWork(config: RunnerConfig): Promise<number> {
+  const run = signedInRunner(config);
   const app = githubApp(config);
-  const finish = await runJob(
-    {
-      config,
-      repo: gitRepo(config.repoDir, runCommand, 'main', config.gitBin),
-      runLog: new RunLog(paths(config).runs),
-      executor: claudeExecutor(config),
-      ...(app
-        ? {
-            runEnv: async () => {
-              const layout = await prepareAuth(config);
-              await app.token(job.extraRepos); // Fail before the agent starts if the app cannot sign in.
-              return runEnv(process.env, layout, await app.botIdentity(), config.stateDir, job.extraRepos);
-            },
-          }
-        : {}),
-    },
-    job,
-    runId,
-    lock,
-  );
-  await rm(file, { force: true });
-  console.log(`${finish.endedAt} ${runId}: ${finish.status}, $${(finish.costUsd ?? 0).toFixed(4)}${finish.error ? `, ${finish.error}` : ''}`);
-  return finish.status === 'succeeded' ? 0 : 1;
+  const repo = gitRepo(config.repoDir, run, 'main', config.gitBin);
+  const github = ghGitHub(config.repo, run, config.ghBin);
+  const boss = await openQueue({ connectionString: await databaseUrl(config), useListenNotify: true });
+  const stopped = new Promise<string>((stop) => {
+    for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => stop(signal));
+  });
+  try {
+    await defineQueues(boss, config.runTimeoutMinutes);
+    await ensureLabel(run, config.ghBin, config.repo, config.runnerLabel);
+    const deps = { config, repo, runs: new RunStore(boss.getDb()), executor: claudeExecutor(config), ...(app ? { runEnv: (job: Job) => agentEnv(config, app, job) } : {}) };
+    await startService({ boss, log, run: (job, claim) => runJob(deps, job, claim), sync: () => sync({ config, boss, github, repo }), backUp: async () => backUp(runCommand, config.pgDumpBin, await databaseUrl(config), backupsDir(config), new Date()) });
+    log(`Working the queue for ${config.repo}.`);
+    log(`Stopping: ${await stopped}.`);
+    return 0;
+  } finally {
+    await boss.stop({ timeout: STOP_TIMEOUT_MS });
+  }
 }
 
 async function readStdin(): Promise<string> {
@@ -216,62 +137,92 @@ async function cmdToken(config: RunnerConfig, args: string[]): Promise<number> {
 
 async function cmdRuns(config: RunnerConfig, args: string[]): Promise<number> {
   const limitAt = args.indexOf('--limit');
-  const limit = limitAt >= 0 ? Number(args[limitAt + 1]) : Infinity;
-  if (!(limit > 0)) {
+  const limit = limitAt >= 0 ? Number(args[limitAt + 1]) : null;
+  if (limit !== null && !(Number.isInteger(limit) && limit > 0)) {
     console.error('--limit needs a positive number.');
     return 2;
   }
-  const runs = (await new RunLog(paths(config).runs).runs()).slice(0, limit);
-  if (args.includes('--json')) {
-    console.log(JSON.stringify({ runs, totals: totals(runs) }, null, 2));
-  } else {
-    console.log(runs.length ? formatRuns(runs) : 'No runs recorded yet.');
-  }
-  return 0;
+  return withQueue(config, async (boss) => {
+    const runs = await new RunStore(boss.getDb()).list(limit);
+    if (args.includes('--json')) console.log(JSON.stringify({ runs, totals: totals(runs) }, null, 2));
+    else console.log(runs.length ? formatRuns(runs) : 'No runs recorded yet.');
+    return 0;
+  });
 }
 
-async function cmdStatus(config: RunnerConfig): Promise<number> {
-  const paused = await isPaused(config);
-  const active = await lockDirs(config).locks.active();
-  console.log(paused ? `Paused: ${paused}` : 'Running (not paused).');
-  console.log(`Repo ${config.repo} at ${config.repoDir}; concurrency ${config.concurrency}; sources ${config.sources.join(', ')}.`);
-  console.log(`State: ${config.stateDir}\nLogs:  ${config.logDir}`);
-  console.log(config.githubApp ? `GitHub: app ${config.githubApp.appId} (key ${config.githubApp.privateKeyPath})` : 'GitHub: ambient gh and git sign-in (no githubApp in config.json).');
-  console.log(`\n${active.length} run(s) in progress:`);
-  for (const lock of active) console.log(`  ${lock.key}  pid ${lock.pid}  since ${lock.acquiredAt}  ${lock.note ?? ''}`);
-  const runs = (await new RunLog(paths(config).runs).runs()).slice(0, 5);
+async function cmdStatus(config: RunnerConfig, boss: PgBoss): Promise<number> {
+  for (const name of AGENT_QUEUES) {
+    const queue = await boss.getQueue(name);
+    if (!queue) throw new Error('The queues do not exist yet. Start the runner once with `runner work`.');
+    const [active, created, retry, failed] = await Promise.all((['active', 'created', 'retry', 'failed'] as const).map((state) => jobsInState(boss, name, state)));
+    const blocked = created!.filter((job) => job.blocked);
+    const ready = created!.length - blocked.length + retry!.length;
+    console.log(`${name}: ${queue.paused ? 'PAUSED, ' : ''}${active!.length} running, ${ready} ready, ${blocked.length} waiting for a merge, ${failed!.length} failed`);
+    for (const job of active!) console.log(`  running  ${job.data.key}  since ${job.startedOn.toISOString()}`);
+    for (const job of failed!) console.log(`  failed   ${job.data.key}  ${(job.output as { message?: string } | null)?.message ?? ''}`);
+  }
+  console.log(`Last backup: ${(await listBackups(backupsDir(config))).at(-1) ?? 'none yet'}`);
+  const runs = await new RunStore(boss.getDb()).list(5);
   if (runs.length) console.log(`\nLast runs:\n${formatRuns(runs)}`);
   return 0;
 }
 
-async function main(argv: string[]): Promise<number> {
-  const [command, ...args] = argv;
+async function cmdSeed(config: RunnerConfig, file: string): Promise<number> {
+  const entries = parseSeed(await readFile(file, 'utf8'));
+  const repo = gitRepo(config.repoDir, signedInRunner(config), 'main', config.gitBin);
+  await repo.fetch();
+  return withQueue(config, async (boss) => {
+    const added = await seedResearch(boss, entries, config.maxOpenResearchPullRequests, (path) => repo.fileExists(path));
+    console.log(`Added ${added.length} of ${entries.length}; the rest are already on main.`);
+    return 0;
+  });
+}
+
+async function main([command, ...args]: string[]): Promise<number> {
   const config = await loadConfig();
+  const [target] = args;
   switch (command) {
-    case 'tick':
-      return cmdTick(config);
-    case 'run-job':
-      return cmdRunJob(config, args[0]);
+    case 'work':
+      return cmdWork(config);
     case 'runs':
       return cmdRuns(config, args);
     case 'status':
-      return cmdStatus(config);
+      return withQueue(config, (boss) => cmdStatus(config, boss));
     case 'token':
       return cmdToken(config, args);
     case 'pause':
-      await mkdir(config.stateDir, { recursive: true });
-      await writeFile(paths(config).pause, `${args.join(' ') || 'paused'} (${new Date().toISOString()})\n`);
-      console.log('Paused. Runs in progress will finish; no new runs start until `runner resume`.');
-      return 0;
     case 'resume':
-      await rm(paths(config).pause, { force: true });
-      console.log('Resumed.');
+      return withQueue(config, async (boss) => {
+        for (const queue of AGENT_QUEUES) await (command === 'pause' ? boss.pauseQueue(queue) : boss.resumeQueue(queue));
+        console.log(command === 'pause' ? 'Paused. Runs in progress will finish.' : 'Resumed.');
+        return 0;
+      });
+    case 'sync':
+      return withQueue(config, async (boss) => {
+        await boss.send(SYNC);
+        console.log('The runner will look at GitHub now.');
+        return 0;
+      });
+    case 'backup':
+      console.log(await backUp(runCommand, config.pgDumpBin, await databaseUrl(config), backupsDir(config), new Date()));
       return 0;
-    case 'reset':
-      if (!args[0]) break;
-      await new RunLog(paths(config).runs).append(resetEvent(args[0], new Date()));
-      console.log(`${args[0]} may run again.`);
-      return 0;
+    case 'seed':
+      if (!target) break;
+      return cmdSeed(config, target);
+    case 'again':
+      if (!target) break;
+      return withQueue(config, async (boss) => {
+        await runAgain(boss, target);
+        console.log(`${target} will run again.`);
+        return 0;
+      });
+    case 'merged':
+      if (!target) break;
+      return withQueue(config, async (boss) => {
+        await markMerged(boss, target);
+        console.log(`Research waiting for ${target} may start.`);
+        return 0;
+      });
   }
   console.error(USAGE);
   return 2;

@@ -19,7 +19,7 @@ describe('prompt templates', () => {
   };
 
   for (const [type, own] of Object.entries(vars)) {
-    it(`${type}.md is filled completely by the dispatcher's variables`, async () => {
+    it(`${type}.md is filled completely by the runner's variables`, async () => {
       const template = await loadPromptTemplate(defaultConfig().promptsDir, type);
       const prompt = renderPrompt(template, { ...common, ...own });
       expect(prompt).not.toMatch(/\{\{/);
