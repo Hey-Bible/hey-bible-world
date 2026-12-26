@@ -12,13 +12,16 @@
   "scripts": {
     "check": "bun src/cli.ts check",
     "build:data": "bun src/cli.ts build",
-    "typecheck": "bun --bun tsc --noEmit",
+    "typecheck": "bun --bun tsc --noEmit && bun --bun tsc -p relay",
     "test": "bun test",
     "sources:check": "bun src/sources/cli.ts check",
     "sources:fetch": "bun src/sources/cli.ts fetch",
     "sources:attribution": "bun src/sources/cli.ts attribution",
     "validate": "bun src/validate/cli.ts",
-    "verify": "bun src/verify/cli.ts"
+    "verify": "bun src/verify/cli.ts",
+    "runner": "bun src/runner/cli.ts",
+    "relay": "wrangler --config relay/wrangler.jsonc",
+    "relay:types": "wrangler types relay/worker-configuration.d.ts --config relay/wrangler.jsonc --include-runtime=false"
   },
   "engines": {
     "bun": ">=1.4"
@@ -31,8 +34,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/bun": "^1.5.0",
-    "typescript": "^7.1.2"
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
   },
   "packageManager": "bun@1.5.0"
 }

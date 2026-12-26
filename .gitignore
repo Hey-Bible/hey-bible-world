@@ -4,4 +4,6 @@ coverage/
 *.log
 .DS_Store
 .env
+.dev.vars
+.wrangler/
 sources/cache

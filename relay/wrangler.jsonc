@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "hey-bible-world-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [{ "name": "EVENT_QUEUE", "class_name": "EventQueue" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["EventQueue"] }],
+  // Envelopes nobody collects are deleted after 7 days. Delivery ids are remembered as long, to drop duplicates.
+  "vars": { "EVENT_TTL_SECONDS": 604800 },
+  // Set with `wrangler secret put`, never here. See runner/README.md.
+  "secrets": { "required": ["AUTOMATE_IT_WEBHOOK_SECRET", "GITHUB_WEBHOOK_SECRET", "LISTENER_TOKEN"] },
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
