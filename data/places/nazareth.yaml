@@ -1,0 +1,54 @@
+id: place.nazareth
+name: Nazareth
+kind: settlement
+within: [place.galilee]
+names_original:
+  - { lang: greek, text: "Ναζαρέθ", transliteration: Nazareth, strongs: G3478 }
+summary: >-
+  A small village in the hills of lower Galilee, home of Mary and Joseph, where Gabriel came to Mary
+  and where Jesus grew up.
+claims:
+  - id: town-of-galilee
+    claim: Nazareth was a town of Galilee, the home of Mary and Joseph
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:26-27" }
+      - { type: scripture, ref: "Luke 2:4" }
+      - { type: scripture, ref: "Luke 2:39" }
+  - id: jesus-grew-up-here
+    claim: After the return from Egypt Joseph settled the family in Nazareth, where Jesus grew up
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:23" }
+      - { type: scripture, ref: "Luke 2:51" }
+  - id: location
+    claim: Nazareth stood where the modern city of Nazareth is, in the hills north of the plain of Esdraelon
+    basis: scholarly-consensus
+    location: { lat: 32.70214, lon: 35.29769 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: Nazareth }
+      - { type: source, source: theographic, record: nazareth_878 }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Nazareth
+        quote: "The town lies just north of the plain of Esdraelon in the limestone hills of the southern Lebanon range."
+  - id: ancient-town-higher-on-hill
+    claim: The ancient village lay higher on the western hill than the present town
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Nazareth
+        quote: "Archaeological remains indicate that the ancient town was higher on the western hill than the present village"
+  - id: small-and-off-the-main-road
+    claim: Nazareth was a small, isolated village, not on any main road and not mentioned in the Old Testament or by Josephus
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Nazareth
+        quote: "Always small and isolated, Nazareth is not mentioned in the OT, the Apocrypha, intertestamental Jewish writings, or the histories of Josephus."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Nazareth
+        quote: "Trade routes and roads passed near Nazareth, but the village itself was not on any main road."

@@ -1,0 +1,47 @@
+id: person.elizabeth
+name: Elizabeth
+kind: individual
+sex: female
+names_original:
+  - { lang: greek, text: "Ἐλισάβετ", transliteration: Elisabet, strongs: G1665 }
+aliases: [Elisabeth]
+summary: >-
+  Wife of the priest Zechariah, a descendant of Aaron and a relative of Mary. Childless and old, she
+  conceived John the Baptist, and greeted Mary as "the mother of my Lord" when Mary visited her.
+relations:
+  - { type: spouse, person: person.zechariah, claim: daughter-of-aaron }
+  - { type: child, person: person.john-the-baptist, claim: mother-of-john }
+  - { type: relative, person: person.mary, claim: relative-of-mary }
+claims:
+  - id: daughter-of-aaron
+    claim: Elizabeth, the wife of Zechariah, was a descendant of Aaron
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:5" }
+      - { type: source, source: theographic, record: elisabeth_1152 }
+  - id: barren-and-old
+    claim: Elizabeth had been unable to have children and was advanced in years
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:7" }
+      - { type: scripture, ref: "Luke 1:36" }
+  - id: hid-five-months
+    claim: After conceiving, Elizabeth kept herself hidden for five months
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:24-25" }
+  - id: relative-of-mary
+    claim: Elizabeth was a relative of Mary
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:36" }
+  - id: greeted-mary
+    claim: When Mary greeted her, the baby leaped in Elizabeth's womb, and Elizabeth, filled with the Holy Spirit, blessed Mary
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:40-45" }
+  - id: mother-of-john
+    claim: Elizabeth gave birth to John and insisted that he be named John
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:57-60" }

@@ -1,0 +1,33 @@
+id: event.annunciation-to-joseph
+name: An angel speaks to Joseph in a dream
+passages: ["Matthew 1:18-25"]
+participants: [person.joseph, person.angel-of-the-lord, person.mary]
+period: period.reign-of-herod-the-great
+follows: [event.annunciation-to-mary]
+summary: >-
+  When Joseph learned that Mary was pregnant, he planned to divorce her quietly. An angel of the Lord
+  told him in a dream that the child was from the Holy Spirit and that he should take Mary as his wife
+  and name the child Jesus. Matthew does not say where Joseph was.
+claims:
+  - id: resolved-to-divorce
+    claim: Mary was found to be with child before she and Joseph came together, and Joseph, a just man, resolved to divorce her quietly
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:18-19" }
+      - { type: source, source: theographic, record: recchK9PHoqttFTdX }
+  - id: dream
+    claim: An angel of the Lord appeared to Joseph in a dream and told him not to fear taking Mary as his wife, because the child was from the Holy Spirit, and to call him Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:20-21" }
+  - id: immanuel
+    claim: Matthew presents the birth as fulfilling Isaiah's prophecy that a virgin would bear a son called Immanuel
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:22-23" }
+      - { type: scripture, ref: "Isaiah 7:14" }
+  - id: obeyed
+    claim: Joseph took Mary as his wife but had no union with her until she had given birth, and he named the child Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:24-25" }

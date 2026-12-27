@@ -1,0 +1,42 @@
+id: event.annunciation-to-zechariah
+name: Gabriel announces John's birth to Zechariah
+passages: ["Luke 1:5-25"]
+participants: [person.zechariah, person.gabriel, person.elizabeth]
+places: [place.jerusalem-temple]
+period: period.reign-of-herod-the-great
+summary: >-
+  While Zechariah burned incense in the sanctuary, the angel Gabriel appeared at the right side of the
+  altar of incense and told him that Elizabeth would bear a son, John. Because he doubted, Zechariah
+  could not speak until the child was named. Luke does not describe the angel's appearance.
+claims:
+  - id: in-the-sanctuary
+    claim: An angel of the Lord appeared to Zechariah standing at the right side of the altar of incense, while Zechariah was burning incense in the sanctuary of the temple
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:8-11" }
+      - { type: source, source: theographic, record: recOtonfrqZVuz2iF }
+  - id: angel-was-gabriel
+    claim: The angel identified himself as Gabriel, who stands in the presence of God
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:19" }
+  - id: message
+    claim: The angel announced that Elizabeth would bear a son to be named John, who would go before the Lord in the spirit and power of Elijah
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:13-17" }
+  - id: silenced
+    claim: Because Zechariah did not believe, he was unable to speak, and the waiting people realized he had seen a vision
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:18-22" }
+  - id: elizabeth-conceived
+    claim: After Zechariah went home, Elizabeth conceived and kept herself hidden for five months
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:23-25" }
+  - id: during-herods-reign
+    claim: This happened in the days of Herod, king of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:5" }

@@ -1,0 +1,23 @@
+id: event.circumcision-of-jesus
+name: The circumcision and naming of Jesus
+passages: ["Luke 2:21"]
+participants: [person.jesus]
+period: period.reign-of-herod-the-great
+follows: [event.birth-of-jesus]
+summary: >-
+  On the eighth day the child was circumcised and named Jesus, the name the angel had given before he
+  was conceived. Luke does not say where this took place.
+claims:
+  - id: eighth-day
+    claim: At the end of eight days the child was circumcised and called Jesus, the name given by the angel before he was conceived
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:21" }
+      - { type: scripture, ref: "Luke 1:31" }
+      - { type: source, source: theographic, record: recVUI3XqN3CdNF1k }
+  - id: law
+    claim: Circumcision on the eighth day followed the law given to Israel
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Leviticus 12:3" }
+      - { type: scripture, ref: "Genesis 17:12" }

@@ -1,0 +1,40 @@
+id: person.simeon
+name: Simeon
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Συμεών", transliteration: Symeōn, strongs: G4826G }
+summary: >-
+  A righteous and devout man of Jerusalem who had been promised he would see the Lord's Messiah before
+  he died. He took the infant Jesus in his arms in the temple and blessed God.
+claims:
+  - id: righteous-and-devout
+    claim: Simeon was a righteous and devout man in Jerusalem, waiting for the consolation of Israel, and the Holy Spirit was upon him
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:25" }
+      - { type: source, source: theographic, record: simeon_2742 }
+  - id: promised-to-see-the-messiah
+    claim: The Holy Spirit had revealed to Simeon that he would not die before he had seen the Lord's Messiah
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:25-26" }
+  - id: held-jesus
+    claim: Led by the Spirit into the temple, Simeon took the child Jesus in his arms and blessed God, saying he could now depart in peace (the Nunc Dimittis)
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:25-32" }
+  - id: blessed-the-parents
+    claim: Simeon blessed Joseph and Mary and told Mary that the child was set for the fall and rising of many in Israel
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:33-35" }
+  - id: age
+    claim: Simeon was an old man; Luke does not give his age, but his words imply he expected to die soon
+    basis: single-source
+    evidence:
+      - { type: scripture, ref: "Luke 2:25-29" }
+      - type: source
+        source: theographic
+        section: "Easton's Bible Dictionary, Simeon 2"
+        quote: "An aged saint who visited the temple when Jesus was being presented before the Lord"

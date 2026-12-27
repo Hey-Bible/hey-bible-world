@@ -1,0 +1,36 @@
+id: person.shepherds
+name: The shepherds
+kind: group
+sex: unknown
+names_original:
+  - { lang: greek, text: "ποιμένες", transliteration: poimenes, strongs: G4166 }
+summary: >-
+  Shepherds living out in the fields near Bethlehem and keeping watch over their flock at night, to
+  whom an angel announced the birth. They went to Bethlehem, found the baby lying in a manger, and
+  told others what they had heard.
+claims:
+  - id: in-the-fields
+    claim: The shepherds were living out in the fields in the region of Bethlehem, keeping watch over their flock by night
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:8" }
+  - id: angel-appeared
+    claim: An angel of the Lord appeared to the shepherds and the glory of the Lord shone around them
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:8-9" }
+  - id: found-the-baby
+    claim: The shepherds went with haste to Bethlehem and found Mary, Joseph and the baby lying in a manger
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:15-16" }
+  - id: spread-the-word
+    claim: The shepherds made known what they had been told about the child, and returned glorifying and praising God
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:17-20" }
+  - id: number
+    claim: Luke does not say how many shepherds there were
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:8-20" }

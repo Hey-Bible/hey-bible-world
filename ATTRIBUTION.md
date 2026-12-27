@@ -4,6 +4,16 @@
 
 Hey Bible World builds on the following sources. We thank everyone who made them freely available.
 
+## Ante-Nicene Fathers, vol. 1: The Apostolic Fathers, Justin Martyr, Irenaeus
+
+Ante-Nicene Fathers vol. 1, ed. Alexander Roberts and James Donaldson, rev. A. Cleveland Coxe (public domain), via the Christian Classics Ethereal Library.
+
+- Publisher: Christian Classics Ethereal Library (ed. Alexander Roberts, James Donaldson and A. Cleveland Coxe)
+- Source: <https://www.ccel.org/ccel/schaff/anf01>
+- License: Public domain
+- Used for: Early (1st- and 2nd-century) witnesses to the Nativity outside the Dialogue with Trypho: Ignatius on the star, Justin Martyr's First Apology on Bethlehem and the census, and Irenaeus on the year of the birth.
+- Notes: The same file as justin-martyr-dialogue-trypho, registered separately so that citations name the work they quote. Sections name the work and chapter, e.g. 'Ignatius, To the Ephesians 19'.
+
 ## Justin Martyr, Dialogue with Trypho (in Ante-Nicene Fathers, vol. 1)
 
 Justin Martyr, Dialogue with Trypho, from Ante-Nicene Fathers vol. 1, ed. Philip Schaff (public domain), via the Christian Classics Ethereal Library.

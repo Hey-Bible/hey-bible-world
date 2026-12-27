@@ -1,0 +1,66 @@
+id: place.bethlehem-judah
+name: Bethlehem
+kind: settlement
+within: [place.judea]
+names_original:
+  - { lang: hebrew, text: "בֵּית לֶחֶם", transliteration: Beit Lechem, strongs: H1035 }
+  - { lang: greek, text: "Βηθλέεμ", transliteration: Bēthleem, strongs: G965 }
+aliases: [Bethlehem of Judea, Bethlehem Ephrathah, the city of David]
+summary: >-
+  A village in the Judean hills south of Jerusalem, the town of David's family, where Jesus was born
+  and where the magi found him.
+claims:
+  - id: birthplace-of-jesus
+    claim: Jesus was born in Bethlehem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:4-7" }
+      - { type: scripture, ref: "Matthew 2:1" }
+  - id: city-of-david
+    claim: Bethlehem was called the city of David, and Joseph went there because he was of David's house and line
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:4" }
+      - { type: scripture, ref: "Luke 2:11" }
+      - { type: scripture, ref: "Luke 2:15" }
+  - id: micahs-prophecy
+    claim: The chief priests and scribes told Herod that the Messiah was to be born in Bethlehem, citing the prophet Micah
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:4-6" }
+      - { type: scripture, ref: "Micah 5:2" }
+  - id: location
+    claim: Biblical Bethlehem is modern Bethlehem, about five miles (8 km) south of Jerusalem
+    basis: scholarly-consensus
+    location: { lat: 31.704306, lon: 35.207639 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Bethlehem 1" }
+      - { type: source, source: theographic, record: bethlehem_218 }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Bethlehem
+        quote: "“City of David” and the birthplace of Jesus Christ, five miles (8 kilometers) south of Jerusalem."
+      - type: source
+        source: ante-nicene-fathers-1
+        section: "Justin Martyr, First Apology 34"
+        quote: "Now there is a village in the land of the Jews, thirty-five stadia from Jerusalem, in which Jesus Christ was born"
+  - id: a-village
+    claim: When Jesus was born, Bethlehem was only a village
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Bethlehem
+        quote: "When Jesus was born there, Bethlehem was only a village"
+  - id: church-of-the-nativity
+    claim: The Church of the Nativity, first built under Constantine, stands over the cave that tradition identifies as the place of Jesus' birth
+    basis: tradition
+    evidence:
+      - type: source
+        source: theographic
+        section: "Easton's Bible Dictionary, Bethlehem"
+        quote: "There is a church still existing, built by Constantine the Great (A.D. 330), called the \"Church of the Nativity,\" over a grotto or cave called the \"holy crypt,\" and said to be the \"stable\" in which Jesus was born."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Bethlehem
+        quote: "Jerome later described the grotto over which the Emperor Constantine had built a basilica."

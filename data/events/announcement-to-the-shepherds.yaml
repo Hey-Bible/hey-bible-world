@@ -1,0 +1,38 @@
+id: event.announcement-to-the-shepherds
+name: The angel's announcement to the shepherds
+passages: ["Luke 2:8-20"]
+participants: [person.shepherds, person.angel-of-the-lord, person.mary, person.joseph, person.jesus]
+places: [place.shepherds-fields, place.bethlehem-judah]
+period: period.reign-of-herod-the-great
+follows: [event.birth-of-jesus]
+summary: >-
+  At night in the fields near Bethlehem an angel of the Lord stood before the shepherds and the glory
+  of the Lord shone around them; scenes show the angel and the glory as light. The angel announced the birth of a
+  Savior, a multitude of the heavenly host praised God, and the shepherds hurried to Bethlehem and
+  found the baby in the manger.
+claims:
+  - id: at-night
+    claim: The shepherds were in the fields near Bethlehem keeping watch over their flock by night
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:8" }
+  - id: glory-as-light
+    claim: An angel of the Lord stood before them and the glory of the Lord shone around them, and they were filled with fear
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:9" }
+  - id: message-and-sign
+    claim: The angel announced good news of great joy, a Savior born in the city of David, and gave as a sign a baby wrapped in swaddling cloths and lying in a manger
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:10-12" }
+  - id: heavenly-host
+    claim: Suddenly a multitude of the heavenly host was with the angel, praising God and saying "Glory to God in the highest"
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:13-14" }
+  - id: went-to-bethlehem
+    claim: The shepherds went with haste to Bethlehem, found Mary, Joseph and the baby, told what they had been told, and returned glorifying God
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:15-20" }
