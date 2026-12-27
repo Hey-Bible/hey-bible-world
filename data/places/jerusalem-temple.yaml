@@ -27,13 +27,17 @@ claims:
     evidence:
       - { type: scripture, ref: "Luke 2:37" }
   - id: herods-rebuilding
-    claim: The temple of the Nativity accounts was Herod's rebuilt temple, the work on which began in 20/19 BC
+    claim: Herod's rebuilding of the temple in Jerusalem began in 20/19 BC and was not completed until around AD 64
     basis: scholarly-consensus
     evidence:
       - type: source
         source: tyndale-open-bible-dictionary
         section: "Herod, Herodian Family"
         quote: "the most noble of all Herod’s achievements was the rebuilding of the temple in Jerusalem, begun in 20/19 BC"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Jerusalem"
+        quote: "it was not completed until around AD 64"
   - id: location
     claim: The temple stood on the Temple Mount (Mount Moriah) in Jerusalem
     basis: scholarly-consensus

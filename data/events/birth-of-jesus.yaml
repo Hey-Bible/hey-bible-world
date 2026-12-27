@@ -103,7 +103,7 @@ claims:
         section: "Chronology of the Bible (New Testament)"
         quote: "A reasonable conclusion is that Jesus was born about 7 or 6 BC . That fits with Matthew 2:16 , which seems to say that Jesus was born at least two years before Herod’s death in 4 BC ."
     alternatives:
-      - claim: Jesus was born in 4 BC, shortly before Herod's death
+      - claim: Jesus was born in 4 BC, in the days of King Herod the Great
         basis: single-source
         time: { from: -4, to: -4, approximate: true }
         evidence:
@@ -119,7 +119,7 @@ claims:
             source: ante-nicene-fathers-1
             section: "Irenaeus, Against Heresies 3.21.3"
             quote: "for our Lord was born about the forty-first year of the reign of Augustus"
-      - claim: Theographic's chronology, which follows Floyd Nolen Jones and builds on Ussher, places the birth in the year it records as -3
+      - claim: Theographic's chronology places the birth in the year it records as -3
         basis: single-source
         evidence:
           - { type: source, source: theographic, record: recg5KKSE8un6XLe6 }
@@ -132,10 +132,14 @@ claims:
         section: "Chronology of the Bible (New Testament)"
         quote: "No clear evidence exists concerning the day and month of his birth."
     alternatives:
-      - claim: Jesus was born on December 25, the date on which Christmas has been kept since the fourth century
+      - claim: Jesus was born on December 25, the traditional date of his birth, kept as Christmas since the fourth century
         basis: tradition
         evidence:
           - type: source
             source: tyndale-open-bible-dictionary
             section: "Chronology of the Bible (New Testament)"
             quote: "Celebration of December 25 as Christmas originated in the fourth century, probably as a Christian alternative to the pagan winter solstice festival (Saturnalia)."
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: "Annunciation"
+            quote: "Since December 25 is celebrated as the traditional date of Christ’s birth"

@@ -26,7 +26,7 @@ claims:
     evidence:
       - { type: scripture, ref: "Luke 1:26-38" }
   - id: appearance
-    claim: Luke does not describe Gabriel's appearance; in Daniel, Gabriel appeared in human form
+    claim: In Daniel, Gabriel appeared in human form; the verses where Luke tells of him appearing to Zechariah and coming to Mary do not describe how he looked
     basis: scripture-explicit
     evidence:
       - { type: scripture, ref: "Daniel 8:15-16" }
@@ -35,6 +35,8 @@ claims:
         source: tyndale-open-bible-dictionary
         section: Gabriel
         quote: "Gabriel appeared in human form to Daniel to reveal to him the meaning of a vision"
+      - { type: scripture, ref: "Luke 1:11-19" }
+      - { type: scripture, ref: "Luke 1:26-28" }
   - id: not-called-archangel
     claim: Gabriel is commonly called an archangel, but the Bible does not call him one
     basis: scholarly-consensus

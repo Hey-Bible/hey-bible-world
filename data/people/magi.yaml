@@ -40,6 +40,10 @@ claims:
         source: tyndale-open-bible-dictionary
         section: Magi
         quote: "The magi were, therefore, concerned with what the movement of the stars (as signs and portents) might signify for the future affairs of history."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Magi"
+        quote: "partly responsible as royal advisers to the courts of the East"
   - id: homeland
     claim: The magi came from Persia (Media), whose priestly caste was called magi
     basis: divided

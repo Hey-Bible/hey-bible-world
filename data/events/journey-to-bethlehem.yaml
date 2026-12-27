@@ -31,7 +31,7 @@ claims:
             section: Nazareth
             quote: "Sometime after Jesus was born at his parents’ ancestral town of Bethlehem (about 80 miles, or 128.7 kilometers, to the south), Mary and Joseph returned to Nazareth"
   - id: route
-    claim: Luke does not name the route; one possibility is the main north–south road through the central hill country by way of Shechem and Jerusalem
+    claim: Luke does not name the road Joseph and Mary took; a watershed route along the central plateau connected Shechem, Jerusalem and Bethlehem
     basis: divided
     evidence:
       - { type: scripture, ref: "Luke 2:4" }
@@ -39,8 +39,12 @@ claims:
         source: tyndale-open-bible-dictionary
         section: Travel
         quote: "The Sinai road led from Egypt into the southern Negev and then to Kadesh-barnea, Beersheba, Hebron, Jerusalem, Shechem, Acco, Tyre, and Sidon."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Jerusalem"
+        quote: "located at the crossroad of the watershed route connecting Hebron, Bethlehem, Shechem (Nablus), and points north"
     alternatives:
-      - claim: The other possibility is the Jordan Valley road from the southwest of Galilee down to Jericho, then up to Jerusalem, which avoided Samaria, whose people lived in hostile tension with Jews of Galilee and Judea
+      - claim: Jews travelling between Galilee and Judea customarily crossed the Jordan into Perea to avoid the Samaritans, and the Jordan Valley road led from Galilee down to Jericho; Luke does not say which way Joseph and Mary went
         basis: divided
         evidence:
           - { type: scripture, ref: "Luke 2:4" }
@@ -52,8 +56,12 @@ claims:
             source: tyndale-open-bible-dictionary
             section: Samaritans
             quote: "The group resided north of Judea and south of Galilee in hostile tension with its Jewish neighbors."
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: "Perea"
+            quote: "It was customary for Jews traveling back and forth from Galilee to Judea to cross the Jordan into Perea in order to avoid contact with the Samaritans."
   - id: mode-of-travel
-    claim: Mary probably rode on a donkey; Luke does not say how they travelled
+    claim: Mary probably rode on a donkey
     basis: single-source
     evidence:
       - type: source

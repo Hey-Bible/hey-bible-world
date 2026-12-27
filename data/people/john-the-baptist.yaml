@@ -19,12 +19,13 @@ claims:
       - { type: scripture, ref: "Luke 1:13" }
       - { type: scripture, ref: "Luke 1:57-63" }
       - { type: source, source: theographic, record: john_1676 }
+      - { type: scripture, ref: "Luke 1:19" }
   - id: six-months-older
-    claim: John was conceived about six months before Jesus
+    claim: Elizabeth was in her sixth month with John when Gabriel told Mary that she would conceive Jesus
     basis: scripture-explicit
     evidence:
       - { type: scripture, ref: "Luke 1:13" }
-      - { type: scripture, ref: "Luke 1:24-26" }
+      - { type: scripture, ref: "Luke 1:24-31" }
       - { type: scripture, ref: "Luke 1:36" }
   - id: named-on-eighth-day
     claim: John was circumcised on the eighth day and named John, not Zechariah after his father

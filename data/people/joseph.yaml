@@ -38,7 +38,7 @@ claims:
     claim: Joseph was a just man who, before the angel spoke to him, resolved to divorce Mary quietly rather than shame her
     basis: scripture-explicit
     evidence:
-      - { type: scripture, ref: "Matthew 1:19" }
+      - { type: scripture, ref: "Matthew 1:19-20" }
   - id: lived-in-nazareth
     claim: Joseph lived in Nazareth in Galilee before the census took him to Bethlehem
     basis: scripture-explicit

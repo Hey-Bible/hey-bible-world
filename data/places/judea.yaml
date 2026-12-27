@@ -8,10 +8,10 @@ summary: >-
   him by Archelaus.
 claims:
   - id: herods-kingdom
-    claim: Herod was king of Judea at the time of the births of John and Jesus
+    claim: Herod was king of Judea when the birth of John the Baptist was promised to Zechariah and when Jesus was born
     basis: scripture-explicit
     evidence:
-      - { type: scripture, ref: "Luke 1:5" }
+      - { type: scripture, ref: "Luke 1:5-13" }
       - { type: scripture, ref: "Matthew 2:1" }
   - id: bethlehem-in-judea
     claim: Bethlehem lay in Judea
@@ -26,7 +26,7 @@ claims:
     evidence:
       - { type: scripture, ref: "Matthew 2:22" }
   - id: location
-    claim: OpenBible.info places its representative point for Judea at Jerusalem; the region covered the hill country around and south of Jerusalem
+    claim: OpenBible.info places its representative point for Judea at Jerusalem
     basis: scholarly-consensus
     location: { lat: 31.776667, lon: 35.234167 }
     evidence:

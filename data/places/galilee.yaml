@@ -20,7 +20,7 @@ claims:
     evidence:
       - { type: scripture, ref: "Matthew 2:22" }
   - id: location
-    claim: Galilee is the region west of the Sea of Galilee; OpenBible.info gives a representative point in its centre
+    claim: Galilee is the region between the Jordan valley and the Mediterranean; the map point is OpenBible.info's
     basis: scholarly-consensus
     location: { lat: 32.76, lon: 35.527 }
     evidence:

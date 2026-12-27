@@ -34,7 +34,7 @@ claims:
     evidence:
       - { type: scripture, ref: "Luke 1:38" }
   - id: feast-date
-    claim: Churches that keep December 25 as Christmas celebrate the Annunciation nine months earlier, on March 25; the date of the event itself is not recorded
+    claim: Liturgical churches celebrate the Annunciation on March 25, nine months before December 25, the traditional date of Jesus' birth
     basis: tradition
     evidence:
       - type: source

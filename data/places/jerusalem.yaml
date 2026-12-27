@@ -27,9 +27,17 @@ claims:
       - { type: scripture, ref: "Luke 2:25" }
       - { type: scripture, ref: "Luke 2:38" }
   - id: location
-    claim: Jerusalem is the modern city of Jerusalem; the first-century city lay around the Temple Mount and the hills to its south and west
+    claim: Jerusalem is the modern city of Jerusalem; Herod moved the seat of government to its southwestern hill and also built on the temple hill
     basis: scholarly-consensus
     location: { lat: 31.776667, lon: 35.234167 }
     evidence:
       - { type: source, source: openbible-geocoding, record: Jerusalem }
       - { type: source, source: theographic, record: jerusalem_636 }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Jerusalem"
+        quote: "He transferred the seat of government to the southwestern hill."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Jerusalem"
+        quote: "Other building projects concerned the temple hill."

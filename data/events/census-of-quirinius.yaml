@@ -39,7 +39,7 @@ claims:
         section: "Chronology of the Bible (New Testament)"
         quote: "Census documents discovered in Egypt, together with earlier references, suggest that such enrollments were held every 14 years. That would put a census roughly in 8 or 9 BC ."
     alternatives:
-      - claim: The only census under Quirinius known outside the Bible began in AD 6, about ten years after Herod died; on this view the census Luke names cannot have fallen in Herod's reign, as Matthew places the birth
+      - claim: The census under Quirinius that Josephus records began in AD 6 or soon after, while Herod, in whose reign Matthew places the birth, had died in 4 BC; on this view the two dates conflict
         basis: divided
         time: { from: 6, to: 7, approximate: true }
         evidence:
@@ -61,7 +61,7 @@ claims:
             section: "Easton's Bible Dictionary, Cyrenius"
             quote: "Recent historical investigation has proved that Quirinus was governor of Cilicia, which was annexed to Syria at the time of our Lord’s birth."
   - id: registers-cited-by-justin
-    claim: In the second century Justin Martyr appealed to the registers of the census under Quirinius as a record of Jesus' birth at Bethlehem
+    claim: Justin Martyr appealed to the registers of the census under Quirinius as a record of Jesus' birth at Bethlehem
     basis: single-source
     evidence:
       - type: source

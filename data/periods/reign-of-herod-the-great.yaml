@@ -19,8 +19,8 @@ claims:
         section: "Herod, Herodian Family"
         quote: "Herod died at Jericho in the spring of 4 BC"
   - id: nativity-within-it
-    claim: John the Baptist and Jesus were both born during Herod's reign
+    claim: During Herod's reign the birth of John the Baptist was promised to Zechariah, and Jesus was born
     basis: scripture-explicit
     evidence:
-      - { type: scripture, ref: "Luke 1:5" }
+      - { type: scripture, ref: "Luke 1:5-13" }
       - { type: scripture, ref: "Matthew 2:1" }

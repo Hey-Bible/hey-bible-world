@@ -12,11 +12,11 @@ relations:
   - { type: child, person: person.archelaus, claim: father-of-archelaus }
 claims:
   - id: king-of-judea
-    claim: Herod was king of Judea when John the Baptist and Jesus were born
+    claim: Herod was king of Judea when the birth of John the Baptist was promised to Zechariah and when Jesus was born
     basis: scripture-explicit
     evidence:
       - { type: scripture, ref: "Matthew 2:1" }
-      - { type: scripture, ref: "Luke 1:5" }
+      - { type: scripture, ref: "Luke 1:5-13" }
       - { type: source, source: theographic, record: herod_1504 }
   - id: reign
     claim: Herod reigned as king from 37 BC until his death in 4 BC
@@ -27,6 +27,10 @@ claims:
         source: tyndale-open-bible-dictionary
         section: "Herod, Herodian Family"
         quote: "As King (37–4 BC )"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Herod, Herodian Family"
+        quote: "Herod died at Jericho in the spring of 4 BC"
   - id: questioned-the-magi
     claim: Troubled by the magi's question, Herod consulted the chief priests and scribes, then secretly asked the magi when the star had appeared and sent them to Bethlehem
     basis: scripture-explicit

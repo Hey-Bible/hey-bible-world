@@ -38,7 +38,7 @@ claims:
         section: Quirinius
         quote: "In AD 6, he was reappointed legatus of Syria, perhaps serving in this position for a couple of years."
     alternatives:
-      - claim: Quirinius was governor of Syria only from AD 6, when Josephus records that he carried out a census, ten years after Herod the Great died
+      - claim: Quirinius became governor of Syria in AD 6, as Josephus records, and completed a census soon after, which is late for a date of Jesus' birth
         basis: divided
         time: { from: 6, to: 7, approximate: true }
         evidence:
