@@ -18,6 +18,7 @@
     "sources:fetch": "bun src/sources/cli.ts fetch",
     "sources:attribution": "bun src/sources/cli.ts attribution",
     "terrain:build": "bun src/terrain/cli.ts build",
+    "unreal:area": "bun src/unreal/cli.ts",
     "validate": "bun src/validate/cli.ts",
     "verify": "bun src/verify/cli.ts"
   },
