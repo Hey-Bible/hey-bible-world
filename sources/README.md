@@ -8,13 +8,13 @@ Every outside source Hey Bible World uses is listed in [`registry.yaml`](registr
 2. **Check that the license is compatible.** Our data is CC BY-SA 4.0, so imported sources must be CC0, CC BY, CC BY-SA or public domain. NonCommercial (NC) and NoDerivatives (ND) licenses are not compatible. Record an incompatible source with `status: rejected` and a `rejected_reason`, so nobody checks it again.
 3. **Pin every file** by URL (at a fixed commit where possible), SHA-256 and size. `shasum -a 256 <file>` gives the hash.
 4. **Write the attribution** the source asks for. Some sources require exact wording (Tyndale does).
-5. Run `npm run sources:attribution` and commit the updated [`ATTRIBUTION.md`](../ATTRIBUTION.md).
+5. Run `bun run sources:attribution` and commit the updated [`ATTRIBUTION.md`](../ATTRIBUTION.md).
 
 ## Downloading
 
 ```sh
-npm run sources:fetch                    # every imported source (about 180 MB)
-npm run sources:fetch stepbible-tagnt    # just one
+bun run sources:fetch                    # every imported source (about 180 MB)
+bun run sources:fetch stepbible-tagnt    # just one
 ```
 
 Files land in `sources/cache/<source-id>/`, which git ignores. A file already there with the right hash is not downloaded again. Transient failures (network errors, HTTP 429 and 5xx) are retried with backoff.

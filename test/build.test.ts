@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { compile, writeBuild } from '../src/build.js';
 import { checkData } from '../src/check.js';
 import { sampleWith } from './helpers.js';

@@ -1,8 +1,8 @@
 # Data validation
 
-Every pull request that changes data must pass two checks before a person reviews it: a **validator script** and a **verifier agent**. Neither one merges anything. They catch mistakes early so the reviewer can spend their time on judgment calls.
+Every pull request that changes data must pass two checks before it can merge: a **validator** (plain code) and a **verifier** (a second AI model).
 
-> Status: the validator (`npm run validate`, the `validate` check) and the verifier (`npm run verify`, the `verify` check) are built. The Automate It review step is not built yet.
+> Status: the validator is built and runs on every pull request (`bun run validate`, the `validate` check). The verifier is built but is started by hand (`bun run verify`). It does not run on pull requests yet, so nothing stops a merge when it fails.
 
 ## An example entry
 
@@ -42,11 +42,11 @@ The schemas in [`schema/`](../schema) define the real format, described in [`dat
 
 ## 1. The validator script
 
-The validator is plain code with no AI (`src/validate/`). It runs as the required `validate` check on every pull request, after downloading the pinned sources (`npm run sources:fetch`). Run it locally with `npm run validate`.
+The validator is plain code with no AI (`src/validate/`). It runs as the required `validate` check on every pull request, after downloading the pinned sources (`bun run sources:fetch`). Run it locally with `bun run validate`.
 
 | Check | What the code does |
 |---|---|
-| Structure | Schema, unique ids, ids that match their folder and file name, and references to other entities that resolve (`npm run check`). |
+| Structure | Schema, unique ids, ids that match their folder and file name, and references to other entities that resolve (`bun run check`). |
 | Verse exists | Expands each passage (ranges may cross chapters) and confirms every verse exists, using English verse numbering from STEPBible's TAHOT and TAGNT. |
 | Passage mentions the subject | At least one cited passage for each position must contain one of the entity's Strong's numbers. A bare number such as `G2501` matches any STEPBible suffix (`G2501G`); a suffixed one matches only that suffix. Works for every translation. |
 | Source is approved | The source is in the registry with `status: imported`. Rejected sources cannot be cited. |
@@ -60,7 +60,7 @@ The report lists every problem by entity and claim, then the confidence level as
 
 Known limits: a quote is matched anywhere in the source, not only in the cited section. The passage check proves a verse *mentions* the entity, not that it supports the claim; that is the verifier's job.
 
-## 2. The verifier agent
+## 2. The verifier
 
 The script can prove that Micah 5:2 mentions Bethlehem. It cannot prove that Micah 5:2 says Bethlehem was Micah's home (it does not; Micah 1:1 calls him "Micah of Moresheth"). A second model, which never sees the first agent's reasoning, gets only the claim and the full text of its evidence:
 
@@ -70,19 +70,27 @@ The script can prove that Micah 5:2 mentions Bethlehem. It cannot prove that Mic
 
 Any answer other than SUPPORTS fails the check.
 
-How it runs:
+`bun run verify` checks the claims and alternatives that are new or changed compared with `origin/main`. Add `--all` to check every claim, or set `VERIFY_BASE_REF` to compare with another ref.
 
-- It checks only claims and alternatives that are new or changed compared with the pull request's base branch. `npm run verify -- --all` checks every claim.
-- Scripture evidence is sent as STEPBible's word-by-word Greek or Hebrew with English glosses, so no copyrighted translation is involved. A quoted source is sent with about 600 characters of text on each side of the quote. A record is sent as the record itself.
-- The model is Claude Opus 5.5 (`claude-opus-5-5`) at medium effort with structured output. Set `VERIFIER_MODEL` to use another. Server-side refusal fallbacks are on; if the model still declines, or its answer cannot be read, the verdict is UNVERIFIED and the check fails so a person looks.
-- The verdicts, with tokens and cost per claim, go to the check summary and to a `verifier` artifact (`build/verifier.json`) for the review step to show on each claim card.
-- It needs an `ANTHROPIC_API_KEY` repository secret. Without one it skips with a warning. Spending limits are set in the Claude Console, not in code.
+**Who answers.** Grok 4.7, through the Grok CLI and the machine's own sign-in. Claude writes the data, so a model from another company is a more independent check. `--claude-code` asks Claude Opus 5.5 through the Claude Code CLI instead. Neither uses an API key: the verifier removes any key from the environment, and the cost it reports is the list price of the tokens, not a charge. `VERIFIER_MODEL` picks another model.
 
-## 3. Human review
+**What it sees.** Each claim gets a fresh session outside the checkout, with no tools, web search, local settings or memory. Grok ignores an empty tool list, so its tools are removed by name, the rest are denied, and it gets one turn in a read-only sandbox.
 
-A person reviews and merges every pull request. The reviewer focuses on what the checks cannot catch: a claim that is well-sourced but wrong because the source is wrong, a disputed question presented too confidently, and anything touching how Jesus or God's presence is depicted.
+- **Scripture** is sent as STEPBible's word-by-word Greek or Hebrew with English glosses, so no copyrighted translation is involved. Up to 10 verses before the passage go along to show who "he" is. They are marked as not cited and cannot support the claim themselves.
+- **A quote** is sent with about 600 characters of the source on each side.
+- **A record** is sent as its coordinates followed by the record itself, cut at 2,000 characters.
+- **The entry's name** is sent as context, not as part of the claim.
+- **An alternative**, or a claim whose basis is `divided` or `tradition`, is sent as a *view*. The data does not say a view is true, so the question is whether the evidence shows that people have held or proposed it.
 
-We record every case where the checks passed something the reviewer rejected. That record is the only basis on which we would ever consider merging some kinds of data automatically.
+**When it cannot answer.** A failed call is tried three times. If that fails, or the model declines or gives an unreadable answer, the verdict is UNVERIFIED and the run fails. Every verdict, with its reasoning, tokens and list price, is saved to `build/verifier.json`.
+
+**What it cannot catch.** A claim that is well-sourced but wrong because the source is wrong. It also does not judge a claim's `basis`, which the agent picks and the confidence level follows from.
+
+## 3. After the checks
+
+A person merges every pull request for now. Once automatic merging is on, a data pull request that passes both checks and a second agent's review merges without a person. [`review.md`](review.md) lists the conditions and the changes that still wait for a person.
+
+People spot-check merged claims for the mistakes the checks cannot catch, such as a disputed question presented too confidently. We record every one they find, and use that record to decide which check to tighten.
 
 ## Confidence rubric (draft)
 

@@ -2,9 +2,7 @@ import { createReadStream } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { cachePath, type Registry } from '../sources/registry.js';
-import { BIBLE_SOURCES } from '../validate/bible.js';
-
-const LINE = /^([1-3]?[A-Z][a-z]{1,2})\.(\d+)\.(\d+)(?:\([^)]*\))?#/;
+import { BIBLE_SOURCES, VERSE_LINE } from '../validate/bible.js';
 
 /**
  * The text of the given verses ("Luk.2.4"), word by word in the original language with
@@ -19,7 +17,7 @@ export async function verseTexts(root: string, registry: Registry, keys: Set<str
     for (const file of source.files ?? []) {
       const lines = createInterface({ input: createReadStream(join(root, cachePath(source, file)), 'utf8'), crlfDelay: Infinity });
       for await (const line of lines) {
-        const match = LINE.exec(line);
+        const match = VERSE_LINE.exec(line);
         if (!match) continue;
         const key = `${match[1]}.${match[2]}.${match[3]}`;
         if (!keys.has(key)) continue;

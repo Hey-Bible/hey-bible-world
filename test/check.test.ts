@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
+import { rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { checkData } from '../src/check.js';
+import { ifExists } from '../src/files.js';
 import { SAMPLE_ROOT, sampleWith } from './helpers.js';
 
 const messages = async (root: string) => (await checkData(root)).problems.map((p) => `${p.path}: ${p.message}`);
@@ -11,6 +14,20 @@ describe('checkData', () => {
     const { entities, problems } = await checkData(SAMPLE_ROOT);
     expect(problems).toEqual([]);
     expect([...entities.keys()].sort()).toEqual(['event.birth-of-jesus', 'person.jesus', 'place.bethlehem-judah']);
+  });
+
+  it('treats a missing folder as empty, but stops if a folder cannot be read', async () => {
+    const root = await sampleWith();
+    await rm(join(root, 'data/periods'), { recursive: true, force: true });
+    expect((await checkData(root)).problems).toEqual([]);
+    await writeFile(join(root, 'data/periods'), 'a file where the folder should be');
+    await expect(checkData(root)).rejects.toThrow('ENOTDIR');
+  });
+
+  it('ifExists hides only "not found"', async () => {
+    expect(await ifExists(Promise.resolve('text'))).toBe('text');
+    expect(await ifExists(Promise.reject(Object.assign(new Error('gone'), { code: 'ENOENT' })))).toBeUndefined();
+    await expect(ifExists(Promise.reject(Object.assign(new Error('denied'), { code: 'EACCES' })))).rejects.toThrow('denied');
   });
 
   it('rejects a claim with no evidence', async () => {

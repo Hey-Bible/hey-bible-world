@@ -31,11 +31,9 @@ export function changedPositions(base: Entity | undefined, head: Entity): Positi
   return [...positions(head)].filter(([where, content]) => before.get(where) !== content).map(([where]) => ({ entity: head.id, where }));
 }
 
-/** Reads an entity file as it was at a git ref, or undefined if it did not exist there. */
+/** Reads an entity file as it was at a git ref, or undefined if it did not exist there. An unknown ref is an error. */
 export function entityAt(root: string, ref: string, path: string): Entity | undefined {
-  try {
-    return parse(execFileSync('git', ['show', `${ref}:${path}`], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) as Entity;
-  } catch {
-    return undefined;
-  }
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  if (git('ls-tree', '--name-only', ref, '--', path) === '') return undefined;
+  return parse(git('show', `${ref}:${path}`)) as Entity;
 }

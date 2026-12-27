@@ -1,5 +1,5 @@
 # Every outside source Hey Bible World uses. See sources/README.md.
-# Files are pinned by URL and SHA-256; `npm run sources:fetch` downloads them to sources/cache/.
+# Files are pinned by URL and SHA-256; `bun run sources:fetch` downloads them to sources/cache/.
 
 sources:
   - id: stepbible-tagnt
