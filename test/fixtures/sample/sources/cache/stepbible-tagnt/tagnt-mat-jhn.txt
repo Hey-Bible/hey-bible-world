@@ -1,0 +1,308 @@
+Mat.1.18#01=NKO	Τοῦ (Tou)	<the>	G3588=T-GSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			De el	the	#01»03:G2424	G3588_A					
+Mat.1.18#02=NKO	δὲ (de)	Now	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Mat.1.18#03=NKO	Ἰησοῦ (Iēsou)	of Jesus	G2424G=N-GSM-P	Ἰησοῦς=Jesus/Joshua	NA28+NA27+Tyn+SBL+WH+TR+Byz			Jesús	Jesus»Jesus|Jesus@Mat.1.1	#03	G2424					
+Mat.1.18#04=NKO	Χριστοῦ (Christou)	Christ	G5547=N-GSM-T	Χριστός=Christ	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Ungido	Christ»Christ|Jesus@Mat.1.1	#04	G5547					
+Mat.1.18#05=NKO	ἡ (hē)	the	G3588=T-NSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#05»06:G1078	G3588_B					
+Mat.1.18#06=N(k)O	γένεσις (genesis)	origin	G1078=N-NSF	γένεσις=origin	NA28+NA27+Tyn+SBL+WH+Treg	γέννησις (t=gennēsis) birth - G1083=N-NSF in: TR+Byz		origen	origin	#06	G1078	G1083				
+Mat.1.18#07=NKO	οὕτως (houtōs)	thus	G3779=ADV	οὕτω, οὕτως=thus(-ly)	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			así	thus	#07	G3779					
+Mat.1.18#08=NKO	ἦν· (ēn)	was happening:	G1510=V-IAI-3S	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estaba siendo	to be	#08	G1510	G2258				
+Mat.1.18#09=NKO	μνηστευθείσης (mnēsteutheisēs)	At the pledging	G3423=V-APP-GSF	μνηστεύω=to betroth	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			habiendo sido comprometida	to betroth	#09	G3423					
+Mat.1.18#10=k	γὰρ (gar)	for	G1063=CONJ	γάρ=for	TR+Byz			porque	for	#10	G1063					
+Mat.1.18#11=NKO	τῆς (tēs)	of the	G3588=T-GSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			la	the	#11»12:G3384	G3588_C					
+Mat.1.18#12=NKO	μητρὸς (mētros)	mother	G3384=N-GSF	μήτηρ=mother	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			madre	mother	#12	G3384					
+Mat.1.18#13=NKO	αὐτοῦ (autou)	of Him	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	of him	#13«12:G3384	G0846_A	G3778				
+Mat.1.18#14=NKO	Μαρίας (Marias)	Mary	G3137G=N-GSF-P	Μαρία=Mary	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			María	Mary»Mary|Mary@Mat.1.16	#14	G3137					
+Mat.1.18#15=NKO	τῷ (tō)	<the>	G3588=T-DSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a el	the	#15»16:G2501	G3588_D					
+Mat.1.18#16=NKO	Ἰωσήφ, (Iōsēph)	to Joseph,	G2501G=N-DSM-P	Ἰωσήφ=Joseph	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			José	Joseph»Joseph|Joseph@Mat.1.16	#16	G2501					
+Mat.1.18#17=NKO	πρὶν (prin)	before	G4250=ADV	πρίν=before	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			antes	before	#17	G4250					
+Mat.1.18#18=NKO	ἢ (ē)	than	G2228=CONJ	ἤ=or/than	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de	or	#18	G2228					
+Mat.1.18#19=NKO	συνελθεῖν (sunelthein)	to come together	G4905=V-2AAN	συνέρχομαι=to assemble	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			venir a juntar	to assemble	#19	G4905					
+Mat.1.18#20=NKO	αὐτοὺς (autous)	by them	G0846=P-APM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ellos	them	#20«19:G4905	G0846_B	G3778				
+Mat.1.18#21=NKO	εὑρέθη (heurethē)	she was found	G2147=V-API-3S	εὑρίσκω=to find/meet	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			fue hallada	to find	#21	G2147					
+Mat.1.18#22=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#22	G1722					
+Mat.1.18#23=NKO	γαστρὶ (gastri)	womb [pregnancy]	G1064=N-DSF	γαστήρ=belly	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			vientre	belly	#23	G1064					
+Mat.1.18#24=NKO	ἔχουσα (echousa)	having	G2192=V-PAP-NSF	ἔχω=to have/be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando teniendo	to have	#24	G2192					
+Mat.1.18#25=NKO	ἐκ (ek)	out of	G1537=PREP	ἐκ=out from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			procedente de	out of	#25	G1537					
+Mat.1.18#26=NKO	πνεύματος (pneumatos)	[the] Spirit	G4151G=N-GSN	πνεῦμα=spirit/breath	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			espíritu	: spirit»spirit/breath|1_spirit	#26	G4151					
+Mat.1.18#27=NKO	ἁγίου. (hagiou)	Holy.	G0040G=A-GSN	ἅγιος=holy	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			santo	: holy»holy|1_holy	#27	G0040	G0039				
+Mat.1.19#01=NKO	Ἰωσὴφ (Iōsēph)	Joseph	G2501G=N-NSM-P	Ἰωσήφ=Joseph	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			José	Joseph»Joseph|Joseph@Mat.1.16	#01	G2501					
+Mat.1.19#02=NKO	δὲ (de)	now	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Mat.1.19#03=NKO	ὁ (ho)	the	G3588=T-NSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#03»04:G0435	G3588					
+Mat.1.19#04=NKO	ἀνὴρ (anēr)	husband	G0435H=N-NSM	ἀνήρ=man	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			esposo	: husband»man|2_husband	#04	G0435					
+Mat.1.19#05=NKO	αὐτῆς, (autēs)	of her,	G0846=P-GSF	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de ella	her	#05«04:G0435	G0846_A	G3778				
+Mat.1.19#06=NKO	δίκαιος (dikaios)	righteous	G1342=A-NSM	δίκαιος=just	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			justo	just	#06	G1342					
+Mat.1.19#07=NKO	ὢν (ōn)	being	G1510=V-PAP-NSM	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando siendo	to be	#07	G1510	G5607				
+Mat.1.19#08=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#08	G2532					
+Mat.1.19#09=NKO	μὴ (mē)	not	G3361=PRT-N	μή=not	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			no	not	#09»10:G2309	G3361					
+Mat.1.19#10=NKO	θέλων (thelōn)	willing	G2309=V-PAP-NSM	θέλω=to will/desire	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando queriendo	to will	#10	G2309					
+Mat.1.19#11=NKO	αὐτὴν (autēn)	her	G0846=P-ASF	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a ella	her	#11»12:G1165	G0846_B	G3778				
+Mat.1.19#12=N(k)O	δειγματίσαι, (deigmatisai)	to disgrace,	G1165=V-AAN	δειγματίζω=to disgrace	NA28+NA27+Tyn+SBL+WH+Treg	παραδειγματίσαι (t=paradeigmatisai) to shame - G3856=V-AAN in: TR+Byz		exponer públicamente	to disgrace	#12	G1165	G3856				
+Mat.1.19#13=NKO	ἐβουλήθη (eboulēthē)	he purposed	G1014=V-AOI-3S	βούλομαι=to plan	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			tuvo la intención	to plan	#13	G1014					
+Mat.1.19#14=NKO	λάθρᾳ (lathra)	secretly	G2977=ADV	λάθρα=quietly	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			privadamente	quietly	#14	G2977					
+Mat.1.19#15=NKO	ἀπολῦσαι (apolusai)	to send away	G0630H=V-AAN	ἀπολύω=to release	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			divorciar	: divorce»to release|2_divorce	#15	G0630					
+Mat.1.19#16=NKO	αὐτήν.¶ (autēn)	her.	G0846=P-ASF	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a ella	her	#16«15:G0630	G0846_C	G3778				
+Mat.1.20#01=NKO	Ταῦτα (Tauta)	These things	G3778=D-APN	οὗτος=this/he/she/it	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Estas (cosas)	these	#01	G3778	G5023				
+Mat.1.20#02=NKO	δὲ (de)	now	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Mat.1.20#03=NKO	αὐτοῦ (autou)	when he	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	of him	#03»04:G1760	G0846_A	G3778				
+Mat.1.20#04=NKO	ἐνθυμηθέντος (enthumēthentos)	was pondering	G1760=V-AOP-GSM	ἐνθυμέομαι=to reflect on	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			habiendo reflexionado	to reflect on	#04	G1760					
+Mat.1.20#05=NKO	ἰδοὺ (idou)	behold	G2400=INJ	ἰδού=look!	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			mira	look!	#05	G2400					
+Mat.1.20#06=NKO	ἄγγελος (angelos)	an angel	G0032G=N-NSM	ἄγγελος=angel	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			mensajero	: angel»angel|2_angel	#06	G0032					
+Mat.1.20#07=NKO	κυρίου (kuriou)	of [the] Lord	G2962G=N-GSM-T	κύριος=lord	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de Señor	: God»lord|1_God	#07	G2962					
+Mat.1.20#08=NKO	κατ᾽ (kat᾽)	in	G2596=PREP	κατά=according to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			según	according to	#08	G2596					
+Mat.1.20#09=NKO	ὄναρ (onar)	a dream	G3677=N-ASN	ὄναρ=dream	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			sueño	dream	#09	G3677					
+Mat.1.20#10=NKO	ἐφάνη (ephanē)	appeared	G5316=V-2API-3S	φαίνω=to shine/appear	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			fue hecho aparecer	appeared	#10	G5316					
+Mat.1.20#11=NKO	αὐτῷ (autō)	to him	G0846=P-DSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a él	to him	#11«10:G5316	G0846_B	G3778				
+Mat.1.20#12=NKO	λέγων· (legōn)	saying;	G3004G=V-PAP-NSM	λέγω=to speak	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando diciendo	: speak»to speak|1_speak/ask	#12	G3004					
+Mat.1.20#13=NKO	Ἰωσὴφ (Iōsēph)	Joseph	G2501G=N-VSM-P	Ἰωσήφ=Joseph	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			José	Joseph»Joseph|Joseph@Mat.1.16	#13	G2501					
+Mat.1.20#14=NKO	υἱὸς (huios)	son	G5207=N-NSM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hijo	son	#14	G5207					
+Mat.1.20#15=NKO	Δαυίδ, (Dauid)	of David,	G1138=N-GSM-P	Δαυείδ, Δαυίδ, Δαβίδ=David	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn+WH: Δαυείδ ; +TR: Δαβίδ ; 	de David	David»David|David@Rut.4.17	#15	G1138					
+Mat.1.20#16=NKO	μὴ (mē)	not	G3361=PRT-N	μή=not	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			no	not	#16»17:G5399	G3361					
+Mat.1.20#17=NKO	φοβηθῇς (phobēthēs)	may you fear	G5399=V-AOS-2S	φοβέω=to fear	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			temas	to fear	#17	G5399					
+Mat.1.20#18=NKO	παραλαβεῖν (paralabein)	to receive	G3880=V-2AAN	παραλαμβάνω=to take	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			tomar contigo	to take	#18	G3880					
+Mat.1.20#19=NKO	Μαρίαν (Marian)	Mary	G3137G=N-ASF-P	Μαρία=Mary	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn+Treg+TR+Byz: Μαριὰμ ; 	a María	Mary»Mary|Mary@Mat.1.16	#19	G3137					
+Mat.1.20#20=NKO	τὴν (tēn)	[as] the	G3588=T-ASF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			la	the	#20»21:G1135	G3588_A					
+Mat.1.20#21=NKO	γυναῖκά (gunaika)	wife	G1135H=N-ASF	γυνή=woman	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			esposa	: wife»woman|2_wife	#21	G1135					
+Mat.1.20#22=NKO	σου· (sou)	of you;	G4771=P-2GS	σύ=you	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			tuya	of you	#22«21:G1135	G4771	G4675				
+Mat.1.20#23=NKO	τὸ (to)	that	G3588=T-NSN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			lo	[that] which	#23»27:G1080	G3588_B					
+Mat.1.20#24=NKO	γὰρ (gar)	for	G1063=CONJ	γάρ=for	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			porque	for	#24	G1063					
+Mat.1.20#25=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#25	G1722					
+Mat.1.20#26=NKO	αὐτῇ (autē)	her	G0846=P-DSF	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ella	to her	#26«25:G1722	G0846_C	G3778				
+Mat.1.20#27=NKO	γεννηθὲν (gennēthen)	having been conceived	G1080=V-APP-NSN	γεννάω=to beget	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			habiendo sido generado	to beget	#27	G1080					
+Mat.1.20#28=NKO	ἐκ (ek)	from	G1537=PREP	ἐκ=out from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			procedente de	from	#28	G1537					
+Mat.1.20#29=NKO	πνεύματός (pneumatos)	[the] Spirit	G4151G=N-GSN	πνεῦμα=spirit/breath	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			espíritu	: spirit»spirit/breath|1_spirit	#29	G4151					
+Mat.1.20#30=NKO	ἐστιν (estin)	[which] is	G1510=V-PAI-3S	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			está siendo	is	#30	G1510	G2076				
+Mat.1.20#31=NKO	ἁγίου. (hagiou)	Holy.	G0040G=A-GSN	ἅγιος=holy	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			santo	: holy»holy|1_holy	#31	G0040	G0039				
+Mat.1.21#01=NKO	τέξεται (texetai)	She will bear	G5088=V-FDI-3S	τίκτω=to give birth to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Dará a luz	to give birth to	#01	G5088					
+Mat.1.21#02=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Mat.1.21#03=NKO	υἱόν, (huion)	a son,	G5207=N-ASM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hijo	son	#03	G5207					
+Mat.1.21#04=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#04	G2532					
+Mat.1.21#05=NKO	καλέσεις (kaleseis)	you will call	G2564G=V-FAI-2S	καλέω=to call	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			llamarás	: call»to call|1_call/invite	#05	G2564					
+Mat.1.21#06=NKO	τὸ (to)	the	G3588=T-ASN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#06»07:G3686	G3588_A					
+Mat.1.21#07=NKO	ὄνομα (onoma)	name	G3686=N-ASN	ὄνομα=name	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			nombre	name	#07	G3686					
+Mat.1.21#08=NKO	αὐτοῦ (autou)	of Him	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	of him	#08«07:G3686	G0846_A	G3778				
+Mat.1.21#09=NKO	Ἰησοῦν· (Iēsoun)	Jesus;	G2424G=N-ASM-P	Ἰησοῦς=Jesus/Joshua	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jesús	Jesus»Jesus|Jesus@Mat.1.1	#09	G2424					
+Mat.1.21#10=NKO	αὐτὸς (autos)	He himself	G0846=P-NSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			él	he	#10»12:G4982	G0846_B	G3778				
+Mat.1.21#11=NKO	γὰρ (gar)	for	G1063=CONJ	γάρ=for	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			porque	for	#11	G1063					
+Mat.1.21#12=NKO	σώσει (sōsei)	will save	G4982=V-FAI-3S	σῴζω=to save	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			salvará	to save	#12	G4982					
+Mat.1.21#13=NKO	τὸν (ton)	the	G3588=T-ASM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a el	the	#13»14:G2992	G3588_B					
+Mat.1.21#14=NKO	λαὸν (laon)	people	G2992=N-ASM	λαός=a people	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pueblo	a people	#14	G2992					
+Mat.1.21#15=NKO	αὐτοῦ (autou)	of Him	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	his	#15«14:G2992	G0846_C	G3778				
+Mat.1.21#16=NKO	ἀπὸ (apo)	from	G0575=PREP	ἀπό=away from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			desde	from	#16	G0575					
+Mat.1.21#17=NKO	τῶν (tōn)	the	G3588=T-GPF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			los	the	#17»18:G0266	G3588_C					
+Mat.1.21#18=NKO	ἁμαρτιῶν (hamartiōn)	sins	G0266=N-GPF	ἁμαρτία=sin	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pecados	sin	#18	G0266					
+Mat.1.21#19=NKO	αὐτῶν.¶ (autōn)	of them.	G0846=P-GPM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de ellos	their	#19«18:G0266	G0846_D	G3778				
+Mat.1.22#01=NKO	Τοῦτο (Touto)	This	G3778=D-NSN	οὗτος=this/he/she/it	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Esto	this	#01»04:G1096	G3778	G5124				
+Mat.1.22#02=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Mat.1.22#03=NKO	ὅλον (holon)	all	G3650=A-NSN	ὅλος=all	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			entero	all	#03	G3650					
+Mat.1.22#04=NKO	γέγονεν (gegonen)	has come to pass	G1096=V-2RAI-3S	γίνομαι=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ha llegado a ser	to be	#04	G1096					
+Mat.1.22#05=NKO	ἵνα (ina)	that	G2443=CONJ	ἵνα=in order that/to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			para que	in order that	#05	G2443	G3363				
+Mat.1.22#06=NKO	πληρωθῇ (plērōthē)	may be fulfilled	G4137=V-APS-3S	πληρόω=to fulfill	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			sea llenado a plenitud	to fulfill	#06	G4137					
+Mat.1.22#07=NKO	τὸ (to)	that [which]	G3588=T-NSN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			lo	[that] which	#07»08:G2036	G3588_A					
+Mat.1.22#08=NKO	ῥηθὲν (rhēthen)	having been spoken	G2046=V-APP-NSN	ἔπω, ἐρῶ, εἶπον=to say	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			habiendo sido hablado	to say	#08	G2046					
+Mat.1.22#09=NKO	ὑπὸ (hupo)	by	G5259G=PREP	ὑπό=by/under	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			por	: by»by/under|1_by	#09	G5259					
+Mat.1.22#10=k	τοῦ (tou)	the	G3588=T-GSM	ὁ=the/this/who	TR+Byz			de el	the	#10»11:G2962	G3588_b					
+Mat.1.22#11=NKO	κυρίου (kuriou)	Lord	G2962G=N-GSM-T	κύριος=lord	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Señor	: God»lord|1_God	#11	G2962					
+Mat.1.22#12=NKO	διὰ (dia)	through	G1223=PREP	διά=through/because of	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a través de	through	#12	G1223					
+Mat.1.22#13=NKO	τοῦ (tou)	the	G3588=T-GSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	which	#13»15:G3004	G3588_C					
+Mat.1.22#14=NKO	προφήτου (prophētou)	prophet	G4396=N-GSM	προφήτης=prophet	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			vocero	prophet	#14	G4396					
+Mat.1.22#15=NKO	λέγοντος· (legontos)	saying;	G3004G=V-PAP-GSM	λέγω=to speak	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando diciendo	: speak»to speak|1_speak/ask	#15	G3004					
+Mat.1.23#01=NKO	ἰδοὺ (idou)	Behold	G2400=INJ	ἰδού=look!	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Mira	look!	#01	G2400					
+Mat.1.23#02=NKO	ἡ (hē)	the	G3588=T-NSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			la	the	#02»03:G3933	G3588_A					
+Mat.1.23#03=NKO	παρθένος (parthenos)	virgin	G3933=N-NSF	παρθένος=virgin	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			virgen	virgin	#03	G3933					
+Mat.1.23#04=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#04	G1722					
+Mat.1.23#05=NKO	γαστρὶ (gastri)	womb [pregnancy]	G1064=N-DSF	γαστήρ=belly	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			vientre	belly	#05	G1064					
+Mat.1.23#06=NKO	ἕξει (hexei)	will have	G2192=V-FAI-3S	ἔχω=to have/be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			tendrá	to have	#06	G2192					
+Mat.1.23#07=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#07	G2532_A					
+Mat.1.23#08=NKO	τέξεται (texetai)	she will bear	G5088=V-FDI-3S	τίκτω=to give birth to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			dará a luz	to give birth to	#08	G5088					
+Mat.1.23#09=NKO	υἱόν, (huion)	a son,	G5207=N-ASM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hijo	son	#09	G5207					
+Mat.1.23#10=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#10	G2532_B					
+Mat.1.23#11=NKO	καλέσουσιν (kalesousin)	they will call	G2564G=V-FAI-3P	καλέω=to call	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			llamarán	: call»to call|1_call/invite	#11	G2564					
+Mat.1.23#12=NKO	τὸ (to)	the	G3588=T-ASN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#12»13:G3686	G3588_B					
+Mat.1.23#13=NKO	ὄνομα (onoma)	name	G3686=N-ASN	ὄνομα=name	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			nombre	name	#13	G3686					
+Mat.1.23#14=NKO	αὐτοῦ (autou)	of Him	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	of him	#14«13:G3686	G0846	G3778				
+Mat.1.23#15=NKO	Ἐμμανουήλ, (Emmanouēl)	Immanuel,	G1694=N-ASM-T	Ἐμμανουήλ=Immanuel	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Emmanuel	Immanuel»Immanuel|Immanuel@Isa.7.14	#15	G1694					
+Mat.1.23#16=NKO	ὅ (ho)	which	G3739=R-NSN	ὅς, ἥ=which	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			cual	which	#16»18:G3177	G3739					
+Mat.1.23#17=NKO	ἐστιν (estin)	is	G1510=V-PAI-3S	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			es	to be	#17	G1510	G3603, G2076				
+Mat.1.23#18=NKO	μεθερμηνευόμενον· (methermēneuomenon)	being translated;	G3177=V-PPP-NSN	μεθερμηνεύω=to mean	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando siendo traducido	means	#18	G3177					
+Mat.1.23#19=NKO	μεθ᾽ (meth᾽)	With	G3326=PREP	μετά=with/after	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Con	with	#19	G3326					
+Mat.1.23#20=NKO	ἡμῶν (hēmōn)	us	G3165=P-1GP	ἐγώ=I/we	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			nosotros	of us	#20«19:G3326	G3165	G2257				
+Mat.1.23#21=NKO	ὁ (ho)	<the>	G3588=T-NSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#21»22:G2316	G3588_C					
+Mat.1.23#22=NKO	θεός.¶ (theos)	God.	G2316=N-NSM-T	θεός=God	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Dios	God	#22	G2316					
+Mat.1.24#01=N(k)O	Ἐγερθεὶς (Egertheis)	Having been awoken	G1453=V-APP-NSM	ἐγείρω=to arise	NA28+NA27+Tyn+SBL+WH+Treg	Διεγερθεὶς (t=Diegertheis) having been aroused - G1326=V-APP-NSM in: TR+Byz		Habiendo sido levantado	to arise	#01	G1453	G1326				
+Mat.1.24#02=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Mat.1.24#03=NKO	ὁ (ho)	<the>	G3588=T-NSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#03»04:G2501	G3588_A					
+Mat.1.24#04=NKO	Ἰωσὴφ (Iōsēph)	Joseph	G2501G=N-NSM-P	Ἰωσήφ=Joseph	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			José	Joseph»Joseph|Joseph@Mat.1.16	#04	G2501					
+Mat.1.24#05=NKO	ἀπὸ (apo)	from	G0575=PREP	ἀπό=away from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			desde	from	#05	G0575					
+Mat.1.24#06=NKO	τοῦ (tou)	the	G3588=T-GSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#06»07:G5258	G3588_B					
+Mat.1.24#07=NKO	ὕπνου (hupnou)	sleep	G5258=N-GSM	ὕπνος=sleep	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			sueño	sleep	#07	G5258					
+Mat.1.24#08=NKO	ἐποίησεν (epoiēsen)	he did	G4160G=V-AAI-3S	ποιέω=to do/make	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hizo	: do»to do/make|1_do/work	#08	G4160	G4162				
+Mat.1.24#09=NKO	ὡς (hōs)	as	G5613=PRT	ὡς=which/how	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			como	as	#09	G5613					
+Mat.1.24#10=NKO	προσέταξεν (prosetaxen)	he commanded	G4367=V-AAI-3S	προστάσσω=to order	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ordenó	to order	#10	G4367					
+Mat.1.24#11=NKO	αὐτῷ (autō)	him	G0846=P-DSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a él	to him	#11«10:G4367	G0846_A	G3778				
+Mat.1.24#12=NKO	ὁ (ho)	the	G3588=T-NSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#12»13:G0032	G3588_C					
+Mat.1.24#13=NKO	ἄγγελος (angelos)	angel	G0032G=N-NSM	ἄγγελος=angel	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			mensajero	: angel»angel|2_angel	#13	G0032					
+Mat.1.24#14=NKO	κυρίου· (kuriou)	of [the] Lord;	G2962G=N-GSM-T	κύριος=lord	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de Señor	: God»lord|1_God	#14	G2962					
+Mat.1.24#15=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#15	G2532					
+Mat.1.24#16=NKO	παρέλαβεν (parelaben)	received	G3880=V-2AAI-3S	παραλαμβάνω=to take	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			tomó consigo	to take	#16	G3880					
+Mat.1.24#17=NKO	τὴν (tēn)	the	G3588=T-ASF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a la	the	#17»18:G1135	G3588_D					
+Mat.1.24#18=NKO	γυναῖκα (gunaika)	wife	G1135H=N-ASF	γυνή=woman	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			esposa	: wife»woman|2_wife	#18	G1135					
+Mat.1.24#19=NKO	αὐτοῦ (autou)	of him	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	his	#19«18:G1135	G0846_B	G3778				
+Mat.1.25#01=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Y	and	#01	G2532_A					
+Mat.1.25#02=NKO	οὐκ (ouk)	not	G3756=PRT-N	οὐ=no	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			no	no	#02»03:G1097	G3756					
+Mat.1.25#03=NKO	ἐγίνωσκεν (eginōsken)	he was knowing	G1097=V-IAI-3S	γινώσκω=to know	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estaba conociendo	to know	#03	G1097					
+Mat.1.25#04=NKO	αὐτὴν (autēn)	her	G0846=P-ASF	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a ella	her	#04«03:G1097	G0846_A	G3778				
+Mat.1.25#05=NKO	ἕως (he'ōs)	until	G2193=PREP	ἕως=until	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hasta	until	#05	G2193	G3755				
+Mat.1.25#06=NKO	οὗ (hou)	that	G3739=R-GSM	ὅς, ἥ=which	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			que	whom	#06«05:G2193	G3739					
+Mat.1.25#07=NKO	ἔτεκεν (eteken)	she had brought forth	G5088=V-2AAI-3S	τίκτω=to give birth to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			dio a luz	to give birth to	#07	G5088					
+Mat.1.25#08=k	τὸν (ton)	the	G3588=T-ASM	ὁ=the/this/who	TR+Byz			el	the	#08»09:G5207	G3588_a					
+Mat.1.25#09=NKO	υἱόν (huion)	a son	G5207=N-ASM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a hijo	son	#09	G5207					
+Mat.1.25#10=K	αὐτῆς (autēs)	of her	G0846=P-GSF	αὐτός=he/she/it/self	TR+Byz			de ella	of her	#10«09:G5207	G0846_b	G3778	^ 			
+Mat.1.25#11=K	τὸν (ton)	<the>	G3588=T-ASM	ὁ=the/this/who	TR+Byz			el	the	#11»12:G4416	G3588_b		^ 			
+Mat.1.25#12=K	πρωτότοκον, (prōtotokon)	firstborn,	G4416=A-ASM-S	πρωτότοκος=firstborn	TR+Byz			primogénito	firstborn	#12	G4416		^ αὐτῆς   τὸν    πρωτότοκον,   (<i>autēs ton prōtotokon</i>) 'of her <the> firstborn,' is only in traditional manuscripts (TR+Byz)			
+Mat.1.25#13=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#13	G2532_B					
+Mat.1.25#14=NKO	ἐκάλεσεν (ekalesen)	(s)he called	G2564G=V-AAI-3S	καλέω=to call	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			llamó	: call»to call|1_call/invite	#14	G2564					
+Mat.1.25#15=NKO	τὸ (to)	the	G3588=T-ASN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#15»16:G3686	G3588_C					
+Mat.1.25#16=NKO	ὄνομα (onoma)	name	G3686=N-ASN	ὄνομα=name	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			nombre	name	#16	G3686					
+Mat.1.25#17=NKO	αὐτοῦ (autou)	of Him	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	of him	#17«16:G3686	G0846_C	G3778				
+Mat.1.25#18=NKO	Ἰησοῦν.¶ (Iēsoun)	Jesus.	G2424G=N-ASM-P	Ἰησοῦς=Jesus/Joshua	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jesús	Jesus»Jesus|Jesus@Mat.1.1	#18	G2424					
+Mat.2.1#01=NKO	Τοῦ (Tou)	<the>	G3588=T-GSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			De el	the	#01»03:G2424	G3588_A					
+Mat.2.1#02=NKO	δὲ (de)	Now	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Mat.2.1#03=NKO	Ἰησοῦ (Iēsou)	Jesus	G2424G=N-GSM-P	Ἰησοῦς=Jesus/Joshua	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jesús	Jesus»Jesus|Jesus@Mat.1.1	#03	G2424					
+Mat.2.1#04=NKO	γεννηθέντος (gennēthentos)	having been born	G1080=V-APP-GSM	γεννάω=to beget	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			habiendo sido generado	to beget	#04	G1080					
+Mat.2.1#05=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#05	G1722_A					
+Mat.2.1#06=NKO	Βηθλέεμ (Bēthleem)	Bethlehem	G0965=N-DSF-L	Βηθλεέμ=Bethlehem	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Belén	Bethlehem»Bethlehem@Gen.35.16	#06	G0965					
+Mat.2.1#07=NKO	τῆς (tēs)	<the>	G3588=T-GSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de la	the	#07»08:G2449	G3588_B					
+Mat.2.1#08=NKO	Ἰουδαίας (Ioudaias)	of Judea	G2449=N-GSF-L	Ἰουδαία=Judea	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Judea	Judea»Judea|Judea@Ezr.9.9	#08	G2449					
+Mat.2.1#09=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#09	G1722_B					
+Mat.2.1#10=NKO	ἡμέραις (hēmerais)	[the] days	G2250=N-DPF	ἡμέρα=day	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			días	day	#10	G2250					
+Mat.2.1#11=NKO	Ἡρῴδου (Hērōdou)	of Herod	G2264G=N-GSM-P	Ἡρώδης=Herod	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de Herodes	Herod»Herod|Herod@Mat.2.1	#11	G2264					
+Mat.2.1#12=NKO	τοῦ (tou)	the	G3588=T-GSM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#12»13:G0935	G3588_C					
+Mat.2.1#13=NKO	βασιλέως (basileōs)	king	G0935=N-GSM	βασιλεύς=king	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			rey	king	#13	G0935					
+Mat.2.1#14=NKO	ἰδοὺ (idou)	behold	G2400=INJ	ἰδού=look!	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			mira	look!	#14	G2400					
+Mat.2.1#15=NKO	μάγοι (magoi)	Magi	G3097=N-NPM	μάγος=sage	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			magos	sage	#15	G3097					
+Mat.2.1#16=NKO	ἀπὸ (apo)	from [the]	G0575=PREP	ἀπό=away from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			desde	from	#16	G0575					
+Mat.2.1#17=NKO	ἀνατολῶν (anatolōn)	east	G0395=N-GPF	ἀνατολή=east	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			partes orientales	east	#17	G0395					
+Mat.2.1#18=NKO	παρεγένοντο (paregenonto)	arrived	G3854=V-2ADI-3P	παραγίνομαι=to come	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			llegaron a ser al lado de	to come	#18	G3854					
+Mat.2.1#19=NKO	εἰς (eis)	in	G1519=PREP	εἰς=toward	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hacia dentro	to	#19	G1519					
+Mat.2.1#20=NKO	Ἱεροσόλυμα (Hi'erosoluma)	Jerusalem	G2414=N-APN-L	Ἱεροσόλυμα=Jerusalem	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jerusalén	Jerusalem»Jerusalem|Jerusalem@Jos.10.1	#20	G2414					
+Luk.1.31#01=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Y	and	#01	G2532_A					
+Luk.1.31#02=NKO	ἰδοὺ (idou)	behold	G2400=INJ	ἰδού=look!	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			mira	look!	#02	G2400					
+Luk.1.31#03=NKO	συλλήμψῃ (sullēmpsē)	you will conceive	G4815=V-FDI-2S	συλλαμβάνω=to seize/conceive/help	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		TR: συλλήψῃ ; 	concebirás	to conceive	#03	G4815					
+Luk.1.31#04=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#04	G1722					
+Luk.1.31#05=NKO	γαστρὶ (gastri)	womb	G1064=N-DSF	γαστήρ=belly	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			vientre	belly	#05	G1064					
+Luk.1.31#06=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#06	G2532_B					
+Luk.1.31#07=NKO	τέξῃ (texē)	will bring forth	G5088=V-FDI-2S	τίκτω=to give birth to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			darás a luz	to give birth to	#07	G5088					
+Luk.1.31#08=NKO	υἱὸν (huion)	a son	G5207=N-ASM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hijo	son	#08	G5207					
+Luk.1.31#09=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#09	G2532_C					
+Luk.1.31#10=NKO	καλέσεις (kaleseis)	you will call	G2564G=V-FAI-2S	καλέω=to call	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			llamarás	: call»to call|1_call/invite	#10	G2564					
+Luk.1.31#11=NKO	τὸ (to)	the	G3588=T-ASN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#11»12:G3686	G3588					
+Luk.1.31#12=NKO	ὄνομα (onoma)	name	G3686=N-ASN	ὄνομα=name	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			nombre	name	#12	G3686					
+Luk.1.31#13=NKO	αὐτοῦ (autou)	of Him	G0846=P-GSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de él	of him	#13«12:G3686	G0846	G3778				
+Luk.1.31#14=NKO	Ἰησοῦν. (Iēsoun)	Jesus.	G2424G=N-ASM-P	Ἰησοῦς=Jesus/Joshua	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Jesús	Jesus»Jesus|Jesus@Mat.1.1	#14	G2424					
+Luk.2.1#01=NKO	Ἐγένετο (Egeneto)	It came to pass	G1096=V-2ADI-3S	γίνομαι=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Llegó a ser	to be	#01	G1096					
+Luk.2.1#02=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Luk.2.1#03=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#03	G1722					
+Luk.2.1#04=NKO	ταῖς (tais)	the	G3588=T-DPF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			los	the	#04»05:G2250	G3588_A					
+Luk.2.1#05=NKO	ἡμέραις (hēmerais)	days	G2250=N-DPF	ἡμέρα=day	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			días	days	#05	G2250					
+Luk.2.1#06=NKO	ἐκείναις (ekeinais)	those	G1565=D-DPF	ἐκεῖνος=that	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			aquellos	that	#06«05:G2250	G1565					
+Luk.2.1#07=NKO	ἐξῆλθεν (exēlthen)	went out	G1831=V-2AAI-3S	ἐξέρχομαι=to go out	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			vino hacia fuera	to go out	#07	G1831					
+Luk.2.1#08=NKO	δόγμα (dogma)	a decree	G1378=N-NSN	δόγμα=decree	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			decreto	decree	#08	G1378					
+Luk.2.1#09=NKO	παρὰ (para)	from	G3844=PREP	παρά=from with	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			al lado de	from	#09	G3844					
+Luk.2.1#10=NKO	Καίσαρος (Kaisaros)	Caesar	G2541G=N-GSM-T	Καῖσαρ=Caesar	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			César	Caesar»Caesar|Augustus@Luk.2.1	#10	G2541					
+Luk.2.1#11=NKO	Αὐγούστου (Augoustou)	Augustus	G0828=N-GSM-P	Αὔγουστος=Augustus 	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Augusto	Augustus»Augustus|Augustus@Luk.2.1	#11	G0828					
+Luk.2.1#12=NKO	ἀπογράφεσθαι (apographesthai)	to register	G0583=V-PEN	ἀπογράφω=to register	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estar siendo registrada	to register	#12	G0583					
+Luk.2.1#13=NKO	πᾶσαν (pasan)	all	G3956=A-ASF	πᾶς=all	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			toda	all	#13	G3956					
+Luk.2.1#14=NKO	τὴν (tēn)	the	G3588=T-ASF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			la	the	#14»15:G3625	G3588_B					
+Luk.2.1#15=NKO	οἰκουμένην. (oikoumenēn)	world.	G3625=N-ASF	οἰκουμένη=world	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			(tierra) habitada	world	#15	G3625					
+Luk.2.2#01=NKO	αὕτη (hautē)	This	G3778=D-NSF	οὗτος=this/he/she/it	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Este	this	#01»05:G1096	G3778					
+Luk.2.2#02=k	ἡ (hē)	<the>	G3588=T-NSF	ὁ=the/this/who	TR+Byz			la	the	#02»03:G0582	G3588_a					
+Luk.2.2#03=NKO	ἀπογραφὴ (apographē)	registration	G0582=N-NSF	ἀπογραφή=census	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			registro	census	#03	G0582					
+Luk.2.2#04=NKO	πρώτη (prōtē)	first	G4413G=A-NSF	πρῶτος=first	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			primero	: first»first|1_first	#04	G4413					
+Luk.2.2#05=NKO	ἐγένετο (egeneto)	took place	G1096=V-2ADI-3S	γίνομαι=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			llegó a ser	to be	#05	G1096					
+Luk.2.2#06=NKO	ἡγεμονεύοντος (hēgemoneuontos)	when is governing	G2230=V-PAP-GSM	ἡγεμονεύω=to govern	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando siendo gobernador	to govern	#06	G2230					
+Luk.2.2#07=NKO	τῆς (tēs)	<the>	G3588=T-GSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de la	the	#07»08:G4947	G3588_B					
+Luk.2.2#08=NKO	Συρίας (Surias)	Syria	G4947=N-GSF-L	Συρία=Syria	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Siria	Syria»Syria|Syria@Jdg.10.6	#08	G4947					
+Luk.2.2#09=NKO	Κυρηνίου. (Kurēniou)	Quirinius.	G2958=N-GSM-P	Κυρήνιος=Quirinius	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Quirinio	Quirinius»Quirinius|Quirinius@Luk.2.2	#09	G2958					
+Luk.2.3#01=NKO	καὶ (kai)	And	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Y	and	#01	G2532					
+Luk.2.3#02=NKO	ἐπορεύοντο (eporeuonto)	were going	G4198=V-INI-3P	πορεύω=to travel	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estaban yendo en camino	to go	#02	G4198					
+Luk.2.3#03=NKO	πάντες (pantes)	all	G3956=A-NPM	πᾶς=all	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			todos	all	#03	G3956					
+Luk.2.3#04=NKO	ἀπογράφεσθαι, (apographesthai)	to be registered,	G0583=V-PEN	ἀπογράφω=to register	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estar siendo registrados	to register	#04	G0583					
+Luk.2.3#05=NKO	ἕκαστος (hekastos)	each	G1538=A-NSM	ἕκαστος=each	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			cada uno	each	#05	G1538					
+Luk.2.3#06=NKO	εἰς (eis)	to	G1519=PREP	εἰς=toward	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hacia dentro	to	#06	G1519					
+Luk.2.3#07=NKO	τὴν (tēn)	the	G3588=T-ASF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a la	the	#07»09:G4172	G3588					
+Luk.2.3#08=N(k)O	ἑαυτοῦ (he'autou)	their own	G1438=F-3GSM	ἑαυτοῦ=my/your/him-self	NA28+NA27+Tyn+SBL+WH+Treg	ἰδίαν (t=idian) private - G2398=A-ASF in: TR+Byz		de sí mismo	himself	#08»09:G4172	G1438	G2398				
+Luk.2.3#09=NKO	πόλιν. (polin)	city.	G4172=N-ASF	πόλις=city	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ciudad	city	#09	G4172					
+Luk.2.4#01=NKO	ἀνέβη (anebē)	Went up	G0305=V-2AAI-3S	ἀναβαίνω=to ascend	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Dio pasos hacia arriba	to ascend	#01	G0305					
+Luk.2.4#02=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Luk.2.4#03=NKO	καὶ (kai)	also	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			también	also	#03	G2532_A					
+Luk.2.4#04=NKO	Ἰωσὴφ (Iōsēph)	Joseph	G2501G=N-NSM-P	Ἰωσήφ=Joseph	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			José	Joseph»Joseph|Joseph@Mat.1.16	#04	G2501					
+Luk.2.4#05=NKO	ἀπὸ (apo)	from	G0575=PREP	ἀπό=away from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			desde	from	#05	G0575					
+Luk.2.4#06=NKO	τῆς (tēs)	<the>	G3588=T-GSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			la	the	#06»07:G1056	G3588_A					
+Luk.2.4#07=NKO	Γαλιλαίας (Galilaias)	Galilee	G1056G=N-GSF-L	Γαλιλαία=Galilee	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Galilea	Galilee»Galilee|Galilee@Jos.12.23	#07	G1056					
+Luk.2.4#08=NKO	ἐκ (ek)	out of	G1537=PREP	ἐκ=out from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			procedente de	of	#08	G1537_A					
+Luk.2.4#09=NKO	πόλεως (poleōs)	[the] town	G4172=N-GSF	πόλις=city	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ciudad	city	#09	G4172_A					
+Luk.2.4#10=NKO	Ναζαρὲθ (Nazareth)	of Nazareth	G3478=N-GSF-L	Ναζαρέθ, Ναζαρά=Nazareth	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn+WH+TR: Ναζαρὲτ ; 	Nazaret	Nazareth»Nazareth|Nazareth@Mat.2.23	#10	G3478					
+Luk.2.4#11=NKO	εἰς (eis)	to	G1519=PREP	εἰς=toward	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hacia dentro	to	#11	G1519_A					
+Luk.2.4#12=NKO	τὴν (tēn)	<the>	G3588=T-ASF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a la	the	#12»13:G2449	G3588_B					
+Luk.2.4#13=NKO	Ἰουδαίαν (Ioudaian)	Judea	G2449=N-ASF-L	Ἰουδαία=Judea	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Judea	Judea»Judea|Judea@Ezr.9.9	#13	G2449					
+Luk.2.4#14=NKO	εἰς (eis)	to	G1519=PREP	εἰς=toward	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hacia dentro	to	#14	G1519_B					
+Luk.2.4#15=NKO	πόλιν (polin)	[the] City	G4172=N-ASF	πόλις=city	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ciudad	city	#15	G4172_B					
+Luk.2.4#16=NKO	Δαυὶδ (Dauid)	of David	G1138=N-GSM-P	Δαυείδ, Δαυίδ, Δαβίδ=David	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn+WH: Δαυεὶδ ; +TR: Δαβὶδ ; 	de David	David»David|David@Rut.4.17	#16	G1138_A					
+Luk.2.4#17=NKO	ἥτις (hētis)	which	G3748=R-NSF	ὅστις=who/which	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			cual	which	#17»18:G2564	G3748					
+Luk.2.4#18=NKO	καλεῖται (kaleitai)	is called	G2564G=V-PPI-3S	καλέω=to call	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			está siendo llamada	: call»to call|1_call/invite	#18	G2564					
+Luk.2.4#19=NKO	Βηθλέεμ, (Bēthleem)	Bethlehem,	G0965=N-NSF-L	Βηθλεέμ=Bethlehem	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Belén	Bethlehem»Bethlehem@Gen.35.16	#19	G0965					
+Luk.2.4#20=NKO	διὰ (dia)	because of	G1223=PREP	διά=through/because of	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			por	because of	#20	G1223					
+Luk.2.4#21=NKO	τὸ (to)	<the>	G3588=T-ASN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	[that] which	#21»22:G1510	G3588_C					
+Luk.2.4#22=NKO	εἶναι (einai)	being	G1511=V-PAN	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estar siendo	to be	#22	G1511					
+Luk.2.4#23=NKO	αὐτὸν (auton)	him	G0846=P-ASM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			él	him	#23«22:G1510	G0846	G3778				
+Luk.2.4#24=NKO	ἐξ (ex)	from	G1537=PREP	ἐκ=out from	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			procedente de	out of	#24	G1537_B					
+Luk.2.4#25=NKO	οἴκου (oikou)	[the] house	G3624H=N-GSM	οἶκος=house	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			casa	: household»house|2_household	#25	G3624					
+Luk.2.4#26=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#26	G2532_B					
+Luk.2.4#27=NKO	πατριᾶς (patrias)	family	G3965=N-GSF	πατριά=family line	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			tierra paterna	family line	#27	G3965					
+Luk.2.4#28=NKO	Δαυίδ, (Dauid)	of David,	G1138=N-GSM-P	Δαυείδ, Δαυίδ, Δαβίδ=David	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn+WH: Δαυείδ ; +TR: Δαβίδ ; 	de David	David»David|David@Rut.4.17	#28	G1138_B					
+Luk.2.5#01=NKO	ἀπογράψασθαι (apograpsasthai)	to register	G0583=V-AMN	ἀπογράφω=to register	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			registrarse	to register	#01	G0583					
+Luk.2.5#02=NKO	σὺν (sun)	with	G4862=PREP	σύν=with	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			junto con	with	#02	G4862					
+Luk.2.5#03=NKO	Μαριὰμ (Mariam)	Mary	G3137G=N-DSF-P	Μαρία=Mary	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			María	Mary»Mary@Mat.1.16	#03	G3137					
+Luk.2.5#04=NKO	τῇ (tē)	who [was]	G3588=T-DSF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			la	which	#04»05:G3423	G3588					
+Luk.2.5#05=NKO	ἐμνηστευμένῃ (emnēsteumenē)	betrothed	G3423=V-RPP-DSF	μνηστεύω=to betroth	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		TR+Byz: μεμνηστευμένῃ ; 	ha sido dada en matrimonio	to betroth	#05	G3423					
+Luk.2.5#06=NKO	αὐτῷ (autō)	to him	G0846=P-DSM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a él	to him	#06«05:G3423	G0846	G3778				
+Luk.2.5#07=k	γυναικί (gunaiki)	wife	G1135H=N-DSF	γυνή=woman	TR+Byz			esposa	: wife»woman|2_wife	#07	G1135					
+Luk.2.5#08=NKO	οὔσῃ (ousē)	she being	G1510=V-PAP-DSF	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estando siendo	to be	#08	G1510	G5607				
+Luk.2.5#09=NKO	ἐγκύῳ.¶ (egkuō)	with child.	G1471=A-DSF	ἔγκυος=pregnant	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz		Tyn+WH: ἐνκύῳ ; 	encinta	pregnant	#09	G1471					
+Luk.2.6#01=NKO	Ἐγένετο (Egeneto)	It came to pass	G1096=V-2ADI-3S	γίνομαι=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Llegó a ser	to be	#01	G1096					
+Luk.2.6#02=NKO	δὲ (de)	then	G1161=CONJ	δέ=but/and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			pero	and	#02	G1161					
+Luk.2.6#03=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#03	G1722					
+Luk.2.6#04=NKO	τῷ (tō)	their	G3588=T-DSN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	[that] which	#04»05:G1510	G3588_A					
+Luk.2.6#05=NKO	εἶναι (einai)	being	G1511=V-PAN	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estar	to be	#05	G1511					
+Luk.2.6#06=NKO	αὐτοὺς (autous)	them	G0846=P-APM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			ellos	them	#06«05:G1510	G0846_A	G3778				
+Luk.2.6#07=NKO	ἐκεῖ (ekei)	there	G1563=ADV	ἐκεῖ=there	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			allí	there	#07	G1563					
+Luk.2.6#08=NKO	ἐπλήσθησαν (eplēsthēsan)	were fulfilled	G4130=V-API-3P	πλήθω=to fill	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			fueron llenados a plenitud	to fill	#08	G4130					
+Luk.2.6#09=NKO	αἱ (hai)	the	G3588=T-NPF	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			los	the	#09»10:G2250	G3588_B					
+Luk.2.6#10=NKO	ἡμέραι (hēmerai)	days	G2250=N-NPF	ἡμέρα=day	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			días	day	#10	G2250					
+Luk.2.6#11=NKO	τοῦ (tou)	of the	G3588=T-GSN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de el	[that] which	#11»12:G5088	G3588_C					
+Luk.2.6#12=NKO	τεκεῖν (tekein)	giving birth	G5088=V-2AAN	τίκτω=to give birth to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			dar a luz	to give birth to	#12	G5088					
+Luk.2.6#13=NKO	αὐτήν, (autēn)	of her,	G0846=P-ASF	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a ella	her	#13«12:G5088	G0846_B	G3778				
+Luk.2.7#01=NKO	καὶ (kai)	And	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			Y	and	#01	G2532_A					
+Luk.2.7#02=NKO	ἔτεκεν (eteken)	she brought forth	G5088=V-2AAI-3S	τίκτω=to give birth to	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			dio a luz	to give birth to	#02	G5088					
+Luk.2.7#03=NKO	τὸν (ton)	the	G3588=T-ASM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a el	the	#03»04:G5207	G3588_A					
+Luk.2.7#04=NKO	υἱὸν (huion)	son	G5207=N-ASM	υἱός=son	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			hijo	son	#04	G5207					
+Luk.2.7#05=NKO	αὐτῆς (autēs)	of her	G0846=P-GSF	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			de ella	of her	#05«04:G5207	G0846_A	G3778				
+Luk.2.7#06=NKO	τὸν (ton)	the	G3588=T-ASM	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#06»07:G4416	G3588_B					
+Luk.2.7#07=NKO	πρωτότοκον (prōtotokon)	firstborn	G4416=A-ASM	πρωτότοκος=firstborn	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			primogénito	firstborn	#07	G4416					
+Luk.2.7#08=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#08	G2532_B					
+Luk.2.7#09=NKO	ἐσπαργάνωσεν (esparganōsen)	wrapped in swaddling cloths	G4683=V-AAI-3S	σπαργανόω=to wrap	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			envolvió en bandas de tela	to wrap	#09	G4683					
+Luk.2.7#10=NKO	αὐτὸν (auton)	him	G0846=P-ASM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a él	him	#10«09:G4683	G0846_B	G3778				
+Luk.2.7#11=NKO	καὶ (kai)	and	G2532=CONJ	καί=and	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			y	and	#11	G2532_C					
+Luk.2.7#12=NKO	ἀνέκλινεν (aneklinen)	she laid	G0347=V-AAI-3S	ἀνακλίνω=to recline	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			acostó	to recline	#12	G0347					
+Luk.2.7#13=NKO	αὐτὸν (auton)	Him	G0846=P-ASM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a él	him	#13«12:G0347	G0846_C	G3778				
+Luk.2.7#14=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#14	G1722_A					
+Luk.2.7#15=k	τῇ (tē)	<the>	G3588=T-DSF	ὁ=the/this/who	TR+Byz			la	the	#15»16:G5336	G3588_c					
+Luk.2.7#16=NKO	φάτνῃ, (phatnē)	a manger,	G5336=N-DSF	φάτνη=manger	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			comedero de forraje	manger	#16	G5336					
+Luk.2.7#17=NKO	διότι (dioti)	because	G1360=CONJ	διότι=because	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			porque	because	#17	G1360					
+Luk.2.7#18=NKO	οὐκ (ouk)	not	G3756=PRT-N	οὐ=no	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			no	no	#18»19:G1510	G3756					
+Luk.2.7#19=NKO	ἦν (ēn)	there was	G1510=V-IAI-3S	εἰμί=to be	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			estaba siendo	to be	#19	G1510	G2258				
+Luk.2.7#20=NKO	αὐτοῖς (autois)	for them	G0846=P-DPM	αὐτός=he/she/it/self	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			a ellos	to them	#20«19:G1510	G0846_D	G3778				
+Luk.2.7#21=NKO	τόπος (topos)	a place	G5117=N-NSM	τόπος=place	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			lugar	place	#21	G5117					
+Luk.2.7#22=NKO	ἐν (en)	in	G1722=PREP	ἐν=in/on/among	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			en	in	#22	G1722_B					
+Luk.2.7#23=NKO	τῷ (tō)	the	G3588=T-DSN	ὁ=the/this/who	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			el	the	#23»24:G2646	G3588_D					
+Luk.2.7#24=NKO	καταλύματι.¶ (katalumati)	inn.	G2646=N-DSN	κατάλυμα=guest room/inn	NA28+NA27+Tyn+SBL+WH+Treg+TR+Byz			cuarto de huéspedes	inn	#24	G2646					

@@ -1,0 +1,32 @@
+Mic.5.1(4.14)#01=L	עַתָּה֙	'a.Tah	now	{H6258}	HD			H6258			{H6258=עַתָּ֫ה=now}					
+Mic.5.1(4.14)#02=L	תִּתְגֹּדְדִ֣י	tit.go.de.Di	you will cut yourself	{H1413}	HVti2fs			H1413			{H1413=גָּדַד=to cut}					
+Mic.5.1(4.14)#03=L	בַת\־	vat-	O daughter of	{H1323G}\H9014	HNcfsc			H1323G			{H1323G=בַּת=: daughter»daughter:1_daughter}\H9014=־=link					
+Mic.5.1(4.14)#04=L	גְּד֔וּד	ge.Dud	troop[s]	{H1416}	HNcmsa			H1416			{H1416=גְּדוּד=band}					
+Mic.5.1(4.14)#05=L	מָצ֖וֹר	ma.Tzor	a siege	{H4692}	HNcmsa			H4692			{H4692=מָצוֹר=siege}					
+Mic.5.1(4.14)#06=L	שָׂ֣ם	sam	someone has set	{H7760A}	HVqp3ms			H7760A			{H7760A=שׂוּם=: make»to set:1_make;_establish}					
+Mic.5.1(4.14)#07=L	עָלֵ֑י/נוּ	'a.Lei./nu	on/ us	{H5921A}/H9035	HR/Sp1bp			H5921A_A			{H5921A=עַל=upon}/H9035=Op1c=us					
+Mic.5.1(4.14)#08=L	בַּ/שֵּׁ֙בֶט֙	ba./She.vet	with <the>/ rod	H9003/{H7626G}	HRd/Ncmsa			H7626G			H9003=ב=in/{H7626G=שֵׁ֫בֶט=: staff»tribe:2_staff}					
+Mic.5.1(4.14)#09=L	יַכּ֣וּ	ya.Ku	they will strike	{H5221}	HVhi3mp			H5221			{H5221=נָכָה=to smite}					
+Mic.5.1(4.14)#10=L	עַֽל\־	'al-	on	{H5921A}\H9014	HR			H5921A_B			{H5921A=עַל=upon}\H9014=־=link					
+Mic.5.1(4.14)#11=L	הַ/לְּחִ֔י	ha./le.Chi	the/ cheek	H9009/{H3895H}	HTd/Ncmsa			H3895H			H9009=ה=the/{H3895H=לְחִי=jaw}					
+Mic.5.1(4.14)#12=L	אֵ֖ת	'et	<obj.>	{H0853}	HTo			H0853			{H0853=אֵת=[Obj.]}					
+Mic.5.1(4.14)#13=L	שֹׁפֵ֥ט	sho.Fet	[the] judge of	{H8199}	HVqrmsc			H8199			{H8199=שָׁפַט=to judge}					
+Mic.5.1(4.14)#14=L	יִשְׂרָאֵֽל\׃\ \ס	Yis.ra.'El	Israel	{H3478}\H9016\ \H9018	HNpl			H3478			{H3478=יִשְׂרָאֵל=Israel»Israel@Gen.25.26-Rev}\H9016=׃=verseEnd\ \H9018=ס=section					
+Mic.5.2(5.1)#01=L	וְ/אַתָּ֞ה	ve./'a.Tah	and/ you	H9002/{H0859A}	HC/Pp2ms			H0859A			H9002=ו=and/{H0859A=אַתָּ֫ה=you(m.s.)}					
+Mic.5.2(5.1)#02=L	בֵּֽית\־	beit-	O Beth-	{H1035G}+\H9014	HNpl			H1035G_A			{H1035G=בֵּית לֶ֫חֶם=Bethlehem»Bethlehem@Gen.35.16-Jhn}+\H9014=־=link					
+Mic.5.2(5.1)#03=L	לֶ֣חֶם	Le.chem	-lehem	{H1035G}	HNpl			H1035G_b			{H1035G=בֵּית לֶ֫חֶם=Bethlehem»Bethlehem@Gen.35.16-Jhn}					
+Mic.5.2(5.1)#04=L	אֶפְרָ֗תָה	'ef.Ra.tah	Ephrathah	{H0672G}	HNpf			H0672G			{H0672G=אֶפְרָ֫תָה=Ephrathah»Ephrathah@1Ch.2.19-1Ch}					
+Mic.5.2(5.1)#05=L	צָעִיר֙	tza.'Ir	[are] insignificant	{H6810}	HAamsa			H6810			{H6810=צָעִיר=little}					
+Mic.5.2(5.1)#06=L	לִֽ/הְיוֹת֙	li/h.yOt	to/ be	H9005/{H1961}	HR/Vqcc			H1961_A			H9005=ל=to/{H1961=הָיָה=to be}					
+Mic.5.2(5.1)#07=L	בְּ/אַלְפֵ֣י	be./'al.Fei	among/ [the] families of	H9003/{H0505H}	HR/Ncbpc			H0505H			H9003=ב=in/{H0505H=אֶ֫לֶף=: clan»thousand:2_clan}					
+Mic.5.2(5.1)#08=L	יְהוּדָ֔ה	ye.hu.Dah	Judah	{H3063G}	HNpl			H3063G			{H3063G=יְהוּדָה=Judah»Judah@Gen.29.35-Rev}					
+Mic.5.2(5.1)#09=L	מִמְּ/ךָ֙	mi.me./Kha	from/ you	{H4480A}/H9031	HRd/Sp2ms			H4480A			{H4480A=מִן־=from}/H9031=Os2m=you					
+Mic.5.2(5.1)#10=L	לִ֣/י	l/i	for <the>/ me	H9005/{H9030}	HRd/Sp1bs			H9030			H9005=ל=to/{H9030=Os1c=me}					
+Mic.5.2(5.1)#11=L	יֵצֵ֔א	ye.Tze'	someone will go out	{H3318M}	HVqi3ms			H3318M			{H3318M=יָצָא=: produce»to come out:7_produce;_birth;_sprout(LIVING_THINGS)}					
+Mic.5.2(5.1)#12=L	לִֽ/הְי֥וֹת	li/h.Yot	to/ be	H9005/{H1961}	HR/Vqcc			H1961_B			H9005=ל=to/{H1961=הָיָה=to be}					
+Mic.5.2(5.1)#13=L	מוֹשֵׁ֖ל	mo.Shel	ruler	{H4910}	HVqrmsa			H4910			{H4910=מָשַׁל=to rule}					
+Mic.5.2(5.1)#14=L	בְּ/יִשְׂרָאֵ֑ל	be./Yis.ra.'El	over/ Israel	H9003/{H3478}	HR/Npl			H3478			H9003=ב=in/{H3478=יִשְׂרָאֵל=Israel»Israel@Gen.25.26-Rev}					
+Mic.5.2(5.1)#15=L	וּ/מוֹצָאֹתָ֥י/ו	u./mo.tza.'o.Ta/v	and/ origins/ his	H9002/{H4163}/H9023	HC/Ncfpc/Sp3ms			H4163			H9002=ו=and/{H4163=מוֹצָאָה=going forth}/H9023=Ps3m=his					
+Mic.5.2(5.1)#16=L	מִ/קֶּ֖דֶם	mi./Ke.dem	[are] from/ antiquity	H9006/{H6924H}	HR/Ncmsa			H6924H			H9006=מ=from/{H6924H=קֶ֫דֶם=: old»front:2_old;_ancient}					
+Mic.5.2(5.1)#17=L	מִ/ימֵ֥י	mi./Mei	from/ days of	H9006/{H3117G}	HR/Ncmpc			H3117G			H9006=מ=from/{H3117G=יוֹם=: day»day;_when:1_day;_when;_period}					
+Mic.5.2(5.1)#18=L	עוֹלָֽם\׃	o.Lam	antiquity	{H5769J}\H9016	HNcmsa			H5769J			{H5769J=עוֹלָם=: old»forever:2_antiquity}\H9016=׃=verseEnd					

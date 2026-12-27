@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { ifExists } from '../files.js';
 import { cachePath, importedSources, type Registry, type Source, type SourceFile } from './registry.js';
 
 export interface FetchOptions {
@@ -27,12 +28,8 @@ export async function sha256File(path: string): Promise<string> {
 }
 
 async function isCached(path: string, file: SourceFile): Promise<boolean> {
-  try {
-    const info = await stat(path);
-    return info.size === file.bytes && (await sha256File(path)) === file.sha256;
-  } catch {
-    return false;
-  }
+  const info = await ifExists(stat(path));
+  return info?.size === file.bytes && (await sha256File(path)) === file.sha256;
 }
 
 class TransientError extends Error {}

@@ -1,0 +1,77 @@
+# Test fixture: the registry entries the sample data needs, pointing at small excerpts in cache/.
+# Hashes are placeholders; the validator does not check them (sources:fetch does).
+sources:
+  - id: stepbible-tagnt
+    title: TAGNT (excerpt)
+    publisher: STEP Bible
+    url: https://github.com/STEPBible/STEPBible-Data
+    status: imported
+    license: CC-BY-4.0
+    license_verified: STEPBible-Data README (test fixture)
+    attribution: STEP Bible (www.STEPBible.org), CC BY 4.0.
+    used_for: Tests.
+    files:
+      - { name: tagnt-mat-jhn.txt, url: "https://example.org/tagnt", sha256: "0000000000000000000000000000000000000000000000000000000000000001", bytes: 1 }
+  - id: stepbible-tahot
+    title: TAHOT (excerpt)
+    publisher: STEP Bible
+    url: https://github.com/STEPBible/STEPBible-Data
+    status: imported
+    license: CC-BY-4.0
+    license_verified: STEPBible-Data README (test fixture)
+    attribution: STEP Bible (www.STEPBible.org), CC BY 4.0.
+    used_for: Tests.
+    files:
+      - { name: tahot-isa-mal.txt, url: "https://example.org/tahot", sha256: "0000000000000000000000000000000000000000000000000000000000000002", bytes: 1 }
+  - id: justin-martyr-dialogue-trypho
+    title: Dialogue with Trypho (excerpt of chapter 78)
+    publisher: CCEL
+    url: https://www.ccel.org/ccel/schaff/anf01
+    status: imported
+    license: public-domain
+    license_verified: CCEL edition header (test fixture)
+    attribution: Public domain, via CCEL.
+    used_for: Tests.
+    files:
+      - { name: anf01.txt, url: "https://example.org/anf01", sha256: "0000000000000000000000000000000000000000000000000000000000000003", bytes: 1 }
+  - id: openbible-geocoding
+    title: Bible Geocoding Data (one record)
+    publisher: OpenBible.info
+    url: https://github.com/openbibleinfo/Bible-Geocoding-Data
+    status: imported
+    license: CC-BY-4.0
+    license_verified: license.txt (test fixture)
+    attribution: OpenBible.info, CC BY 4.0.
+    used_for: Tests.
+    files:
+      - { name: ancient.jsonl, url: "https://example.org/ancient", sha256: "0000000000000000000000000000000000000000000000000000000000000004", bytes: 1 }
+  - id: theographic
+    title: Theographic (one record)
+    publisher: Robert Rouse
+    url: https://github.com/robertrouse/theographic-bible-metadata
+    status: imported
+    license: CC-BY-SA-4.0
+    license_verified: README (test fixture)
+    attribution: Theographic, CC BY-SA 4.0.
+    used_for: Tests.
+    files:
+      - { name: places.json, url: "https://example.org/places", sha256: "0000000000000000000000000000000000000000000000000000000000000005", bytes: 1 }
+  - id: tyndale-open-bible-dictionary
+    title: Tyndale Open Bible Dictionary (one paragraph)
+    publisher: Tyndale House Publishers
+    url: https://tyndaleopenresources.com/
+    status: imported
+    license: CC-BY-SA-4.0
+    license_verified: _README.txt (test fixture)
+    attribution: Adapted from Tyndale Open Bible Dictionary.
+    used_for: Tests.
+    files:
+      - { name: tyndale-open-bible-dictionary.zip, url: "https://example.org/tobd", sha256: "0000000000000000000000000000000000000000000000000000000000000006", bytes: 1 }
+  - id: stepbible-ttesv
+    title: TTESV
+    publisher: STEP Bible
+    url: https://github.com/STEPBible/STEPBible-Data
+    status: rejected
+    license: CC-BY-NC-4.0
+    license_verified: file name (test fixture)
+    rejected_reason: NonCommercial terms are incompatible with CC BY-SA.
