@@ -35,6 +35,14 @@ c = lerp(c, $sage$, CUT(0.500, a));
 c = lerp(c, $wheat$, CUT(0.575, b) * 0.9);
 c = lerp(c, $meadow$, CUT(0.55, a));
 
+// On the map, seen from far above: broad shapes, and hills shaded by hand.
+float map = smoothstep(9000, 20000, Cam.z * 0.01);
+float height = WP.z * 0.01 + (T.fbm(p / 5200) - 0.5) * 420;
+float3 chart = lerp(lerp($grass$, $sage$, CUT(120, height)), $wheat$, CUT(640, height) * 0.75);
+float lee = dot(n.xy, float2(0.7, -0.7));
+chart = lerp(chart, chart * float3(0.80, 0.78, 0.80), CUT(0.045, lee));
+c = lerp(c, chart, map);
+
 float level = CUT(0.990, n.z);
 float2 field = T.field(p);
 float3 crop = field.x < 0.30 ? $wheat-deep$ : field.x < 0.55 ? $wheat$ : field.x < 0.8 ? $grass$ : $sage-deep$;
@@ -53,5 +61,5 @@ c = lerp(c, c * 0.90, dab);
 c = lerp(c, $cream-deep$, CUT(0.40, UV0.x) * smoothstep(0.985, 0.97, n.z));
 float yard = UV1.x + (T.noise(p / 7) - 0.5) * 0.4;
 c = lerp(c, $cream-deep$, CUT(0.43, yard));
-c = lerp(c, $cream$ * float3(0.97, 0.92, 0.82), CUT(0.50, UV0.y + (T.noise(p / 4) - 0.5) * 0.2));
+c = lerp(c, $cream$ * float3(0.97, 0.92, 0.82), CUT(0.25, UV0.y + (T.noise(p / 4) - 0.5) * 0.12));
 return lerp(c, $sky$ * float3(0.62, 0.74, 0.80), CUT(0.5, UV1.y));

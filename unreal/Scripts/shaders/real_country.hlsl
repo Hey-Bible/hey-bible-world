@@ -54,13 +54,16 @@ c = lerp(c, float3(0.070, 0.080, 0.036), scrub * 0.75 * (1 - dry) * (1 - level) 
 float2 field = T.field(p);
 float3 crop = field.x < 0.34 ? float3(0.185, 0.135, 0.092) : field.x < 0.72 ? float3(0.115, 0.150, 0.050) : float3(0.300, 0.250, 0.150);
 crop *= (0.72 + 0.5 * mid) * (0.86 + 0.28 * frac(field.x * 17));
-float farmed = level * smoothstep(0.40, 0.48, T.fbm(p / 1300 + 23) + 0.05) * (1 - smoothstep(0.15, 0.5, dry)) * (1 - UV1.x) * (1 - saturate(UV0.y * 2));
+float farmed = level * smoothstep(0.40, 0.48, T.fbm(p / 1300 + 23) + 0.05) * (1 - smoothstep(0.15, 0.5, dry)) * (1 - UV1.x) * (1 - saturate(UV0.y * 4 - 2));
 c = lerp(c, crop, farmed * smoothstep(1.0, 4.0, field.y) * 0.85);
 c *= 0.82 + 0.36 * T.fbm(p / 320 + 11);
 
 float detail = 1 - smoothstep(300, 1500, away);
 float2 g = T.bend(Trail_normal, Trail_normalSampler, l / 2.5) * 0.8 * stony + T.bend(Sand_normal, Sand_normalSampler, l / 3.0) * 0.5;
-float3 nn = normalize(n + float3(g * detail, 0));
+// Gullies too small for the measured heights.
+float2 gully = float2(T.fbm(p / 38 + 7), T.fbm(p / 38 + 57)) + 0.5 * float2(T.fbm(p / 9), T.fbm(p / 9 + 31)) - 0.75;
+g = g * detail + gully * (1 - level) * (0.30 + 0.35 * dry);
+float3 nn = normalize(n + float3(g, 0));
 float rough = 0.92;
 
 float2 w = T.sides(n);
@@ -78,12 +81,12 @@ nn = normalize(lerp(nn, normalize(n + float3(by.x * w.y, bx.x * w.x, -bx.y * w.x
 
 // The desert: bare chalk hills, banded where the slopes cut the layers, and grey marl by the river.
 float band = T.noise(float2(WP.z * 0.01 / 7 + T.fbm(p / 300) * 5, 3));
-float3 chalk = lerp(float3(0.42, 0.345, 0.255), float3(0.50, 0.44, 0.35), smoothstep(0.35, 0.7, band)) * (0.70 + 0.6 * T.fbm(p / 160 + 3) * (0.7 + 0.6 * mid));
+float3 chalk = lerp(float3(0.33, 0.262, 0.185), float3(0.47, 0.405, 0.315), smoothstep(0.35, 0.7, band)) * (0.62 + 0.7 * T.fbm(p / 160 + 3) * (0.6 + 0.8 * mid));
 c = lerp(c, chalk, dry * 0.88 * (1 - UV1.x * 0.5));
 c = lerp(c, float3(0.075, 0.100, 0.036) * (0.6 + 0.9 * T.fbm(p / 24)), smoothstep(0.25, 0.75, bank + (mid - 0.5) * 0.8) * 0.9);
 
 float3 dust = T.earth(Sand_colour, Sand_colourSampler, l / 2.5) * float3(1.0, 0.95, 0.88);
-float trodden = saturate(UV0.y * (0.70 + 0.6 * fine) + smoothstep(0.25, 0.8, UV1.x) * (0.55 + 0.5 * mid));
+float trodden = saturate(saturate(UV0.y * 2 - 1) * (0.70 + 0.6 * fine) + smoothstep(0.25, 0.8, UV1.x) * (0.55 + 0.5 * mid));
 c = lerp(c, lerp(dust, gravel * 1.7, 0.25), trodden * 0.85);
 
 float water = smoothstep(0.45, 0.62, UV1.y + (fine - 0.5) * 0.15);

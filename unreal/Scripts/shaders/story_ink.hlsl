@@ -22,7 +22,7 @@ ink *= lerp(1.0, 0.22, smoothstep(200, 2500, metres));
 float3 haze = pow($sky$, 1 / 2.2);
 // From high up, as on a map, there is little haze. Past 250 km is only the sky.
 float high = smoothstep(4000, 20000, Cam.z * 0.01);
-float far = 1 - exp(-max(metres - 250, 0) / lerp(9000, 160000, high));
+float far = 1 - exp(-max(metres - 250, 0) / lerp(9000, 3000000, high));
 picture = metres < 250000 ? lerp(picture, haze, far * 0.75) : picture;
 float2 spot = floor(Parameters.SvPosition.xy / 1.5);
 float grain = frac(sin(dot(spot, float2(12.9898, 78.233))) * 43758.5453) - 0.5;

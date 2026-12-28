@@ -217,7 +217,7 @@ def build_real(textures):
 def build_story():
     profile = toon_profile()
     toon('Country', 'story_country', profile, masks=True)
-    for name in ('Land', 'Stone', 'Ashlar', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass'):
+    for name in ('Land', 'Stone', 'Ashlar', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass', 'Route_A', 'Route_B', 'Paper'):
         toon(name, f'story_{name.lower()}', profile)
     ink()
     sky_dome()
@@ -298,7 +298,7 @@ class Realistic:
         fog = spawn(actors, unreal.ExponentialHeightFog, 'Haze', -300).component
         put(fog, fog_density=0.0007 if wide else 0.0016, fog_height_falloff=0.015, start_distance=30000.0,
             fog_inscattering_luminance=unreal.LinearColor(0.55, 0.72, 1.0), directional_inscattering_luminance=unreal.LinearColor(0.08, 0.06, 0.04) if wide else unreal.LinearColor(0.25, 0.20, 0.12))
-        picture(actors, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=-0.15,
+        picture(actors, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=-0.35 if wide else -0.15,
                 bloom_intensity=0.4, vignette_intensity=0.25, motion_blur_amount=0.0,
                 lumen_scene_view_distance=60000.0, lumen_max_trace_distance=60000.0)
 
@@ -343,3 +343,13 @@ class Storybook:
         blend = unreal.WeightedBlendables([unreal.WeightedBlendable(1.0, unreal.load_asset(f'{FOLDER}/M_Story_Ink'))])
         settings.set_editor_property('weighted_blendables', blend)
         volume.settings = settings
+
+
+class Map(Storybook):
+    """The whole land from far above, with the two roads drawn wide. Used by journey.py only."""
+    NAME = 'Map'
+
+    @staticmethod
+    def surfaces():
+        extra = {slot: unreal.load_asset(f'{FOLDER}/M_Story_{slot}') for slot in ('Route_A', 'Route_B', 'Paper')}
+        return look_materials('Story') | extra

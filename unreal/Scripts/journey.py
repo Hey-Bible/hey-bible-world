@@ -3,7 +3,8 @@
     UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [models] [levels]"
 
 Run unreal/Models/journey.py first, and bethlehem.py: its houses, trees and materials are used here
-too. Makes /Game/Journey/Realistic and /Game/Journey/Storybook.
+too. Makes /Game/Journey/Realistic and /Game/Journey/Storybook, and /Game/Journey/Map for the view from
+far above.
 """
 import importlib
 import json
@@ -23,6 +24,14 @@ for module in (looks, scene):
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(ROOT, 'build', 'unreal', 'journey')
 GAME = '/Game/Journey'
+ROADS = {'Realistic': 'road', 'Storybook': 'road_story', 'Map': 'road_map'}
+
+
+def map_surface(name, materials):
+    """On the map each road has its own colour, and land we made up past the edge of the data is bare paper."""
+    if name.startswith('beyond'):
+        return materials['Paper']
+    return materials[{'road_map_hills': 'Route_A', 'road_map_valley': 'Route_B'}.get(name, 'Land')]
 
 
 def build_level(look, layout):
@@ -30,14 +39,12 @@ def build_level(look, layout):
     scene.open_empty(path)
     materials = look.surfaces()
     materials['Land'] = materials['Country']
-    other = {'Realistic': 'road_story_', 'Storybook': 'road_'}[look.NAME]
     for name, (x, y) in layout['land'].items():
-        wide = name.startswith('road_story_')
-        if name.startswith('road_') and wide != (other == 'road_'):
+        if name.startswith('road_') and name.rsplit('_', 1)[0] != ROADS[look.NAME]:
             continue  # each look has its own width of road
-        actor = scene.mesh_actor(name, materials)
+        actor = scene.mesh_actor(name, materials | {'Land': map_surface(name, materials)} if look is looks.Map else materials)
         actor.set_actor_location(unreal.Vector(x * 100, -y * 100, 0), False, False)
-    for name, items in sorted(layout['items'].items()):
+    for name, items in sorted(layout['items'].items()) if look is not looks.Map else ():
         part = scene.instances(look.model(name), items[::look.every(name)], materials)
         look.tune_part(name, part)
         if name.startswith(('olive', 'palm', 'shrub', 'rock')):
@@ -62,7 +69,7 @@ def main(words):
     if 'levels' in steps:
         with open(os.path.join(DATA, 'layout.json')) as f:
             layout = json.load(f)
-        for look in (looks.Realistic, looks.Storybook):
+        for look in (looks.Realistic, looks.Storybook, looks.Map):
             build_level(look, layout)
 
 

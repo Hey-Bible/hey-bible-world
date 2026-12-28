@@ -2,7 +2,7 @@
 
 Run it inside an open editor (it needs a graphics card and a ticking engine):
 
-    render.py <Realistic|Storybook> <shot> [still|video|draft]
+    render.py <Realistic|Storybook|Map> <shot> [still|video|draft]
 
 Pictures go to build/unreal/renders/<look>/<shot>/. Both looks use the same cameras, from
 shots.json (Bethlehem) and journey_shots.json (the whole land), where heights are metres above the
@@ -115,11 +115,11 @@ def render(look, shot_name, mode):
     output.output_resolution = unreal.IntPoint(*SIZES[mode])
     output.zero_pad_frame_numbers = 4
     smooth = config.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
-    smooth.engine_warm_up_count, smooth.render_warm_up_count = 48, 48
+    smooth.engine_warm_up_count, smooth.render_warm_up_count = 90, 90  # time for the far land to load
     # Ink lines are drawn last, so only averaging whole pictures smooths them.
-    smooth.spatial_sample_count = {'still': 16, 'video': 6, 'draft': 4}[mode] if look == 'Storybook' else {'still': 8, 'video': 1, 'draft': 1}[mode]
+    smooth.spatial_sample_count = {'still': 16, 'video': 6, 'draft': 4}[mode] if look != 'Realistic' else {'still': 8, 'video': 1, 'draft': 1}[mode]
     smooth.override_anti_aliasing = True
-    smooth.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE if look == 'Storybook' else unreal.AntiAliasingMethod.AAM_TSR
+    smooth.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE if look != 'Realistic' else unreal.AntiAliasingMethod.AAM_TSR
 
     def finished(executor, success):
         unreal.log(f'{"RENDERED" if success else "RENDER FAILED"} {out}')
@@ -131,6 +131,6 @@ def render(look, shot_name, mode):
     system.render_queue_with_executor_instance(executor)
 
 
-if len(sys.argv) not in (3, 4) or sys.argv[1] not in ('Realistic', 'Storybook') or (sys.argv[3:] or ['draft'])[0] not in SIZES:
-    raise RuntimeError('Usage: render.py <Realistic|Storybook> <shot> [still|video|draft]')
+if len(sys.argv) not in (3, 4) or sys.argv[1] not in ('Realistic', 'Storybook', 'Map') or (sys.argv[3:] or ['draft'])[0] not in SIZES:
+    raise RuntimeError('Usage: render.py <Realistic|Storybook|Map> <shot> [still|video|draft]')
 render(sys.argv[1], sys.argv[2], (sys.argv[3:] or ['draft'])[0])

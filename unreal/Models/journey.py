@@ -16,7 +16,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from country import HALF_M, ROAD_HALF_M, Country, Patch, distance_to_path, dryness, resample  # noqa: E402
+from country import HALF_M, ROAD_HALF_M, STORY_ROAD_HALF_M, TUCK_M, Country, Patch, distance_to_path, dryness, resample  # noqa: E402
 from land import TRACK  # noqa: E402
 from shapes import compact, fbm, graded_axis, grid_faces, merge, normals, smoothstep, tube, with_skirt, write_glb  # noqa: E402
 
@@ -62,31 +62,41 @@ def green_belt(country):
     return 1 - smoothstep(120, 400, best)
 
 
-def land(country):
-    """The open land in blocks, with a hole for each village patch."""
-    x, y = np.meshgrid(country.x, country.y)
-    belt = green_belt(country)
-    keep = np.ones((len(country.y) - 1, len(country.x) - 1), bool)
+def tuck_under(country):
+    """How far the open land is lowered under each village patch."""
+    down = np.zeros(country.h.shape)
     n = round(HALF_M / country.step)
+    inside = n - np.maximum(*np.abs(np.mgrid[-n:n + 1, -n:n + 1]))
     for patch in patches(country):
         i, j = round((country.north - patch.y0) / country.step), round((patch.x0 - country.west) / country.step)
-        keep[i - n:i + n, j - n:j + n] = False
+        down[i - n:i + n + 1, j - n:j + n + 1] = TUCK_M[np.minimum(inside, len(TUCK_M) - 1)]
+    return down
+
+
+def land(country):
+    """The open land in blocks. Blocks overlap, and run on under the village patches."""
+    x, y = np.meshgrid(country.x, country.y)
+    belt = green_belt(country)
     dgy, dgx = np.gradient(country.h, country.y, country.x)
-    rows, cols = keep.shape
+    heights = country.h - tuck_under(country)
+    rows, cols = heights.shape[0] - 1, heights.shape[1] - 1
+    over = len(TUCK_M) - 1
     for a, i0 in enumerate(range(0, rows, BLOCK)):
         for b, j0 in enumerate(range(0, cols, BLOCK)):
-            cut = slice(i0, min(i0 + BLOCK, rows) + 1), slice(j0, min(j0 + BLOCK, cols) + 1)
-            bx, by, bh = x[cut], y[cut], country.h[cut]
-            # The pivot is on the 30 m grid, so textures meet at the seams.
-            px, py = bx[0, bx.shape[1] // 60 * 30], by[bx.shape[0] // 60 * 30, 0]
+            i1, j1 = min(i0 + BLOCK, rows), min(j0 + BLOCK, cols)
+            r, c = np.arange(max(i0 - over, 0), min(i1 + over, rows) + 1), np.arange(max(j0 - over, 0), min(j1 + over, cols) + 1)
+            cut = slice(r[0], r[-1] + 1), slice(c[0], c[-1] + 1)
+            outside = np.maximum(np.maximum(i0 - r, r - i1).clip(0)[:, None], np.maximum(j0 - c, c - j1).clip(0)[None, :])
+            bx, by, bh = x[cut], y[cut], heights[cut] - TUCK_M[outside]
+            # Pivots are whole multiples of 30 m apart, so textures meet at the seams.
+            px, py = bx[0, bx.shape[1] // 2], by[by.shape[0] // 2, 0]
             verts = np.stack([bx - px, by - py, bh], -1).reshape(-1, 3)
             water = (country.water[cut] > 0).astype(float)
-            faces = grid_faces(*bh.shape, keep[i0:i0 + BLOCK, j0:j0 + BLOCK])
-            v, f, vn, u0, u1, u2 = compact(verts, faces, up(dgx[cut], dgy[cut]), pair(0.0, 0 * bh), pair(0 * bh, water), pair(dryness(bx, by, bh), belt[cut]))
             name = f'country_{a}_{b}'
-            write_glb(os.path.join(OUT, f'{name}.glb'), name, [('Land', *with_skirt(SKIRT_M, v, f, vn, u0, u1, u2))])
+            write_glb(os.path.join(OUT, f'{name}.glb'), name, [
+                ('Land', verts, grid_faces(*bh.shape), up(dgx[cut], dgy[cut]), pair(0.0, 0 * bh), pair(0 * bh, water), pair(dryness(bx, by, country.h[cut]), belt[cut]))])
             yield name, px, py
-            print(f'{name}: {len(f)} triangles', flush=True)
+            print(f'{name}: {2 * (len(r) - 1) * (len(c) - 1)} triangles', flush=True)
     yield from beyond(country)
 
 
@@ -130,8 +140,9 @@ def beyond(country):
 
 
 def patch_axis():
-    axis = graded_axis(420, 1.4, 1.022, HALF_M)
-    return axis
+    """Fine in the middle, out to the rim, and then the part that is tucked under the open land."""
+    rim = HALF_M + 30.0 * np.arange(1, len(TUCK_M))
+    return np.concatenate([-rim[::-1], graded_axis(420, 1.4, 1.022, HALF_M), rim])
 
 
 def patch_ground(patch):
@@ -152,7 +163,7 @@ def village_land(country, patch, ground):
     verts = np.stack([x - patch.x0, y - patch.y0, h], -1).reshape(-1, 3)
     name = f'ground_{slug(patch.stop)}'
     write_glb(os.path.join(OUT, f'{name}.glb'), name, [
-        ('Land', *with_skirt(SKIRT_M / 3, verts, grid_faces(*h.shape), up(gx, gy), pair(wall, track), pair(village, 0 * h), pair(patch.dry(x, y), 0 * h)))])
+        ('Land', verts, grid_faces(*h.shape), up(gx, gy), pair(wall, track), pair(village, 0 * h), pair(patch.dry(x, y), 0 * h))])
     return name, patch.x0, patch.y0
 
 
@@ -174,7 +185,9 @@ def roads(country):
     middles = [(p.x0, p.y0) for p in patches(country)]
     dgy, dgx = np.gradient(country.h, country.y, country.x)
     jobs = [(f'road_{k}', p, ROAD_HALF_M * 0.8, 0.8, 0.4, True) for k, p in country.roads.items()]
-    jobs += [(f'road_story_{k}', p, 7.0, 1.0, 0.8, True) for k, p in country.roads.items()]
+    jobs += [(f'road_story_{k}', p, STORY_ROAD_HALF_M, 1.0, 0.8, True) for k, p in country.roads.items()]
+    # On the map level, seen from 100 km up, only a very wide line shows.
+    jobs += [(f'road_map_{k}', resample(p, 60.0), 380.0, 1.0, 40.0, False) for k, p in country.roads.items()]
     jobs.append(('river', country.river, RIVER_HALF_M, 7.0, 0.5, False))
     for name, path, half, edge, lift, is_road in jobs:
         x, y, h, mask = ribbon(country, path, half, edge, lift)
@@ -189,7 +202,7 @@ def roads(country):
             faces = faces[:, ::-1]
         zero = 0 * h
         v, f, vn, u0, u1, u2 = compact(verts, faces, up(dgx[i, j], dgy[i, j]), pair(zero, mask if is_road else zero),
-                                       pair(zero, zero if is_road else mask), pair(dryness(x, y, h), zero if is_road else zero + 1))
+                                       pair(zero, mask if name == 'river' else zero), pair(dryness(x, y, h), zero + 1 if name == 'river' else zero))
         write_glb(os.path.join(OUT, f'{name}.glb'), name, [('Land', v, f, vn, u0, u1, u2)])
         yield name, px, py
 
@@ -430,12 +443,18 @@ def countryside(country, items, rng):
 
 
 def resolve(country, shots):
-    """Turns shot keys, given from a place and in metres above the ground, into positions."""
+    """Turns shot keys, given from a place or a point on a road and in metres above the ground, into positions."""
     stops = {s['place'].split('.')[1]: s for s in country.info['stops']}
 
     def point(key):
         name, dx, dy, above = key
-        x, y = stops[name]['x'] + dx, stops[name]['y'] + dy
+        if '@' in name:  # such as hills@93.5: a road, and how many km along it
+            road, km = name.split('@')
+            path = country.roads[road]
+            x, y = path[min(round(float(km) * 1000 / 5), len(path) - 1)]
+        else:
+            x, y = stops[name]['x'], stops[name]['y']
+        x, y = float(x) + dx, float(y) + dy
         return [round(x, 1), round(y, 1), round(float(country.on_mesh(x, y)) + above, 1)]
 
     for shot in shots.values():

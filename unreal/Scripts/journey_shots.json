@@ -1,35 +1,79 @@
 {
-  "whole_land": { "lens_mm": 30, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["bethlehem-judah", 24000, -70000, 60000], "to": ["shiloh", 8000, 2000, 0] },
-    { "s": 7, "at": ["bethlehem-judah", 22000, -46000, 52000], "to": ["shiloh", 6000, 14000, 0] } ] },
-  "nazareth": { "lens_mm": 28, "still_at_s": 2, "keys": [
-    { "s": 0, "at": ["nazareth", -260, 330, 70], "to": ["nazareth", 40, -60, 0] },
-    { "s": 6, "at": ["nazareth", -60, 130, 95], "to": ["nazareth", 600, -1700, 0] } ] },
-  "jezreel": { "lens_mm": 30, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["shunem", -2600, 6200, 420], "to": ["shunem", 200, 0, 60] },
-    { "s": 6, "at": ["shunem", -1500, 2600, 260], "to": ["shunem", 600, -1500, 40] } ] },
-  "sychar": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["sychar", -2100, -1500, 330], "to": ["sychar", 0, 150, 30] },
-    { "s": 6, "at": ["sychar", -1000, -800, 190], "to": ["sychar", 300, 500, 40] } ] },
-  "hill_road": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["bethel", 500, 2600, 230], "to": ["bethel", -100, 200, 0] },
-    { "s": 6, "at": ["bethel", 330, 900, 130], "to": ["bethel", -300, -1200, 0] } ] },
-  "beth_shan": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["beth-shan", -1500, 700, 330], "to": ["beth-shan", 200, 0, 0] },
-    { "s": 6, "at": ["beth-shan", -650, 420, 210], "to": ["beth-shan", 2500, -200, 0] } ] },
-  "jordan": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["beth-shan", 4700, 2600, 200], "to": ["beth-shan", 4900, 800, 0] },
-    { "s": 6, "at": ["beth-shan", 4900, 1700, 130], "to": ["beth-shan", 5300, -900, 0] } ] },
-  "jericho": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["jericho", -1500, -500, 300], "to": ["jericho", 100, 0, 0] },
-    { "s": 6, "at": ["jericho", -620, -260, 130], "to": ["jericho", 900, 300, 0] } ] },
-  "desert_road": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["jericho", -7600, -5200, 420], "to": ["jericho", -7000, -2600, 0] },
-    { "s": 6, "at": ["jericho", -9800, -6200, 420], "to": ["jericho", -9800, -3600, 0] } ] },
-  "jerusalem": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["jerusalem", -1500, -900, 260], "to": ["jerusalem", -60, -20, 10] },
-    { "s": 6, "at": ["jerusalem", -820, -820, 210], "to": ["jerusalem", 80, 120, 20] } ] },
-  "arrival": { "lens_mm": 28, "still_at_s": 3, "keys": [
-    { "s": 0, "at": ["bethlehem-judah", -420, 760, 120], "to": ["bethlehem-judah", 0, -40, 0] },
-    { "s": 6, "at": ["bethlehem-judah", -150, 230, 45], "to": ["bethlehem-judah", 60, -90, 0] } ] }
+  "whole_land": {
+    "lens_mm": 40, "still_at_s": 0,
+    "keys": [
+      { "s": 0, "at": ["bethlehem-judah", 4000, -62000, 140000], "to": ["bethlehem-judah", 4000, 54000, 0] },
+      { "s": 7, "at": ["bethlehem-judah", 4000, -62000, 140000], "to": ["bethlehem-judah", 4000, 54000, 0] }
+    ]
+  },
+  "nazareth": {
+    "lens_mm": 28, "still_at_s": 2,
+    "keys": [
+      { "s": 0, "at": ["nazareth", -260, 330, 70], "to": ["nazareth", 40, -60, 0] },
+      { "s": 6, "at": ["nazareth", -60, 130, 95], "to": ["nazareth", 600, -1700, 0] }
+    ]
+  },
+  "jezreel": {
+    "lens_mm": 30, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["shunem", -2600, 6200, 420], "to": ["shunem", 200, 0, 60] },
+      { "s": 6, "at": ["shunem", -1500, 2600, 260], "to": ["shunem", 600, -1500, 40] }
+    ]
+  },
+  "sychar": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["sychar", -1150, -1000, 230], "to": ["sychar", -50, 50, 0] },
+      { "s": 6, "at": ["sychar", -520, -560, 120], "to": ["sychar", 250, 320, 0] }
+    ]
+  },
+  "hill_road": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["hills@91.2", 150, 60, 130], "to": ["hills@92.6", 0, 0, 0] },
+      { "s": 6, "at": ["hills@92.7", 130, 60, 110], "to": ["hills@94", 0, 0, 0] }
+    ]
+  },
+  "beth_shan": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["beth-shan", -1500, 700, 330], "to": ["beth-shan", 200, 0, 0] },
+      { "s": 6, "at": ["beth-shan", -650, 420, 210], "to": ["beth-shan", 2500, -200, 0] }
+    ]
+  },
+  "jordan": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["beth-shan", 4700, 2600, 200], "to": ["beth-shan", 4900, 800, 0] },
+      { "s": 6, "at": ["beth-shan", 4900, 1700, 130], "to": ["beth-shan", 5300, -900, 0] }
+    ]
+  },
+  "jericho": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["jericho", 300, -1350, 260], "to": ["jericho", -20, 150, 0] },
+      { "s": 6, "at": ["jericho", 120, -560, 130], "to": ["jericho", -60, 600, 0] }
+    ]
+  },
+  "desert_road": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["valley@124.5", 120, -160, 150], "to": ["valley@126.4", 0, 0, 0] },
+      { "s": 6, "at": ["valley@126.6", 120, -160, 170], "to": ["valley@128.6", 0, 0, 0] }
+    ]
+  },
+  "jerusalem": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["jerusalem", 1050, -900, 230], "to": ["jerusalem", -20, 20, 0] },
+      { "s": 6, "at": ["jerusalem", 620, -760, 190], "to": ["jerusalem", -80, 60, 0] }
+    ]
+  },
+  "arrival": {
+    "lens_mm": 28, "still_at_s": 3,
+    "keys": [
+      { "s": 0, "at": ["bethlehem-judah", -420, 760, 120], "to": ["bethlehem-judah", 0, -40, 0] },
+      { "s": 6, "at": ["bethlehem-judah", -150, 230, 45], "to": ["bethlehem-judah", 60, -90, 0] }
+    ]
+  }
 }

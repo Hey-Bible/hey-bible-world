@@ -13,6 +13,10 @@ from shapes import fbm, noise, smoothstep
 
 HALF_M = 1200  # half the width of a village patch: a whole number of country cells
 ROAD_HALF_M = 3.0
+STORY_ROAD_HALF_M = 7.0
+# Where two pieces of land meet, each runs on under the other for five cells, this many metres lower. Unreal
+# simplifies an open edge far too early, which left trenches in the land when the pieces only touched.
+TUCK_M = np.array([0, 1.5, 5, 12, 25, 45.0])
 
 
 class Country:
@@ -143,9 +147,13 @@ class Patch:
         """Heights, and masks from 0 to 1: terrace wall, track, village."""
         reach = np.maximum(np.abs(x - self.x0), np.abs(y - self.y0))
         rim = smoothstep(HALF_M - 260, HALF_M - 20, reach)
-        track = 1 - smoothstep(ROAD_HALF_M * 0.5, ROAD_HALF_M, self.on_track(x, y))
+        away = self.on_track(x, y)
+        track = 1 - smoothstep(ROAD_HALF_M * 0.5, ROAD_HALF_M, away)
         village = self.village(x, y)
         close = 1 - smoothstep(450, 800, np.hypot(x - self.x0, y - self.y0))
         dry = self.dry(x, y)
         h, wall = stage_ground(x, y, self.country.smooth(x, y), self.country.slope(x, y), track, village, close * (1 - dry), close)
-        return h * (1 - rim) + self.country.on_mesh(x, y) * rim, wall, track, village
+        # The mask is above a half on the real track, and between a quarter and a half on the wider one that is drawn in storybook.
+        track = 0.5 * track + 0.5 * (1 - smoothstep(STORY_ROAD_HALF_M * 0.7, STORY_ROAD_HALF_M * 1.2, away))
+        tuck = np.interp((reach - HALF_M) / self.country.step, np.arange(len(TUCK_M)), TUCK_M)
+        return h * (1 - rim) + self.country.on_mesh(x, y) * rim - tuck, wall, track, village

@@ -51,6 +51,17 @@ class CountryTest(unittest.TestCase):
         for x, y in ((patch.x0 + s, patch.y0 + 0 * s + country.HALF_M), (patch.x0 + 0 * s - country.HALF_M, patch.y0 + s)):
             np.testing.assert_allclose(patch.ground(x, y)[0], c.on_mesh(x, y), atol=1e-6)
 
+    def test_pieces_run_on_under_each_other(self):
+        c = self.land(lambda x, y: 600 + 0 * x)
+        patch = country.Patch(c, STOP)
+        axis, x, y, (h, *_) = journey.patch_ground(patch)
+        self.assertEqual(axis[-1], country.HALF_M + 150)
+        self.assertAlmostEqual(h[0, 0], 600 - country.TUCK_M[-1])
+        under = journey.tuck_under(c)
+        i, j = round((c.north - patch.y0) / 30), round((patch.x0 - c.west) / 30)
+        n = country.HALF_M // 30
+        self.assertEqual((under[i, j], under[i, j - n], under[i, j - n - 1]), (country.TUCK_M[-1], 0, 0))
+
     def test_staging_moves_the_ground_only_a_little(self):
         c = self.land(lambda x, y: 600 + 0.2 * x)
         patch = country.Patch(c, STOP)
