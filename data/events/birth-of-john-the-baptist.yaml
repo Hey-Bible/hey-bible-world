@@ -1,0 +1,34 @@
+id: event.birth-of-john-the-baptist
+name: The birth and naming of John the Baptist
+passages: ["Luke 1:57-80"]
+participants: [person.elizabeth, person.zechariah, person.john-the-baptist]
+places: [place.hill-country-of-judea]
+period: period.reign-of-herod-the-great
+follows: [event.annunciation-to-zechariah]
+summary: >-
+  Elizabeth gave birth to a son. On the eighth day, at his circumcision, the relatives wanted to name
+  him Zechariah, but Elizabeth said John, and Zechariah wrote "His name is John". His speech returned
+  and he prophesied in the Benedictus.
+claims:
+  - id: born
+    claim: Elizabeth gave birth to a son, and her neighbors and relatives rejoiced with her
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:57-58" }
+      - { type: source, source: theographic, record: recp7RblvtGupJInu }
+  - id: named-john
+    claim: On the eighth day the child was circumcised and named John, as Elizabeth said and Zechariah wrote on a tablet
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:59-63" }
+  - id: zechariah-speaks
+    claim: Zechariah's mouth was opened and he praised God, then prophesied in the song beginning "Blessed be the Lord God of Israel"
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:64" }
+      - { type: scripture, ref: "Luke 1:67-79" }
+  - id: news-spread
+    claim: Fear came on all the neighbors, and these things were talked about through all the hill country of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:65-66" }

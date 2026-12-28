@@ -1,0 +1,26 @@
+id: person.caesar-augustus
+name: Caesar Augustus
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Αὔγουστος", transliteration: Augoustos, strongs: G828 }
+aliases: [Augustus, Octavian]
+summary: >-
+  The first Roman emperor. Luke dates the birth of Jesus by his decree that all the world should be
+  registered.
+claims:
+  - id: decree
+    claim: Caesar Augustus issued a decree that all the inhabited world should be registered
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:1" }
+      - { type: source, source: theographic, record: augustus_366 }
+  - id: reign
+    claim: Augustus was Roman emperor from 31 BC to AD 14
+    basis: scholarly-consensus
+    time: { from: -31, to: 14, approximate: true }
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Augustus Caesar
+        quote: "Roman emperor from 31 BC to AD 14."

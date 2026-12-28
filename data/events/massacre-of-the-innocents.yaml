@@ -1,0 +1,33 @@
+id: event.massacre-of-the-innocents
+name: The killing of the children of Bethlehem
+aliases: [The massacre of the innocents, The slaughter of the innocents]
+passages: ["Matthew 2:16-18"]
+participants: [person.herod-the-great]
+places: [place.bethlehem-judah, place.ramah]
+period: period.reign-of-herod-the-great
+follows: [event.flight-to-egypt]
+summary: >-
+  Furious that the magi had not come back, Herod ordered the killing of all the boys two years old and
+  under in Bethlehem and its region. Matthew links the mourning to Jeremiah's words about Rachel
+  weeping in Ramah.
+claims:
+  - id: herods-order
+    claim: When Herod saw that the magi had tricked him, he ordered the killing of all the male children in Bethlehem and all its region who were two years old or under, according to the time he had learned from the magi
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:16" }
+      - { type: source, source: theographic, record: rec78vW2GDruKkctf }
+  - id: rachel-weeping
+    claim: Matthew presents the mourning as fulfilling Jeremiah's prophecy of Rachel weeping for her children in Ramah
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:17-18" }
+      - { type: scripture, ref: "Jeremiah 31:15" }
+  - id: motive
+    claim: Matthew does not state Herod's motive, but historians record his jealousy for his throne, which fits the account
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Innocents, Slaughter of the"
+        quote: "Although Matthew does not specify Herod’s motive, secular historians record ample evidence of Herod’s jealousy for his throne."

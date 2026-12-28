@@ -1,0 +1,31 @@
+id: person.anna
+name: Anna
+kind: individual
+sex: female
+names_original:
+  - { lang: greek, text: "Ἅννα", transliteration: Hanna, strongs: G451 }
+summary: >-
+  An elderly prophetess of the tribe of Asher who worshipped day and night in the temple. She gave
+  thanks for the infant Jesus and spoke of him to all who were waiting for the redemption of Jerusalem.
+claims:
+  - id: prophetess-of-asher
+    claim: Anna was a prophetess, the daughter of Phanuel, of the tribe of Asher
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:36" }
+      - { type: source, source: theographic, record: anna_268 }
+  - id: widow
+    claim: Anna had lived with her husband seven years after her marriage and had been a widow for a long time; Luke gives the figure of eighty-four years
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:36-37" }
+  - id: in-the-temple
+    claim: Anna did not leave the temple, worshipping with fasting and prayer night and day
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:36-37" }
+  - id: spoke-of-jesus
+    claim: Coming up at that very hour, Anna gave thanks to God and spoke of the child to all who were waiting for the redemption of Jerusalem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:36-38" }

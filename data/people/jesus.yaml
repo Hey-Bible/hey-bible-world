@@ -1,0 +1,67 @@
+id: person.jesus
+name: Jesus
+kind: individual
+sex: male
+names_original:
+  - { lang: greek, text: "Ἰησοῦς", transliteration: Iēsous, strongs: G2424G }
+aliases: [Immanuel, Jesus Christ]
+summary: >-
+  The child whose conception, birth and infancy Matthew 1–2 and Luke 1–2 describe. Born in Bethlehem
+  while Herod the Great was king, he grew up in Nazareth in Galilee. Scenes show him as a Jewish
+  newborn and infant of his time and place.
+relations:
+  - { type: mother, person: person.mary, claim: mother }
+  - { type: father, person: person.joseph, claim: legal-father }
+claims:
+  - id: born-in-bethlehem
+    claim: Jesus was born in Bethlehem of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+      - { type: scripture, ref: "Luke 2:4-7" }
+      - { type: source, source: theographic, record: jesus_905 }
+  - id: born-while-herod-was-king
+    claim: Jesus was born while Herod the Great was king of Judea
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:1" }
+  - id: mother
+    claim: Mary was the mother of Jesus
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:16" }
+      - { type: scripture, ref: "Matthew 1:18" }
+  - id: legal-father
+    claim: Joseph, Mary's husband, was Jesus' legal father but not his biological father, because Mary conceived by the Holy Spirit before she and Joseph came together
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:16" }
+      - { type: scripture, ref: "Matthew 1:18-25" }
+      - { type: scripture, ref: "Luke 1:34-35" }
+  - id: named-jesus
+    claim: The name Jesus was given by the angel before his conception and was given to him when he was circumcised on the eighth day
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 1:21" }
+      - { type: scripture, ref: "Luke 1:31" }
+      - { type: scripture, ref: "Luke 2:21" }
+  - id: name-meaning
+    claim: The name Jesus is the Greek form of the Hebrew name Joshua, meaning "the Lord is salvation"
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Annunciation
+        quote: "“Jesus” is the Greek form of the Hebrew name “Joshua,” which means “the Lord is salvation.”"
+  - id: presented-in-the-temple
+    claim: As an infant Jesus was brought to the temple in Jerusalem and presented to the Lord, where Simeon took him in his arms
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:22-28" }
+  - id: grew-up-in-nazareth
+    claim: Jesus grew up in Nazareth in Galilee
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:39-40" }
+      - { type: scripture, ref: "Luke 2:51-52" }
+      - { type: scripture, ref: "Matthew 2:23" }

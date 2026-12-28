@@ -1,0 +1,42 @@
+id: event.visitation
+name: Mary visits Elizabeth
+aliases: [The Visitation]
+passages: ["Luke 1:39-56"]
+participants: [person.mary, person.elizabeth, person.john-the-baptist]
+places: [place.hill-country-of-judea]
+period: period.reign-of-herod-the-great
+follows: [event.annunciation-to-mary]
+summary: >-
+  Mary travelled in haste to the hill country of Judea and greeted Elizabeth in Zechariah's house. The
+  unborn John leaped in Elizabeth's womb, Elizabeth blessed Mary, and Mary sang the Magnificat. She
+  stayed about three months.
+claims:
+  - id: journey
+    claim: Mary went with haste into the hill country, to a town of Judah, and entered the house of Zechariah
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:39-40" }
+      - { type: source, source: theographic, record: recsMmYHDdduT021e }
+  - id: greeting
+    claim: When Elizabeth heard Mary's greeting the baby leaped in her womb, and she called Mary "the mother of my Lord"
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:41-45" }
+  - id: magnificat
+    claim: Mary praised God in the song beginning "My soul magnifies the Lord"
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:46-55" }
+  - id: three-months
+    claim: Mary stayed with Elizabeth about three months and then returned home
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:56" }
+  - id: distance
+    claim: If Zechariah lived at Juttah, Mary's journey from Nazareth was about 100 miles
+    basis: single-source
+    evidence:
+      - type: source
+        source: theographic
+        section: "Easton's Bible Dictionary, Mary"
+        quote: "at a considerable distance, about 100 miles, from Nazareth"

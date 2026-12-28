@@ -1,0 +1,35 @@
+id: place.ramah
+name: Ramah
+kind: settlement
+names_original:
+  - { lang: hebrew, text: "רָמָה", transliteration: Ramah, strongs: H7414 }
+  - { lang: greek, text: "Ῥαμά", transliteration: Rhama, strongs: G4471 }
+summary: >-
+  A town of Benjamin north of Jerusalem, near where Rachel was remembered as buried. Matthew quotes
+  Jeremiah's lament of Rachel weeping in Ramah when telling of the killing of Bethlehem's children.
+claims:
+  - id: rachel-weeping
+    claim: Matthew quotes Jeremiah's words about a voice heard in Ramah, Rachel weeping for her children, as fulfilled in the massacre at Bethlehem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Matthew 2:17-18" }
+      - { type: scripture, ref: "Jeremiah 31:15" }
+  - id: location
+    claim: Ramah of Benjamin is the modern village of er-Ram (al-Ram), about five miles (8 km) north of Jerusalem
+    basis: scholarly-majority
+    location: { lat: 31.85434, lon: 35.23161 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Ramah 1" }
+      - { type: source, source: theographic, record: ramah_972 }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Ramah
+        quote: "The site of Ramah is identified with the modern village of er-Ram, five miles (8 kilometers) north of Jerusalem."
+    alternatives:
+      - claim: Justin Martyr read the Ramah of the prophecy as a place in Arabia
+        basis: tradition
+        evidence:
+          - type: source
+            source: justin-martyr-dialogue-trypho
+            section: "78"
+            quote: "on account of the voice which would be heard from Ramah, i.e., from Arabia (for there is in Arabia at this very time a place called Rama)"
