@@ -1,0 +1,59 @@
+# The journey map of the Nativity: `bun run map:build` draws it. See docs/map.md.
+#
+# Places, distances and what the sources say come from data/. The roads, the river and the water are the
+# ones the 3D world uses (unreal/journey.yaml). What is written here is only how the map looks.
+title: The journeys of the first Christmas
+subtitle: What the Bible tells, and where it leaves the way open
+view: { west: 34.72, south: 31.5, east: 35.74, north: 32.87 }
+width_px: 1800
+
+# `side` is where the name goes. Without `icon` a place is a small dot.
+places:
+  - { place: place.nazareth, icon: village, side: left }
+  - { place: place.bethlehem-judah, icon: village, side: right }
+  - { place: place.jerusalem, icon: city, side: right }
+  - { place: place.nain, side: right }
+  - { place: place.shunem, side: right }
+  - { place: place.beth-shan, side: left }
+  - { place: place.sychar, side: right }
+  - { place: place.shiloh, side: right }
+  - { place: place.bethel, side: left }
+  - { place: place.ramah, side: left }
+  - { place: place.jericho, side: left }
+
+# Names on the water, turned to fit. The waters themselves come from unreal/journey.yaml.
+waters:
+  - { name: Mediterranean Sea, at: { lat: 32.6, lon: 34.79 }, turn_deg: -72 }
+  - { name: Sea of Galilee, at: { lat: 32.79, lon: 35.6 } }
+  - { name: Jordan, at: { lat: 32.2, lon: 35.53 }, turn_deg: -84 }
+  - { name: Dead Sea, at: { lat: 31.6, lon: 35.49 }, turn_deg: -80 }
+
+# `roads` are walked over the measured land. A `line` is only a curve between two places, for a way the
+# sources do not describe; `bend` pushes its middle to the right (or left, below 0) as a share of its length.
+# A place outside the map is drawn as a line over the edge, in its true direction, or through `edge` when
+# that would cross the sea.
+journeys:
+  - event: event.journey-to-bethlehem
+    title: To Bethlehem
+    claim: route
+    colours: { hills: terracotta, valley: plum }
+    roads: [hills, valley]
+    text: Joseph and Mary go from Nazareth to Bethlehem. Luke does not name the road, so both likely ones are drawn.
+  - event: event.presentation-in-the-temple
+    title: To the temple
+    claim: after-purification
+    colour: gold
+    line: { from: place.bethlehem-judah, to: place.jerusalem-temple, bend: -0.6 }
+    text: They bring Jesus to the temple in Jerusalem, 40 days after the birth.
+  - event: event.flight-to-egypt
+    title: To Egypt
+    claim: by-night
+    colour: night
+    line: { from: place.bethlehem-judah, to: place.egypt, bend: 0.05 }
+    text: They flee from Herod by night. Matthew does not say which way, or where in Egypt they stayed.
+  - event: event.return-to-nazareth
+    title: Home again
+    claim: settled-in-nazareth
+    colour: leaf
+    line: { from: place.egypt, to: place.nazareth, bend: 0.08, edge: { lat: 31.8, lon: 34.735 } }
+    text: After Herod dies they return, but stay away from Judea. Luke tells of the return and does not mention Egypt.
