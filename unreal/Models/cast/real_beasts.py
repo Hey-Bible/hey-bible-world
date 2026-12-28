@@ -14,6 +14,9 @@ from .real_sheep import Flock, Sheep, leaning
 class Beast(Sheep):
     """`COAT` and `DARK` are materials; the other shapes are lists of solids that are melted together."""
 
+    def __init__(self, placement, *rest):
+        super().__init__({**placement, 'pose': 'standing'}, *rest)  # a beast only stands: CALM has no other pose
+
     def _parts(self, materials):
         body = cloth.melt(f'body-{self.index}', self.body(), 0.026, 5, materials[self.COAT])
         head = cloth.melt(f'skull-{self.index}', self.head(), 0.0135, 3, materials[self.COAT])

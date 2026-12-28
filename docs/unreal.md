@@ -51,7 +51,7 @@ The angel is a flat card of light that faces the camera, with a strong lamp in t
 
 ## Build the birth of Jesus
 
-Build the shepherds' field first: this scene uses its night sky, its cloth and its ink lines. The plan is [`scenes/nativity/birth.yaml`](../scenes/nativity/birth.yaml).
+Build the shepherds' field first: this scene uses its night sky, its cloth and its ink lines. Its materials are made from the field's, so whenever `shepherds.py materials` runs again, run `birth.py materials levels` again after it. The plan is [`scenes/nativity/birth.yaml`](../scenes/nativity/birth.yaml).
 
 ```sh
 bun run unreal:scene nativity/birth

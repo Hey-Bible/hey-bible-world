@@ -97,7 +97,7 @@ def main():
         files['fire'] = cast_of(lambda prop: story.Campfire(kit, prop, eyes), props['campfire'])
     beasts = [props[kind] for kind in story.BEASTS if kind in props]
     if beasts:
-        files['beasts'] = cast_of(lambda prop: story.Beast(kit, prop), *beasts)
+        files['beasts'] = cast_of(lambda pair: story.Beast(kit, *pair), *[(prop, i) for prop in beasts for i in range(len(prop['placements']))])
     record([actor for actors, _ in files.values() for actor in actors], kit, scene, total)
     for name, (_, roots) in files.items():
         export(folder, name, roots, total)

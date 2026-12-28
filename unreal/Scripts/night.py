@@ -1,6 +1,7 @@
 """What the night scenes share: importing a moving cast, its materials, the light of the night, and building a level.
 
-shepherds.py makes the shared materials in MATERIALS, so run it before any other night scene.
+shepherds.py makes the shared materials in MATERIALS, so run it before any other night scene. Its `materials` step deletes
+and makes them again, so after re-running it, re-run the `materials` and `levels` steps of every other night scene too.
 """
 import json
 import math

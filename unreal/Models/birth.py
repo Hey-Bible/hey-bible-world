@@ -95,7 +95,7 @@ def layout(field, journey):
         for k, place in enumerate(props[prop]):
             x, y = stage.to_map(*place['at'])
             size = place.get('scale', 1)
-            items.put(kinds[k], x, y, float(field.height(x, y)) - sunk * size, 90 - stage.heading - place.get('facing_deg', 0), size)
+            items.put(kinds[k % len(kinds)], x, y, float(field.height(x, y)) - sunk * size, 90 - stage.heading - place.get('facing_deg', 0), size)
 
     n = 15000
     side, ahead = rng.uniform(-30, 30, n), rng.uniform(-26, 30, n)

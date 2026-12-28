@@ -17,8 +17,12 @@ class Stage:
     def __init__(self, name):
         """`name` is the scene's folder in build/unreal, or the path of another folder."""
         self.folder = os.path.join(BUILD, name)
-        with open(os.path.join(self.folder, 'scene.json')) as f:
-            info = json.load(f)
+        try:
+            with open(os.path.join(self.folder, 'scene.json')) as f:
+                info = json.load(f)
+        except FileNotFoundError:
+            raise SystemExit(f'Unknown scene {name!r}: no {self.folder}/scene.json. Build it with bun run unreal:scene nativity/{name}, '
+                             'and name the scene first: -- shepherds, or -- birth.') from None
         self.scene = info['scene']
         self.x0, self.y0 = info['viewpoint_m']['x'], info['viewpoint_m']['y']
         self.heading = self.scene['staging']['viewpoint']['heading_deg']
