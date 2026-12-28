@@ -1,0 +1,32 @@
+id: place.shunem
+name: Shunem
+kind: settlement
+names_original:
+  - { lang: hebrew, text: "שׁוּנֵם", transliteration: Shunem, strongs: H7766 }
+summary: >-
+  A village at the foot of the hill of Moreh, across the valley from Nazareth, on a well-used route.
+claims:
+  - id: elisha-passed
+    claim: Elisha passed through Shunem often, and a woman there gave him a room
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "2 Kings 4:8-10" }
+  - id: well-used-route
+    claim: Shunem stood on a well-used route
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Shunem"
+        quote: "Because Shunem was on a well-used route, Elijah frequented the town and even resided there"
+  - id: location
+    claim: Shunem is the modern village of Sulam, about three and a half miles (5.6 km) north of Jezreel
+    basis: scholarly-consensus
+    location: { lat: 32.605633, lon: 35.334306 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Shunem" }
+      - { type: source, source: theographic, record: "shunem_1089" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Shunem"
+        quote: "Shunem (modern Sulem) is about three and a half miles (5.6 kilometers) north of Jezreel, situated on the outer hills of Mt Moreh."

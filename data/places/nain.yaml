@@ -1,0 +1,25 @@
+id: place.nain
+name: Nain
+kind: settlement
+within: [place.galilee]
+names_original:
+  - { lang: greek, text: "Ναΐν", transliteration: Nain, strongs: G3484 }
+summary: >-
+  A village of southern Galilee, south of Nazareth, where Jesus later raised a widow's son.
+claims:
+  - id: widows-son
+    claim: Jesus raised the only son of a widow at the gate of Nain
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 7:11-15" }
+  - id: location
+    claim: Nain is the modern village of Nein, in southern Galilee
+    basis: scholarly-consensus
+    location: { lat: 32.630694, lon: 35.350139 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Nain" }
+      - { type: source, source: theographic, record: "nain_872" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Nain"
+        quote: "Village in southern Galilee near the border of Samaria."

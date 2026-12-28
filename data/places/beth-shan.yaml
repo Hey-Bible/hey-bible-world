@@ -1,0 +1,46 @@
+id: place.beth-shan
+name: Beth-shan
+kind: settlement
+names_original:
+  - { lang: hebrew, text: "בֵּית שְׁאָן", transliteration: Beth-Shean, strongs: H1052 }
+aliases: [Beth-shean, Scythopolis]
+summary: >-
+  A city where the valley of Jezreel opens to the Jordan, called Scythopolis in Greek. It guarded a
+  crossing of the river.
+claims:
+  - id: saul-on-the-wall
+    claim: The Philistines fastened Saul's body to the wall of Beth-shan
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "1 Samuel 31:10" }
+  - id: guards-a-crossing
+    claim: Beth-shan stood at the eastern end of the valley of Jezreel and guarded an important crossing of the Jordan
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Beth-shan, Beth-shean"
+        quote: "stood at the eastern end of the valley of Jezreel, guarding an important Jordan River crossing"
+  - id: scythopolis
+    claim: Beth-shan was called Scythopolis from the Hellenistic period, and was the one city of the Decapolis west of the Jordan
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Beth-shan, Beth-shean"
+        quote: "In the Hellenistic period Beth-shan received the name Scythopolis"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Decapolis"
+        quote: "with the exception of Scythopolis, which was west of the Jordan River"
+  - id: location
+    claim: Beth-shan is Tell el-Husn (Tel Bet Shean), about four miles (6.4 km) west of the Jordan
+    basis: scholarly-consensus
+    location: { lat: 32.503611, lon: 35.503056 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Beth-shan" }
+      - { type: source, source: theographic, record: "beth-shan_232" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Beth-shan, Beth-shean"
+        quote: "Identification of Beth-shan with Tell el-Husn is confirmed by two Egyptian texts found there that mention its name."

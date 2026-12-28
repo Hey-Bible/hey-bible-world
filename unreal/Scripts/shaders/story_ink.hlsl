@@ -18,10 +18,12 @@ for (int k = 0; k < 4; k++)
 float metres = here * 0.01;
 float ink = smoothstep(0.012, 0.035, jump);
 ink = max(ink, smoothstep(0.35, 0.75, crease) * smoothstep(420, 160, metres) * 0.85);
-ink *= lerp(1.0, 0.25, smoothstep(300, 5000, metres));
+ink *= lerp(1.0, 0.22, smoothstep(200, 2500, metres));
 float3 haze = pow($sky$, 1 / 2.2);
-float far = 1 - exp(-max(metres - 250, 0) / 9000);
-picture = metres < 60000 ? lerp(picture, haze, far * 0.75) : picture;
+// From high up, as on a map, there is little haze. Past 250 km is only the sky.
+float high = smoothstep(4000, 20000, Cam.z * 0.01);
+float far = 1 - exp(-max(metres - 250, 0) / lerp(9000, 3000000, high));
+picture = metres < 250000 ? lerp(picture, haze, far * 0.75) : picture;
 float2 spot = floor(Parameters.SvPosition.xy / 1.5);
 float grain = frac(sin(dot(spot, float2(12.9898, 78.233))) * 43758.5453) - 0.5;
 return lerp(picture, pow($ink$, 1 / 2.2), ink * 0.95) * (1 + grain * 0.018);

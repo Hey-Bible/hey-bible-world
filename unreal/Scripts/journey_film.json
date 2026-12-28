@@ -1,0 +1,18 @@
+[
+  { "look": "Map", "shot": "whole_land", "title": "Nazareth to Bethlehem", "line": "Red: hills, 119 km. Brown: valley, 152 km.",
+    "places": ["Nazareth", "Shunem", "Sychar", "Beth-shan", "Bethel", "Jericho", "Jerusalem", "Bethlehem"] },
+  { "look": "Storybook", "shot": "nazareth", "title": "Nazareth", "line": "The start, in the hills of Galilee" },
+  { "look": "Realistic", "shot": "nazareth", "title": "Nazareth", "line": "The same place, realistic look" },
+  { "look": "Storybook", "shot": "jezreel", "title": "The plain of Jezreel", "line": "Both roads pass Shunem" },
+  { "look": "Realistic", "shot": "jezreel", "title": "The plain of Jezreel", "line": "Both roads pass Shunem" },
+  { "look": "Storybook", "shot": "sychar", "title": "Road one: the hills", "line": "Sychar in Samaria, about 119 km in all" },
+  { "look": "Realistic", "shot": "hill_road", "title": "Road one: the hills", "line": "The ridge near Bethel" },
+  { "look": "Storybook", "shot": "beth_shan", "title": "Road two: the valley", "line": "Beth-shan, about 152 km in all" },
+  { "look": "Realistic", "shot": "jordan", "title": "Road two: the valley", "line": "Across the Jordan" },
+  { "look": "Storybook", "shot": "jericho", "title": "Jericho", "line": "The oasis below the desert" },
+  { "look": "Realistic", "shot": "desert_road", "title": "The desert road", "line": "Up from Jericho to Jerusalem" },
+  { "look": "Storybook", "shot": "jerusalem", "title": "Jerusalem", "line": "The wall and temple are simple stand-ins" },
+  { "look": "Realistic", "shot": "jerusalem", "title": "Jerusalem", "line": "The wall and temple are simple stand-ins" },
+  { "look": "Storybook", "shot": "arrival", "title": "Bethlehem", "line": "The end of the road" },
+  { "look": "Realistic", "shot": "arrival", "title": "Bethlehem", "line": "The end of the road" }
+]

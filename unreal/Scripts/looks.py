@@ -71,6 +71,9 @@ class Graph:
     def __init__(self, name, **properties):
         self.name = name
         self.material = new_asset(name, unreal.Material, unreal.MaterialFactoryNew())
+        if properties.get('material_domain') is None:
+            # Without these a command-line build shows the default material on the houses and trees.
+            properties = {'used_with_nanite': True, 'used_with_instanced_static_meshes': True, **properties}
         for key, value in properties.items():
             self.material.set_editor_property(key, value)
 
@@ -115,19 +118,20 @@ class Graph:
         unreal.log(f'BUILT {self.name}')
 
 
-def common_inputs(g):
-    """Where the pixel is and which way it faces, in the world and in the space of its own copy."""
+def common_inputs(g, masks=False):
+    """Where the pixel is and which way it faces, in the world and in the space of its own copy. `masks` adds a third pair of masks."""
     space = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
     normal = g.node('VertexNormalWS')
     local = g.node('Transform', transform_source_type=space[0].TRANSFORMSOURCE_WORLD, transform_type=space[1].TRANSFORM_INSTANCE)
     g.link(normal, local)
-    return {'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'VN': normal, 'LP': g.node('LocalPosition'), 'LN': local, 'Rnd': g.node('PerInstanceRandom'),
+    third = {'UV2': g.node('TextureCoordinate', coordinate_index=2)} if masks else {}
+    return {**third, 'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'VN': normal, 'LP': g.node('LocalPosition'), 'LN': local, 'Rnd': g.node('PerInstanceRandom'),
             'UV0': g.node('TextureCoordinate', coordinate_index=0), 'UV1': g.node('TextureCoordinate', coordinate_index=1)}
 
 
-def real(name, file, textures, folder, local_normal=False, **properties):
+def real(name, file, textures, folder, local_normal=False, masks=False, **properties):
     g = Graph(f'M_Real_{name}', tangent_space_normal=False, **properties)
-    inputs = common_inputs(g)
+    inputs = common_inputs(g, masks)
     for surface in textures:
         for part in ('colour', 'normal', 'arm'):
             inputs[f'{surface}_{part}'] = g.texture(f'{folder}/{TEXTURE_NAMES[surface]}_{part}')
@@ -150,9 +154,9 @@ def real(name, file, textures, folder, local_normal=False, **properties):
 TEXTURE_NAMES = {'Wall': 'stone_wall', 'Trail': 'rocky_trail', 'Sand': 'sand_01', 'Boulder': 'rock_boulder_dry'}
 
 
-def toon(name, file, profile):
+def toon(name, file, profile, masks=False):
     g = Graph(f'M_Story_{name}', tangent_space_normal=False)
-    code = g.code(file, F3, common_inputs(g))
+    code = g.code(file, F3, common_inputs(g, masks))
     bsdf = g.node('SubstrateToonBSDF')
     g.link(code, bsdf, 'BaseColor')
     g.link(g.node('Constant', r=1.0), bsdf, 'Roughness')
@@ -188,6 +192,7 @@ def ink():
     g = Graph('M_Story_Ink', material_domain=unreal.MaterialDomain.MD_POST_PROCESS, blendable_location=unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
     ids = unreal.SceneTextureId
     inputs = {n: g.node('SceneTexture', scene_texture_id=i) for n, i in (('Pic', ids.PPI_POST_PROCESS_INPUT0), ('Depth', ids.PPI_SCENE_DEPTH), ('Facing', ids.PPI_WORLD_NORMAL))}
+    inputs['Cam'] = g.node('CameraPositionWS')
     g.out(g.code('story_ink', F3, inputs), Property.MP_EMISSIVE_COLOR)
     g.done()
 
@@ -209,6 +214,8 @@ def build_materials(textures, only=''):
 def build_real(textures):
     leafy = {'shading_model': unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE, 'two_sided': True}
     real('Land', 'real_land', ('Trail', 'Sand', 'Wall', 'Boulder'), textures)
+    real('Country', 'real_country', ('Trail', 'Sand', 'Wall', 'Boulder'), textures, masks=True)
+    real('Ashlar', 'real_ashlar', (), textures, True)
     real('Stone', 'real_house', ('Wall', 'Sand'), textures, True)
     real('Rock', 'real_rock', ('Boulder',), textures, True)
     real('Wood', 'real_wood', (), textures)
@@ -220,7 +227,8 @@ def build_real(textures):
 
 def build_story():
     profile = toon_profile()
-    for name in ('Land', 'Stone', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass'):
+    toon('Country', 'story_country', profile, masks=True)
+    for name in ('Land', 'Stone', 'Ashlar', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass', 'Route_A', 'Route_B', 'Paper'):
         toon(name, f'story_{name.lower()}', profile)
     ink()
     sky_dome()
@@ -267,7 +275,7 @@ def picture(actors, **settings):
 
 
 def look_materials(prefix):
-    return {slot: unreal.load_asset(f'{FOLDER}/M_{prefix}_{slot}') for slot in ('Land', 'Stone', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass')}
+    return {slot: unreal.load_asset(f'{FOLDER}/M_{prefix}_{slot}') for slot in ('Land', 'Country', 'Stone', 'Ashlar', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass')}
 
 
 class Realistic:
@@ -291,16 +299,17 @@ class Realistic:
             put(part, cast_shadow=False)
 
     @staticmethod
-    def light(actors):
+    def light(actors, wide=False):
+        """`wide` is for the whole land, where the view reaches ten times as far and needs thinner haze."""
         part = sun(actors, 8.0, unreal.Color(r=255, g=252, b=248), 0.54)
         put(part, atmosphere_sun_light=True, cast_cloud_shadows=False)
         spawn(actors, unreal.SkyAtmosphere, 'Atmosphere')
         sky_light(actors)
         spawn(actors, unreal.VolumetricCloud, 'Clouds')
         fog = spawn(actors, unreal.ExponentialHeightFog, 'Haze', -300).component
-        put(fog, fog_density=0.0016, fog_height_falloff=0.015, start_distance=30000.0,
-            fog_inscattering_luminance=unreal.LinearColor(0.55, 0.72, 1.0), directional_inscattering_luminance=unreal.LinearColor(0.25, 0.20, 0.12))
-        picture(actors, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=-0.15,
+        put(fog, fog_density=0.0007 if wide else 0.0016, fog_height_falloff=0.015, start_distance=30000.0,
+            fog_inscattering_luminance=unreal.LinearColor(0.55, 0.72, 1.0), directional_inscattering_luminance=unreal.LinearColor(0.08, 0.06, 0.04) if wide else unreal.LinearColor(0.25, 0.20, 0.12))
+        picture(actors, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=-0.35 if wide else -0.15,
                 bloom_intensity=0.4, vignette_intensity=0.25, motion_blur_amount=0.0,
                 lumen_scene_view_distance=60000.0, lumen_max_trace_distance=60000.0)
 
@@ -310,7 +319,7 @@ class Storybook:
 
     @staticmethod
     def model(name):
-        return name.replace('olive_', 'olive_story_').replace('tuft_', 'tuft_story_').replace('shrub_', 'shrub_story_')
+        return name.replace('olive_', 'olive_story_').replace('palm_', 'palm_story_').replace('tuft_', 'tuft_story_').replace('shrub_', 'shrub_story_')
 
     @staticmethod
     def every(name):
@@ -329,10 +338,10 @@ class Storybook:
             put(part, cast_shadow=False)
 
     @staticmethod
-    def light(actors):
+    def light(actors, wide=False):
         sun(actors, math.pi, unreal.Color(r=255, g=250, b=238), 0.2)
         dome = spawn(actors, unreal.StaticMeshActor, 'Sky')
-        dome.set_actor_scale3d(unreal.Vector(200000, 200000, 200000))
+        dome.set_actor_scale3d(unreal.Vector(800000, 800000, 800000))  # 400 km to each side
         part = dome.static_mesh_component
         part.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Sphere'))
         part.set_material(0, unreal.load_asset(f'{FOLDER}/M_Story_Sky'))
@@ -345,3 +354,13 @@ class Storybook:
         blend = unreal.WeightedBlendables([unreal.WeightedBlendable(1.0, unreal.load_asset(f'{FOLDER}/M_Story_Ink'))])
         settings.set_editor_property('weighted_blendables', blend)
         volume.settings = settings
+
+
+class Map(Storybook):
+    """The whole land from far above, with the two roads drawn wide. Used by journey.py only."""
+    NAME = 'Map'
+
+    @staticmethod
+    def surfaces():
+        extra = {slot: unreal.load_asset(f'{FOLDER}/M_Story_{slot}') for slot in ('Route_A', 'Route_B', 'Paper')}
+        return look_materials('Story') | extra

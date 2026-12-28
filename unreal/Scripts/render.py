@@ -1,12 +1,12 @@
-"""Renders shots of the Bethlehem scene with Unreal's movie renderer.
+"""Renders shots of a scene with Unreal's movie renderer.
 
 Run it inside an open editor (it needs a graphics card and a ticking engine):
 
-    render.py <Realistic|Storybook> <shot> [still|video|draft]
+    render.py <Realistic|Storybook|Map> <shot> [still|video|draft]
 
-Pictures go to build/unreal/renders/<look in lower case>/<shot>-<mode>/. Both looks use the same cameras,
-from layout.json. unreal/Models/build.py writes it from shots.json, where heights are metres above the ground,
-so run `build.py layout` again after editing shots.json. When all
+Pictures go to build/unreal/renders/<look in lower case>/<shot>-<mode>/. Both looks use the same cameras, from
+shots.json (Bethlehem) and journey_shots.json (the whole land), where heights are metres above the
+ground. The model builders add the ground, so run them again after editing those files. When all
 frames are written the log says RENDERED, or RENDER FAILED.
 """
 import json
@@ -21,6 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 FPS = 30
 SENSOR_MM = 36.0
 
+# Where the levels of a scene are, and the folder with its layout.
+SCENES = {'/Game/Bethlehem': 'bethlehem-judah', '/Game/Journey': 'journey'}
 SIZES = {'still': (2560, 1440), 'video': (1920, 1080), 'draft': (1280, 720)}
 
 # These outlive the script, or the renderer would be collected halfway through a shot.
@@ -75,17 +77,29 @@ def make_sequence(name, shot, mode):
     return path
 
 
+def find_shot(name):
+    for game, data in SCENES.items():
+        layout = os.path.join(ROOT, 'build', 'unreal', data, 'shots.json')
+        if not os.path.exists(layout):
+            continue
+        with open(layout) as f:
+            shots = json.load(f)
+        if name in shots:
+            return game, shots[name]
+    raise RuntimeError(f'No shot called {name}. Run the model builder of its scene first.')
+
+
 def render(look, shot_name, mode):
     system = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
     if system.is_rendering() or unreal.hbw_render:
         raise RuntimeError('Another render is still running. Wait for its RENDERED line.')
-    with open(os.path.join(ROOT, 'build', 'unreal', 'bethlehem-judah', 'layout.json')) as f:
-        shot = json.load(f)['shots'][shot_name]
+    game, shot = find_shot(shot_name)
     out = os.path.join(ROOT, 'build', 'unreal', 'renders', look.lower(), f'{shot_name}-{mode}')
     if os.path.isdir(out):
         shutil.rmtree(out)
-    level = f'/Game/Bethlehem/{look}'
-    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(level)
+    level = f'{game}/{look}'
+    if not unreal.EditorAssetLibrary.does_asset_exist(level) or not unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(level):
+        raise RuntimeError(f'There is no level {level}. Run the model builder of its scene first, or pick a look it has.')
     sequence = make_sequence(f'{shot_name}_{mode}', shot, mode)
 
     queue = system.get_queue()
@@ -102,11 +116,11 @@ def render(look, shot_name, mode):
     output.output_resolution = unreal.IntPoint(*SIZES[mode])
     output.zero_pad_frame_numbers = 4
     smooth = config.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
-    smooth.engine_warm_up_count, smooth.render_warm_up_count = 48, 48
+    smooth.engine_warm_up_count, smooth.render_warm_up_count = 90, 300  # the land loads only while it is being drawn; with too few, far pieces and roads are missing
     # Ink lines are drawn last, so only averaging whole pictures smooths them.
-    smooth.spatial_sample_count = {'still': 16, 'video': 6, 'draft': 4}[mode] if look == 'Storybook' else {'still': 8, 'video': 1, 'draft': 1}[mode]
+    smooth.spatial_sample_count = {'still': 16, 'video': 6, 'draft': 4}[mode] if look != 'Realistic' else {'still': 8, 'video': 1, 'draft': 1}[mode]
     smooth.override_anti_aliasing = True
-    smooth.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE if look == 'Storybook' else unreal.AntiAliasingMethod.AAM_TSR
+    smooth.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE if look != 'Realistic' else unreal.AntiAliasingMethod.AAM_TSR
 
     def finished(executor, success):
         unreal.log(f'{"RENDERED" if success else "RENDER FAILED"} {out}')
@@ -122,6 +136,6 @@ def render(look, shot_name, mode):
         raise
 
 
-if len(sys.argv) not in (3, 4) or sys.argv[1] not in ('Realistic', 'Storybook') or (sys.argv[3:] or ['draft'])[0] not in SIZES:
-    raise RuntimeError('Usage: render.py <Realistic|Storybook> <shot> [still|video|draft]')
+if len(sys.argv) not in (3, 4) or sys.argv[1] not in ('Realistic', 'Storybook', 'Map') or (sys.argv[3:] or ['draft'])[0] not in SIZES:
+    raise RuntimeError('Usage: render.py <Realistic|Storybook|Map> <shot> [still|video|draft]')
 render(sys.argv[1], sys.argv[2], (sys.argv[3:] or ['draft'])[0])

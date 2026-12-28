@@ -66,6 +66,16 @@ class ShapesTest(unittest.TestCase):
         verts = np.stack([x, y, 0 * x], -1).reshape(-1, 3).astype(float)
         self.assertTrue(np.all(shapes.normals(verts, shapes.grid_faces(2, 3))[:, 2] > 0.99))
 
+    def test_skirt_hangs_from_the_rim_and_faces_out(self):
+        x, y = np.meshgrid(np.arange(4.0), np.arange(3.0, -1, -1))
+        verts, faces = np.stack([x, y, 0 * x], -1).reshape(-1, 3), shapes.grid_faces(4, 4)
+        hung, more, extra = shapes.with_skirt(5, verts, faces, verts.copy())
+        self.assertEqual((len(hung), len(more)), (16 + 12, len(faces) + 2 * 12))
+        np.testing.assert_array_equal(extra[16:], hung[16:] + [0, 0, 5])  # masks come from the edge above
+        p = hung[more[len(faces):]]
+        n, middle = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), p.mean(1)
+        self.assertTrue(np.all(np.sum(n[:, :2] * (middle[:, :2] - 1.5), 1) > 0))
+
     def test_glb_holds_the_mesh_with_y_up(self):
         verts = np.array([[0, 0, 0], [1, 0, 0], [0, 2, 3]], float)
         with tempfile.TemporaryDirectory() as folder:

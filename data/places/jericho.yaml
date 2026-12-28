@@ -1,0 +1,49 @@
+id: place.jericho
+name: Jericho
+kind: settlement
+within: [place.judea]
+names_original:
+  - { lang: hebrew, text: "יְרִיחוֹ", transliteration: Yericho, strongs: H3405 }
+  - { lang: greek, text: "Ἱεριχώ", transliteration: Hiericho, strongs: G2410 }
+summary: >-
+  The oasis city in the Jordan valley below Jerusalem. The city of this time was built by Herod, south
+  of the ancient mound.
+claims:
+  - id: jesus-passed-through
+    claim: Jesus entered and passed through Jericho
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 19:1" }
+  - id: herods-jericho
+    claim: The Jericho of New Testament times was built by Herod more than a mile south of the older site, at the mouth of the Wadi Qilt
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Jericho"
+        quote: "the Jericho of NT times was built by Herod more than a mile to the south of the OT site, at the mouth of the Wadi Qilt"
+  - id: ford-and-road
+    claim: Jericho stood at a ford of the Jordan, at the foot of several routes going west into the hills
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Jericho"
+        quote: "It is strategically located at a Jordan ford and at the base of several routes leading westward to the foothills."
+  - id: location
+    claim: Herod's Jericho is Tell el-Alayiq (Tulul Abu el-Alayiq), at the mouth of the Wadi Qilt
+    basis: scholarly-consensus
+    location: { lat: 31.851872, lon: 35.436238 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Jericho 2" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Jericho"
+        quote: "the Jericho of NT times was built by Herod more than a mile to the south of the OT site, at the mouth of the Wadi Qilt"
+  - id: older-city
+    claim: The older city of Jericho is Tell es-Sultan
+    basis: scholarly-consensus
+    location: { lat: 31.871719, lon: 35.444564 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Jericho 1" }
+      - { type: source, source: theographic, record: "jericho_634" }

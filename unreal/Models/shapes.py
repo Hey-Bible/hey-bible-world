@@ -61,6 +61,25 @@ def grid_faces(rows, cols, keep=None):
     return quads.reshape(-1, 3)
 
 
+def with_skirt(drop, verts, faces, *extras):
+    """Hangs a strip `drop` metres down from every open edge.
+
+    Seen from far off, Unreal simplifies two meshes that meet at a seam in different ways. The strip hides the
+    gap. It takes the normals and masks of the edge above it, so it looks like more of the same ground.
+    """
+    faces = np.asarray(faces, np.int64)
+    edges = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
+    low, high = edges.min(1), edges.max(1)
+    _, first, count = np.unique(low * len(verts) + high, return_index=True, return_counts=True)
+    rim = edges[first[count == 1]]
+    top, index = np.unique(rim, return_inverse=True)
+    a, b = rim.T
+    c, d = index.reshape(-1, 2).T + len(verts)
+    hung = verts[top] - [0, 0, drop]
+    faces = np.concatenate([faces, np.stack([a, c, b], -1), np.stack([b, c, d], -1)])
+    return (np.concatenate([verts, hung]), faces, *[np.concatenate([e, e[top]]) for e in extras])
+
+
 def merge(parts):
     """Joins (verts, faces) pairs into one."""
     verts, faces, base = [], [], 0

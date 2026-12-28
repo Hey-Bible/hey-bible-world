@@ -1,0 +1,41 @@
+id: place.shechem
+name: Shechem
+kind: settlement
+names_original:
+  - { lang: hebrew, text: "שְׁכֶם", transliteration: Shekhem, strongs: H7927 }
+summary: >-
+  An old city in the pass between Mount Ebal and Mount Gerizim, where the roads through the central
+  hills met. It probably lay in ruins when Joseph and Mary lived.
+claims:
+  - id: abram-came
+    claim: Abram passed through the land to the place of Shechem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Genesis 12:6" }
+  - id: controlled-the-roads
+    claim: Shechem controlled all the roads through the central hill country
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Shechem (Place)"
+        quote: "the town controlled all roads through the central hill country of Palestine"
+  - id: destroyed-by-hyrcanus
+    claim: John Hyrcanus probably destroyed Shechem for the last time in 128 BC
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Shechem (Place)"
+        quote: "John Hyrcanus probably destroyed Shechem for the last time in 128 BC."
+  - id: location
+    claim: Shechem is Tell Balatah, at the eastern entrance to the pass between Mount Ebal and Mount Gerizim
+    basis: scholarly-consensus
+    location: { lat: 32.213611, lon: 35.281944 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Shechem" }
+      - { type: source, source: theographic, record: "shechem_1069" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Shechem (Place)"
+        quote: "The site is 40 miles (64.4 kilometers) north of Jerusalem at the eastern entrance to the pass between Mt Ebal and Mt Gerizim."

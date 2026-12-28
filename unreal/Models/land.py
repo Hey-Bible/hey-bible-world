@@ -49,6 +49,23 @@ def distance_to_track(x, y):
     return np.abs(best + wander)
 
 
+def stage_ground(x, y, h, slope, track, village, terraced, rough):
+    """Adds terraces, small bumps and a worn track to measured heights. The last four are masks from 0 to 1.
+
+    Returns the new heights and a mask of the terrace walls.
+    """
+    farmed = smoothstep(0.46, 0.56, fbm(x / 95, y / 95, 7, 3) + 0.03) * smoothstep(0.30, 0.42, fbm(x / 21, y / 21, 15, 2))
+    amount = farmed * smoothstep(0.07, 0.13, slope) * (1 - smoothstep(0.42, 0.6, slope))
+    amount = amount * terraced * (1 - smoothstep(0.15, 0.6, village)) * (1 - track)
+    t = h / TERRACE_M + 1.5 * (fbm(x / 75, y / 75, 21, 3) - 0.5)
+    part = t - np.floor(t)
+    rise = smoothstep(0.86, 0.985, part)
+    h = h + amount * TERRACE_M * (0.12 * part + 0.88 * rise - part)
+    bumps = (fbm(x / 9, y / 9, 3) - 0.5) * 0.7 + (fbm(x / 1.7, y / 1.7, 5, 3) - 0.5) * 0.16
+    h = h + bumps * rough * (1 - 0.75 * np.maximum(track, village)) - 0.18 * track
+    return h, amount * smoothstep(0.80, 0.92, part)
+
+
 class Land:
     def __init__(self, near_folder, wide_folder, village=lambda x, y: 0.0):
         self.near, self.wide, self.village = HeightMap(near_folder), HeightMap(wide_folder), village
@@ -71,15 +88,5 @@ class Land:
         h = self.measured(x, y)
         track = 1 - smoothstep(0.5, 2.6, distance_to_track(x, y))
         village = np.broadcast_to(self.village(x, y), h.shape)
-        slope = self.slope(x, y)
-        farmed = smoothstep(0.46, 0.56, fbm(x / 95, y / 95, 7, 3) + 0.03) * smoothstep(0.30, 0.42, fbm(x / 21, y / 21, 15, 2))
-        amount = farmed * smoothstep(0.07, 0.13, slope) * (1 - smoothstep(0.42, 0.6, slope))
-        amount = amount * (1 - smoothstep(900, 1500, r)) * (1 - smoothstep(0.15, 0.6, village)) * (1 - track)
-        t = h / TERRACE_M + 1.5 * (fbm(x / 75, y / 75, 21, 3) - 0.5)
-        part = t - np.floor(t)
-        rise = smoothstep(0.86, 0.985, part)
-        h = h + amount * TERRACE_M * (0.12 * part + 0.88 * rise - part)
-        wall = amount * smoothstep(0.80, 0.92, part)
-        rough = (fbm(x / 9, y / 9, 3) - 0.5) * 0.7 + (fbm(x / 1.7, y / 1.7, 5, 3) - 0.5) * 0.16
-        h = h + rough * (1 - smoothstep(1200, 2500, r)) * (1 - 0.75 * np.maximum(track, village)) - 0.18 * track
+        h, wall = stage_ground(x, y, h, self.slope(x, y), track, village, 1 - smoothstep(900, 1500, r), 1 - smoothstep(1200, 2500, r))
         return h - r * r / (2 * EARTH_RADIUS_M) * REFRACTION, wall, track, village

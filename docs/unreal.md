@@ -17,7 +17,24 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 This makes two levels, `/Game/Bethlehem/Realistic` and `/Game/Bethlehem/Storybook`. They hold the same land, houses, trees and cameras. Only surfaces, light and ink lines differ (`unreal/Scripts/looks.py` and `shaders/`).
 
-`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `layout.json` (re-run `build.py layout` after editing `shots.json`). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`.
+## Build the land from Nazareth to Bethlehem
+
+Build Bethlehem first: its houses, trees and materials are used here too.
+
+```sh
+bun run unreal:journey                                  # heights, water, river and roads from the data
+
+<Blender's own python3> unreal/Models/journey.py        # numpy only; a minute
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/journey.py -unattended -AllowCommandletRendering
+```
+
+This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journey/Map` (both roads on bare land, seen from high up). They hold 104 by 178 km of land, 41 million triangles, eleven villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
+
+## Render
+
+`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json` or `journey_shots.json` (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
+
+`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions. It needs ffmpeg and Swift.
 
 Only one Unreal process may have the project open at a time.
 
@@ -32,13 +49,32 @@ Only one Unreal process may have the project open at a time.
 | Olive trees, terraces, scrub, rocks, the track | Staging |
 | Small bumps in the ground | Staging, a few metres at most |
 
-SRTM measured the land in 2000, with the modern town on it. Heights in the village can be some metres too high.
+On the journey:
+
+| Part | Comes from |
+| --- | --- |
+| Where the villages are | The `location` claim of each place |
+| That there were two possible roads | The `route` claim of `event.journey-to-bethlehem`. Luke does not say which one they took |
+| Which places a road passes | The claims of those places: Shunem on a well-used route, Bethel on the ridge road, Shiloh three miles east of the road, fords near Beth-shan and Jericho |
+| The line of a road between two places | Staging: the easiest walk over the measured land |
+| The line of the Jordan | The lowest ground in the valley today, not the river bed of that time |
+| The width of the Jordan | Staging. The heights are 30 m apart, too coarse for the river, so a bed about 60 m wide is cut for it, wider than the real one |
+| Sychar | Built as a village. Shechem beside it is left empty, because it was probably destroyed in 128 BC |
+| Jerusalem's wall and temple | Staging: plain stand-ins. We have no cited sizes yet |
+| Fields, desert colours, palms at Jericho | Staging |
+| Land past the edge of the data | Made up, only for the horizon |
+
+The hills road comes out at 119 km. The dictionary says about 70 miles (113 km), which was not used to make it. The valley road comes out at 152 km.
+
+The journey is on a flat map, without the curve of the earth. East-west distances are up to 1.1% too long in the north.
+
+SRTM measured the land in 2000, with the modern town on it. Heights in the village can be some metres too high. The Dead Sea is at its level of that year too.
 
 ## Known problems on the Mac
 
 - A sky light with real-time capture comes out far too bright (5.9.0, M6). The scenes capture the sky once instead.
 - Hardware ray tracing is off.
-- Live, the realistic look stalls for about ten frames in every forty. The stalls are in Lumen (bounced light): with `r.DynamicGlobalIlluminationMethod 0` they are gone. Leaving the land out of Lumen makes them worse, so the cause is still open. Rendered pictures and video are not affected.
+- Lumen (bounced light) kept capturing the plants and houses again, which stalled the realistic look for about ten frames in every forty. `r.LumenScene.SurfaceCache.CardCaptureRefreshFraction=0` in `DefaultEngine.ini` stops that. Turn it back on if something in a scene ever changes its colour while it runs.
 
 ## Speed
 
@@ -47,7 +83,25 @@ Live at 1920 x 1080 on the Mac Mini (M6, 32 GB), looking over the village, on 20
 | Look | Settings | Usual frame |
 | --- | --- | --- |
 | Storybook | full | 15 ms (66 a second) |
-| Realistic | high, 58% screen percentage | 24 ms (41 a second), with the stalls above |
-| Realistic | full | 37 ms (27 a second), with the stalls above |
+| Realistic | high, 58% screen percentage | 24 ms (41 a second) |
+| Realistic | full | 37 ms (27 a second) |
+
+On the journey, both at full settings:
+
+| Look | Over Nazareth | Over Jerusalem |
+| --- | --- | --- |
+| Storybook | 22 ms (46 a second) | 17 ms (60 a second) |
+| Realistic | 39 ms (26 a second) | 35 ms (29 a second) |
 
 An 11 second video at 1920 x 1080 renders in about a minute (realistic) or a minute and a half (storybook).
+
+### Measure speed
+
+`unreal/Scripts/speed.py` makes copies of the levels under `/Game/Speed` that look through one fixed camera: `Realistic` and `Storybook` over the village, and `RealisticNazareth`, `StorybookJerusalem` and so on over the journey. Build them, then run one copy for 250 frames:
+
+```sh
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/speed.py [view ...]" -unattended   # views: Nazareth, Jerusalem; none for all
+UnrealEditor unreal/HeyBibleWorld.uproject /Game/Speed/StorybookNazareth -game -csvCaptureFrames=250 -csvGpuStats -ExitAfterCsvProfiling
+```
+
+The frame times are written as a CSV under `unreal/Saved/Profiling/CSV/`.
