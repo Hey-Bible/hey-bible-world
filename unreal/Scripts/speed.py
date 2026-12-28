@@ -2,7 +2,7 @@
 
     UnrealEditor-Cmd ... -run=pythonscript -script="unreal/Scripts/speed.py [view ...]"
 
-Then run a copy with `-game -csvCaptureFrames=250 -csvGpuStats -ExitAfterCsvProfiling` (docs/unreal.md).
+Then run a copy as in "Measure speed" in docs/unreal.md.
 """
 import json
 import os
@@ -25,7 +25,9 @@ for view in sys.argv[1:] or VIEWS:
         key = json.load(f)[shot]['keys'][number]
     at, to = (unreal.Vector(v[0] * 100, -v[1] * 100, v[2] * 100) for v in (key['at'], key['to']))
     for look in ('Realistic', 'Storybook'):
-        levels.load_level(f'{game}/{look}')
+        level = f'{game}/{look}'
+        if not unreal.EditorAssetLibrary.does_asset_exist(level) or not levels.load_level(level):
+            raise RuntimeError(f'There is no level {level}. Run the model builder of its scene first.')
         camera = actors.spawn_actor_from_class(unreal.CameraActor, at, unreal.MathLibrary.find_look_at_rotation(at, to))
         camera.set_editor_property('auto_activate_for_player', unreal.AutoReceiveInput.PLAYER0)
         camera.camera_component.set_field_of_view(58.7)

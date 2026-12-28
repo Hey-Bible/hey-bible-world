@@ -94,3 +94,14 @@ On the journey, both at full settings:
 | Realistic | 39 ms (26 a second) | 35 ms (29 a second) |
 
 An 11 second video at 1920 x 1080 renders in about a minute (realistic) or a minute and a half (storybook).
+
+### Measure speed
+
+`unreal/Scripts/speed.py` makes copies of the levels under `/Game/Speed` that look through one fixed camera: `Realistic` and `Storybook` over the village, and `RealisticNazareth`, `StorybookJerusalem` and so on over the journey. Build them, then run one copy for 250 frames:
+
+```sh
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/speed.py [view ...]" -unattended   # views: Nazareth, Jerusalem; none for all
+UnrealEditor unreal/HeyBibleWorld.uproject /Game/Speed/StorybookNazareth -game -csvCaptureFrames=250 -csvGpuStats -ExitAfterCsvProfiling
+```
+
+The frame times are written as a CSV under `unreal/Saved/Profiling/CSV/`.

@@ -6,6 +6,11 @@ names_original:
 summary: >-
   The town where the tabernacle once stood, a little east of the road through the hills.
 claims:
+  - id: tabernacle
+    claim: The whole congregation of Israel assembled at Shiloh and set up the tabernacle there
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Joshua 18:1" }
   - id: settled-in-roman-times
     claim: Shiloh was settled again around 300 BC and flourished through the Roman period
     basis: single-source

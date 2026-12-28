@@ -6,6 +6,11 @@ names_original:
 summary: >-
   A village at the foot of the hill of Moreh, across the valley from Nazareth, on a well-used route.
 claims:
+  - id: elisha-passed
+    claim: Elisha passed through Shunem often, and a woman there gave him a room
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "2 Kings 4:8-10" }
   - id: well-used-route
     claim: Shunem stood on a well-used route
     basis: single-source

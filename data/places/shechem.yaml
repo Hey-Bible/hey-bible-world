@@ -5,8 +5,13 @@ names_original:
   - { lang: hebrew, text: "שְׁכֶם", transliteration: Shekhem, strongs: H7927 }
 summary: >-
   An old city in the pass between Mount Ebal and Mount Gerizim, where the roads through the central
-  hills met. It lay destroyed when Joseph and Mary lived.
+  hills met. It probably lay in ruins when Joseph and Mary lived.
 claims:
+  - id: abram-came
+    claim: Abram passed through the land to the place of Shechem
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Genesis 12:6" }
   - id: controlled-the-roads
     claim: Shechem controlled all the roads through the central hill country
     basis: single-source
@@ -16,7 +21,7 @@ claims:
         section: "Shechem (Place)"
         quote: "the town controlled all roads through the central hill country of Palestine"
   - id: destroyed-by-hyrcanus
-    claim: John Hyrcanus probably destroyed Shechem for the last time in 128 BC, so it was a ruin in the time of Herod
+    claim: John Hyrcanus probably destroyed Shechem for the last time in 128 BC
     basis: single-source
     evidence:
       - type: source

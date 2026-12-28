@@ -1,9 +1,9 @@
 """Joins rendered shots into one film with captions. Needs ffmpeg and Swift. Runs outside Unreal.
 
-    python3 unreal/Scripts/film.py <film.json> <out.mp4> [--mode video|draft]
+    python3 unreal/Scripts/film.py <film.json> <out.mp4>
 
 film.json lists {"look", "shot", "title", "line"}, and "places" to name on a shot whose camera stands
-still. The frames come from render.py.
+still. The frames come from render.py in video mode (its still and draft modes keep one frame).
 """
 import argparse
 import json
@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RENDERS = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal', 'renders')
-SIZES = {'video': (1920, 1080), 'draft': (1280, 720)}
+SIZE = (1920, 1080)
 FPS = 30
 
 
@@ -49,13 +49,13 @@ def names(part, size):
     return out
 
 
-def clip(number, part, mode, folder, caption):
-    frames = os.path.join(RENDERS, part['look'].lower(), f"{part['shot']}-{mode}")
+def clip(number, part, folder, caption):
+    frames = os.path.join(RENDERS, part['look'].lower(), f"{part['shot']}-video")
     count = len([f for f in os.listdir(frames) if f.endswith('.png')]) if os.path.isdir(frames) else 0
     if count < 2:
-        raise SystemExit(f'{frames} has no frames. Render the shot first.')
+        raise SystemExit(f'{frames} has no frames. Render the shot in video mode first.')
     words, out = os.path.join(folder, f'{number}.png'), os.path.join(folder, f'{number}.mp4')
-    run(caption, words, *map(str, SIZES[mode]), part['title'], part['line'], *names(part, SIZES[mode]))
+    run(caption, words, *map(str, SIZE), part['title'], part['line'], *names(part, SIZE))
     long = count / FPS
     fade = f'[1]format=rgba,fade=in:st=0.3:d=0.5:alpha=1,fade=out:st={long - 0.7:.2f}:d=0.5:alpha=1[c];[0][c]overlay=shortest=1,format=yuv420p'
     run('ffmpeg', '-y', '-framerate', str(FPS), '-i', os.path.join(frames, '%04d.png'), '-loop', '1', '-framerate', str(FPS), '-i', words,
@@ -67,7 +67,6 @@ def main():
     words = argparse.ArgumentParser(description=__doc__)
     words.add_argument('film')
     words.add_argument('out')
-    words.add_argument('--mode', choices=SIZES, default='video')
     given = words.parse_args()
     with open(given.film) as f:
         parts = json.load(f)
@@ -75,7 +74,7 @@ def main():
         caption = os.path.join(folder, 'caption')
         run('swiftc', '-o', caption, os.path.join(HERE, 'caption.swift'))
         with ThreadPoolExecutor(3) as pool:
-            clips = list(pool.map(lambda n: clip(n, parts[n], given.mode, folder, caption), range(len(parts))))
+            clips = list(pool.map(lambda n: clip(n, parts[n], folder, caption), range(len(parts))))
         listing = os.path.join(folder, 'clips.txt')
         with open(listing, 'w') as f:
             f.writelines(f"file '{c}'\n" for c in clips)

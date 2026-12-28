@@ -9,6 +9,11 @@ summary: >-
   The oasis city in the Jordan valley below Jerusalem. The city of this time was built by Herod, south
   of the ancient mound.
 claims:
+  - id: jesus-passed-through
+    claim: Jesus entered and passed through Jericho
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 19:1" }
   - id: herods-jericho
     claim: The Jericho of New Testament times was built by Herod more than a mile south of the older site, at the mouth of the Wadi Qilt
     basis: single-source

@@ -6,6 +6,11 @@ names_original:
 summary: >-
   A town on the ridge road north of Jerusalem, great in the time of the kings and small afterwards.
 claims:
+  - id: named-by-jacob
+    claim: Jacob named the place Bethel; the city had been called Luz before
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Genesis 28:19" }
   - id: on-the-ridge-road
     claim: Bethel stood on the north-south ridge road, about 11 miles (17.7 km) north of Jerusalem
     basis: single-source

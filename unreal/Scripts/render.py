@@ -98,7 +98,8 @@ def render(look, shot_name, mode):
     if os.path.isdir(out):
         shutil.rmtree(out)
     level = f'{game}/{look}'
-    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(level)
+    if not unreal.EditorAssetLibrary.does_asset_exist(level) or not unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(level):
+        raise RuntimeError(f'There is no level {level}. Run the model builder of its scene first, or pick a look it has.')
     sequence = make_sequence(f'{shot_name}_{mode}', shot, mode)
 
     queue = system.get_queue()
