@@ -1,0 +1,191 @@
+id: nativity/birth
+name: The birth of Jesus
+event: event.birth-of-jesus
+also: [event.announcement-to-the-shepherds]
+verses: ["Luke 2:6-7", "Luke 2:15-16"]
+place: place.bethlehem-judah
+time_of_day: night
+summary: >-
+  In the cave stable under a house in Bethlehem, Mary has wrapped her newborn son in swaddling cloths
+  and laid him in a stone manger. The shepherds come in from the fields and find Mary, Joseph and the
+  baby.
+
+staging:
+  viewpoint:
+    lat: 31.704504
+    lon: 35.208294
+    heading_deg: 234
+    basis: staging-choice
+    reason: >-
+      Luke does not say where in Bethlehem the manger was. We picked the northeast edge of the village,
+      about 65 m from the point the data gives for Bethlehem, because the real hillside there is steep
+      enough for a cave under a house, and it faces the shepherds' fields. It does not identify the place.
+  choices:
+    - id: house-over-the-cave
+      choice: The stable is a cave in the hillside, and the house it belongs to stands on the rock above
+      reason: >-
+        This one place fits both the old tradition of a cave and the view that the family stayed at a
+        private house. No source describes the building.
+    - id: wooden-shelter
+      choice: A wooden shelter of posts, beams and branches at the entrance of the cave
+      reason: >-
+        No source mentions one. It is ours, and it recalls the wooden stable of traditional nativity
+        scenes. Roofs of beams and brushwood were usual (Tyndale Open Bible Dictionary, "Architecture").
+    - id: animals
+      choice: A donkey, an ox and two sheep
+      reason: Luke mentions a manger but no animals. The ox and the donkey come from later Christian art.
+    - id: manger-form
+      choice: One trough cut from a single block of limestone, filled with straw, in the mouth of the cave
+      reason: The data says stone. Its size, its place and the straw are ours.
+    - id: lamp
+      choice: One clay oil lamp hangs from the shelter
+      reason: The text does not mention one. It is the only light on the family, and it is stronger than a real one.
+    - id: hour
+      choice: The baby already lies in the manger when the scene opens
+      reason: Luke tells the birth in one sentence. We do not show the birth itself.
+    - id: ages-and-clothes
+      choice: Mary is a young woman in blue with a pale veil, and Joseph an older man in brown
+      reason: >-
+        The text does not describe them. Blue for Mary comes from Christian art. The clothing is a simple
+        stand-in and has not been checked against archaeology yet.
+    - id: seat
+      choice: In the realistic look Mary sits on an olive log
+      reason: The text does not mention one. It lets her sit close to the manger.
+    - id: three-shepherds
+      choice: The same three shepherds as in the scene of the fields, without their flock
+      reason: Luke does not say how many there were (person.shepherds#number), or who stayed with the sheep.
+    - id: village-lamps
+      choice: Lamps burn in the house and in a few others
+      reason: The text does not mention them. They show that the house is full and that people live here.
+    - id: night-light
+      choice: The night is drawn brighter than a real night without a moon
+      reason: In a true one the house and the hillside would be black.
+    - id: no-moon
+      choice: Stars and no moon, and no special star
+      reason: The date is not known, so neither is the phase of the moon. The star belongs to the visit of the magi in Matthew 2.
+    - id: ground-detail
+      choice: The level yard, the rock face, the cave and every bump smaller than about 30 m are invented
+      reason: The elevation data has one height about every 30 m. The land is modern (2000) elevation, uncorrected.
+
+positions:
+  - claim: event.birth-of-jesus#birthplace-in-bethlehem
+    position: alternative 2
+    effect: The stable is a cave that belongs to a house and lies in the rock beneath it.
+  - claim: event.birth-of-jesus#kataluma
+    position: default
+    effect: The house has a lit upper floor, where the guest room is taken.
+  - claim: event.birth-of-jesus#stone-manger
+    position: default
+    effect: The manger is a stone trough.
+  - claim: event.birth-of-jesus#day
+    position: default
+    effect: The day and month are treated as unknown, so nothing in the picture marks a season.
+  - claim: place.bethlehem-judah#a-village
+    position: default
+    effect: Bethlehem is a cluster of small houses, not a town.
+
+cast:
+  - entity: person.mary
+    depict: figures
+    members:
+      - { id: mary, look: mary, pose: seated, at: [-1.0, 0.75], facing_deg: 128 }
+  - entity: person.joseph
+    depict: figures
+    members:
+      - { id: joseph, look: joseph, pose: standing, at: [1.05, 1.1], facing_deg: 222 }
+  - entity: person.jesus
+    depict: figures
+    members:
+      - { id: jesus, look: newborn, pose: in-manger, at: [0.0, 0.35], facing_deg: 180 }
+  - entity: person.shepherds
+    depict: figures
+    members:
+      - { id: elder, look: shepherd-elder, pose: leaning-on-staff, from: [-2.6, -8.2], at: [-1.75, -1.75], facing_deg: 38 }
+      - { id: younger, look: shepherd-adult, pose: standing, from: [0.6, -9.0], at: [1.55, -2.25], facing_deg: -32 }
+      - { id: youth, look: shepherd-youth, pose: standing, from: [2.4, -8.0], at: [2.2, -1.25], facing_deg: -52 }
+
+props:
+  - id: house
+    kind: house-with-cave
+    placements:
+      - { at: [0, 0] }
+  - id: shelter
+    kind: wooden-shelter
+    placements:
+      - { at: [0, 0] }
+  - id: manger
+    kind: manger
+    placements:
+      - { at: [0.0, 0.35] }
+  - id: lamp
+    kind: oil-lamp
+    placements:
+      - { at: [0.45, -0.85] }
+  - id: donkey
+    kind: donkey
+    placements:
+      - { at: [2.35, 2.7], facing_deg: 222 }
+  - id: ox
+    kind: ox
+    placements:
+      - { at: [-2.2, 2.9], facing_deg: 146 }
+  - id: sheep
+    kind: sheep
+    placements:
+      - { at: [2.35, 0.1], facing_deg: -105, pose: lying }
+      - { at: [-3.7, -1.2], facing_deg: 75, pose: standing, scale: 0.8 }
+  - id: rocks
+    kind: rock
+    placements:
+      - { at: [-5.2, -1.2], scale: 1.1 }
+      - { at: [5.6, -0.8], facing_deg: 70, scale: 1.3 }
+      - { at: [6.6, -2.6], facing_deg: 30, scale: 0.6 }
+  - id: trees
+    kind: olive-tree
+    placements:
+      - { at: [-10.5, 1.5], scale: 1.0 }
+      - { at: [11.5, 4.5], facing_deg: 70, scale: 1.1 }
+
+shots:
+  - id: bethlehem-night
+    verses: ["Luke 2:6"]
+    action: A house at the edge of Bethlehem at night. Lamplight comes from the cave under it.
+    seconds: 5
+    key_frame_at: 2.5
+    shows: [house, shelter, mary, joseph, jesus]
+    camera:
+      from: { at: [-4.6, -14.5, 1.9], look_at: [0.4, 2, 2.9], lens_mm: 30 }
+      to: { at: [-3.6, -12.4, 1.8], look_at: [0.3, 2, 2.6], lens_mm: 30 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0] }
+  - id: in-the-manger
+    verses: ["Luke 2:7"]
+    action: Mary and Joseph watch over the baby, who lies wrapped in a stone manger.
+    seconds: 5
+    key_frame_at: 2.5
+    shows: [mary, joseph, jesus, manger, ox, donkey]
+    camera:
+      from: { at: [0.5, -4.6, 1.75], look_at: [0.02, 1.0, 0.95], lens_mm: 40 }
+      to: { at: [0.3, -3.9, 1.7], look_at: [0.02, 1.0, 0.92], lens_mm: 40 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0] }
+  - id: shepherds-arrive
+    verses: ["Luke 2:15-16"]
+    action: Seen from inside the cave, the shepherds come out of the night and find the baby.
+    seconds: 6.5
+    key_frame_at: 5
+    shows: [elder, younger, youth, mary, joseph, jesus]
+    camera:
+      from: { at: [0.1, 4.7, 1.75], look_at: [0, -2.5, 1.1], lens_mm: 27 }
+      to: { at: [0.1, 4.4, 1.75], look_at: [0, -2.5, 1.05], lens_mm: 27 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0, 1] }
+  - id: found-the-baby
+    verses: ["Luke 2:16"]
+    action: The shepherds stand at the shelter with Mary, Joseph and the baby.
+    seconds: 5
+    key_frame_at: 3.5
+    shows: [elder, younger, youth, mary, joseph, jesus, house, shelter]
+    camera:
+      from: { at: [-0.3, -7.6, 1.8], look_at: [0, 1, 1.35], lens_mm: 32 }
+      to: { at: [-0.5, -9.4, 1.9], look_at: [0, 1, 1.8], lens_mm: 32 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1] }
+
+render: { width: 1920, height: 1080, fps: 30 }

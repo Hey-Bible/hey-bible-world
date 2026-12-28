@@ -22,6 +22,7 @@ export interface FigureMember {
   look: string;
   pose: string;
   at: Point;
+  from?: Point;
   facing_deg: number;
 }
 
@@ -32,7 +33,7 @@ export type CastEntry =
 export type Prop =
   | {
       id: string;
-      kind: 'sheep' | 'campfire' | 'olive-tree' | 'rock';
+      kind: 'sheep' | 'donkey' | 'ox' | 'campfire' | 'olive-tree' | 'rock' | 'house-with-cave' | 'wooden-shelter' | 'manger' | 'oil-lamp';
       placements: { at: Point; facing_deg?: number; scale?: number; pose?: string }[];
     }
   | { id: string; kind: 'village'; claim: string; houses: number; scale: number };
@@ -45,7 +46,7 @@ export interface Shot {
   action?: string;
   shows: string[];
   camera: { from: CameraState; to?: CameraState };
-  cues: { glory: Cue; host: Cue; awe: Cue };
+  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue };
 }
 
 export interface SceneSpec {
@@ -53,6 +54,7 @@ export interface SceneSpec {
   name: string;
   summary?: string;
   event: string;
+  also?: string[];
   verses: string[];
   place: string;
   time_of_day: 'dawn' | 'day' | 'dusk' | 'night';
@@ -192,15 +194,18 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
 
   if (scene.path !== `scenes/${spec.id}.yaml`) say(`the path must match the id: expected scenes/${spec.id}.yaml`);
 
-  for (const id of [spec.event, spec.place, ...spec.cast.map((c) => c.entity)]) {
+  const eventIds = [spec.event, ...(spec.also ?? [])];
+  for (const id of [...eventIds, spec.place, ...spec.cast.map((c) => c.entity)]) {
     if (!entities.has(id)) say(`refers to "${id}", which does not exist`);
   }
-  const event = entities.get(spec.event) as (Entity & { passages: string[]; places?: string[]; participants?: string[] }) | undefined;
-  if (event) {
-    checkVerses(spec.verses, event.passages, `the passages of ${spec.event}`, say);
-    if (entities.has(spec.place) && !event.places?.includes(spec.place)) say(`${spec.place} is not one of the places of ${spec.event}`);
+  type EventEntity = Entity & { passages: string[]; places?: string[]; participants?: string[] };
+  const events = eventIds.flatMap((id) => (entities.get(id) as EventEntity | undefined) ?? []);
+  if (events.length === eventIds.length) {
+    const named = eventIds.join(' or ');
+    checkVerses(spec.verses, events.flatMap((e) => e.passages), `the passages of ${named}`, say);
+    if (entities.has(spec.place) && !events.some((e) => e.places?.includes(spec.place))) say(`${spec.place} is not one of the places of ${named}`);
     for (const { entity } of spec.cast) {
-      if (entities.has(entity) && !event.participants?.includes(entity)) say(`${entity} is not a participant in ${spec.event}`);
+      if (entities.has(entity) && !events.some((e) => e.participants?.includes(entity))) say(`${entity} is not a participant in ${named}`);
     }
   }
 
@@ -244,6 +249,9 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   const duplicates = (list: string[], what: string) => {
     for (const id of new Set(list.filter((v, i) => list.indexOf(v) !== i))) say(`duplicate ${what} id "${id}"`);
   };
+  const walkers = spec.cast.flatMap((c) => (c.depict === 'figures' ? c.members.filter((m) => m.from).map((m) => m.id) : []));
+  if (walkers.length > 0 && !spec.shots.some((s) => s.cues.arrival)) say(`${walkers.join(', ')} walk in, but no shot has an arrival cue`);
+
   duplicates(ids, 'cast or prop');
   duplicates(spec.shots.map((s) => s.id), 'shot');
   duplicates(choices.map((c) => c.id), 'staging choice');

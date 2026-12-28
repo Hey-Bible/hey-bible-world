@@ -90,6 +90,22 @@ claims:
             source: tyndale-open-bible-dictionary
             section: Manger
             quote: "However, the evidence recorded in Luke’s Gospel could as easily refer to an area adjacent to a house."
+      - claim: Jesus was born in a cave that belonged to a house, used as its stable, either beside the house or in the limestone under its living quarters
+        basis: divided
+        evidence:
+          - { type: scripture, ref: "Luke 2:7" }
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: Manger
+            quote: "The other possible location of the stable was in a cave near the house or in the limestone foundation beneath the living quarters of the house."
+  - id: stone-manger
+    claim: The manger was made of stone, standing in the stable or carved from the rock itself
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: Manger
+        quote: "The stone manger was either located against one of the wooden walls of the stable or carved from a natural outcropping of rock."
   - id: year
     claim: Jesus was born about 7 or 6 BC, a few years before Herod's death in 4 BC
     basis: divided
