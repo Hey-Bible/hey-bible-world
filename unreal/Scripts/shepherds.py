@@ -322,7 +322,7 @@ class StoryNight(looks.Storybook):
         direction('Night light', heading + 125, 48, 1.15, unreal.Color(r=150, g=176, b=226), 0.5)
         looks.sky_light(actors, intensity=0.9)
         lamp('Fire light', spots['fire'], 0.75, 5.0, unreal.Color(r=255, g=176, b=96), 9, 'Fire', falloff=2.2)
-        lamp('Glory light', spots['angel'], 2.3, 4.7, unreal.Color(r=255, g=234, b=196), 70, 'Glory', falloff=2.6)
+        lamp('Glory light', spots['angel'], 2.3, 3.9, unreal.Color(r=255, g=234, b=196), 70, 'Glory', falloff=2.6)
         village(spots['village'], 2.4, unreal.Color(r=255, g=200, b=136))
         card('Angel', 'card_glory', {'Glory': unreal.load_asset(f'{MATERIALS}/M_Story_Glory')}, spots['angel'], 2.5, render_custom_depth=True)
         volume = picture(actors, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=0.0,

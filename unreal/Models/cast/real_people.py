@@ -1,0 +1,532 @@
+"""The three shepherds: MakeHuman people in simulated wool, on their marks in the shepherds' field."""
+import importlib
+import math
+import os
+import time
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
+
+from . import geometry as g
+from . import real_cloth as cloth
+from . import real_textures as paint
+from .real_bake import Take, keep_outside
+from .real_rig import Skeleton
+from .timeline import bearing, lerp, moment, smoothstep, turn
+
+MPFB = 'bl_ext.user_default.mpfb'
+PRE = 100  # frames in which the clothes settle before the scene starts
+UP = Vector((0, 0, 1))
+AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
+        'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
+TRUNK = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'neck_01')
+LIMBS = tuple(f'{n}_{s}' for n in ('upperarm', 'lowerarm', 'thigh', 'calf') for s in 'lr')
+
+LOOKS = {
+    'shepherd-elder': {
+        'macro': {'age': 0.80, 'muscle': 0.50, 'weight': 0.48, 'height': 0.50}, 'mix': (0.72, 0.14, 0.14),
+        'skin': ('old_caucasian_male/old_lightskinned_male_diffuse.png', (0.74, 0.60, 0.49)),
+        'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.62, 0.60, 0.57), 1.0, 1.9), 'brow': (0.55, 0.53, 0.50),
+        'tunic': (0.56, 0.47, 0.36), 'hem': 0.13,
+        'mantle': (0.27, 0.195, 0.145), 'mantle_trim': (0.46, 0.37, 0.26),
+        'veil': (0.68, 0.62, 0.52), 'veil_stripe': None, 'long': 0.60, 'cord': (0.13, 0.10, 0.08),
+        'lift': (0.36, 0.20, -0.33, (-0.25, 0.45, 0.85), (-0.1, 0.9, -0.35)), 'late': 0.10,  # where his left hand goes against the light: forward, aside, up from the eyes; its fingers and its palm
+    },
+    'shepherd-adult': {
+        'macro': {'age': 0.56, 'muscle': 0.62, 'weight': 0.45, 'height': 0.56}, 'mix': (0.66, 0.20, 0.14),
+        'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.66, 0.51, 0.40)),
+        'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.14, 0.10, 0.08), 1.0, 1.0), 'brow': (0.10, 0.07, 0.06),
+        'tunic': (0.43, 0.26, 0.17), 'hem': 0.20,
+        'veil': (0.66, 0.60, 0.49), 'veil_stripe': ((0.42, 0.28, 0.19), [(0.20, 0.23), (0.27, 0.28), (0.70, 0.73), (0.77, 0.78)]), 'long': 0.46, 'cord': (0.22, 0.13, 0.08),
+        'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)), 'late': 0.0,
+    },
+    'shepherd-youth': {
+        'macro': {'age': 0.275, 'muscle': 0.48, 'weight': 0.42, 'height': 0.50}, 'mix': (0.68, 0.18, 0.14),
+        'skin': ('young_caucasian_male/young_lightskinned_male_diffuse.png', (0.70, 0.55, 0.43)),
+        'hair': ('short02', 'short02_diffuse.png', (0.17, 0.12, 0.09)), 'brow': (0.10, 0.07, 0.06),
+        'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13,
+        'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)), 'late': 0.05,
+    },
+}
+
+
+def service(path, name):
+    return getattr(importlib.import_module(f'{MPFB}.services.{path}'), name)
+
+
+def assets(*parts):
+    return os.path.join(os.environ['BLENDER_USER_RESOURCES'], 'mpfb', 'data', *parts)
+
+
+def keep_points(obj, keep):
+    """Deletes all points that are not marked, and leaves pictures and bone weights as they were."""
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    bmesh.ops.delete(mesh, geom=[v for v in mesh.verts if not keep[v.index]], context='VERTS')
+    mesh.to_mesh(obj.data)
+    mesh.free()
+
+
+def outline(flat):
+    """The convex outline of points in a plane, counterclockwise."""
+    ordered = sorted(map(tuple, flat))
+
+    def half(run):
+        out = []
+        for p in run:
+            while len(out) > 1 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) <= (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]):
+                out.pop()
+            out.append(p)
+        return out[:-1]
+
+    return half(ordered) + half(reversed(ordered))
+
+
+def even(loop, count):
+    """The same closed line with evenly spaced points."""
+    p = np.array([*loop, loop[0]])
+    at = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+    want = np.linspace(0, at[-1], count, endpoint=False)
+    return np.stack([np.interp(want, at, p[:, k]) for k in range(p.shape[1])], -1)
+
+
+class Figure:
+    """One shepherd. He is built and clothed at the origin, facing -y, and set on his mark when he is recorded."""
+
+    def __init__(self, member, light_at, floor, look, folder):
+        self.member, self.look, self.folder, self.name = member, look, folder, member['id']
+        self.floor, self.seated = floor, member['pose'] == 'seated'
+        self.staff = member['pose'] == 'leaning-on-staff'
+        self.yaw = -math.radians(turn(0, bearing(member['at'], light_at) - member['facing_deg'], 1))
+        self.phase = {'elder': 0.0, 'younger': 2.1, 'youth': 4.0}.get(self.name, 1.0)
+        self.materials, self.worn = {}, []
+        x, y = member['at']
+        self.place = Matrix.Translation((x, y, floor(x, y))) @ Matrix.Rotation(math.pi - math.radians(member['facing_deg']), 4, 'Z')
+        self._person()
+        self._clothes()
+
+    # -- the body -----------------------------------------------------------------------------
+
+    def material(self, name, spec):
+        self.materials[name] = spec
+        return bpy.data.materials.get(name) or bpy.data.materials.new(name)
+
+    def wear(self, obj, material):
+        obj.data.materials.clear()
+        obj.data.materials.append(material)
+        obj.data.polygons.foreach_set('material_index', [0] * len(obj.data.polygons))
+        self.worn.append(obj)
+        return obj
+
+    def _person(self):
+        human, targets = service('humanservice', 'HumanService'), service('targetservice', 'TargetService')
+        macro = targets.get_default_macro_info_dict()
+        macro.update(gender=1.0, **self.look['macro'])
+        macro['race'] = dict(zip(('caucasian', 'african', 'asian'), self.look['mix']))
+        body = human.create_human(macro_detail_dict=macro)
+        targets.bake_targets(body)
+        rig = human.add_builtin_rig(body, 'game_engine')
+
+        def asset(kind, path):
+            return human.add_mhclo_asset(assets(*path), body, asset_type=kind, subdiv_levels=0)
+
+        eyes = asset('Eyes', ('eyes', 'low-poly', 'low-poly.mhclo'))
+        brows = asset('Eyebrows', ('eyebrows', 'eyebrow001', 'eyebrow001.mhclo'))
+        paint_ = self.folder
+        self.wear(eyes, self.material('eyes', {'colour': paint.tinted(paint_, 'eyes', assets('eyes', 'materials', 'brown_eye.png'), (0.86, 0.80, 0.76), 'eye', 0.15)['colour'], 'rough': 0.15, 'kind': 'eye'}))
+        self.wear(brows, self.material(f'brow_{self.name}', paint.tinted(paint_, f'brow_{self.name}', assets('eyebrows', 'eyebrow001', 'eyebrow001.png'), self.look['brow'], 'hair', 0.7, alpha=True, gray=1.0, gain=2.0)))
+        if 'beard' in self.look:
+            folder, picture, tint, gray, gain = self.look['beard']
+            beard = asset('Clothes', ('clothes', folder, f'{folder}.mhclo'))
+            beard.vertex_groups.clear()  # it came with weights for the neck too, which tear it when he looks up
+            cloth.group(beard, 'head', np.ones(len(beard.data.vertices)))
+            self.wear(beard, self.material(f'beard_{self.name}', paint.tinted(paint_, f'beard_{self.name}', assets('clothes', folder, picture), tint, 'hair', 0.75, alpha=True, gray=gray, gain=gain)))
+        if 'hair' in self.look:
+            folder, picture, tint = self.look['hair']
+            hair = asset('Hair', ('hair', folder, f'{folder}.mhclo'))
+            self.wear(hair, self.material(f'hair_{self.name}', paint.tinted(paint_, f'hair_{self.name}', assets('hair', folder, picture), tint, 'hair', 0.7, alpha=True, gray=1.0, gain=2.4)))
+        wonder = self._wonder(targets, body)
+        real = self._strip(body)
+        self.rig, self.body = rig, body
+        rig.animation_data_clear()
+        self.bones = Skeleton(rig)
+        self.points = cloth.points(body)
+        self._masks()
+        skin = body.copy()
+        skin.data = body.data.copy()
+        bpy.context.scene.collection.objects.link(skin)
+        keep_points(skin, self.bare)
+        picture, tint = self.look['skin']
+        base = cloth.points(skin)
+        skin.shape_key_add(name='Basis')
+        self.wonder_key = skin.shape_key_add(name='wonder')
+        self.wonder_key.data.foreach_set('co', (base + wonder[real][self.bare]).ravel())
+        self.skin = self.wear(skin, self.material(f'skin_{self.name}', paint.tinted(paint_, f'skin_{self.name}', assets('skins', *picture.split('/')), tint, 'skin', 0.55)))
+
+    @staticmethod
+    def _strip(body):
+        """Leaves the body itself, without the helper shapes that clothes are fitted to."""
+        for mod in [m for m in body.modifiers if m.type == 'MASK']:
+            body.modifiers.remove(mod)
+        real = body.vertex_groups['body'].index
+        keep = np.array([any(e.group == real and e.weight > 0.5 for e in v.groups) for v in body.data.vertices])
+        keep_points(body, keep)
+        return keep
+
+    @staticmethod
+    def _wonder(targets, body):
+        """How far each point of the body moves when he is awed."""
+        folder = os.path.join(os.path.dirname(importlib.import_module(MPFB).__file__), 'data', 'targets', 'expression', 'units', 'caucasian')
+        base, moved = cloth.points(body), np.zeros((len(body.data.vertices), 3))
+        for name, share in AWED.items():
+            targets.load_target(body, os.path.join(folder, f'{name}.target.gz'), weight=0.0, name=name)
+            at = np.empty(base.size, np.float32)
+            body.data.shape_keys.key_blocks[name].data.foreach_get('co', at)
+            moved += (at.reshape(-1, 3) - base) * share
+        body.shape_key_clear()
+        return moved
+
+    def joint(self, bone):
+        return self.bones.rest[bone].to_translation()
+
+    def _masks(self):
+        """Which points are trunk, skull, and skin that the clothes leave bare."""
+        at, body = self.points, self.body
+        part = {body.vertex_groups[i].name: i for i in range(len(body.vertex_groups))}
+
+        def weight(names):
+            wanted = {part[n] for n in names if n in part}
+            return np.array([sum(e.weight for e in v.groups if e.group in wanted) for v in body.data.vertices])
+
+        self.trunk = (weight(TRUNK) + weight(('thigh_l', 'thigh_r')) > 0.6) & (np.abs(at[:, 0]) < self.joint('upperarm_l').x * 1.02)
+        self.skull = weight(('head',)) > 0.6
+        neck = self.joint('neck_01')
+        bare = weight(('head',)) > 0.05
+        bare |= (np.hypot(at[:, 0] / 0.105, (at[:, 1] - neck.y + 0.02) / 0.12) < 1) & (at[:, 2] > neck.z - 0.16)
+        bare |= at[:, 2] < self.joint('calf_l').z * (1.0 if self.seated else 0.80)
+        for s in 'lr':
+            t, far = cloth.along(at, self.joint(f'lowerarm_{s}'), self.joint(f'hand_{s}'))
+            bare |= (far < 0.2) & (t > 0.42) & (np.abs(at[:, 0]) > self.joint('upperarm_l').x)
+        self.bare = bare
+
+    # -- the clothes --------------------------------------------------------------------------
+
+    def _clothes(self):
+        look, name = self.look, self.name
+        wool = self.material(f'tunic_{name}', paint.weave(self.folder, f'tunic_{name}', look['tunic'], seed=len(name)))
+        leather = self.material('leather', paint.grain(self.folder, 'leather', (0.24, 0.145, 0.085), 40, 0.6, 'leather', 30, 20, 1.5))
+        self.core = cloth.plain_copy(self.body, 0.16)
+        self._bones(self.core)
+        cloth.solid(self.core, 0.012)
+        self.floor_parts = self._ground()
+        self.layers = []  # what lies on what: the outer thing, the inner thing, the gap, and how deep it may have sunk in
+        tunic, waist = cloth.tunic(f'{name}-tunic', self, wool, hem=look['hem'])
+        cloth.flat_uv(tunic)
+        if 'trim' in look:
+            band = self.material(f'trim_{name}', paint.weave(self.folder, f'trim_{name}', look['trim'], seed=9))
+            cloth.trim(tunic, band, [(look['hem'] + 0.04, look['hem'] + 0.08), (look['hem'] + 0.11, look['hem'] + 0.13)])
+        cloth.share_weights(tunic, self.body, TRUNK + LIMBS)
+        held = cloth.cinch(tunic, waist, self)
+        p, neck = cloth.points(tunic), self.joint('neck_01')
+        collar = np.clip(1 - (np.hypot(p[:, 0], p[:, 1] - neck.y) - 0.105) / 0.02, 0, 1) * (p[:, 2] > neck.z - 0.08)
+        lap = 0.40 * np.clip((waist - 0.12 - p[:, 2]) / 0.20, 0, 1) if self.seated else 0.0  # keeps his skirt over his knees
+        cloth.group(tunic, 'pin', np.maximum.reduce([held, collar, self._cuffs(p) * 0.6, np.zeros(len(p)) + lap]))
+        self.belt_key = tunic.data.shape_keys.key_blocks['belt']
+        self._bones(tunic)
+        cloth.hang(tunic, 'pin', (1, PRE + 700), [self.core, *self.floor_parts])
+        self.worn.append(tunic)
+        self.outermost = tunic
+        self.layers.append((tunic, self.skin, 0.004, 0.03))
+
+        a, m, d = cloth.belt_line(self, waist, 0.020)
+        belt = cloth.cord(f'{name}-belt', (a, m, d), waist, 0.006, leather, tall=3.4)
+        cloth.flat_uv(belt, 0.1)
+        cloth.share_weights(belt, self.body, TRUNK)
+        self._bones(belt)
+        self.worn.append(belt)
+        self._sandals(leather)
+        if 'mantle' in look:
+            self._mantle()
+        if 'veil' in look:
+            self._veil()
+        if self.staff:
+            self._staff()
+
+    def _cuffs(self, p):
+        """1 at the ends of the sleeves: they are held a little, so that the sleeves do not ride up."""
+        out = np.zeros(len(p))
+        for s in 'lr':
+            t, far = cloth.along(p, self.joint(f'lowerarm_{s}'), self.joint(f'hand_{s}'))
+            out = np.maximum(out, (far < 0.2) * np.clip((t - 0.55) / 0.2, 0, 1))
+        return out
+
+    def _bones(self, obj):
+        mod = obj.modifiers.new('Armature', 'ARMATURE')
+        mod.object = self.rig
+
+    def _on_head(self, obj):
+        cloth.group(obj, 'head', np.ones(len(obj.data.vertices)))
+        self._bones(obj)
+
+    def _padding(self):
+        """The body below the neck, thicker by what is worn under the outer cloth. Cheaper to rest on than the cloth itself."""
+        name = f'{self.name}-padding'
+        if name in bpy.data.objects:
+            return bpy.data.objects[name]
+        padding = self.core.copy()
+        padding.data = self.core.data.copy()
+        padding.name = name
+        bpy.context.scene.collection.objects.link(padding)
+        keep_points(padding, cloth.points(padding)[:, 2] < self.joint('neck_01').z - 0.01)
+        padding.collision.thickness_outer = 0.042 if 'mantle' in self.look else 0.026
+        return padding
+
+    def _mantle(self):
+        look, name, neck = self.look, self.name, self.joint('neck_01')
+        wool = self.material(f'mantle_{name}', paint.weave(self.folder, f'mantle_{name}', look['mantle'], threads=80, seed=33))
+        mantle = cloth.mantle(f'{name}-mantle', self, wool)
+        cloth.flat_uv(mantle, 0.35)
+        band = self.material(f'trim_{name}', paint.weave(self.folder, f'trim_{name}', look['mantle_trim'], threads=80, seed=34))
+        cloth.trim(mantle, band, [(0.40, 0.47), (0.50, 0.52)])
+        cloth.share_weights(mantle, self.body, TRUNK + LIMBS)
+        p = cloth.points(mantle)
+        collar = np.clip(1 - (np.hypot(p[:, 0], p[:, 1] - neck.y) - 0.135) / 0.03, 0, 1) * (p[:, 2] > neck.z - 0.10) * (p[:, 1] > neck.y - 0.03)
+        cloth.group(mantle, 'pin', collar)
+        self._bones(mantle)
+        cloth.hang(mantle, 'pin', (1, PRE + 700), [self._padding(), *self.floor_parts], mass=0.5, bend=4.0)
+        self.worn.append(mantle)
+        self.layers.append((mantle, self.outermost, 0.014, 0.09))
+        self.outermost = mantle
+
+    def _veil(self):
+        look, name = self.look, self.name
+        wool = self.material(f'veil_{name}', paint.weave(self.folder, f'veil_{name}', look['veil'], look['veil_stripe'], threads=140, seed=20 + len(name)))
+        rope = self.material(f'cord_{name}', paint.grain(self.folder, f'cord_{name}', look['cord'], 60, 0.95, 'cloth', 40, 40, 2.0))
+        crown, veil, held, line = cloth.head_cloth(f'{name}-veil', self, wool, long=look['long'])
+        for piece in (crown, veil):
+            cloth.flat_uv(piece)
+            self._on_head(piece)
+            self.worn.append(piece)
+        cloth.group(veil, 'pin', held)
+        cloth.hang(veil, 'pin', (1, PRE + 700), [self.core, self._padding()], mass=0.25, bend=0.6)
+        self.layers += [(veil, self.skin, 0.006, 0.05), (veil, self.outermost, 0.010, 0.09)]
+        a, m, d, brow = line
+        band = cloth.cord(f'{name}-cord', (a + 0.006, m, d + 0.006), brow + 0.004, 0.008, rope, tall=1.0, turns=30)
+        cloth.flat_uv(band, 0.1)
+        self._on_head(band)
+        self.worn.append(band)
+
+    def _sandals(self, leather):
+        """A sole under each foot and two straps over it, shaped from the foot itself."""
+        for s in 'lr':
+            side = 1 if s == 'l' else -1
+            ankle = self.joint(f'foot_{s}')
+            foot = self.points[(self.points[:, 0] * side > 0) & (self.points[:, 2] < ankle.z + 0.02)]
+            low = foot[foot[:, 2] < 0.03]
+            edge = even(outline(low[:, :2]), 36)
+            mid = edge.mean(0)
+            edge = mid + (edge - mid) * 1.05
+            verts, faces, n = [], [], len(edge)
+            for z, grow in ((0.003, 0.97), (-0.002, 1.0), (-0.012, 1.0), (-0.014, 0.97)):
+                verts += [(*(mid + (e - mid) * grow), z) for e in edge]
+            for j in range(3):
+                faces += [(j * n + k, (j + 1) * n + k, (j + 1) * n + (k + 1) % n, j * n + (k + 1) % n) for k in range(n)]
+            faces += [tuple(range(n)), tuple(reversed(range(3 * n, 4 * n)))]
+            parts = [(verts, faces)]
+            front, back = foot[:, 1].min(), foot[:, 1].max()
+            for t, lean in ((0.28, 0.10), (0.55, 0.25)):
+                y = front + (back - front) * t
+                cut = foot[np.abs(foot[:, 1] + lean * foot[:, 2] - y) < 0.012]
+                ring = even(outline(cut[:, [0, 2]]), 26)
+                centre = ring.mean(0)
+                strap, bands = [], ((-0.011, 0.002), (-0.011, 0.006), (0.011, 0.006), (0.011, 0.002))
+                for dy, lift in bands:
+                    for x, z in ring:
+                        out = np.array([x, z]) - centre
+                        x1, z1 = np.array([x, z]) + out / np.linalg.norm(out) * lift
+                        strap.append((x1, y - lean * z1 + dy, z1))
+                m = len(ring)
+                parts.append((strap, [(j * m + k, j * m + (k + 1) % m, (j + 1) % 4 * m + (k + 1) % m, (j + 1) % 4 * m + k) for j in range(4) for k in range(m)]))
+            sandal = cloth.mesh_object(f'{self.name}-sandal-{s}', g.merge(*parts), leather)
+            cloth.flat_uv(sandal, 0.1)
+            cloth.share_weights(sandal, self.body, (f'foot_{s}', f'ball_{s}'))
+            self._bones(sandal)
+            self.worn.append(sandal)
+
+    def _staff(self):
+        """His staff stands on the ground beside his right foot and leans in to his hand."""
+        wood = self.material('wood', paint.grain(self.folder, 'wood', (0.30, 0.20, 0.12), 50, 0.75, 'wood', 60, 3))
+        self.foot_of_staff = Vector((-0.40, -0.34, self.below(-0.40, -0.34) - 0.02))
+        self.top_of_staff = Vector((-0.33, -0.30, 1.72))
+        up, wave = self.top_of_staff - self.foot_of_staff, (0, 0.006, -0.005, 0.004, 0.009, -0.004, 0.003, 0)
+        path = [(*(self.foot_of_staff + up * (k / 7) + Vector((w, -w * 0.6, 0))), 0.0135 + 0.004 * k / 7) for k, w in enumerate(wave)]
+        path.append((*(self.top_of_staff + Vector((0, 0, 0.02))), 0.010))
+        staff = cloth.mesh_object(f'{self.name}-staff', g.tube(path, 14), wood)
+        cloth.flat_uv(staff, 0.2)
+        self.worn.append(staff)
+
+    # -- the ground ---------------------------------------------------------------------------
+
+    def below(self, x, y):
+        """Height of the ground under a point beside the figure, seen from his mark."""
+        at = self.place @ Vector((x, y, 0))
+        return self.floor(at.x, at.y) - self.place.translation.z
+
+    def _ground(self):
+        n, gap = 25, 0.12
+        verts = [((i - n // 2) * gap, (j - n // 2) * gap, 0) for j in range(n) for i in range(n)]
+        verts = [(x, y, self.below(x, y)) for x, y, _ in verts]
+        ground = cloth.mesh_object('ground', (verts, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]))
+        cloth.solid(ground, 0.008)
+        if self.seated:
+            self._log()  # his skirt does not rest on it: caught between him and the log, it would be pulled up over his knees
+        return [ground]
+
+    def _log(self):
+        """A piece of an olive trunk to sit on."""
+        bark = self.material('bark', paint.grain(self.folder, 'bark', (0.27, 0.215, 0.16), 70, 0.95, 'wood', 26, 5, 9.0))
+        wobble = np.random.default_rng(4).uniform(-1, 1, 9)
+        path = [(-0.46 + 0.92 * k / 8, 0.06 + 0.012 * wobble[k], 0.145 + 0.008 * wobble[8 - k], 0.155 + 0.012 * wobble[(k * 3) % 9]) for k in range(9)]
+        log = cloth.mesh_object(f'{self.name}-log', g.tube(path, 26), bark)
+        cloth.flat_uv(log, 0.5)
+        self.worn.append(log)
+
+    # -- the pose -----------------------------------------------------------------------------
+
+    def level(self, name, yaw=0.0, pitch=0.0):
+        """Sets a bone as it was at rest, turned by some degrees."""
+        carried = (self.bones.carried(name).to_3x3() @ self.bones.rest[name].to_3x3().inverted()).to_quaternion()
+        self.bones.pose[name] = Quaternion(UP, math.radians(yaw)) @ Quaternion((1, 0, 0), math.radians(pitch)) @ carried.inverted()
+
+    def arm(self, side, wrist, elbow, fingers, palm, curl, thumb=10):
+        self.bones.limb(f'upperarm_{side}', f'lowerarm_{side}', f'hand_{side}', wrist, elbow)
+        self.bones.hand(side, fingers, palm)
+        self.bones.curl(side, curl, thumb)
+
+    def awe(self, m):
+        """His own share of the awe, because they do not all start at the same moment."""
+        late = self.look['late']
+        return min(max((m.awe - late) / (0.9 - late), 0), 1)
+
+    def pose(self, m):
+        """Breathes and shifts his weight at rest; with awe he turns to the light, leans away and lifts an arm."""
+        b, awe = self.bones, self.awe(m)
+        breath, sway = math.sin(1.7 * m.time + self.phase), math.sin(0.55 * m.time + self.phase)
+        b.clear()
+        if self.seated:
+            b.shift = Vector((0, 0.06, 0.415 - self.joint('pelvis').z))
+        else:
+            b.shift = Vector((0.018 * (1 - awe) * (1 if self.staff else -1) + 0.004 * sway, 0.03 * awe, -0.022 - 0.02 * awe))
+        yaw = self.yaw * (0.80 if self.seated else 0.92) * awe
+        shares = {'pelvis': 0.0 if self.seated else 0.22, 'spine_01': 0.14, 'spine_02': 0.16, 'spine_03': 0.16, 'neck_01': 0.12, 'head': 0.20}
+        stoop = {'elder': 12, 'younger': 3, 'youth': 16}.get(self.name, 4)
+        lean = lerp(stoop, -9, awe) + 0.6 * breath
+        nod = lerp({'elder': 4, 'younger': 7, 'youth': -4}.get(self.name, 0) + 1.5 * sway, -8, awe)
+        glance = (1 - awe) * math.radians(9) * math.sin(0.6 * m.time + self.phase)
+        facing = 0.0
+        for bone, share in shares.items():
+            facing += yaw * share
+            b.turn(bone, UP, math.degrees(yaw * share))
+            across = Quaternion(UP, facing) @ Vector((1, 0, 0))
+            if bone.startswith('spine'):
+                b.turn(bone, across, lean / 3)
+            if bone in ('neck_01', 'head'):
+                b.turn(bone, across, nod / 2 - (lean * 0.35 if awe < 1 else 0) * (1 - awe))
+                b.turn(bone, UP, math.degrees(glance) / 2)
+        for s, side in (('l', 1), ('r', -1)):
+            self._leg(s, side)
+            b.turn(f'clavicle_{s}', Vector((0, 1, 0)), -side * (0.8 * breath + 5 * awe))
+        self._arms(awe, breath)
+
+    def _leg(self, s, side):
+        ankle = self.joint(f'foot_{s}')
+        if self.seated:
+            x, y = side * (0.13 if side > 0 else 0.17), (-0.40 if side > 0 else -0.52)
+        else:
+            x, y = ankle.x * 0.78, ankle.y + (-0.10 if side > 0 else 0.03)
+        target = Vector((x, y, ankle.z + self.below(x, y - 0.06) + 0.014))
+        self.bones.limb(f'thigh_{s}', f'calf_{s}', f'foot_{s}', target, (side * (0.45 if self.seated else 0.12), -1, 0.1))
+        self.level(f'foot_{s}', side * 8)
+
+    def _arms(self, awe, breath):
+        """The left arm goes up against the light; the right one holds on."""
+        b = self.bones
+        raised = smoothstep(awe)
+        to_light = Quaternion(UP, self.yaw) @ Vector((0, -1, 0))
+        left = UP.cross(to_light)  # his left when he faces the light
+        eyes = b.head('head') + Vector((0, 0, 0.09))
+        reach, aside, high, fingers, palm = self.look['lift']
+        lifted = eyes + to_light * reach + left * aside + UP * high
+        lifted_fingers = (left * fingers[0] + to_light * fingers[1] + UP * fingers[2]).normalized()
+        lifted_palm = (left * palm[0] + to_light * palm[1] + UP * palm[2]).normalized()
+        if self.seated:
+            knees = [b.head(f'calf_{s}') for s in 'lr']
+            rest = knees[0] + Vector((0.0, 0.10, 0.105))
+            calm = (Vector((-0.1, -1, -0.45)), Vector((0, -0.4, -1)))
+            hold = (knees[1] + Vector((0.01, 0.08, 0.13)), Vector((-0.6, 0.6, -0.4)), Vector((0.15, -1, -0.45)), Vector((0, -0.4, -1)), 12)
+        else:
+            shoulder = b.head('upperarm_l')
+            rest = shoulder + Vector((0.10, -0.09 + 0.006 * breath, -0.50))
+            calm = (Vector((0.02, -0.28, -1)), Vector((-1, 0.25, 0)))
+            shoulder = b.head('upperarm_r')
+            hold = (shoulder + Vector((-0.10, -0.12, -0.49 + 0.07 * raised)), Vector((-0.5, 0.8, 0)), Vector((-0.05, -0.35 - 0.5 * raised, -1)), Vector((1, 0.2, 0)), 14 + 14 * raised)
+        middle = rest.lerp(lifted, 0.5) + to_light * 0.12 + left * 0.06
+        wrist = rest.lerp(middle, raised).lerp(middle.lerp(lifted, raised), raised)
+        fingers = calm[0].normalized().lerp(lifted_fingers, raised)
+        palm = calm[1].normalized().lerp(lifted_palm, raised)
+        elbow = Vector((0.7, 0.7, -0.2)).lerp(left * 0.8 - UP * 0.8 + to_light * 0.1, raised)
+        self.arm('l', wrist, elbow, fingers, palm, lerp(14, 7, raised), lerp(8, 0, raised))
+        if self.staff:
+            line = (self.top_of_staff - self.foot_of_staff).normalized()
+            grip = self.foot_of_staff + line * 1.24
+            along, palm = Vector((0.35, -0.90, 0.12)).normalized(), Vector((0.93, 0.35, 0)).normalized()
+            hold = (grip - along * 0.085 - palm * 0.034, Vector((-0.75, 0.55, -0.7)), along, palm, 58)
+        self.arm('r', *hold, thumb=45 if self.staff else 8)
+
+    # -- the recording ------------------------------------------------------------------------
+
+    def record(self, scene, total):
+        """Poses him at every frame, lets the clothes follow, and reads everything back on his mark."""
+        b, still = self.bones, moment(scene, 0)
+        self.pose(still)
+        first = {n: q.copy() for n, q in b.pose.items()}
+        shift = b.shift.copy()
+        settle = 60
+        for frame in range(1, PRE + 1, 3):
+            t = smoothstep((frame - 6) / settle)
+            b.clear()
+            b.pose = {n: Quaternion().slerp(q, t) for n, q in first.items()}
+            b.shift = shift * t
+            b.key(frame)
+        for frame in range(total):
+            self.pose(moment(scene, frame))
+            b.key(PRE + 1 + frame)
+            self.wonder_key.value = self.awe(moment(scene, frame))
+            self.wonder_key.keyframe_insert('value', frame=PRE + 1 + frame)
+        self.belt_key.value = 0
+        self.belt_key.keyframe_insert('value', frame=4)
+        self.belt_key.value = 1
+        self.belt_key.keyframe_insert('value', frame=40)
+        takes = [Take(obj) for obj in self.worn]
+        stage = bpy.context.scene
+        stage.frame_start, stage.frame_end = 1, PRE + total
+        print(f'[cast] {self.name}: ' + ', '.join(f'{o.name} {len(o.data.vertices)}' for o in self.worn), flush=True)
+        begin = time.monotonic()
+        for frame in range(1, PRE + total + 1):
+            stage.frame_set(frame)
+            if frame % 50 == 0:
+                print(f'[cast] {self.name}: frame {frame} after {time.monotonic() - begin:.0f} s', flush=True)
+            if frame <= PRE:
+                continue
+            graph = bpy.context.evaluated_depsgraph_get()
+            for take in takes:
+                take.grab(graph)
+        by_object = {take.obj.name: take for take in takes}
+        for outer, inner, gap, reach in self.layers:
+            keep_outside(by_object[outer.name], by_object[inner.name], gap, reach)
+        spin, shift = np.array(self.place.to_3x3(), np.float32), np.array(self.place.translation, np.float32)
+        for take in takes:
+            take.frames = [at @ spin.T + shift for at in take.frames]
+        return takes

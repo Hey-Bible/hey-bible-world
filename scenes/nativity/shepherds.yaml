@@ -32,6 +32,12 @@ staging:
     - id: flock-size
       choice: Eight sheep
       reason: Luke mentions a flock without a number. Eight are enough to read as one.
+    - id: sheep-breed
+      choice: In the realistic look the sheep are fat-tailed Awassi, one of them brown
+      reason: Luke does not describe them. Awassi are a common sheep of the region today. We have not checked which kinds were kept then.
+    - id: log-seat
+      choice: In the realistic look the youth sits on an olive log
+      reason: The text does not mention one. It gives him something natural to sit on by the fire.
     - id: village-lamps
       choice: A few small lamps burn in Bethlehem
       reason: The text does not mention them. Without them the village would be lost in the dark.
