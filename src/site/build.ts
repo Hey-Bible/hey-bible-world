@@ -88,7 +88,8 @@ export function siteTarget(target: string): string {
   const hash = target.indexOf('#');
   const file = hash === -1 ? target : target.slice(0, hash);
   const anchor = hash === -1 ? '' : target.slice(hash);
-  if (file === 'README.md') return `../${anchor === '' ? '#journal' : anchor}`;
+  // The home page lists the entries but does not show the index's other sections.
+  if (file === 'README.md') return anchor === '' ? '../#journal' : `${REPO_URL}/blob/main/journal/README.md${anchor}`;
   if (file.endsWith('.md')) return `${file.slice(0, -3)}.html${anchor}`;
   return target;
 }

@@ -40,6 +40,10 @@ describe('siteTarget', () => {
     expect(siteTarget('README.md')).toBe('../#journal');
   });
 
+  it('sends a link to a section of the journal index to the repository, which is where that section is shown', () => {
+    expect(siteTarget('README.md#writing-an-entry')).toBe(`${REPO_URL}/blob/main/journal/README.md#writing-an-entry`);
+  });
+
   it('sends a link that leaves the journal folder to the repository', () => {
     expect(siteTarget('../docs/unreal.md')).toBe(`${REPO_URL}/blob/main/docs/unreal.md`);
     expect(siteTarget('../MANIFESTO.md#principles')).toBe(`${REPO_URL}/blob/main/MANIFESTO.md#principles`);
@@ -113,6 +117,19 @@ describe('the built site', () => {
       for (const target of localTargets(path, text)) {
         const found = await ifExists(stat(join(out, target)));
         if (found === undefined) broken.push(`${path} -> ${target}`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it('has no link to a section that its page does not have', () => {
+    const broken: string[] = [];
+    for (const [path, text] of html) {
+      for (const [, target = ''] of text.matchAll(/\bhref="([^":]*#[^"]+)"/g)) {
+        const hash = target.indexOf('#');
+        const file = target.slice(0, hash);
+        const linked = file === '' ? path : join(dirname(path), file).replace(/^\.?\/?$/, 'index.html');
+        if (!html.get(linked)?.includes(` id="${target.slice(hash + 1)}"`)) broken.push(`${path} -> ${target}`);
       }
     }
     expect(broken).toEqual([]);
