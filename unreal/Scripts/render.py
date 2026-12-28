@@ -118,7 +118,9 @@ def make_sequence(name, shot, mode):
     first, last = camera_track(sequence, shot)
     if 'cues' in shot:
         play_scene(sequence, shot, first, last)
-        last += 1  # these shots follow each other on one clock, so none may lose its last frame
+        # These shots follow each other on one clock, so each keeps its last frame. Only the end of the
+        # clock is left out: there the cast starts again from its first frame.
+        last = min(last + 1, shot['clock_frames'] - 1)
     still = first + round(shot.get('still_at_s', 0) * FPS)
     start, end = (first, last) if mode == 'video' else (still, still + 1)
     sequence.set_playback_start(start)

@@ -109,7 +109,7 @@ class LayoutTest(unittest.TestCase):
                 shots = json.load(f)
         self.assertEqual(list(shots), ['dark', 'light_comes', 'after'])
         self.assertEqual([len(s['cues']['Glory']) for s in shots.values()], [30, 60, 30])
-        self.assertEqual(shots['after']['start_frame'], 90)
+        self.assertEqual((shots['after']['start_frame'], shots['after']['clock_frames']), (90, 120))
         self.assertAlmostEqual(shots['dark']['keys'][0]['at'][2], 690.9)
 
 

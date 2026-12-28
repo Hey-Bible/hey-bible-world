@@ -190,7 +190,7 @@ def shots(field):
         start, count = first[shot['id']], frames_of(shot)
         now = [moment(scene, start + k) for k in range(count)]
         out[shot['id'].replace('-', '_')] = {
-            'lens_mm': shot['camera']['from']['lens_mm'], 'still_at_s': shot['key_frame_at'], 'start_frame': start, 'keys': keys,
+            'lens_mm': shot['camera']['from']['lens_mm'], 'still_at_s': shot['key_frame_at'], 'start_frame': start, 'clock_frames': total, 'keys': keys,
             'cues': {'Glory': [round(m.glory, 4) for m in now], 'Host': [round(m.host, 4) for m in now],
                      'Clock': [round(m.time, 4) for m in now], 'Fire': [round(flicker(m.time), 4) for m in now]}}
     with open(os.path.join(DATA, 'shots.json'), 'w') as f:
