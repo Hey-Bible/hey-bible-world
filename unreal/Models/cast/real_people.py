@@ -17,7 +17,7 @@ from .real_rig import Skeleton
 from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
 
 MPFB = 'bl_ext.user_default.mpfb'
-PRE = 100  # frames in which the clothes settle before the scene starts
+PRE = 160  # frames in which the clothes settle before the scene starts
 UP = Vector((0, 0, 1))
 AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
         'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
@@ -52,7 +52,7 @@ LOOKS = {
     'mary': {
         'macro': {'gender': 0.0, 'age': 0.34, 'muscle': 0.42, 'weight': 0.46, 'height': 0.50, 'cupsize': 0.42}, 'mix': (0.66, 0.18, 0.16),
         'skin': ('young_caucasian_female/young_lightskinned_female_diffuse.png', (0.74, 0.58, 0.46)), 'brow': (0.10, 0.07, 0.06),
-        'tunic': (0.16, 0.24, 0.36), 'hem': 0.13,
+        'tunic': (0.16, 0.24, 0.36), 'hem': 0.06, 'close': True, 'calm': {'mouth-corner-puller': 0.55, 'eyebrows-left-inner-up': 0.35, 'eyebrows-right-inner-up': 0.35, 'eye-left-slit': 0.25, 'eye-right-slit': 0.25},
         'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.62, 'cord': None,
         'stoop': 13, 'nod': 24, 'late': 0.0, 'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)),
     },
@@ -60,7 +60,7 @@ LOOKS = {
         'macro': {'age': 0.62, 'muscle': 0.55, 'weight': 0.50, 'height': 0.58}, 'mix': (0.68, 0.18, 0.14),
         'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.68, 0.53, 0.42)),
         'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.24, 0.18, 0.14), 1.0, 1.2), 'brow': (0.14, 0.10, 0.08),
-        'tunic': (0.44, 0.36, 0.26), 'hem': 0.14,
+        'tunic': (0.44, 0.36, 0.26), 'hem': 0.12, 'flare': 0.25, 'clasped': True, 'calm': {'mouth-corner-puller': 0.5, 'eyebrows-left-inner-up': 0.3, 'eyebrows-right-inner-up': 0.3},
         'mantle': (0.24, 0.15, 0.10), 'mantle_trim': (0.42, 0.33, 0.22),
         'veil': (0.62, 0.54, 0.42), 'veil_stripe': None, 'long': 0.48, 'cord': (0.20, 0.12, 0.08),
         'stoop': 14, 'nod': 24, 'late': 0.0, 'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)),
@@ -99,6 +99,8 @@ def expression(targets, body, shares):
     """How far each point of the body moves when the face takes on some of MakeHuman's face shapes."""
     folder = os.path.join(os.path.dirname(importlib.import_module(MPFB).__file__), 'data', 'targets', 'expression', 'units', 'caucasian')
     base, moved = cloth.points(body), np.zeros((len(body.data.vertices), 3))
+    if not shares:
+        return moved
     for name, share in shares.items():
         targets.load_target(body, os.path.join(folder, f'{name}.target.gz'), weight=0.0, name=name)
         at = np.empty(base.size, np.float32)
@@ -188,7 +190,7 @@ class Figure:
             folder, picture, tint = self.look['hair']
             hair = asset('Hair', ('hair', folder, f'{folder}.mhclo'))
             self.wear(hair, self.material(f'hair_{self.name}', paint.tinted(paint_, f'hair_{self.name}', assets('hair', folder, picture), tint, 'hair', 0.7, alpha=True, gray=1.0, gain=2.4)))
-        wonder = expression(targets, body, AWED)
+        wonder, calm = expression(targets, body, AWED), expression(targets, body, self.look.get('calm', {}))
         real = strip(body)
         self.rig, self.body = rig, body
         rig.animation_data_clear()
@@ -200,7 +202,8 @@ class Figure:
         bpy.context.scene.collection.objects.link(skin)
         keep_points(skin, self.bare)
         picture, tint = self.look['skin']
-        base = cloth.points(skin)
+        base = cloth.points(skin) + calm[real][self.bare]
+        skin.data.vertices.foreach_set('co', base.ravel())
         skin.shape_key_add(name='Basis')
         self.wonder_key = skin.shape_key_add(name='wonder')
         self.wonder_key.data.foreach_set('co', (base + wonder[real][self.bare]).ravel())
@@ -240,7 +243,7 @@ class Figure:
         cloth.solid(self.core, 0.012)
         self.floor_parts = self._ground()
         self.layers = []  # what lies on what: the outer thing, the inner thing, the gap, and how deep it may have sunk in
-        tunic, waist = cloth.tunic(f'{name}-tunic', self, wool, hem=look['hem'])
+        tunic, waist = cloth.tunic(f'{name}-tunic', self, wool, hem=look['hem'], flare=look.get('flare', 0.31))
         cloth.flat_uv(tunic)
         if 'trim' in look:
             band = self.material(f'trim_{name}', paint.weave(self.folder, f'trim_{name}', look['trim'], seed=9))
@@ -250,7 +253,7 @@ class Figure:
         p, neck = cloth.points(tunic), self.joint('neck_01')
         collar = np.clip(1 - (np.hypot(p[:, 0], p[:, 1] - neck.y) - 0.105) / 0.02, 0, 1) * (p[:, 2] > neck.z - 0.08)
         lap = 0.40 * np.clip((waist - 0.12 - p[:, 2]) / 0.20, 0, 1) if self.seated else 0.0  # keeps his skirt over his knees
-        cloth.group(tunic, 'pin', np.maximum.reduce([held, collar, self._cuffs(p) * 0.6, np.zeros(len(p)) + lap]))
+        cloth.group(tunic, 'pin', np.maximum.reduce([held, collar, self._cuffs(p) * 0.6, self._sleeves(p), np.zeros(len(p)) + lap]))
         self.belt_key = tunic.data.shape_keys.key_blocks['belt']
         self._bones(tunic)
         cloth.hang(tunic, 'pin', (1, PRE + 700), [self.core, *self.floor_parts])
@@ -278,6 +281,17 @@ class Figure:
         for s in 'lr':
             t, far = cloth.along(p, self.joint(f'lowerarm_{s}'), self.joint(f'hand_{s}'))
             out = np.maximum(out, (far < 0.2) * np.clip((t - 0.55) / 0.2, 0, 1))
+        return out
+
+    def _sleeves(self, p):
+        """Slender arms slip through loose cloth when they bend far, so there the sleeves follow the arms more closely."""
+        out = np.zeros(len(p))
+        if not (self.look.get('close') or self.look.get('clasped')):
+            return out
+        for s in 'lr':
+            for a, b in (('upperarm', 'lowerarm'), ('lowerarm', 'hand')):
+                t, far = cloth.along(p, self.joint(f'{a}_{s}'), self.joint(f'{b}_{s}'))
+                out = np.maximum(out, 0.5 * (far < 0.16) * (np.abs(p[:, 0]) > self.joint(f'upperarm_{s}').x * (1 if s == 'l' else -1)) * (t > 0) * (t < 1.1))
         return out
 
     def _bones(self, obj):
@@ -315,7 +329,7 @@ class Figure:
         self._bones(mantle)
         cloth.hang(mantle, 'pin', (1, PRE + 700), [self._padding(), *self.floor_parts], mass=0.5, bend=4.0)
         self.worn.append(mantle)
-        self.layers.append((mantle, self.outermost, 0.014, 0.09))
+        self.layers.append((mantle, self.outermost, 0.016, 0.17))
         self.outermost = mantle
 
     def _veil(self):
@@ -473,13 +487,15 @@ class Figure:
         ankle = self.joint(f'foot_{s}')
         if self.seated:
             x, y = side * (0.13 if side > 0 else 0.17), (-0.40 if side > 0 else -0.52)
+            if self.look.get('close'):  # she sits with her knees together
+                x, y = side * 0.075, (-0.33 if side > 0 else -0.37)
         else:
             x, y = ankle.x * 0.78, ankle.y + (-0.10 if side > 0 else 0.03)
         swing = max(0.0, (phase - 0.6) / 0.4)
         ahead = lerp(0.5, -0.5, phase / 0.6) if phase < 0.6 else lerp(-0.5, 0.5, smoothstep(swing))
         y, lift = lerp(y, ankle.y - ahead * 0.6 * STRIDE_M, pace), 0.085 * math.sin(math.pi * swing) * pace
         target = Vector((x, y, ankle.z + self.below(x, y - 0.06) + 0.014 + lift))
-        self.bones.limb(f'thigh_{s}', f'calf_{s}', f'foot_{s}', target, (side * (0.45 if self.seated else 0.12), -1, 0.1))
+        self.bones.limb(f'thigh_{s}', f'calf_{s}', f'foot_{s}', target, (side * (0.45 if self.seated and not self.look.get('close') else 0.12), -1, 0.1))
         self.level(f'foot_{s}', side * 8, pace * (18 * math.sin(math.pi * swing) - 10 * max(0.0, ahead - 0.3)))
 
     def _arms(self, awe, breath, swing=0.0):
@@ -498,12 +514,20 @@ class Figure:
             rest = knees[0] + Vector((0.0, 0.10, 0.105))
             calm = (Vector((-0.1, -1, -0.45)), Vector((0, -0.4, -1)))
             hold = (knees[1] + Vector((0.01, 0.08, 0.13)), Vector((-0.6, 0.6, -0.4)), Vector((0.15, -1, -0.45)), Vector((0, -0.4, -1)), 12)
+            if self.look.get('close'):  # one hand on the edge of the manger, the other in her lap
+                lap = b.head('pelvis').lerp((knees[0] + knees[1]) / 2, 0.62) + Vector((0, 0, 0.115))
+                rest, calm = Vector((0.06, -0.50 + 0.004 * breath, 0.60)), (Vector((-0.1, -1, -0.12)), Vector((-0.1, -0.1, -1)))
+                hold = (lap + Vector((-0.05, 0, 0)), Vector((-0.6, 0.5, -0.5)), Vector((0.8, -0.6, -0.1)), Vector((0, -0.1, -1)), 16)
         else:
             shoulder = b.head('upperarm_l')
             rest = shoulder + Vector((0.10, -0.09 + 0.006 * breath + 0.13 * swing, -0.50 + 0.03 * abs(swing)))
             calm = (Vector((0.02, -0.28, -1)), Vector((-1, 0.25, 0)))
             shoulder = b.head('upperarm_r')
             hold = (shoulder + Vector((-0.10, -0.12 - 0.13 * swing, -0.49 + 0.07 * raised)), Vector((-0.5, 0.8, 0)), Vector((-0.05, -0.35 - 0.5 * raised, -1)), Vector((1, 0.2, 0)), 14 + 14 * raised)
+        if self.look.get('clasped'):  # his hands lie in each other before him
+            chest = (b.head('upperarm_l') + b.head('upperarm_r')) / 2
+            rest, calm = chest + Vector((0.075, -0.27, -0.33 + 0.005 * breath)), (Vector((-1, -0.35, -0.1)), Vector((0, 0.9, 0.5)))
+            hold = (chest + Vector((-0.075, -0.255, -0.335 + 0.005 * breath)), Vector((-0.8, 0.5, -0.5)), Vector((1, -0.35, -0.1)), Vector((0, 0.9, 0.5)), 20)
         middle = rest.lerp(lifted, 0.5) + to_light * 0.12 + left * 0.06
         wrist = rest.lerp(middle, raised).lerp(middle.lerp(lifted, raised), raised)
         fingers = calm[0].normalized().lerp(lifted_fingers, raised)
@@ -525,7 +549,7 @@ class Figure:
         self.pose(still)
         first = {n: q.copy() for n, q in b.pose.items()}
         shift = b.shift.copy()
-        settle = 60
+        settle = 100
         for frame in range(1, PRE + 1, 3):
             t = smoothstep((frame - 6) / settle)
             b.clear()

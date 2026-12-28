@@ -181,8 +181,9 @@ def manger():
     long, wide, high = MANGER
     block = solid('manger', box(-long / 2, -wide / 2, -0.12, long / 2, wide / 2, high))
     boolean(block, [box(-long / 2 + 0.09, -wide / 2 + 0.09, high - 0.26, long / 2 - 0.09, wide / 2 - 0.09, high + 1)], 'DIFFERENCE')
-    verts, faces = worn(block, 0.016, 4)
-    verts = rough(verts, faces, [(0.5, 0.05, 1), (0.12, 0.018, 2)])
+    verts, faces = worn(block, 0.016, 10)
+    verts = rough(verts, faces, [(0.6, 0.13, 1), (0.16, 0.045, 2), (0.05, 0.012, 3)])
+    verts[:, :2] *= (0.90 + 0.10 * np.clip(verts[:, 2] / high, 0, 1))[:, None]  # narrower at the foot
     stone = ('Rock', verts, faces, normals(verts, faces))
     rng = np.random.default_rng(6)
     bed = triangle_mesh(g.ellipsoid((0, 0, high - 0.13), (long / 2 - 0.07, wide / 2 - 0.07, 0.15), 30, 14))

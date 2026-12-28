@@ -53,14 +53,14 @@ def import_cache(file, target):
     unreal.log(f'IMPORTED {name}: {asset.get_editor_property("material_slot_names")}')
 
 
-def import_cast(data, game):
-    for look in ('story', 'real'):
+def import_cast(data, game, wanted=('story', 'real')):
+    for look in wanted:
         folder = os.path.join(data, look)
         if not os.path.isdir(folder):
             unreal.log_warning(f'{folder} is missing, so the {look} cast is not imported')
             continue
         for file in sorted(os.listdir(folder)):
-            if file.endswith('.abc'):
+            if file.endswith('.abc') and not file.endswith('.part.abc'):  # half-written ones are left alone
                 import_cache(os.path.join(folder, file), f'{game}/{look.capitalize()}')
 
 
@@ -87,9 +87,9 @@ def cue_inputs(g, *names):
     return {n: g.node('CollectionParameter', collection=collection, parameter_name=n) for n in names}
 
 
-def glowing(name, file, inputs, cover=False, **properties):
+def glowing(name, file, inputs, cover=False, folder=MATERIALS, **properties):
     """A surface that gives light and takes none. `cover` is for one that also hides what is behind it."""
-    g = Graph(name, MATERIALS, shading_model=Shading.MSM_UNLIT, two_sided=True, **properties)
+    g = Graph(name, folder, shading_model=Shading.MSM_UNLIT, two_sided=True, **properties)
     code = g.code(file, F3, inputs(g), [('Cover', F1)] if cover else ())
     g.out(code, Property.MP_EMISSIVE_COLOR, 'return' if cover else '')
     if cover and properties.get('blend_mode') == Blend.BLEND_TRANSLUCENT:
@@ -248,12 +248,12 @@ def village(at, strength, colour):
     put(part, cast_shadows=False)
 
 
-def dome(material):
+def dome(sky_material):
     sky = spawn(scene.actors, unreal.StaticMeshActor, 'Sky')
     sky.set_actor_scale3d(unreal.Vector(800000, 800000, 800000))
     part = sky.static_mesh_component
     part.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Sphere'))
-    part.set_material(0, unreal.load_asset(f'{MATERIALS}/{material}'))
+    part.set_material(0, unreal.load_asset(sky_material))
     put(part, cast_shadow=False)
 
 
@@ -279,7 +279,7 @@ class StoryNight(looks.Storybook):
     @classmethod
     def light(cls, spots, heading):
         actors = scene.actors
-        dome('M_Story_Night')
+        dome(f'{cls.GAME}/Materials/M_Story_Night')
         direction('Night light', heading + 125, 48, 1.15, unreal.Color(r=150, g=176, b=226), 0.5)
         looks.sky_light(actors, intensity=0.9)
         cls.lamps(spots)
@@ -304,7 +304,7 @@ class RealNight(looks.Realistic):
     @classmethod
     def light(cls, spots, heading):
         actors = scene.actors
-        dome('M_Real_Night')
+        dome(f'{cls.GAME}/Materials/M_Real_Night')
         direction('Night light', heading + 125, 42, 0.42, unreal.Color(r=158, g=188, b=255), 6.0)
         looks.sky_light(actors, intensity=2.6)
         fog = spawn(actors, unreal.ExponentialHeightFog, 'Haze', 550).component
@@ -375,7 +375,7 @@ def run(words, data, game, story_materials, real_materials, *levels):
     if 'models' in steps:
         scene.import_models(os.path.join(data, 'models'), f'{game}/Meshes')
     if 'cast' in steps:
-        import_cast(data, game)
+        import_cast(data, game, [w for w in ('story', 'real') if w in steps] or ('story', 'real'))
     if 'materials' in steps:
         if 'real' not in steps:
             story_materials(layout['heading_deg'])

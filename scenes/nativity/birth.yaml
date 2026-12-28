@@ -88,7 +88,7 @@ cast:
   - entity: person.mary
     depict: figures
     members:
-      - { id: mary, look: mary, pose: seated, at: [-1.0, 0.75], facing_deg: 128 }
+      - { id: mary, look: mary, pose: seated, at: [-1.15, 0.72], facing_deg: 118 }
   - entity: person.joseph
     depict: figures
     members:
@@ -101,8 +101,8 @@ cast:
     depict: figures
     members:
       - { id: elder, look: shepherd-elder, pose: leaning-on-staff, from: [-2.6, -8.2], at: [-1.75, -1.75], facing_deg: 38 }
-      - { id: younger, look: shepherd-adult, pose: standing, from: [0.6, -9.0], at: [1.55, -2.25], facing_deg: -32 }
-      - { id: youth, look: shepherd-youth, pose: standing, from: [2.4, -8.0], at: [2.2, -1.25], facing_deg: -52 }
+      - { id: younger, look: shepherd-adult, pose: standing, from: [3.0, -8.0], at: [1.75, -2.0], facing_deg: -37 }
+      - { id: youth, look: shepherd-youth, pose: standing, from: [1.3, -8.9], at: [1.0, -2.75], facing_deg: -18 }
 
 props:
   - id: house
@@ -132,7 +132,7 @@ props:
   - id: sheep
     kind: sheep
     placements:
-      - { at: [2.35, 0.1], facing_deg: -105, pose: lying }
+      - { at: [2.15, 1.35], facing_deg: -120, pose: lying }
       - { at: [-3.7, -1.2], facing_deg: 75, pose: standing, scale: 0.8 }
   - id: rocks
     kind: rock
@@ -174,8 +174,8 @@ shots:
     key_frame_at: 5
     shows: [elder, younger, youth, mary, joseph, jesus]
     camera:
-      from: { at: [0.1, 4.7, 1.75], look_at: [0, -2.5, 1.1], lens_mm: 27 }
-      to: { at: [0.1, 4.4, 1.75], look_at: [0, -2.5, 1.05], lens_mm: 27 }
+      from: { at: [-0.5, 4.8, 1.75], look_at: [0.15, -2.5, 1.1], lens_mm: 27 }
+      to: { at: [-0.5, 4.5, 1.75], look_at: [0.15, -2.5, 1.05], lens_mm: 27 }
     cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0, 1] }
   - id: found-the-baby
     verses: ["Luke 2:16"]

@@ -38,8 +38,8 @@ Build the journey first: this scene stands on its land. The plan is [`scenes/nat
 bun run unreal:scene nativity/shepherds                 # the plan, on the map
 
 <Blender's own python3> unreal/Models/shepherds.py     # finer ground under the actors, what stands where, the cameras
-Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py   # the people, sheep and fire, moving
-BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py   # the realistic cast; see below
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- shepherds   # the people, sheep and fire, moving
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- shepherds   # the realistic cast; see below
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/shepherds.py -unattended -AllowCommandletRendering
 ```
 
@@ -49,11 +49,29 @@ The realistic people are MakeHuman bodies in simulated wool. They need [MPFB 2.0
 
 The angel is a flat card of light that faces the camera, with a strong lamp in the same place that throws the shadows. The host is drawn by the sky.
 
+## Build the birth of Jesus
+
+Build the shepherds' field first: this scene uses its night sky, its cloth and its ink lines. The plan is [`scenes/nativity/birth.yaml`](../scenes/nativity/birth.yaml).
+
+```sh
+bun run unreal:scene nativity/birth
+
+<Blender's own python3> unreal/Models/birth.py         # the yard cut into the hillside, what stands where, the cameras
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/stable.py              # the rock with its cave, the house, the shelter, the manger, the lamp
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- birth
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- birth
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/birth.py -unattended -AllowCommandletRendering
+```
+
+This makes `/Game/Birth/Realistic` and `/Game/Birth/Storybook`. The shepherds are the same people as in the field. They walk in while the `arrival` cue of a shot runs from 0 to 1: `from` in the plan is where they start and `at` is where they stop. Name one person to `cast_real.py` to make only that one; each takes a few minutes, and several can run at the same time.
+
+The land under the house is dug out to the height of the yard. The rock from `stable.py` stands over the hole and holds the cave.
+
 ## Render
 
 `unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`, `journey_shots.json` or the plan of a scene (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
 
-`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json` is the list for the shepherds). It needs ffmpeg and Swift.
+`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json` and `birth_film.json` are the lists for the two night scenes). It needs ffmpeg and Swift.
 
 Only one Unreal process may have the project open at a time.
 
@@ -82,6 +100,8 @@ On the journey:
 | Jerusalem's wall and temple | Staging: plain stand-ins. We have no cited sizes yet |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
+
+In the birth scene, the `choices` in its plan say the same: the house over the cave, the wooden shelter, the animals, the lamp, the clothes and the place itself are ours. The cave of a house and the stone manger rest on claims of `event.birth-of-jesus`.
 
 In the shepherds' field, the `choices` in the scene plan list what the text does not say, with a reason for each: the place of the field, the number, age and clothes of the shepherds, the fire, the flock, the lamps in Bethlehem, the shape of the light, and a night drawn brighter than a real one. `bun run check` compares the plan with the data.
 

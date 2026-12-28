@@ -21,7 +21,7 @@ import night  # noqa: E402
 for module in (looks, scene, night):
     importlib.reload(module)  # a live editor keeps the old module between runs
 from looks import linear  # noqa: E402
-from night import MATERIALS, card, flat, lamp, real_clothes, story_colours, variant  # noqa: E402
+from night import MATERIALS, card, flat, glowing, lamp, real_clothes, sky_inputs, story_colours, variant  # noqa: E402
 
 DATA = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal', 'birth')
 GAME = '/Game/Birth'
@@ -29,6 +29,7 @@ OURS = f'{GAME}/Materials'
 
 
 def story_materials(heading):
+    glowing('M_Story_Night', 'story_sky_night', sky_inputs(heading), folder=OURS)
     story_colours(GAME, 'people', 'sheep', 'beasts')
     cloth = unreal.load_asset(f'{MATERIALS}/M_Story_Cast')
     for slot, role in (('Straw', 'wheat'), ('Clay', 'terracotta')):
@@ -39,6 +40,7 @@ def story_materials(heading):
 
 
 def real_materials(heading):
+    glowing('M_Real_Night', 'real_sky_night', sky_inputs(heading), folder=OURS)
     solid = unreal.load_asset(f'{MATERIALS}/M_Real_Cast')
     variant('M_Real_Straw', solid, {'Tint': (0.40, 0.29, 0.13)}, {'Rough': 0.8}, folder=OURS)
     variant('M_Real_Clay', solid, {'Tint': (0.30, 0.15, 0.08)}, {'Rough': 0.75}, folder=OURS)

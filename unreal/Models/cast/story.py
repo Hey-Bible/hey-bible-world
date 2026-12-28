@@ -77,8 +77,8 @@ LOOKS = {
         "hair": "hair", "beard": None, "height": 0.9,
     },
     "mary": {
-        "robe": "night-mid", "fold": "night", "under": "cream", "sash": "cream-deep", "cloth": "sky", "band": None,
-        "hair": "hair", "beard": None, "height": 0.95, "nod": 24,
+        "robe": "blue", "fold": "blue-deep", "under": "cream", "sash": "cream-deep", "cloth": "blue-pale", "band": None,
+        "hair": "hair", "beard": None, "height": 0.95, "nod": 24, "brow": 0.0055,
     },
     "joseph": {
         "robe": "terracotta-deep", "fold": "brown", "under": "cream", "sash": "wheat-deep", "cloth": "cream", "band": "terracotta",
@@ -211,7 +211,7 @@ class Figure:
             glint = g.on_ellipsoid(HEAD, HEAD_R, ex + 0.004, 0.026, 0.0045)
             self.awed.append(kit.mesh(f"{name}-glint{side}", g.ellipsoid(glint, (0.005, 0.0038, 0.006), 8, 6), "white", neck))
             brow = [(ex - 0.03, 0.062 + side * 0.003), (ex, 0.074), (ex + 0.03, 0.062 - side * 0.003)]
-            obj = kit.mesh(f"{name}-brow{side}", stroke(brow, 0.0105), look["hair"], neck)
+            obj = kit.mesh(f"{name}-brow{side}", stroke(brow, look.get("brow", 0.0105)), look["hair"], neck)
             self.awed.append(None)
             setattr(self, f"brow{side}", obj)
         smile = stroke([(-0.036, -0.07), (-0.015, -0.087), (0.015, -0.087), (0.036, -0.07)], 0.0062)
