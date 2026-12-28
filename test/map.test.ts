@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import type { MapConfig } from '../src/map/config.js';
-import { beside, curve, onMap, projection, shorten, sparse } from '../src/map/geometry.js';
+import { beside, curve, inside, onMap, projection, shorten, sparse } from '../src/map/geometry.js';
 import { bandAt, blur, drawLand } from '../src/map/land.js';
 import { buildMap, wrap } from '../src/map/svg.js';
 import type { MapInputs } from '../src/map/svg.js';
@@ -30,6 +30,9 @@ describe('geometry', () => {
     expect(onMap({ x: 50, y: 50 }, { x: -350, y: 150 }, box, 10)).toEqual({ point: { x: 10, y: 60 }, outside: true });
     expect(onMap({ x: 50, y: 50 }, { x: 80, y: 20 }, box, 10)).toEqual({ point: { x: 80, y: 20 }, outside: false });
     expect(() => onMap({ x: -5, y: 50 }, { x: 500, y: 50 }, box, 10)).toThrow('one end on the map');
+    // A place drawn on the map but within the margin of its edge counts as off the map, as `onMap` sees it.
+    expect(inside({ x: 5, y: 50 }, box, 10)).toBe(false);
+    expect(onMap({ x: 50, y: 50 }, { x: 5, y: 50 }, box, 10)).toEqual({ point: { x: 10, y: 50 }, outside: true });
   });
 
   it('bends a curve to the right of the way it goes', () => {
@@ -97,6 +100,24 @@ describe('the Nativity map', async () => {
     expect(first).toMatchObject({ roads: ['hills', 'valley'] });
     const route = (of('event').find((e) => e.id === first!.event)!.claims as { id: string; basis: string }[]).find((c) => c.id === first!.claim)!;
     expect(route.basis).toBe('divided');
+    expect(svg).toContain('Sources differ on the road.');
+  });
+
+  it('fits the cards to the width of the map', () => {
+    const cards = (out: string) => [...out.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="[\d.]+" rx="26"/g)].map((m) => Number(m[1]) + Number(m[2]));
+    for (const width_px of [1400, 1800, 2400]) {
+      const out = buildMap({ ...input, config: { ...config, width_px } });
+      expect(Math.max(...cards(out))).toBeLessThanOrEqual(width_px);
+      expect(Math.max(...cards(out))).toBeGreaterThan(width_px - 50);
+    }
+    expect(() => buildMap({ ...input, config: { ...config, width_px: 900 } })).toThrow('too narrow');
+  });
+
+  it('makes every card tall enough for its longest text', () => {
+    const [first, ...rest] = config.journeys;
+    const long = { ...first!, text: `${first!.text} `.repeat(4).trim() };
+    const tall = (out: string) => Number(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)" rx="26"/.exec(out)![1]);
+    expect(tall(buildMap({ ...input, config: { ...config, journeys: [long, ...rest] } }))).toBeGreaterThan(tall(svg) + 5 * 38);
   });
 
   it('refuses a claim, road or place that does not exist', () => {

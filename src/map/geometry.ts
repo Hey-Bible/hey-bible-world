@@ -24,7 +24,7 @@ export interface Box {
   height: number;
 }
 
-const inside = (p: Point, box: Box, margin: number) =>
+export const inside = (p: Point, box: Box, margin: number) =>
   p.x >= margin && p.y >= margin && p.x <= box.width - margin && p.y <= box.height - margin;
 
 /** `to`, or where the straight way there leaves the map, `margin` pixels inside its edge. `from` must be on the map. */

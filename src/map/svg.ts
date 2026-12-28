@@ -4,11 +4,16 @@ import type { Journey, Road } from '../unreal/journey.js';
 import type { Entity } from '../types.js';
 import { PALETTE } from './config.js';
 import type { Colour, MapConfig, MapJourney, RoadJourney, Side } from './config.js';
-import { beside, curve, onMap, projection, shorten, sparse } from './geometry.js';
+import { beside, curve, inside, onMap, projection, shorten, sparse } from './geometry.js';
 import type { Projection } from './geometry.js';
 
 const HEADER = 230;
-const CARD = { width: 850, height: 300, gap: 34 };
+/** The cards share the map's width, two to a row. Their height grows with the longest card. */
+const CARD = { gap: 34, top: 122, row: 38, bottom: 26, least: 520 };
+/** About how wide one letter of card text is, in pixels. */
+const LETTER_PX = 14.1;
+/** How far inside the edge of the map, in pixels, a line may start or end. */
+const EDGE = 24;
 /** How far apart, in pixels, two roads run where they share a stretch. */
 const ROAD_GAP = 16;
 const ICON_REACH = { village: 42, city: 58, dot: 16 };
@@ -115,8 +120,8 @@ function journeyLines(journey: MapJourney, number: number, input: MapInputs, map
   const pixel = (id: string) => map.ofPlace(defaultLocation(find(input.places, id)));
   const nameOf = (id: string) => find(input.places, id).name;
   const [start, end] = [pixel(from), pixel(to)];
-  const startsHere = start.x >= 0 && start.y >= 0 && start.x <= map.width && start.y <= map.height;
-  const reached = startsHere ? onMap(start, end, map, 24) : onMap(end, start, map, 24);
+  const startsHere = inside(start, map, EDGE);
+  const reached = startsHere ? onMap(start, end, map, EDGE) : onMap(end, start, map, EDGE);
   const far = edge && reached.outside ? { point: map.ofPlace(edge), outside: true } : reached;
   const [a, b] = startsHere ? [start, far.point] : [far.point, end];
   const reach = ICON_REACH.village + 6;
@@ -142,7 +147,27 @@ function colourOf(journey: RoadJourney, id: string): Colour {
   return colour;
 }
 
-function card(journey: MapJourney, number: number, input: MapInputs, x: number, y: number): string {
+interface CardBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** How many letters of card text fit on one line of a card this wide. */
+const lettersIn = (width: number) => Math.floor((width - 60) / LETTER_PX);
+
+/** The lines at the foot of a card: how sure the journey is, then a key for each road. */
+const footRows = (journey: MapJourney) => ('roads' in journey ? 1 + journey.roads.length : 1);
+
+/** How tall a card must be to hold its text and its foot without either running into the other. */
+function cardHeight(journey: MapJourney, width: number): number {
+  const text = wrap(journey.text, lettersIn(width)).length;
+  return CARD.top + (text - 1) * CARD.row + 40 + (footRows(journey) - 1) * CARD.row + CARD.bottom;
+}
+
+function card(journey: MapJourney, number: number, input: MapInputs, box: CardBox): string {
+  const { x, y, width, height } = box;
   const event = find(input.events, journey.event);
   const claim = (event.claims as { id: string; basis: string }[]).find((c) => c.id === journey.claim);
   if (!claim) throw new Error(`${journey.event} has no claim "${journey.claim}".`);
@@ -150,29 +175,34 @@ function card(journey: MapJourney, number: number, input: MapInputs, x: number, 
   if (!sure) throw new Error(`No words for the basis "${claim.basis}".`);
   const colour = 'roads' in journey ? colourOf(journey, journey.roads[0]!) : journey.colour;
   const verses = (event.passages as string[]).join(', ');
+  /** The baseline of foot row `k`, counted from the top of the foot. */
+  const foot = (k: number) => y + height - CARD.bottom - (footRows(journey) - 1 - k) * CARD.row;
 
   const lines = [
-    `<rect x="${x}" y="${y}" width="${CARD.width}" height="${CARD.height}" rx="26" fill="${PALETTE.white}" stroke="${PALETTE.stone}" stroke-width="3"/>`,
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="26" fill="${PALETTE.white}" stroke="${PALETTE.stone}" stroke-width="3"/>`,
     numberMark(number, colour, { x: x + 52, y: y + 54 }),
     words(journey.title, x + 96, y + 67, 42, 'font-weight="700"'),
-    words(verses, x + CARD.width - 30, y + 65, 27, `text-anchor="end" fill="${PALETTE.brown}"`),
-    ...wrap(journey.text, 56).map((line, k) => words(line, x + 30, y + 122 + k * 38, 29)),
+    words(verses, x + width - 30, y + 65, 27, `text-anchor="end" fill="${PALETTE.brown}"`),
+    ...wrap(journey.text, lettersIn(width)).map((line, k) => words(line, x + 30, y + CARD.top + k * CARD.row, 29)),
   ];
-  if (!('roads' in journey)) return [...lines, words(`${sure}. The way is not known.`, x + 30, y + CARD.height - 26, 27, `font-weight="700" fill="${PALETTE[colour]}"`)].join('');
+  if (!('roads' in journey)) return [...lines, words(`${sure}. The way is not known.`, x + 30, foot(0), 27, `font-weight="700" fill="${PALETTE[colour]}"`)].join('');
   const keys = journey.roads.map((id, k) => {
     const road = roadOf(input.journey.roads, id);
-    const at = y + CARD.height - 62 + k * 38;
+    const at = foot(1 + k);
     return `<path d="M${x + 32} ${at - 9}h52" stroke="${PALETTE[colourOf(journey, id)]}" stroke-width="10"/>${words(`${road.name}, about ${Math.round(road.km)} km`, x + 100, at, 27, 'font-weight="700"')}`;
   });
-  return [...lines, ...keys].join('');
+  return [...lines, words(`${sure}.`, x + 30, foot(0), 27, `font-weight="700" fill="${PALETTE.brown}"`), ...keys].join('');
 }
 
 /** The whole map as an SVG. Everything on it comes from the inputs, so the same inputs give the same file. */
 export function buildMap(input: MapInputs): string {
   const { config } = input;
   const map = projection(defaultLocation(find(input.places, input.origin)), config.view, config.width_px);
+  const cardWidth = Math.floor((map.width - 3 * CARD.gap) / 2);
+  if (cardWidth < CARD.least) throw new Error(`width_px ${map.width} is too narrow for two cards of at least ${CARD.least} px side by side.`);
+  const cardTall = Math.max(...config.journeys.map((journey) => cardHeight(journey, cardWidth)));
   const rows = Math.ceil(config.journeys.length / 2);
-  const footer = rows * (CARD.height + CARD.gap) + CARD.gap + 60;
+  const footer = rows * (cardTall + CARD.gap) + CARD.gap + 60;
   const height = HEADER + map.height + footer;
 
   const waters = config.waters.map(({ name, at, turn_deg }) => {
@@ -184,7 +214,12 @@ export function buildMap(input: MapInputs): string {
     return { icon, side, name: entity.name, at: map.ofPlace(defaultLocation(entity)) };
   });
   const cards = config.journeys.map((journey, k) =>
-    card(journey, k + 1, input, CARD.gap + (k % 2) * (CARD.width + CARD.gap - 2), HEADER + map.height + CARD.gap + Math.floor(k / 2) * (CARD.height + CARD.gap)),
+    card(journey, k + 1, input, {
+      x: CARD.gap + (k % 2) * (cardWidth + CARD.gap),
+      y: HEADER + map.height + CARD.gap + Math.floor(k / 2) * (cardTall + CARD.gap),
+      width: cardWidth,
+      height: cardTall,
+    }),
   );
   const kmPx = 1000 / map.metresPerPx;
 
