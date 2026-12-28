@@ -30,11 +30,30 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journey/Map` (both roads on bare land, seen from high up). They hold 104 by 178 km of land, 41 million triangles, eleven villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
 
+## Build the shepherds' field
+
+Build the journey first: this scene stands on its land. The plan is [`scenes/nativity/shepherds.yaml`](../scenes/nativity/shepherds.yaml) (see [scenes.md](scenes.md)); the scripts add nothing to the story that the plan does not list.
+
+```sh
+bun run unreal:scene nativity/shepherds                 # the plan, on the map
+
+<Blender's own python3> unreal/Models/shepherds.py     # finer ground under the actors, what stands where, the cameras
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py   # the people, sheep and fire, moving
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py   # the realistic cast; see below
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/shepherds.py -unattended -AllowCommandletRendering
+```
+
+This makes `/Game/Shepherds/Realistic` and `/Game/Shepherds/Storybook`, at night. All shots run on one clock, 22 seconds long. The cast is animated once over that clock and saved as Alembic files; each camera films its own part. `render.py` moves whatever `shepherds.py` tagged: the cast, the flicker of the fire, the light of the angel, and the numbers `Glory` and `Host` that the sky shaders read.
+
+The realistic people are MakeHuman bodies in simulated wool. They need [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/) (sha256 `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`) installed under `build/tools/blender`, with the two asset packs that `sources:fetch` puts in `sources/cache/makehuman-assets` loaded into it. `BLENDER_USER_RESOURCES` keeps it apart from your own Blender. MPFB is GPL-3 code and stays out of git; its assets are CC0.
+
+The angel is a flat card of light that faces the camera, with a strong lamp in the same place that throws the shadows. The host is drawn by the sky.
+
 ## Render
 
-`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json` or `journey_shots.json` (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
+`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`, `journey_shots.json` or the plan of a scene (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
 
-`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions. It needs ffmpeg and Swift.
+`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json` is the list for the shepherds). It needs ffmpeg and Swift.
 
 Only one Unreal process may have the project open at a time.
 
@@ -63,6 +82,8 @@ On the journey:
 | Jerusalem's wall and temple | Staging: plain stand-ins. We have no cited sizes yet |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
+
+In the shepherds' field, the `choices` in the scene plan list what the text does not say, with a reason for each: the place of the field, the number, age and clothes of the shepherds, the fire, the flock, the lamps in Bethlehem, the shape of the light, and a night drawn brighter than a real one. `bun run check` compares the plan with the data.
 
 The hills road comes out at 119 km. The dictionary says about 70 miles (113 km), which was not used to make it. The valley road comes out at 152 km.
 
