@@ -126,6 +126,14 @@ class Patch:
         r = np.hypot((x - self.middle[0]) / a, (y - self.middle[1]) / b)
         return 1 - smoothstep(0.7, 1.15, r + 0.25 * (fbm(x / 60, y / 60, 19, 2) - 0.5))
 
+    def dry(self, x, y):
+        """As `dryness`, but green where a spring waters the ground (`oasis_m` is how far it reaches)."""
+        dry = dryness(x, y, self.country.on_mesh(x, y))
+        if 'oasis_m' not in self.stop:
+            return dry
+        r = np.hypot(x - self.middle[0], y - self.middle[1]) + 260 * (fbm(x / 210, y / 210, 23, 3) - 0.5)
+        return dry * smoothstep(self.stop['oasis_m'] * 0.8, self.stop['oasis_m'], r)
+
     def on_track(self, x, y):
         if len(self.track) == 0:
             return np.full(np.shape(x), np.inf)
@@ -138,6 +146,6 @@ class Patch:
         track = 1 - smoothstep(ROAD_HALF_M * 0.5, ROAD_HALF_M, self.on_track(x, y))
         village = self.village(x, y)
         close = 1 - smoothstep(450, 800, np.hypot(x - self.x0, y - self.y0))
-        dry = dryness(x, y, self.country.on_mesh(x, y))
+        dry = self.dry(x, y)
         h, wall = stage_ground(x, y, self.country.smooth(x, y), self.country.slope(x, y), track, village, close * (1 - dry), close)
         return h * (1 - rim) + self.country.on_mesh(x, y) * rim, wall, track, village

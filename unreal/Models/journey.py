@@ -18,12 +18,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from country import HALF_M, ROAD_HALF_M, Country, Patch, distance_to_path, dryness, resample  # noqa: E402
 from land import TRACK  # noqa: E402
-from shapes import compact, fbm, graded_axis, grid_faces, merge, normals, smoothstep, tube, write_glb  # noqa: E402
+from shapes import compact, fbm, graded_axis, grid_faces, merge, normals, smoothstep, tube, with_skirt, write_glb  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(ROOT, 'build', 'unreal', 'journey')
 OUT = os.path.join(DATA, 'models')
 BLOCK = 1160  # cells along one side of a block of land
+SKIRT_M = 90.0
 BEYOND_M = 60000  # how far the land is carried on past the edge of the data, for the horizon
 RIVER_HALF_M = 16.0
 HOUSE_RADIUS = [4.4, 5.6, 6.2, 5.4, 3.8, 7.2]
@@ -83,7 +84,7 @@ def land(country):
             faces = grid_faces(*bh.shape, keep[i0:i0 + BLOCK, j0:j0 + BLOCK])
             v, f, vn, u0, u1, u2 = compact(verts, faces, up(dgx[cut], dgy[cut]), pair(0.0, 0 * bh), pair(0 * bh, water), pair(dryness(bx, by, bh), belt[cut]))
             name = f'country_{a}_{b}'
-            write_glb(os.path.join(OUT, f'{name}.glb'), name, [('Land', v, f, vn, u0, u1, u2)])
+            write_glb(os.path.join(OUT, f'{name}.glb'), name, [('Land', *with_skirt(SKIRT_M, v, f, vn, u0, u1, u2))])
             yield name, px, py
             print(f'{name}: {len(f)} triangles', flush=True)
     yield from beyond(country)
@@ -123,7 +124,8 @@ def beyond(country):
         if n[:, 2].mean() < 0:
             faces, n = faces[:, ::-1], -n
         label = f'beyond_{name}'
-        write_glb(os.path.join(OUT, f'{label}.glb'), label, [('Land', verts, faces, n, pair(0.0, 0 * heights), pair(0 * heights, water), pair(dryness(px, py, heights), 0 * heights))])
+        write_glb(os.path.join(OUT, f'{label}.glb'), label, [
+            ('Land', *with_skirt(SKIRT_M, verts, faces, n, pair(0.0, 0 * heights), pair(0 * heights, water), pair(dryness(px, py, heights), 0 * heights)))])
         yield label, 0.0, 0.0
 
 
@@ -150,7 +152,7 @@ def village_land(country, patch, ground):
     verts = np.stack([x - patch.x0, y - patch.y0, h], -1).reshape(-1, 3)
     name = f'ground_{slug(patch.stop)}'
     write_glb(os.path.join(OUT, f'{name}.glb'), name, [
-        ('Land', verts, grid_faces(*h.shape), up(gx, gy), pair(wall, track), pair(village, 0 * h), pair(dryness(x, y, h), 0 * h))])
+        ('Land', *with_skirt(SKIRT_M / 3, verts, grid_faces(*h.shape), up(gx, gy), pair(wall, track), pair(village, 0 * h), pair(patch.dry(x, y), 0 * h)))])
     return name, patch.x0, patch.y0
 
 
@@ -244,13 +246,15 @@ def palm(index):
         v = np.concatenate([spine - side * width + droop, spine, spine + side * width + droop])
         f = [tri for i in range(8) for a, b in ((0, 9), (9, 18)) for tri in ((a + i, b + i, a + i + 1), (b + i, b + i + 1, a + i + 1))]
         broad.append((v, f))
+        v = np.concatenate([spine - side * width * 0.45 + droop / 2, spine, spine + side * width * 0.45 + droop / 2])
+        fine.append((v, f))  # keeps the frond whole from far away
         for i in np.linspace(0.08, 0.99, 30):
             at = np.array([np.interp(i, t, spine[:, a]) for a in range(3)])
             on = np.array([np.interp(min(i + 0.05, 1), t, spine[:, a]) for a in range(3)]) - at + out * 1e-3
             on /= np.linalg.norm(on)
             for sign in (-1, 1):
                 tip = at + (side * sign * 0.8 + on * 0.6 + [0, 0, -0.18]) * 0.62 * math.sin(math.pi * min(i * 0.8 + 0.2, 1))**0.7
-                fine.append((np.stack([at - on * 0.02, tip, at + on * 0.03]), [(0, 1, 2)]))
+                fine.append((np.stack([at - on * 0.05, tip, at + on * 0.06]), [(0, 1, 2)]))
     tv, tf = trunk
     for name, leaves in ((f'palm_{index}', fine), (f'palm_story_{index}', broad)):
         v, f = merge(leaves)
@@ -343,11 +347,11 @@ def furnish(country, patch, ground, items, rng):
         return x[k], y[k]
 
     x, y = scatter(9000, 480, 2.6, 7.5)
-    dry = dryness(x, y, country.on_mesh(x, y))
+    dry = patch.dry(x, y)
     oasis = stop['place'] == 'place.jericho'
     grove = fbm(x / 130, y / 130, 33, 3)
     keep = ((grove > 0.47) | (rng.uniform(size=len(x)) < 0.08)) & (patch.village(x, y) < 0.2 + 0.8 * (rng.uniform(size=len(x)) < 0.1)) & (country.slope(x, y) < 0.5)
-    keep &= (rng.uniform(size=len(x)) > dry * 1.1) | oasis
+    keep &= rng.uniform(size=len(x)) > dry * 1.1
     x, y = x[keep], y[keep]
     if oasis:
         items.spread(rng, ['palm_0', 'palm_1', 'palm_0', 'palm_1', 'olive_0'], x, y, height(x, y), rng.uniform(0.8, 1.3, len(x)))

@@ -43,7 +43,7 @@ def build_level(look, layout):
         if name.startswith(('olive', 'palm', 'shrub', 'rock')):
             # Too many, and too spread out, to be worth bouncing light off.
             part.set_editor_property('affect_dynamic_indirect_lighting', False)
-    look.light(scene.actors)
+    look.light(scene.actors, wide=True)
     x, y, z = layout['start']
     start = scene.actors.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(0, 0, 90))
     start.set_actor_label('Start')

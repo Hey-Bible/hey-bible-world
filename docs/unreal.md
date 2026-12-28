@@ -17,7 +17,22 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 This makes two levels, `/Game/Bethlehem/Realistic` and `/Game/Bethlehem/Storybook`. They hold the same land, houses, trees and cameras. Only surfaces, light and ink lines differ (`unreal/Scripts/looks.py` and `shaders/`).
 
-`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`. Run it inside an open editor. Pictures go to `build/unreal/renders/`.
+## Build the land from Nazareth to Bethlehem
+
+Build Bethlehem first: its houses, trees and materials are used here too.
+
+```sh
+bun run unreal:journey                                  # heights, water, river and roads from the data
+
+<Blender's own python3> unreal/Models/journey.py        # numpy only; a minute
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/journey.py -unattended -AllowCommandletRendering
+```
+
+This makes `/Game/Journey/Realistic` and `/Game/Journey/Storybook`: 104 by 178 km of land, 41 million triangles, eleven villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
+
+## Render
+
+`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json` or `journey_shots.json`. Run it inside an open editor. Pictures go to `build/unreal/renders/`.
 
 Only one Unreal process may have the project open at a time.
 
@@ -32,7 +47,25 @@ Only one Unreal process may have the project open at a time.
 | Olive trees, terraces, scrub, rocks, the track | Staging |
 | Small bumps in the ground | Staging, a few metres at most |
 
-SRTM measured the land in 2000, with the modern town on it. Heights in the village can be some metres too high.
+On the journey:
+
+| Part | Comes from |
+| --- | --- |
+| Where the villages are | The `location` claim of each place |
+| That there were two possible roads | The `route` claim of `event.journey-to-bethlehem`. Luke does not say which one they took |
+| Which places a road passes | The claims of those places: Shunem on a well-used route, Bethel on the ridge road, Shiloh three miles east of the road, fords near Beth-shan and Jericho |
+| The line of a road between two places | Staging: the easiest walk over the measured land |
+| The line of the Jordan | The lowest ground in the valley today, not the river bed of that time |
+| Sychar | Built as a village. Shechem beside it is left empty, because it was probably destroyed in 128 BC |
+| Jerusalem's wall and temple | Staging: plain stand-ins. We have no cited sizes yet |
+| Fields, desert colours, palms at Jericho | Staging |
+| Land past the edge of the data | Made up, only for the horizon |
+
+The hills road comes out at 119 km. The dictionary says about 70 miles (113 km), which was not used to make it. The valley road comes out at 152 km.
+
+The journey is on a flat map, without the curve of the earth. East-west distances are up to 1.1% too long in the north.
+
+SRTM measured the land in 2000, with the modern town on it. Heights in the village can be some metres too high. The Dead Sea is at its level of that year too.
 
 ## Known problems on the Mac
 

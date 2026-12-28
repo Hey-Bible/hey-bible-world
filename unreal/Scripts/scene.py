@@ -50,12 +50,16 @@ def import_models(folder, target):
 
 
 def tune_mesh(mesh, name):
+    leafy = name.startswith(('olive', 'palm', 'tuft', 'shrub'))
+    close = name == 'land_near' or name.startswith('ground_')
+    if not leafy and not close:
+        return  # the import has already built it for Nanite, and any change here builds it again
     nanite = mesh.get_editor_property('nanite_settings')
     nanite.enabled = True
-    if name.startswith(('olive', 'palm', 'tuft', 'shrub')):
+    if leafy:
         # Thin leaves would vanish with distance; this grows the ones that stay to cover for the rest.
         nanite.shape_preservation = unreal.NaniteShapePreservation.PRESERVE_AREA
-    if name == 'land_near' or name.startswith('ground_'):
+    if close:
         nanite.position_precision = 0  # 1 cm
     mesh.set_editor_property('nanite_settings', nanite)
 

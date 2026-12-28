@@ -60,6 +60,9 @@ class Graph:
     def __init__(self, name, **properties):
         self.name = name
         self.material = new_asset(name, unreal.Material, unreal.MaterialFactoryNew())
+        if properties.get('material_domain') is None:
+            # Without these a command-line build shows the default material on the houses and trees.
+            properties = {'used_with_nanite': True, 'used_with_instanced_static_meshes': True, **properties}
         for key, value in properties.items():
             self.material.set_editor_property(key, value)
 
@@ -178,6 +181,7 @@ def ink():
     g = Graph('M_Story_Ink', material_domain=unreal.MaterialDomain.MD_POST_PROCESS, blendable_location=unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
     ids = unreal.SceneTextureId
     inputs = {n: g.node('SceneTexture', scene_texture_id=i) for n, i in (('Pic', ids.PPI_POST_PROCESS_INPUT0), ('Depth', ids.PPI_SCENE_DEPTH), ('Facing', ids.PPI_WORLD_NORMAL))}
+    inputs['Cam'] = g.node('CameraPositionWS')
     g.out(g.code('story_ink', F3, inputs), Property.MP_EMISSIVE_COLOR)
     g.done()
 
@@ -284,15 +288,16 @@ class Realistic:
             put(part, cast_shadow=False)
 
     @staticmethod
-    def light(actors):
+    def light(actors, wide=False):
+        """`wide` is for the whole land, where the view reaches ten times as far and needs thinner haze."""
         part = sun(actors, 8.0, unreal.Color(r=255, g=252, b=248), 0.54)
         put(part, atmosphere_sun_light=True, cast_cloud_shadows=False)
         spawn(actors, unreal.SkyAtmosphere, 'Atmosphere')
         sky_light(actors)
         spawn(actors, unreal.VolumetricCloud, 'Clouds')
         fog = spawn(actors, unreal.ExponentialHeightFog, 'Haze', -300).component
-        put(fog, fog_density=0.0016, fog_height_falloff=0.015, start_distance=30000.0,
-            fog_inscattering_luminance=unreal.LinearColor(0.55, 0.72, 1.0), directional_inscattering_luminance=unreal.LinearColor(0.25, 0.20, 0.12))
+        put(fog, fog_density=0.0007 if wide else 0.0016, fog_height_falloff=0.015, start_distance=30000.0,
+            fog_inscattering_luminance=unreal.LinearColor(0.55, 0.72, 1.0), directional_inscattering_luminance=unreal.LinearColor(0.08, 0.06, 0.04) if wide else unreal.LinearColor(0.25, 0.20, 0.12))
         picture(actors, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=-0.15,
                 bloom_intensity=0.4, vignette_intensity=0.25, motion_blur_amount=0.0,
                 lumen_scene_view_distance=60000.0, lumen_max_trace_distance=60000.0)
@@ -322,7 +327,7 @@ class Storybook:
             put(part, cast_shadow=False)
 
     @staticmethod
-    def light(actors):
+    def light(actors, wide=False):
         sun(actors, math.pi, unreal.Color(r=255, g=250, b=238), 0.2)
         dome = spawn(actors, unreal.StaticMeshActor, 'Sky')
         dome.set_actor_scale3d(unreal.Vector(800000, 800000, 800000))  # 400 km to each side

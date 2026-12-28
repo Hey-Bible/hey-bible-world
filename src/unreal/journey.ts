@@ -25,6 +25,8 @@ export interface Stop {
   houses: number;
   size_m: [number, number];
   off_m?: [number, number];
+  /** How far a spring keeps dry land green. */
+  oasis_m?: number;
 }
 
 export interface Road {
