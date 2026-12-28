@@ -1,0 +1,58 @@
+# The land from Nazareth to Bethlehem: `bun run unreal:journey` turns this into heights, water and roads.
+#
+# Places and what the sources say about the two roads come from data/. The rest of this file is staging:
+# the line a road takes between two places is the easiest walk over the measured land, and the
+# houses are ours. See docs/unreal.md.
+origin: place.bethlehem-judah
+spacing_m: 30
+# Roads are looked for on every second height.
+route_step: 2
+
+# Water, found by filling the land from a point in it up to a height. SRTM shows the levels of the year 2000.
+water:
+  - { name: Sea of Galilee, at: { lat: 32.82, lon: 35.59 }, below_m: -206, north_of: 32.705 }
+  - { name: Dead Sea, at: { lat: 31.55, lon: 35.48 }, below_m: -408 }
+  - { name: Mediterranean, at: { lat: 32.5, lon: 34.75 }, below_m: 1 }
+
+# The Jordan follows the lowest ground in the valley, between these two shores.
+river: { from: { lat: 32.703, lon: 35.572 }, to: { lat: 31.772, lon: 35.545 } }
+
+roads:
+  - id: hills
+    name: The road through the hills
+    claim: event.journey-to-bethlehem#route
+    legs:
+      - { to: place.nazareth }
+      - { to: place.shunem }
+      - { to: place.sychar }
+      - { to: place.shiloh, beside_m: [-4800, 0] } # place.shiloh#location: three miles east of the road
+      - { to: place.bethel }
+      - { to: place.ramah }
+      - { to: place.jerusalem, beside_m: [-700, 250] }
+      - { to: place.bethlehem-judah }
+  - id: valley
+    name: The road down the Jordan valley
+    claim: event.journey-to-bethlehem#route (alternative)
+    legs:
+      - { to: place.nazareth }
+      - { to: place.shunem }
+      - { to: place.beth-shan }
+      - { ford_near: place.beth-shan }
+      - { ford_near: place.jericho, bank: east }
+      - { to: place.jericho }
+      - { to: place.jerusalem, beside_m: [750, -250] }
+      - { to: place.bethlehem-judah }
+
+# Villages to build. `houses` and `size_m` (half width east and north) are staging.
+stops:
+  - { place: place.nazareth, houses: 60, size_m: [110, 70] }
+  - { place: place.nain, houses: 35, size_m: [80, 55] }
+  - { place: place.shunem, houses: 50, size_m: [100, 65] }
+  - { place: place.sychar, houses: 70, size_m: [120, 80] }
+  - { place: place.shiloh, houses: 45, size_m: [90, 65] }
+  - { place: place.bethel, houses: 50, size_m: [100, 70] }
+  - { place: place.ramah, houses: 55, size_m: [100, 75] }
+  - { place: place.beth-shan, houses: 420, size_m: [330, 260] }
+  - { place: place.jericho, houses: 220, size_m: [260, 180] }
+  - { place: place.jerusalem, houses: 1100, size_m: [420, 520] }
+  - { place: place.bethlehem-judah, houses: 105, size_m: [150, 66] }
