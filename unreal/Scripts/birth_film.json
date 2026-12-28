@@ -1,0 +1,10 @@
+[
+  { "look": "Storybook", "shot": "bethlehem_night", "title": "Bethlehem at night", "line": "Luke 2:6. Storybook look" },
+  { "look": "Storybook", "shot": "in_the_manger", "title": "Laid in a manger", "line": "Luke 2:7. The animals are our choice" },
+  { "look": "Storybook", "shot": "shepherds_arrive", "title": "The shepherds come", "line": "Luke 2:15-16" },
+  { "look": "Storybook", "shot": "found_the_baby", "title": "They found the baby", "line": "Luke 2:16" },
+  { "look": "Realistic", "shot": "bethlehem_night", "title": "Bethlehem at night", "line": "Luke 2:6. The same scene, realistic look" },
+  { "look": "Realistic", "shot": "in_the_manger", "title": "Laid in a manger", "line": "Luke 2:7. The animals are our choice" },
+  { "look": "Realistic", "shot": "shepherds_arrive", "title": "The shepherds come", "line": "Luke 2:15-16" },
+  { "look": "Realistic", "shot": "found_the_baby", "title": "They found the baby", "line": "Luke 2:16" }
+]

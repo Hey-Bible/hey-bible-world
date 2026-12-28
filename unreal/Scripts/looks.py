@@ -27,6 +27,7 @@ PALETTE = {
     "light-core": "#FFF8E8", "light": "#F8E2AE", "light-edge": "#E6BC72", "flame": "#E39A4F", "flame-core": "#F7DD95",
     "skin": "#CE9164", "skin-deep": "#A96E48", "blush": "#C4795F", "hair": "#453229", "grey-hair": "#B9AE9F", "white": "#FFFFFF",
     "wool": "#F1E8DA", "face-wool": "#D9B899", "terracotta-deep": "#8A5540", "meadow-deep": "#6C724F", "paper-shade": "#D6C9B3",
+    "blue": "#4E6F9C", "blue-deep": "#38527A", "blue-pale": "#A3C4DC",
 }
 
 nodes = unreal.MaterialEditingLibrary

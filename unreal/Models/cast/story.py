@@ -9,7 +9,7 @@ import random
 import bpy
 
 from . import geometry as g
-from .timeline import bearing, flicker, lerp, turn
+from .timeline import Walk, bearing, flicker, lerp, turn
 
 HIDDEN = 1e-4  # the scale of a part that is not to be seen; Alembic files keep no other switch
 
@@ -76,6 +76,14 @@ LOOKS = {
         "robe": "wheat", "fold": "wheat-deep", "under": "cream", "sash": "brown", "cloth": None, "band": None,
         "hair": "hair", "beard": None, "height": 0.9,
     },
+    "mary": {
+        "robe": "blue", "fold": "blue-deep", "under": "cream", "sash": "cream-deep", "cloth": "blue-pale", "band": None,
+        "hair": "hair", "beard": None, "height": 0.95, "nod": 24, "brow": 0.0055,
+    },
+    "joseph": {
+        "robe": "terracotta-deep", "fold": "brown", "under": "cream", "sash": "wheat-deep", "cloth": "cream", "band": "terracotta",
+        "hair": "hair", "beard": 1.3, "height": 1.05, "nod": 24,
+    },
 }
 
 # Elbow position, hand position and hand angle for each arm, at rest and when the light comes. The
@@ -104,11 +112,12 @@ class Figure:
     def __init__(self, kit, member, light_at):
         look, pose = LOOKS[member["look"]], POSES[member["pose"]]
         x, y = member["at"]
-        self.member, self.light_at = member, light_at
+        self.member, self.light_at, self.walk, self.ground = member, light_at, Walk(member), kit.ground
+        self.nod = look.get("nod", 9)
         self.phase = random.Random(member["id"]).uniform(0, 6)
         self.seated = pose.get("seated", False)
         self.root = kit.empty(member["id"], (x, y, kit.ground(x, y) - 0.015))
-        self.root.scale = (look["height"],) * 3
+        self.height = look["height"]
         self.body = kit.empty(member["id"] + "-body", parent=self.root)
         drop = -0.49 if self.seated else 0.0
         name = member["id"]
@@ -202,7 +211,7 @@ class Figure:
             glint = g.on_ellipsoid(HEAD, HEAD_R, ex + 0.004, 0.026, 0.0045)
             self.awed.append(kit.mesh(f"{name}-glint{side}", g.ellipsoid(glint, (0.005, 0.0038, 0.006), 8, 6), "white", neck))
             brow = [(ex - 0.03, 0.062 + side * 0.003), (ex, 0.074), (ex + 0.03, 0.062 - side * 0.003)]
-            obj = kit.mesh(f"{name}-brow{side}", stroke(brow, 0.0105), look["hair"], neck)
+            obj = kit.mesh(f"{name}-brow{side}", stroke(brow, look.get("brow", 0.0105)), look["hair"], neck)
             self.awed.append(None)
             setattr(self, f"brow{side}", obj)
         smile = stroke([(-0.036, -0.07), (-0.015, -0.087), (0.015, -0.087), (0.036, -0.07)], 0.0062)
@@ -230,8 +239,9 @@ class Figure:
             thick = cloth.modifiers.new("cloth", "SOLIDIFY")
             thick.thickness, thick.offset = 0.014, 1
             ring = g.lathe([(0.158, 0.068), (0.168, 0.082), (0.158, 0.096)], 40, HEAD_R[1] / HEAD_R[0])
-            band = kit.mesh(name + "-band", ring, look["band"], neck)
-            band.rotation_euler = (math.radians(6), 0, 0)
+            if look["band"]:
+                band = kit.mesh(name + "-band", ring, look["band"], neck)
+                band.rotation_euler = (math.radians(6), 0, 0)
         else:
             hair = g.puff((0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44)
             kit.mesh(name + "-hair", hair, look["hair"], neck)
@@ -243,15 +253,22 @@ class Figure:
         return g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, side * 0.094, -0.03, -0.004), (0.03, 0.012, 0.024), 18, 10)
 
     def update(self, m):
-        facing = turn(self.member["facing_deg"], bearing(self.member["at"], self.light_at), m.awe * (0.6 if self.seated else 0.92))
-        self.root.rotation_euler = (0, 0, -math.radians(facing))
+        x, y = self.walk.at(m)
+        stride, pace = self.walk.step(m)
+        beat = math.tau * stride + self.phase
+        facing = turn(self.walk.turned(m), bearing((x, y), self.light_at), m.awe * (0.6 if self.seated else 0.92))
+        self.root.location = (x, y, self.ground(x, y) - 0.015 + 0.028 * pace * abs(math.sin(beat)))
+        self.root.scale = (self.height if self.walk.seen(m) else HIDDEN,) * 3
+        self.root.rotation_euler = (0, 0, -math.radians(facing + 5 * pace * math.sin(beat)))
         breath = math.sin(m.time * 1.7 + self.phase)
-        self.body.rotation_euler = (math.radians(9 * m.awe), 0, 0)  # leans away from the light
+        # He leans away from the light, rocks from foot to foot as he walks, and bows a little to what he came for.
+        bow = 7 * m.arrival * (1 - pace) if self.walk.long else 0
+        self.body.rotation_euler = (math.radians(9 * m.awe - 4 * pace - bow), math.radians(3.5 * pace * math.sin(beat)), 0)
         self.body.scale = (1, 1, 1 + 0.004 * breath)
-        rest = turn(0, bearing(self.member["at"], self.light_at) - facing, m.awe)
+        rest = turn(0, bearing((x, y), self.light_at) - facing, m.awe)
         calm = 1 - m.awe
         self.neck.rotation_euler = (
-            math.radians(-9 * calm + 4 * m.awe + 1.2 * breath), 0, -math.radians(rest + 7 * calm * math.sin(m.time * 0.6 + self.phase)),
+            math.radians(-self.nod * calm + 4 * m.awe + 1.2 * breath), 0, -math.radians(rest + 7 * calm * math.sin(m.time * 0.6 + self.phase)),
         )
         for blend in self.blends:
             blend(m.awe)
@@ -265,6 +282,113 @@ class Figure:
             obj.scale = (1.0 if startled else HIDDEN,) * 3
         for side in (-1, 1):
             getattr(self, f"brow{side}").location = (0, 0, 0.012 * m.awe)
+
+
+class Newborn:
+    """A baby in swaddling cloths, asleep on the straw of a manger. He lies along x with his head at -x, a little raised."""
+
+    def __init__(self, kit, member, top):
+        x, y = member["at"]
+        name = member["id"]
+        self.root = kit.empty(name, (x, y, kit.ground(x, y) + top))
+        self.root.rotation_euler = (0, 0, -math.radians(member["facing_deg"] - 180))
+        lie = kit.empty(name + "-lie", (0.04, 0, 0.07), self.root)
+        lie.rotation_euler = (math.radians(20), math.radians(11), 0)  # turned a little to those who look at him
+        path = [(-0.13, 0, 0.0, 0.062), (-0.07, 0, 0.0, 0.084), (0.04, 0, 0.0, 0.088), (0.16, 0, 0.0, 0.072), (0.26, 0, 0.004, 0.05), (0.31, 0, 0.006, 0.03)]
+        kit.mesh(name + "-cloth", g.tube(path, 24), "cream", lie)
+        self.chest = kit.empty(name + "-chest", parent=lie)
+        for k, at in enumerate((-0.08, -0.015, 0.05, 0.115, 0.18, 0.24)):  # the bands that hold the cloth
+            r = 0.0925 - 0.12 * max(0.0, at - 0.03) - 0.35 * max(0.0, -0.05 - at) + 0.002
+            ring = [(at + 0.022 * math.sin(a + k), r * math.cos(a), r * math.sin(a), 0.0055) for a in (math.tau * i / 20 for i in range(21))]
+            kit.mesh(f"{name}-band{k}", g.tube(ring, 6, 2), "paper-shade", self.chest)
+        head = kit.empty(name + "-head", (-0.205, 0, 0.022), lie)
+        head.rotation_euler = (0, math.radians(-30), math.radians(90))  # his crown points to -x, his face up and towards us
+        r = (0.076, 0.083, 0.07)
+        kit.mesh(name + "-face", g.ellipsoid((0, 0, 0), r, 28, 18), "skin", head)
+        hood = g.ellipsoid((0, 0.012, -0.012), (0.088, 0.092, 0.078), 28, 18)
+        kit.mesh(name + "-hood", hood, "cream", head)
+
+        def on(px, py, lift=0.0):
+            """A point of the face, which looks up."""
+            u, w = px / r[0], py / r[1]
+            return (px, py, r[2] * math.sqrt(max(1 - u * u - w * w, 0)) + lift)
+
+        for side in (-1, 1):
+            lid = [(*on(side * px, py, 0.001), 0.0036) for px, py in ((0.016, 0.004), (0.024, -0.003), (0.034, -0.003), (0.042, 0.004))]
+            kit.mesh(f"{name}-eye{side}", g.tube(lid, 8, 4), "ink", head)
+            kit.mesh(f"{name}-cheek{side}", g.ellipsoid(on(side * 0.043, -0.022, -0.003), (0.014, 0.012, 0.006), 14, 8), "blush", head)
+        kit.mesh(name + "-nose", g.ellipsoid(on(0, -0.012), (0.009, 0.009, 0.008), 12, 8), "skin", head)
+        smile = [(*on(px, py, 0.001), 0.003) for px, py in ((-0.013, -0.032), (-0.005, -0.038), (0.005, -0.038), (0.013, -0.032))]
+        kit.mesh(name + "-smile", g.tube(smile, 8, 4), "ink", head)
+
+    def update(self, m):
+        self.chest.scale = (1, 1 + 0.012 * math.sin(m.time * 2.6), 1 + 0.02 * math.sin(m.time * 2.6))
+
+
+BEASTS = {
+    # Coat, muzzle, mane; height of the back, half length, half width, ears and horns.
+    "donkey": {"coat": "stone", "muzzle": "cream", "dark": "brown", "back": 0.98, "long": 0.52, "wide": 0.235, "leg": 0.052, "head": (0.105, 0.225, 0.115), "ears": (0.036, 0.155), "horns": False},
+    "ox": {"coat": "terracotta", "muzzle": "cream-deep", "dark": "terracotta-deep", "back": 1.18, "long": 0.68, "wide": 0.33, "leg": 0.075, "head": (0.15, 0.235, 0.155), "ears": (0.04, 0.09), "horns": True},
+}
+
+
+class Beast:
+    """A donkey or an ox. It stands, chews, and looks down at the manger."""
+
+    def __init__(self, kit, prop, index=0):
+        look, place = BEASTS[prop["kind"]], prop["placements"][index]
+        name, (x, y) = f"{prop['id']}-beast{index}", place["at"]
+        self.phase = 1.3 if look["horns"] else 0.0
+        self.root = kit.empty(name, (x, y, kit.ground(x, y) - 0.01))
+        self.root.rotation_euler = (0, 0, -math.radians(place.get("facing_deg", 0)))
+        self.root.scale = (place.get("scale", 1.0),) * 3
+        back, long, wide = look["back"], look["long"], look["wide"]
+        middle = back - wide * 1.05
+        body = [(0, -long, middle + 0.02, wide * 0.72), (0, -long * 0.72, middle, wide * 0.98), (0, 0, middle - 0.02, wide * 1.06), (0, long * 0.6, middle, wide * 1.0), (0, long * 0.95, middle + 0.05, wide * 0.72)]
+        kit.mesh(name + "-body", g.tube(body, 30), look["coat"], self.root)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                at, r = (sx * wide * 0.62, sy * long * 0.72), look["leg"]
+                kit.mesh(f"{name}-leg{sx}{sy}", g.tube([(*at, middle - 0.08, r * 1.7), (*at, middle * 0.52, r * 1.05), (*at, 0.05, r)], 14), look["coat"], self.root)
+                kit.mesh(f"{name}-hoof{sx}{sy}", g.tube([(*at, 0.09, r * 1.06), (*at, 0.0, r * 1.2)], 14), look["dark"], self.root)
+        tail = [(0, -long * 1.1, middle + 0.1, 0.022), (0, -long * 1.25, middle - 0.12, 0.018), (0, -long * 1.22, middle - 0.42, 0.022), (0, -long * 1.2, middle - 0.55, 0.045)]
+        kit.mesh(name + "-tail", g.tube(tail, 10), look["dark"], self.root)
+        self.neck = kit.empty(name + "-neck", (0, long * 0.8, middle + 0.06), self.root)
+        reach = (0, long * 0.42, wide * 1.15 + 0.12) if not look["horns"] else (0, long * 0.42, wide * 0.6)
+        neck = [(0, -0.1, -0.02, wide * 0.78), (*lerp((0, 0, 0), reach, 0.5), wide * 0.6), (*reach, wide * 0.48)]
+        kit.mesh(name + "-throat", g.tube(neck, 22), look["coat"], self.neck)
+        if not look["horns"]:
+            mane = [(0, -0.12, wide * 0.72, 0.03), (0, reach[1] * 0.35, reach[2] * 0.5 + wide * 0.52, 0.042), (0, reach[1] * 0.75, reach[2] + wide * 0.42, 0.036)]
+            kit.mesh(name + "-mane", g.tube(mane, 10), look["dark"], self.neck)
+        self.head = kit.empty(name + "-head", reach, self.neck)
+        self._head(kit, name, look)
+
+    def _head(self, kit, name, look):
+        r = look["head"]
+        centre = (0, r[1] * 0.62, 0)
+        kit.mesh(name + "-face", g.ellipsoid(centre, r, 28, 18), look["coat"], self.head)
+        kit.mesh(name + "-muzzle", g.ellipsoid((0, r[1] * 1.32, -r[2] * 0.2), (r[0] * 0.82, r[1] * 0.38, r[2] * 0.72), 24, 16), look["muzzle"], self.head)
+        long = look["ears"][1]
+        for side in (-1, 1):
+            nostril = (side * r[0] * 0.34, r[1] * 1.665, -r[2] * 0.05)
+            kit.mesh(f"{name}-nostril{side}", g.ellipsoid(nostril, (0.013, 0.008, 0.017), 10, 8), "ink", self.head)
+            eye = (side * r[0] * 0.83, r[1] * 0.82, r[2] * 0.42)
+            lid = [(eye[0] + side * 0.004, eye[1] - 0.024, eye[2] + 0.008, 0.0065), (eye[0] + side * 0.009, eye[1], eye[2] - 0.006, 0.0075), (eye[0] + side * 0.0, eye[1] + 0.024, eye[2] + 0.004, 0.0065)]
+            kit.mesh(f"{name}-eye{side}", g.tube(lid, 8, 4), "ink", self.head)
+            upright = not look["horns"]
+            ear = kit.mesh(f"{name}-ear{side}", g.ellipsoid((0, 0, long * 0.85), (look["ears"][0], 0.022, long), 16, 12), look["coat"], self.head)
+            ear.location = (side * r[0] * (0.52 if upright else 0.95), 0.0, r[2] * (0.75 if upright else 0.35))
+            ear.rotation_euler = (math.radians(-8), math.radians(side * (16 if upright else 82)), 0)
+            if look["horns"]:
+                horn = [(side * 0.075, 0.0, r[2] * 0.75, 0.034), (side * 0.19, 0.01, r[2] * 1.0, 0.029), (side * 0.27, 0.03, r[2] * 1.55, 0.02), (side * 0.255, 0.05, r[2] * 2.1, 0.007)]
+                kit.mesh(f"{name}-horn{side}", g.tube(horn, 14), "cream", self.head)
+        tuft = [(0, -0.02, r[2] * 1.05, 0.045), (0, 0.06, r[2] * 1.12, 0.045), (0, 0.13, r[2] * 0.95, 0.025)]
+        kit.mesh(name + "-forelock", g.tube(tuft, 12), look["dark"], self.head)
+
+    def update(self, m):
+        slow = math.sin(m.time * 0.8 + self.phase)
+        self.neck.rotation_euler = (math.radians(-14 + 2.5 * slow), 0, math.radians(3 * math.sin(m.time * 0.5 + self.phase)))
+        self.head.rotation_euler = (math.radians(-26 + 2 * math.sin(m.time * 1.9 + self.phase)), 0, 0)
 
 
 class Flock:

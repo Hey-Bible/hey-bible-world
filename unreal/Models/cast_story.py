@@ -1,8 +1,8 @@
-"""Animates the storybook shepherds, their flock and the fire, and writes them as Alembic files.
+"""Animates the storybook people and animals of a scene, and writes them as Alembic files.
 
-    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py
+    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth>
 
-Reads what shepherds.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
+Reads what shepherds.py or birth.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
 """
 import os
 import sys
@@ -13,10 +13,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 from cast import story  # noqa: E402
-from cast.stage import DATA, Floor, Stage  # noqa: E402
+from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
-
-OUT = os.path.join(DATA, 'story')
 
 
 def moves(root):
@@ -59,38 +57,50 @@ def curves_of(owner):
     return bag.fcurves
 
 
-def export(name, roots, total):
+def export(folder, name, roots, total):
     bpy.ops.object.select_all(action='DESELECT')
     for root in roots:
         for obj in moves(root):
             obj.select_set(True)
-    path = os.path.join(OUT, f'{name}.abc')
+    path = os.path.join(folder, f'{name}.abc')
     bpy.ops.wm.alembic_export(filepath=path, start=0, end=total - 1, selected=True, uvs=False, normals=True, face_sets=True, triangulate=True,
                               apply_subdiv=True, export_hair=False, export_particles=False, evaluation_mode='RENDER')
     print(f'{name}: {os.path.getsize(path) / 1e6:.0f} MB')
 
 
 def main():
+    words = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    if len(words) != 1:
+        raise SystemExit('Say which scene: -- shepherds, or -- birth.')
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    os.makedirs(OUT, exist_ok=True)
-    scene = Stage().scene
+    stage = Stage(words[0])
+    scene, folder = stage.scene, os.path.join(stage.folder, 'story')
+    os.makedirs(folder, exist_ok=True)
     _, total = starts(scene)
     bpy.context.scene.render.fps = FPS
-    kit = story.Kit(Floor())
-    light_at = next(tuple(c['at']) for c in scene['cast'] if c['depict'] == 'light')
+    kit = story.Kit(Floor(stage.folder))
     props = {p['kind']: p for p in scene['props']}
+    eyes = {s['id']: s['camera']['from']['at'] for s in scene['shots']}
 
-    figures = [story.Figure(kit, member, light_at) for c in scene['cast'] if c['depict'] == 'figures' for member in c['members']]
-    flock = story.Flock(kit, props['sheep'], light_at)
-    fire = story.Campfire(kit, props['campfire'], {s['id']: s['camera']['from']['at'] for s in scene['shots']})
-    record([*figures, flock, fire], kit, scene, total)
+    def cast_of(make, *things):
+        """Makes some actors, and returns them with the objects that were added."""
+        before = set(bpy.data.objects)
+        actors = [make(thing) for thing in things]
+        return actors, [o for o in bpy.data.objects if o not in before and o.parent is None]
 
-    tops = {o.name: o for o in bpy.data.objects if o.parent is None}
-    people = [figure.root for figure in figures]
-    fires = [o for name, o in tops.items() if name.startswith('fire-')]
-    export('people', people, total)
-    export('fire', fires, total)
-    export('sheep', [o for o in tops.values() if o not in people and o not in fires], total)
+    def person(member):
+        return story.Newborn(kit, member, MANGER_TOP_M) if member['pose'] == 'in-manger' else story.Figure(kit, member, stage.focus())
+
+    files = {'people': cast_of(person, *stage.figures())}
+    files['sheep'] = cast_of(lambda prop: story.Flock(kit, prop, stage.focus()), props['sheep'])
+    if 'campfire' in props:
+        files['fire'] = cast_of(lambda prop: story.Campfire(kit, prop, eyes), props['campfire'])
+    beasts = [props[kind] for kind in story.BEASTS if kind in props]
+    if beasts:
+        files['beasts'] = cast_of(lambda pair: story.Beast(kit, *pair), *[(prop, i) for prop in beasts for i in range(len(prop['placements']))])
+    record([actor for actors, _ in files.values() for actor in actors], kit, scene, total)
+    for name, (_, roots) in files.items():
+        export(folder, name, roots, total)
 
 
 main()

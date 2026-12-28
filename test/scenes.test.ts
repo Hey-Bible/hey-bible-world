@@ -203,3 +203,33 @@ describe('npm run check and npm run validate', () => {
     ]);
   });
 });
+
+describe('the birth scene', () => {
+  const path = 'scenes/nativity/birth.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('may use the verses and people of the events it runs on into, and no others', async () => {
+    const errors = await after((s) => delete s.also);
+    expect(errors).toContain('person.shepherds is not a participant in event.birth-of-jesus');
+    expect(errors).toContain('Luke 2:15-16 is outside the passages of event.birth-of-jesus (Luke 2:6-7, Matthew 1:25, Matthew 2:1)');
+    expect(await after((s) => (s.also = ['event.nope']))).toContain('refers to "event.nope", which does not exist');
+  });
+
+  it('needs an arrival cue when somebody walks in', async () => {
+    const errors = await after((s) => s.shots.forEach((shot: any) => delete shot.cues.arrival));
+    expect(errors).toEqual(['elder, younger, youth walk in, but no shot has an arrival cue']);
+  });
+
+  it('says that the shelter and the animals are our choice', async () => {
+    const { staging } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['wooden-shelter', 'animals', 'house-over-the-cave']));
+  });
+});
