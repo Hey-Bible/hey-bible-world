@@ -1,4 +1,4 @@
-// Pic, Depth and Facing are only here so that the engine makes those buffers available.
+// Pic, Depth, Facing and Light are only here so that the engine makes those buffers available.
 float2 uv = GetDefaultSceneTextureUV(Parameters, 1);
 float2 px = View.BufferSizeAndInvSize.zw * max(1.0, View.ViewSizeAndInvSize.y / 1080.0) * 1.0;
 float3 picture = SceneTextureLookup(GetDefaultSceneTextureUV(Parameters, 14), 14, false).rgb;

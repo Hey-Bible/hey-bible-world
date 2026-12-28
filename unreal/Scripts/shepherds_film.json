@@ -1,0 +1,10 @@
+[
+  { "look": "Storybook", "shot": "watch", "title": "Keeping watch", "line": "Luke 2:8. Storybook look" },
+  { "look": "Storybook", "shot": "glory", "title": "The glory of the Lord", "line": "Luke 2:9. The angel is shown only as light" },
+  { "look": "Storybook", "shot": "good_news", "title": "Good news", "line": "Luke 2:10-12" },
+  { "look": "Storybook", "shot": "heavenly_host", "title": "The heavenly host", "line": "Luke 2:13-14. Shown as many lights" },
+  { "look": "Realistic", "shot": "watch", "title": "Keeping watch", "line": "Luke 2:8. The same scene, realistic look" },
+  { "look": "Realistic", "shot": "glory", "title": "The glory of the Lord", "line": "Luke 2:9. The angel is shown only as light" },
+  { "look": "Realistic", "shot": "good_news", "title": "Good news", "line": "Luke 2:10-12" },
+  { "look": "Realistic", "shot": "heavenly_host", "title": "The heavenly host", "line": "Luke 2:13-14. Shown as many lights" }
+]

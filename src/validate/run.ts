@@ -1,4 +1,5 @@
 import { checkData } from '../check.js';
+import { missingVerses } from '../scenes.js';
 import { loadRegistry } from '../sources/registry.js';
 import type { Problem } from '../types.js';
 import { loadBibleIndex } from './bible.js';
@@ -14,10 +15,12 @@ export interface RunResult {
 
 /** Structural checks, then content checks against the cached sources. */
 export async function runValidation(root: string, { cacheDerived = true } = {}): Promise<RunResult> {
-  const { entities, problems } = await checkData(root);
+  const { entities, scenes, problems } = await checkData(root);
   if (problems.length > 0) return { structural: problems, ok: false };
   const registry = await loadRegistry(root);
   const bible = await loadBibleIndex(root, registry, { cacheDerived });
+  const missing = scenes.flatMap((scene) => missingVerses(scene, bible));
+  if (missing.length > 0) return { structural: missing, ok: false };
   const content = await validateEntities(new Map([...entities].map(([id, e]) => [id, e.entity])), {
     bible,
     texts: new SourceTexts(root, registry),

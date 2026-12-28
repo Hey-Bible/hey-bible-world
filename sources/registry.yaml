@@ -269,6 +269,27 @@ sources:
         sha256: 56a7ecccbaf3bb9c797ea8415d58e0a5687af4c128bb8d59d8d12da41d23120b
         bytes: 4189940
 
+  - id: makehuman-assets
+    title: "MakeHuman asset packs (makehuman_system_assets, bodyparts05)"
+    publisher: "MakeHuman Community"
+    url: "https://static.makehumancommunity.org/assets/assetpacks.html"
+    status: imported
+    license: CC0-1.0
+    license_verified: "The page of each pack lists every asset in it as CC0, checked 2026-12-28"
+    attribution: "Human body, skin, hair and beard models from the MakeHuman Community (makehumancommunity.org), CC0."
+    used_for: "The people in the realistic look of the Unreal scenes. Staging only: they are evidence for nothing, and no source says what anyone looked like."
+    notes: "Used through MPFB 2, a Blender add-on under GPL-3. The add-on is a tool that each builder installs; none of its code is in this repository."
+    optional: true
+    files:
+      - name: makehuman-system-assets-cc0.zip
+        url: "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
+        sha256: b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107
+        bytes: 280737770
+      - name: bodyparts05-cc0.zip
+        url: "https://files.makehumancommunity.org/asset_packs/bodyparts05/bodyparts05_cc0.zip"
+        sha256: 262bba42246f85b2a91f493dd920296b258a3b4544eb495c91c4d08e57c528fd
+        bytes: 6616507
+
   - id: stepbible-ttesv
     title: "TTESV: Tyndale Translation tags for ESV"
     publisher: "STEP Bible / Tyndale House"

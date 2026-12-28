@@ -21,6 +21,8 @@ export interface Source {
   attribution?: string;
   used_for?: string;
   notes?: string;
+  /** No check needs its files, so they are only fetched when the source is named. */
+  optional?: true;
   rejected_reason?: string;
   files?: SourceFile[];
 }

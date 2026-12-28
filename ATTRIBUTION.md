@@ -24,6 +24,16 @@ Justin Martyr, Dialogue with Trypho, from Ante-Nicene Fathers vol. 1, ed. Philip
 - Used for: An early (2nd-century) witness to traditions about the Nativity, including the cave at Bethlehem (chapter 78).
 - Notes: The file is all of ANF volume 1. Sections refer to the Dialogue's chapter numbers.
 
+## MakeHuman asset packs (makehuman_system_assets, bodyparts05)
+
+Human body, skin, hair and beard models from the MakeHuman Community (makehumancommunity.org), CC0.
+
+- Publisher: MakeHuman Community
+- Source: <https://static.makehumancommunity.org/assets/assetpacks.html>
+- License: CC0 1.0
+- Used for: The people in the realistic look of the Unreal scenes. Staging only: they are evidence for nothing, and no source says what anyone looked like.
+- Notes: Used through MPFB 2, a Blender add-on under GPL-3. The add-on is a tool that each builder installs; none of its code is in this repository.
+
 ## Bible Geocoding Data
 
 Bible geocoding data from OpenBible.info, CC BY 4.0.

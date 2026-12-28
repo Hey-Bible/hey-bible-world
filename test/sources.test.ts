@@ -159,6 +159,14 @@ describe('fetchSources', () => {
     await expect(readFile(join(root, 'sources', 'cache', 'sample', 'a.txt'))).rejects.toThrow();
   });
 
+  it('fetches an optional source only when it is named', async () => {
+    const root = await rootWithRegistry({ sources: [] });
+    const registry = registryFor('/hello.txt', { optional: true });
+    expect(await fetchSources(root, registry)).toEqual({ downloaded: [], cached: [] });
+    const id = registry.sources[0]!.id;
+    expect((await fetchSources(root, registry, { only: [id] })).downloaded).toHaveLength(1);
+  });
+
   it('skips rejected sources, and rejects unknown ids in --only', async () => {
     const root = await rootWithRegistry({ sources: [] });
     const registry = registryFor('/hello.txt', { status: 'rejected' });

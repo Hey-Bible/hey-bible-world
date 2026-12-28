@@ -9,6 +9,7 @@
 		{ "Name": "ModelContextProtocol", "Enabled": true },
 		{ "Name": "EditorToolset", "Enabled": true },
 		{ "Name": "MovieRenderPipeline", "Enabled": true },
+		{ "Name": "AlembicImporter", "Enabled": true },
 		{ "Name": "AndroidFileServer", "Enabled": false }
 	]
 }
