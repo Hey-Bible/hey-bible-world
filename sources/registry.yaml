@@ -210,6 +210,65 @@ sources:
         sha256: ee9c7f0ac3f4df08d07ddf81cd7e061e82a35e0d27de611cae06f1e05b2fb991
         bytes: 3149312
 
+  - id: polyhaven-surfaces
+    title: "Poly Haven surface textures (stone_wall, rocky_trail, sand_01, rock_boulder_dry)"
+    publisher: "Poly Haven"
+    url: "https://polyhaven.com/textures"
+    status: imported
+    license: CC0-1.0
+    license_verified: "https://polyhaven.com/license ('Our assets are all licensed as CC0'), checked 2026-12-27"
+    attribution: "Surface textures from Poly Haven (polyhaven.com), CC0."
+    used_for: "The realistic look of the Unreal scenes. Decoration only: the textures are evidence for nothing."
+    files:
+      - name: rock-boulder-dry-arm.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_arm_2k.jpg"
+        sha256: 9ef398eebef2a9477daa6a260ebe85003de0790bb7d8f7e5fd0d80b6943ea70e
+        bytes: 3164814
+      - name: rock-boulder-dry-colour.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_diff_2k.jpg"
+        sha256: c66de7f7b48ef1ba542c17af780787ca6d43da2160a46ff3544dd9fcdf65ca30
+        bytes: 3437626
+      - name: rock-boulder-dry-normal.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_nor_dx_2k.jpg"
+        sha256: d95f1b4972e7d83ab4b02688b28661b60b60f8991b50d4ea6e989e3221d01f47
+        bytes: 3308534
+      - name: rocky-trail-arm.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_trail/rocky_trail_arm_2k.jpg"
+        sha256: cb3ec682ee4fc1d95b6d0a05dadcb03a0438f73ed0d7bb55b205c2c84d29dbef
+        bytes: 3986946
+      - name: rocky-trail-colour.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_trail/rocky_trail_diff_2k.jpg"
+        sha256: 5434c6377a0b74be356c6f1f0a13842a38111a3dcec9934bf74f7c6f6396c54b
+        bytes: 4208713
+      - name: rocky-trail-normal.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_trail/rocky_trail_nor_dx_2k.jpg"
+        sha256: 197847bd8b96598a5b2bc6a8d696450872ec55f464e21d3d3453d9fda0c58f79
+        bytes: 5527251
+      - name: sand-01-arm.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_01/sand_01_arm_2k.jpg"
+        sha256: 9e5bd07e9835ecec7ff0e9241625cb18b24e193b0e0b83c4886cfd772b8e58c8
+        bytes: 477093
+      - name: sand-01-colour.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_01/sand_01_diff_2k.jpg"
+        sha256: f311767ab68e132cb9de4160493a71ff17ec765c699d411facd5154d9a9a9c18
+        bytes: 1984816
+      - name: sand-01-normal.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/sand_01/sand_01_nor_dx_2k.jpg"
+        sha256: df4d7e08eed37ff3d39265b442cb7c594cffc2982378ac9d371caa6299ee3170
+        bytes: 2426367
+      - name: stone-wall-arm.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_arm_2k.jpg"
+        sha256: 33c4f53bad826d0087ddebf687770e81dcccb6b08e4117cb32908cf190bef94d
+        bytes: 2042094
+      - name: stone-wall-colour.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_diff_2k.jpg"
+        sha256: 131494c5be0531bb230d4e47c21750d94d44555a66396d2b21da962ef635c0c2
+        bytes: 3180415
+      - name: stone-wall-normal.jpg
+        url: "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stone_wall/stone_wall_nor_dx_2k.jpg"
+        sha256: 56a7ecccbaf3bb9c797ea8415d58e0a5687af4c128bb8d59d8d12da41d23120b
+        bytes: 4189940
+
   - id: stepbible-ttesv
     title: "TTESV: Tyndale Translation tags for ESV"
     publisher: "STEP Bible / Tyndale House"

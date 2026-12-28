@@ -1,0 +1,9 @@
+Binaries/
+Build/
+Content/
+DerivedDataCache/
+Intermediate/
+Saved/
+__pycache__/
+# The editor writes this one by itself. It holds only defaults.
+Config/DefaultInput.ini

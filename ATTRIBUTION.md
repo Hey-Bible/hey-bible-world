@@ -34,6 +34,15 @@ Bible geocoding data from OpenBible.info, CC BY 4.0.
 - Used for: Candidate coordinates and identifications for biblical places, with OpenBible.info's own confidence scores and sources.
 - Notes: We import only ancient.jsonl, modern.jsonl and source.jsonl. The repository's OpenStreetMap-derived geometry is ODbL and its images have mixed licenses, so neither is imported.
 
+## Poly Haven surface textures (stone_wall, rocky_trail, sand_01, rock_boulder_dry)
+
+Surface textures from Poly Haven (polyhaven.com), CC0.
+
+- Publisher: Poly Haven
+- Source: <https://polyhaven.com/textures>
+- License: CC0 1.0
+- Used for: The realistic look of the Unreal scenes. Decoration only: the textures are evidence for nothing.
+
 ## NASA Shuttle Radar Topography Mission Global 1 arc second (SRTMGL1 v003)
 
 Elevation data: NASA Shuttle Radar Topography Mission (SRTM) Global 1 arc second, v003 (NASA JPL, 2013, doi:10.5067/MEaSUREs/SRTM/SRTMGL1.003), via OpenTopography (doi:10.5069/G9445JDF). Public domain.
