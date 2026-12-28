@@ -16,6 +16,6 @@ float sway = (T.fbm(float2(q.y * 1.6 - Clock * 1.3, 3)) - 0.5) * 1.1 * q.y;
 float shape = abs(q.x + sway) / (0.62 * pow(saturate(1 - q.y), 0.75) * smoothstep(-0.05, 0.16, q.y) + 0.001);
 float body = saturate(1.15 - shape - (1 - T.fbm(n * 2)) * (0.35 + 0.9 * q.y));
 float heat = smoothstep(0.0, 0.55, body);
-float3 c = lerp(float3(1.0, 0.17, 0.02), float3(1.0, 0.62, 0.20), heat) * heat * lerp(9, 4, q.y);
+float3 c = lerp(float3(1.0, 0.17, 0.02), float3(1.0, 0.62, 0.20), heat) * heat * lerp(3.4, 1.5, q.y);
 c *= smoothstep(0, 0.05, q.y) * smoothstep(1, 0.75, abs(q.x));
 return c;
