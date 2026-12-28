@@ -20,6 +20,7 @@
     "terrain:build": "bun src/terrain/cli.ts build",
     "unreal:area": "bun src/unreal/cli.ts",
     "unreal:journey": "bun src/unreal/journey-cli.ts",
+    "unreal:scene": "bun src/unreal/scene-cli.ts",
     "validate": "bun src/validate/cli.ts",
     "verify": "bun src/verify/cli.ts"
   },
