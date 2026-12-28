@@ -20,6 +20,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-28 | [One try with AI video](2026-12-28-ai-video-try.md) |
 | 2026-12-28 | [The journey map](2026-12-28-journey-map.md) |
 | 2026-12-28 | [The birth scene: a house, a cave and some wood](2026-12-28-birth-scene.md) |
+| 2026-12-28 | [A real face for Joseph of Nazareth](2026-12-28-joseph-face.md) |
 
 ## Writing an entry
 
