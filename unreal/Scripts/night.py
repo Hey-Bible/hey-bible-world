@@ -9,6 +9,7 @@ import os
 
 import unreal
 
+import heads
 import looks
 import scene
 from looks import F1, F3, Graph, Property, linear, picture, put, spawn
@@ -63,6 +64,8 @@ def import_cast(data, game, wanted=('story', 'real')):
         for file in sorted(os.listdir(folder)):
             if file.endswith('.abc') and not file.endswith('.part.abc'):  # half-written ones are left alone
                 import_cache(os.path.join(folder, file), f'{game}/{look.capitalize()}')
+            if file.endswith('.head.json'):
+                heads.import_motion(os.path.join(folder, file), f'{game}/{look.capitalize()}')
 
 
 # ---- Materials ----
@@ -359,6 +362,7 @@ def build_level(look, layout):
         if name.startswith(('olive', 'palm', 'shrub', 'rock', 'lamp', 'straw')):
             part.set_editor_property('affect_dynamic_indirect_lighting', False)
     put_cast(look, layout['stage'], layout['heading_deg'])
+    heads.put_heads(f'{look.GAME}/{look.CAST}', layout['stage'], layout['heading_deg'])
     look.light(layout['spots'], layout['heading_deg'])
     if not scene.levels.save_current_level():
         raise RuntimeError(f'could not save {path}')

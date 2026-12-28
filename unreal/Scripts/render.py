@@ -63,10 +63,26 @@ def camera_track(sequence, shot):
     return first, last
 
 
+def play_actor(sequence, actor, end):
+    """Plays one of the cast from the scene's first frame: a moving mesh, or a head on its bones."""
+    head = actor.get_component_by_class(unreal.SkeletalMeshComponent)
+    if head:
+        part, kind = head, unreal.MovieSceneSkeletalAnimationTrack
+        name, asset = 'animation', head.get_editor_property('animation_data').get_editor_property('anim_to_play')
+    else:
+        part, kind = actor.get_component_by_class(unreal.GeometryCacheComponent), unreal.MovieSceneGeometryCacheTrack
+        name, asset = 'geometry_cache_asset', part.get_editor_property('geometry_cache')
+    section = sequence.add_possessable(part).add_track(kind).add_section()
+    section.set_range(0, end)
+    params = section.get_editor_property('params')
+    params.set_editor_property(name, asset)
+    section.set_editor_property('params', params)
+
+
 def play_scene(sequence, shot, first, last):
     """Runs what moves in a scene with a cast. The level says what follows the clock, by actor tags:
 
-    clock           an animated cast, played from the scene's first frame
+    clock           an animated cast, or the head of one of them, played from the scene's first frame
     cue:<name>      a light whose strength follows that cue of the shot
     faces-camera    a flat card, turned to where the shot is filmed from
     """
@@ -89,12 +105,7 @@ def play_scene(sequence, shot, first, last):
             to = unreal.MathLibrary.find_look_at_rotation(here, unreal.Vector(eye[0] * 100, -eye[1] * 100, here.z))
             actor.set_actor_rotation(unreal.Rotator(0, 0, to.yaw - 90), False)
         if 'clock' in tags:
-            part = actor.get_component_by_class(unreal.GeometryCacheComponent)
-            section = sequence.add_possessable(part).add_track(unreal.MovieSceneGeometryCacheTrack).add_section()
-            section.set_range(0, last + FPS)
-            params = section.get_editor_property('params')
-            params.set_editor_property('geometry_cache_asset', part.get_editor_property('geometry_cache'))
-            section.set_editor_property('params', params)
+            play_actor(sequence, actor, last + FPS)
         for tag in tags:
             if not tag.startswith('cue:'):
                 continue

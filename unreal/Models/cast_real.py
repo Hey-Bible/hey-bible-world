@@ -28,6 +28,7 @@ NOTE = """The realistic cast of a scene, written by unreal/Models/cast_real.py.
 - The files hold no normals, because normals for every frame would triple their size. Let Unreal compute smooth ones.
 - Clothes are single sheets: their materials must be two-sided.
 - materials.json says what each face set is made of. Pictures are 8-bit; colours are sRGB, normals have green up.
+- <name>.head.json says how the head moves of someone whose head Unreal adds: see unreal/Scripts/heads.py.
 - One repeat of the cloth pictures is 0.25 m; the UVs already say so.
 """
 
@@ -50,7 +51,7 @@ def write(path, text):
 
 
 def cast(name, stage, total, folder):
-    """The takes of one actor and what they are made of."""
+    """The takes of one actor, what they are made of, and how the head moves if Unreal is to add it."""
     scene, floor = stage.scene, Floor(stage.folder)
     props = {p['kind']: p for p in scene['props']}
     if name == 'sheep':
@@ -63,7 +64,7 @@ def cast(name, stage, total, folder):
             actor = real_infant.Infant(member, floor, MANGER_TOP_M, folder)
         else:
             actor = real_people.Figure(member, stage.focus(), floor, real_people.LOOKS[member['look']], folder)
-    return actor.record(scene, total), actor.materials
+    return actor.record(scene, total), actor.materials, actor.head() if isinstance(actor, real_people.Figure) else None
 
 
 def everybody(stage):
@@ -83,9 +84,11 @@ def main():
     for name in args.names or everybody(stage):
         bpy.ops.wm.read_homefile(use_empty=True, use_factory_startup=False)  # keeps the add-on switched on
         bpy.context.scene.render.fps = FPS
-        takes, materials = cast(name, stage, total, pictures)
+        takes, materials, head = cast(name, stage, total, pictures)
         real_bake.export(name, takes, folder, FPS, scratch)
         write(os.path.join(scratch, f'{name}.materials.json'), json.dumps(materials))
+        if head:
+            write(os.path.join(folder, f'{name}.head.json'), json.dumps(head))
     known = {}
     for path in sorted(glob.glob(os.path.join(scratch, '*.materials.json'))):
         with open(path) as f:

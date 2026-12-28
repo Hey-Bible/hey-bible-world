@@ -24,6 +24,9 @@ AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.
 TRUNK = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'neck_01')
 LIMBS = tuple(f'{n}_{s}' for n in ('upperarm', 'lowerarm', 'thigh', 'calf') for s in 'lr')
 
+NECK = ('spine_03', 'neck_01', 'head')  # the bones that a MetaHuman head follows
+
+# 'face': 'metahuman' leaves the head to Unreal: see unreal/Scripts/heads.py. Without it the MakeHuman head is worn.
 LOOKS = {
     'shepherd-elder': {
         'macro': {'age': 0.80, 'muscle': 0.50, 'weight': 0.48, 'height': 0.50}, 'mix': (0.72, 0.14, 0.14),
@@ -63,7 +66,7 @@ LOOKS = {
         'tunic': (0.44, 0.36, 0.26), 'hem': 0.12, 'flare': 0.25, 'clasped': True, 'calm': {'mouth-corner-puller': 0.5, 'eyebrows-left-inner-up': 0.3, 'eyebrows-right-inner-up': 0.3},
         'mantle': (0.24, 0.15, 0.10), 'mantle_trim': (0.42, 0.33, 0.22),
         'veil': (0.62, 0.54, 0.42), 'veil_stripe': None, 'long': 0.48, 'cord': (0.20, 0.12, 0.08),
-        'stoop': 14, 'nod': 24, 'late': 0.0, 'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)),
+        'face': 'metahuman', 'stoop': 14, 'nod': 24, 'late': 0.0, 'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)),
     },
 }
 
@@ -143,7 +146,7 @@ class Figure:
         self.staff = member['pose'] == 'leaning-on-staff'
         self.yaw = -math.radians(turn(0, bearing(member['at'], light_at) - member['facing_deg'], 1))
         self.phase = {'elder': 0.0, 'younger': 2.1, 'youth': 4.0}.get(self.name, 1.0)
-        self.materials, self.worn = {}, []
+        self.materials, self.worn, self.unseen, self.turns = {}, [], [], []
         self.walk = Walk(member)
         x, y = member['at']
         self.place = Matrix.Translation((x, y, floor(x, y))) @ Matrix.Rotation(math.pi - math.radians(member['facing_deg']), 4, 'Z')
@@ -178,6 +181,7 @@ class Figure:
         eyes = asset('Eyes', ('eyes', 'low-poly', 'low-poly.mhclo'))
         brows = asset('Eyebrows', ('eyebrows', 'eyebrow001', 'eyebrow001.mhclo'))
         paint_ = self.folder
+        self.eyes = float(cloth.points(eyes)[:, 2].mean())
         self.wear(eyes, self.material('eyes', {'colour': paint.tinted(paint_, 'eyes', assets('eyes', 'materials', 'brown_eye.png'), (0.86, 0.80, 0.76), 'eye', 0.15)['colour'], 'rough': 0.15, 'kind': 'eye'}))
         self.wear(brows, self.material(f'brow_{self.name}', paint.tinted(paint_, f'brow_{self.name}', assets('eyebrows', 'eyebrow001', 'eyebrow001.png'), self.look['brow'], 'hair', 0.7, alpha=True, gray=1.0, gain=2.0)))
         if 'beard' in self.look:
@@ -190,6 +194,7 @@ class Figure:
             folder, picture, tint = self.look['hair']
             hair = asset('Hair', ('hair', folder, f'{folder}.mhclo'))
             self.wear(hair, self.material(f'hair_{self.name}', paint.tinted(paint_, f'hair_{self.name}', assets('hair', folder, picture), tint, 'hair', 0.7, alpha=True, gray=1.0, gain=2.4)))
+        features = list(self.worn)
         wonder, calm = expression(targets, body, AWED), expression(targets, body, self.look.get('calm', {}))
         real = strip(body)
         self.rig, self.body = rig, body
@@ -208,6 +213,19 @@ class Figure:
         self.wonder_key = skin.shape_key_add(name='wonder')
         self.wonder_key.data.foreach_set('co', (base + wonder[real][self.bare]).ravel())
         self.skin = self.wear(skin, self.material(f'skin_{self.name}', paint.tinted(paint_, f'skin_{self.name}', assets('skins', *picture.split('/')), tint, 'skin', 0.55)))
+        if self.look.get('face') == 'metahuman':
+            self._leave_head_to_unreal(features)
+
+    def _leave_head_to_unreal(self, features):
+        """Takes off his MakeHuman head. The cloth still rests on it, so it stays as a shape that nobody sees."""
+        limbs = self.skin.copy()
+        limbs.data = self.skin.data.copy()
+        limbs.name = f'{self.name}-limbs'
+        bpy.context.scene.collection.objects.link(limbs)
+        limbs.shape_key_clear()
+        keep_points(limbs, ~self.near_head[self.bare])
+        self.worn = [obj for obj in self.worn if obj not in [*features, self.skin]] + [limbs]
+        self.unseen = [self.skin]
 
     def joint(self, bone):
         return self.bones.rest[bone].to_translation()
@@ -226,6 +244,7 @@ class Figure:
         neck = self.joint('neck_01')
         bare = weight(('head',)) > 0.05
         bare |= (np.hypot(at[:, 0] / 0.105, (at[:, 1] - neck.y + 0.02) / 0.12) < 1) & (at[:, 2] > neck.z - 0.16)
+        self.near_head = bare.copy()
         bare |= at[:, 2] < self.joint('calf_l').z * (1.0 if self.seated else 0.80)
         for s in 'lr':
             t, far = cloth.along(at, self.joint(f'lowerarm_{s}'), self.joint(f'hand_{s}'))
@@ -559,13 +578,14 @@ class Figure:
         for frame in range(total):
             self.pose(moment(scene, frame))
             b.key(PRE + 1 + frame)
+            self.turns.append(self._turns(moment(scene, frame)))
             self.wonder_key.value = self.awe(moment(scene, frame))
             self.wonder_key.keyframe_insert('value', frame=PRE + 1 + frame)
         self.belt_key.value = 0
         self.belt_key.keyframe_insert('value', frame=4)
         self.belt_key.value = 1
         self.belt_key.keyframe_insert('value', frame=40)
-        takes = [Take(obj) for obj in self.worn]
+        takes = [Take(obj) for obj in (*self.worn, *self.unseen)]
         stage = bpy.context.scene
         stage.frame_start, stage.frame_end = 1, PRE + total
         print(f'[cast] {self.name}: ' + ', '.join(f'{o.name} {len(o.data.vertices)}' for o in self.worn), flush=True)
@@ -583,9 +603,27 @@ class Figure:
         for outer, inner, gap, reach in self.layers:
             keep_outside(by_object[outer.name], by_object[inner.name], gap, reach)
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
+        takes = takes[:len(self.worn)]
         for take in takes:
             take.frames = [at @ spin.T + shift for at, (spin, shift) in zip(take.frames, marks)]
         return takes
+
+    def _turns(self, m):
+        """How the bones that carry the head have moved since rest, on the stage: a quaternion and a shift each."""
+        spin, shift = self.mark(m)
+        out = {}
+        for bone in NECK:
+            moved = Matrix.Translation(shift) @ Matrix(spin).to_4x4() @ self.bones.solve(bone) @ self.bones.rest[bone].inverted()
+            out[bone] = [round(float(v), 6) for v in (*moved.to_quaternion(), *moved.to_translation())]
+        return out
+
+    def head(self):
+        """What Unreal needs to put another head in place of this one, or None when he wears his own. Metres, facing -y."""
+        if self.look.get('face') != 'metahuman':
+            return None
+        skull = self.points[self.skull]
+        brow = skull[np.abs(skull[:, 2] - self.eyes - 0.065) < 0.012]
+        return {'eyes': self.eyes, 'front': float(brow[:, 1].min()), 'back': float(brow[:, 1].max()), 'frames': self.turns}
 
     def mark(self, m):
         """Where he stands at a moment, as a rotation and a shift. Before he walks in he is far under the ground."""

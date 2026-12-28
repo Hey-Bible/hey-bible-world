@@ -1,0 +1,89 @@
+"""Puts the MetaHuman heads that faces.py made on the people of a scene, and lets them move as Blender said."""
+import importlib
+import json
+import os
+
+import unreal
+
+import headfit
+import people
+import scene
+from looks import put, tools
+
+for module in (headfit, people):
+    importlib.reload(module)  # a live editor keeps the old module between runs
+
+FPS = 30
+library = unreal.EditorAssetLibrary
+
+
+def about(name):
+    """What faces.py wrote about a head."""
+    path = os.path.join(people.ABOUT, f'{name}.json')
+    if not os.path.exists(path) or not library.does_asset_exist(head_path(name)):
+        raise RuntimeError(f'{name} has no head yet: run faces.py first, see docs/unreal.md')
+    with open(path) as file:
+        return json.load(file)
+
+
+def head_path(name):
+    return f'{people.GAME}/{name}/{name}_Head'
+
+
+def import_motion(file, target):
+    """Makes the animation of a head from <name>.head.json. It holds the place on the stage too, like the rest of the cast."""
+    name = os.path.basename(file).removesuffix('.head.json')
+    with open(file) as source:
+        ours = json.load(source)
+    theirs = about(name)
+    rest, seated = theirs['bones'], headfit.seat(theirs, ours)
+    frames = [headfit.bones(rest, seated, turns) for turns in ours['frames']]
+    path = f'{target}/{name}_head'
+    if library.does_asset_exist(path) and not library.delete_asset(path):
+        raise RuntimeError(f'could not replace {path}')
+    factory = unreal.AnimSequenceFactory()
+    factory.target_skeleton = unreal.load_asset(head_path(name)).get_editor_property('skeleton')
+    asset = tools.create_asset(f'{name}_head', target, unreal.AnimSequence, factory)
+    control = asset.controller
+    control.set_frame_rate(unreal.FrameRate(FPS, 1))
+    control.set_number_of_frames(unreal.FrameNumber(len(frames) - 1))
+    for bone in frames[0]:
+        moves = [frame[bone] for frame in frames]
+        control.add_bone_curve(bone)
+        done = control.set_bone_track_keys(bone, [unreal.Vector(*shift) for _, shift, _ in moves],
+                                           [unreal.Quat(x, y, z, w) for (w, x, y, z), _, _ in moves], [unreal.Vector(s, s, s) for _, _, s in moves])
+        if not done:
+            raise RuntimeError(f'could not move the {bone} bone of {name}')
+    library.save_loaded_asset(asset)
+    unreal.log(f'MOVED {path}: {len(frames)} frames, head at {seated[2]:.3f} of its size')
+
+
+def put_heads(folder, stage, heading):
+    """The heads whose movement is in this folder, on the stage with the rest of the cast."""
+    x, y, z = stage
+    for name in people.PEOPLE:
+        path = f'{folder}/{name}_head'
+        if not library.does_asset_exist(path):
+            continue
+        actor = scene.actors.spawn_actor_from_object(unreal.load_asset(head_path(name)), unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(0, 0, heading))
+        actor.set_actor_label(f'head_{name}')
+        actor.tags = ['clock']
+        part = actor.skeletal_mesh_component
+        put(part, forced_lod_model=1, bounds_scale=20.0)  # his bones carry him away from where the actor stands
+        part.play_animation(unreal.load_asset(path), False)
+        part.set_position(0.0)
+        known = about(name)
+        for piece in known['hair']:
+            put_hair(part, piece, known['bones']['head'])
+
+
+def put_hair(head, piece, bone):
+    (w, x, y, z), shift, scale = headfit.seen_from(bone, piece['scale'], piece['shift'])
+    actor = scene.actors.spawn_actor_from_class(unreal.GroomActor, unreal.Vector())
+    actor.set_actor_label(f'hair_{os.path.basename(piece["groom"])}')
+    part = actor.get_component_by_class(unreal.GroomComponent)
+    part.set_groom_asset(unreal.load_asset(piece['groom']))
+    rule = unreal.AttachmentRule.KEEP_RELATIVE
+    if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):
+        raise RuntimeError(f'{piece["groom"]} does not stay on the head')
+    actor.root_component.set_relative_transform(unreal.Transform(unreal.Vector(*shift), unreal.Quat(x, y, z, w).rotator(), unreal.Vector(*scale)), False, False)
