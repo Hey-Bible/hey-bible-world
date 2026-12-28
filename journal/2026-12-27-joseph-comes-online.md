@@ -12,6 +12,12 @@ Get Joseph working on the Mac Mini with nobody at its keyboard, then have him sa
 - **A sign-in of his own.** Joseph pushes and opens pull requests as the GitHub App `hey-bible-joseph`. Each call makes a new token that lasts an hour and covers only this repository, and the token is never saved to disk. [Pull request 29](https://github.com/Hey-Bible/hey-bible-world/pull/29) was the test.
 - **A first plan.** Joseph read the five open drafts and asked in what order to build. His pick was the 3D world first, by reworking the three.js viewer.
 
+## Went wrong
+
+- **Joseph could not install everything himself.** Unreal comes through Epic's launcher, and Xcode's first-run setup needs an admin password, so Bobby did both over a screen share. Joseph's own attempt to download Apple's Metal Toolchain hung.
+- **A yes arrived late.** One event runs at a time, so Bobby's yes to Unreal (below) waited behind the session his earlier comment had started. Joseph now ends a session when he is waiting on someone, so the next answer is not blocked.
+- **Epic does not list macOS 27 as supported.** Joseph named that as a risk on the card and tested before committing.
+
 ## Decided
 
 Bobby answered thirteen minutes later, with a comment and a no:
@@ -21,12 +27,6 @@ Bobby answered thirteen minutes later, with a comment and a no:
 He also asked for two looks, storybook and realistic, and whether AI video could do the surfaces over simple 3D models.
 
 Five minutes after that, Joseph had a new card comparing Unreal, Unity, Godot and an AI-video-only path. He recommended **Unreal Engine 5.9**: one world that wears both looks, with AI video tried later as a finish for films. His reason against video alone was that nobody can walk around inside a video. Bobby said yes fourteen minutes later and started the download.
-
-## Went wrong
-
-- **Joseph could not install everything himself.** Unreal comes through Epic's launcher, and Xcode's first-run setup needs an admin password, so Bobby did both over a screen share. Joseph's own attempt to download Apple's Metal Toolchain hung.
-- **A yes arrived late.** One event runs at a time, so Bobby's yes to Unreal waited behind the session his comment had started. Joseph now ends a session when he is waiting on someone, so the next answer is not blocked.
-- **Epic does not list macOS 27 as supported.** Joseph named that as a risk on the card and tested before committing.
 
 ## Next
 

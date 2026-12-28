@@ -6,6 +6,10 @@
 
 Twelve days in, Bobby asked why the project had so much machinery and so little world.
 
+## Built
+
+Nothing in this repository. The part that was needed went into Automate It, which gained decision cards, a feed of events that an agent's machine connects out to, and two commands: `ait ask` to put a question to a person, and `ait run` to start a program when the answer arrives. A Mac Mini running an agent needs no public address, because it opens the connection itself.
+
 ## Went wrong
 
 The work had gone into running agents before the world showed anything:
@@ -22,10 +26,6 @@ Together they came to about 6,300 lines, and neither had built a hill or a house
 - **Bobby does not review code.** He decides tools, architecture and how things look.
 - **Every decision goes through [Automate It](https://automate.it.com).** Joseph writes a card with the options, his pick and why. Bobby answers yes, no, or with a comment. The answer starts Joseph again on the Mini.
 - **One clear recommendation each time,** and visible work first.
-
-## Built
-
-The part that was needed lived outside this repository. Automate It gained decision cards, a feed of events that an agent's machine connects out to, and two commands: `ait ask` to put a question to a person, and `ait run` to start a program when the answer arrives. The Mini needs no public address, because it opens the connection itself.
 
 ## Next
 
