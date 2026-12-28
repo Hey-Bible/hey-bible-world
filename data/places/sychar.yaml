@@ -1,0 +1,33 @@
+id: place.sychar
+name: Sychar
+kind: settlement
+names_original:
+  - { lang: greek, text: "Συχάρ", transliteration: Sychar, strongs: G4965 }
+summary: >-
+  A town of Samaria near Jacob's well, beside the ruins of Shechem.
+claims:
+  - id: town-of-samaria
+    claim: Sychar was a town of Samaria near the field Jacob gave to Joseph, where Jacob's well was
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "John 4:5-6" }
+  - id: location
+    claim: Sychar is the village of Askar, at the southeast foot of Mount Ebal
+    basis: divided
+    location: { lat: 32.21776, lon: 35.28897 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Sychar" }
+      - { type: source, source: theographic, record: "sychar_1119" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Sychar"
+        quote: "Many scholars favor an identification with the present-day village of Askar, which is located at the southeast foot of Mt Ebal, about one-half mile (.8 kilometer) north of Jacob’s well."
+    alternatives:
+      - claim: Sychar is another name for Shechem (Tell Balatah)
+        basis: divided
+        location: { lat: 32.213611, lon: 35.281944 }
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: "Sychar"
+            quote: "Excavations appear to favor the Shechem identification, which was proposed by Jerome."

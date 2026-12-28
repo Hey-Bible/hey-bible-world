@@ -1,0 +1,27 @@
+id: place.shiloh
+name: Shiloh
+kind: settlement
+names_original:
+  - { lang: hebrew, text: "שִׁלֹה", transliteration: Shiloh, strongs: H7887 }
+summary: >-
+  The town where the tabernacle once stood, a little east of the road through the hills.
+claims:
+  - id: settled-in-roman-times
+    claim: Shiloh was settled again around 300 BC and flourished through the Roman period
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Shiloh"
+        quote: "The site was resettled around 300 BC and flourished through the Roman period."
+  - id: location
+    claim: Shiloh is Khirbet Seilun, about three miles (4.8 km) east of the road between Shechem and Jerusalem
+    basis: scholarly-consensus
+    location: { lat: 32.055703, lon: 35.289536 }
+    evidence:
+      - { type: source, source: openbible-geocoding, record: "Shiloh" }
+      - { type: source, source: theographic, record: "shiloh_1081" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Shiloh"
+        quote: "located 10 miles (16.1 kilometers) northeast of Bethel, 12 miles (19.3 kilometers) southeast of Shechem, and 3 miles (4.8 kilometers) east of the road between Shechem and Jerusalem"
