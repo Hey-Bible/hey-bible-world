@@ -17,7 +17,7 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 This makes two levels, `/Game/Bethlehem/Realistic` and `/Game/Bethlehem/Storybook`. They hold the same land, houses, trees and cameras. Only surfaces, light and ink lines differ (`unreal/Scripts/looks.py` and `shaders/`).
 
-`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`. Run it inside an open editor. Pictures go to `build/unreal/renders/`.
+`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `layout.json` (re-run `build.py layout` after editing `shots.json`). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`.
 
 Only one Unreal process may have the project open at a time.
 

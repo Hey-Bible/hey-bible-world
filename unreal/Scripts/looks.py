@@ -4,12 +4,15 @@ A look has a NAME, a `model(name)` that may swap a model for a simpler one, `eve
 material for every slot, `tune_part(name, part)` and `light(actors)`. The shaders are the .hlsl
 files next to this one.
 """
+import json
 import math
 import os
 
 import unreal
 
-SHADERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'shaders')
+HERE = os.path.dirname(os.path.abspath(__file__))
+SHADERS = os.path.join(HERE, 'shaders')
+AREA = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal', 'bethlehem-judah', 'area.json')
 FOLDER = '/Game/Bethlehem/Materials'
 F1, F2, F3, F4 = (getattr(unreal.CustomMaterialOutputType, f'CMOT_FLOAT{n}') for n in range(1, 5))
 SUN_FROM_DEG, SUN_HEIGHT_DEG = 238.0, 27.0  # compass direction and height: a winter afternoon
@@ -34,9 +37,17 @@ def linear(role):
     return [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
 
 
+def base_elevation():
+    """The height above sea level, in metres, of world z = 0: src/unreal/area.ts picks it when it cuts the land."""
+    with open(AREA) as f:
+        return json.load(f)['base_elevation_m']
+
+
 def shader(name):
     with open(os.path.join(SHADERS, f'{name}.hlsl')) as f:
         text = f.read()
+    if '$base$' in text:
+        text = text.replace('$base$', '{:.2f}'.format(base_elevation()))
     for role in sorted(PALETTE, key=len, reverse=True):
         text = text.replace(f'${role}$', 'float3({:.5f}, {:.5f}, {:.5f})'.format(*linear(role)))
     if '$' in text:

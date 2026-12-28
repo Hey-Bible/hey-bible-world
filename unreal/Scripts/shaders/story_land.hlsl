@@ -29,5 +29,5 @@ float fleck = smoothstep(0.80, 0.82, T.noise(p * float2(0.9, 2.3) + 70)) * smoot
 c = lerp(c, c * 0.92, fleck * saturate(CUT(0.50, track) + CUT(0.43, yard)));
 float desert = smoothstep(1500, 7000, p.x - 0.25 * abs(p.y));
 c = lerp(c, lerp($wheat$, $cream-deep$, 0.55), desert);
-float level = WP.z * 0.01 + 695 + dot(p, p) / 12742000.0 * 0.87;
+float level = WP.z * 0.01 + $base$ + dot(p, p) / 12742000.0 * 0.87;
 return lerp(c, $sky$ * 0.8, smoothstep(-408, -413, level));

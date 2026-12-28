@@ -1,6 +1,6 @@
 """The land around Bethlehem: measured heights, plus staging that is ours (terraces, a track, small bumps).
 
-The staging moves the ground by at most about a metre, far less than the error of the SRTM heights.
+The staging moves the ground by at most a few metres, less than the error of the SRTM heights.
 It is a guess at how a farmed Judean hillside looks, not a claim about this one.
 """
 import json

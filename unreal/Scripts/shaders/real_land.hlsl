@@ -55,7 +55,7 @@ c = lerp(c, lerp(dust, gravel * 1.7, 0.25), trodden * 0.85);
 // East of the ridge the rain stops and the hills go bare: the Judean desert, down to the Dead Sea.
 float desert = smoothstep(1500, 9000, p.x - 0.25 * abs(p.y));
 c = lerp(c, float3(0.42, 0.345, 0.255) * (0.7 + 0.6 * T.fbm(p / 700)), desert * 0.85);
-float level = WP.z * 0.01 + 695 + dot(p, p) / 12742000.0 * 0.87;
+float level = WP.z * 0.01 + $base$ + dot(p, p) / 12742000.0 * 0.87;
 float water = smoothstep(-408, -413, level);
 c = lerp(c, float3(0.018, 0.045, 0.06), water);
 nn = normalize(lerp(nn, float3(0, 0, 1), water));
