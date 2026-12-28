@@ -65,12 +65,15 @@ def put_heads(folder, stage, heading):
         path = f'{folder}/{name}_head'
         if not library.does_asset_exist(path):
             continue
+        motion = unreal.load_asset(path)
         actor = scene.actors.spawn_actor_from_object(unreal.load_asset(head_path(name)), unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(0, 0, heading))
         actor.set_actor_label(f'head_{name}')
         actor.tags = ['clock']
         part = actor.skeletal_mesh_component
         put(part, forced_lod_model=1, bounds_scale=20.0)  # his bones carry him away from where the actor stands
-        part.play_animation(unreal.load_asset(path), False)
+        # Both of these: the first is saved with the level, the second shows it now.
+        put(part, animation_mode=unreal.AnimationMode.ANIMATION_SINGLE_NODE, animation_data=unreal.SingleAnimationPlayData(anim_to_play=motion, saved_looping=False, saved_playing=False))
+        part.set_animation(motion)
         part.set_position(0.0)
         known = about(name)
         for piece in known['hair']:

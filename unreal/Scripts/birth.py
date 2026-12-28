@@ -15,11 +15,12 @@ import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import heads  # noqa: E402
 import looks  # noqa: E402
 import scene  # noqa: E402
 import night  # noqa: E402
 
-for module in (looks, scene, night):
+for module in (looks, scene, heads, night):
     importlib.reload(module)  # a live editor keeps the old module between runs
 from looks import linear, put  # noqa: E402
 from night import MATERIALS, card, flat, glowing, lamp, real_clothes, sky_inputs, story_colours, variant  # noqa: E402

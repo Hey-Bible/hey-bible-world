@@ -7,7 +7,7 @@ That leaves 2 to 3 millimetres of error, too little to see.
 
 Movement. The cast is animated in Blender, where <name>.head.json is written: how chest, neck and head have moved since
 rest, on the stage, as a quaternion (w first) and a shift in metres with y forward. Unreal has centimetres with y south.
-The MetaHuman's root bone carries our seat of the head and the movement of the chest; its neck and head bones add theirs.
+The MetaHuman's root carries our seat of the head and the movement of the chest; its neck and head bones add theirs.
 
 A move is (quaternion, shift, scale), and `after(a, b)` is what comes of doing b first and then a.
 """
@@ -107,20 +107,21 @@ def bones(rest, seated, turns):
     """Where root, neck and head go in one frame, each as seen from its parent bone.
 
     rest: the MetaHuman's bones at rest, seen from its feet. seated: from seat(). turns: one frame of <name>.head.json.
+    Neck and head only turn, because a neck does not stretch. The root is shifted so that the head still ends up exactly
+    where ours was; what is left of the difference is at the foot of the neck, under the clothes.
     """
     chest, neck, head = (after(on_stage(turns[bone]), seated) for bone in ('spine_03', 'neck_01', 'head'))
-    from_chest = undone(chest)
-    neck, head = after(from_chest, neck), after(from_chest, head)
-    low, high = moved(neck, rest[MIDDLE][1]), moved(head, rest[MIDDLE][1])
-    turn = halfway(neck[0], head[0])
-    new_neck, new_head = after(neck, rest[NECK]), after(head, rest[HEAD])
-    new_middle = times(turn, rest[MIDDLE][0]), tuple((a + b) / 2 for a, b in zip(low, high)), 1.0
-    return {
-        ROOT: after(chest, rest[ROOT]),
-        NECK: after(undone(rest['spine_05']), new_neck),
-        MIDDLE: after(undone(new_neck), new_middle),
-        HEAD: after(undone(new_middle), new_head),
-    }
+    turn = {bone: times(back(chest[0]), move[0]) for bone, move in ((NECK, neck), (HEAD, head))}
+    turn[MIDDLE] = halfway(turn[NECK], turn[HEAD])
+    out, parent, seen = {}, rest['spine_05'], rest['spine_05']
+    for bone in (NECK, MIDDLE, HEAD):
+        _, shift, _ = after(undone(parent), rest[bone])
+        at = times(turn[bone], rest[bone][0])
+        out[bone] = times(back(seen[0]), at), shift, 1.0
+        parent, seen = rest[bone], after(seen, out[bone])
+    wanted, got = moved(head, rest[HEAD][1]), moved(chest, seen[1])
+    shift = tuple(c + w - g for c, w, g in zip(chest[1], wanted, got))
+    return {ROOT: after((chest[0], shift, chest[2]), rest[ROOT]), **out}
 
 
 def seen_from(rest_bone, scale, shift):

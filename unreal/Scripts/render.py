@@ -75,6 +75,8 @@ def play_actor(sequence, actor, end):
     section = sequence.add_possessable(part).add_track(kind).add_section()
     section.set_range(0, end)
     params = section.get_editor_property('params')
+    if not asset:
+        raise RuntimeError(f'{actor.get_actor_label()} has nothing to play')
     params.set_editor_property(name, asset)
     section.set_editor_property('params', params)
 
