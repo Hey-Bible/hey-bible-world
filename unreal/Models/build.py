@@ -66,13 +66,22 @@ def boolean(target, parts, operation):
         bpy.data.objects.remove(tool)
 
 
-def house(index, shape):
-    """Stone walls worn soft, a flat roof with a low parapet, wooden door and shutters."""
+def hard_edged(boxes):
+    """Boxes as one mesh in which every triangle keeps its own flat normal."""
+    verts, faces = merge(boxes)
+    flat = verts[faces].reshape(-1, 3)
+    alone = np.arange(len(flat)).reshape(-1, 3)
+    return flat, alone, normals(flat, alone)
+
+
+def house(index, shape, path=None, foundation=FOUNDATION_M):
+    """Stone walls worn soft, a flat roof with a low parapet, wooden door and shutters. A shape may also list
+    `lit` windows and wooden `beams`. It is written to `path`, or else among the houses of the village."""
     import bpy
 
-    solids, cuts, wood = [], [], []
+    solids, cuts, wood, panes = [], [], list(shape.get('beams', [])), []
     for x0, y0, x1, y1, top in shape["rooms"]:
-        solids.append(box(x0, y0, -FOUNDATION_M, x1, y1, top + 0.45))
+        solids.append(box(x0, y0, -foundation, x1, y1, top + 0.45))
         cuts.append(box(x0 + 0.42, y0 + 0.42, top, x1 - 0.42, y1 - 0.42, top + 2))
     for x, y in shape["doors"]:
         cuts.append(box(x - 0.5, y - 1, 0.0, x + 0.5, y + 0.38, 1.85))
@@ -81,11 +90,14 @@ def house(index, shape):
     for x, y, z in shape["windows"]:
         cuts.append(box(x - 0.24, y - 1, z, x + 0.24, y + 0.34, z + 0.55))
         wood.append(box(x - 0.3, y + 0.28, z - 0.05, x + 0.3, y + 0.33, z + 0.6))
+    for x, y, z in shape.get("lit", []):
+        cuts.append(box(x - 0.24, y - 1, z, x + 0.24, y + 0.30, z + 0.55))
+        panes.append(box(x - 0.3, y + 0.24, z - 0.05, x + 0.3, y + 0.27, z + 0.6))
     if "stair" in shape:
         x, y, top = shape["stair"]
         steps = 11
         for s in range(steps):
-            solids.append(box(x - 0.1, y + s * 0.36, -FOUNDATION_M, x + 1.0, y + (s + 1) * 0.36 + 0.02, top * (s + 1) / steps))
+            solids.append(box(x - 0.1, y + s * 0.36, -foundation, x + 1.0, y + (s + 1) * 0.36 + 0.02, top * (s + 1) / steps))
 
     mesh = bpy.data.meshes.new('house')
     v, f = solids[0]
@@ -122,12 +134,13 @@ def house(index, shape):
     push = (fbm(a / 1.6 + z * 0.3, b / 1.6 + z / 1.6, 40 + index, 3) - 0.5) * 0.2 + (fbm(a / 0.35 + b, z / 0.24, 60 + index, 2) - 0.5) * 0.06
     verts = verts + n * push[:, None]
     bpy.data.objects.remove(obj)
-    wv, wf = merge(wood)
-    flat = wv[wf].reshape(-1, 3)
-    ff = np.arange(len(flat)).reshape(-1, 3)
-    write_glb(os.path.join(OUT, f'house_{index}.glb'), f'house_{index}', [
-        ('Stone', verts, faces, normals(verts, faces)), ('Wood', flat, ff, normals(flat, ff))])
-    print(f'house_{index}: {len(faces)} triangles')
+    path = path or os.path.join(OUT, f'house_{index}.glb')
+    name = os.path.basename(path)[:-4]
+    parts = [('Stone', verts, faces, normals(verts, faces)), ('Wood', *hard_edged(wood))]
+    if panes:
+        parts.append(('Window', *hard_edged(panes)))
+    write_glb(path, name, parts)
+    print(f'{name}: {len(faces)} triangles')
 
 
 def cloud_of_balls(centres, radii):
@@ -405,4 +418,5 @@ def main():
         step()
 
 
-main()
+if __name__ == '__main__':
+    main()

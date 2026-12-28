@@ -1,4 +1,4 @@
-"""The three shepherds: MakeHuman people in simulated wool, on their marks in the shepherds' field."""
+"""The realistic people: MakeHuman bodies in simulated wool, on their marks or walking to them."""
 import importlib
 import math
 import os
@@ -14,7 +14,7 @@ from . import real_cloth as cloth
 from . import real_textures as paint
 from .real_bake import Take, keep_outside
 from .real_rig import Skeleton
-from .timeline import bearing, lerp, moment, smoothstep, turn
+from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
 
 MPFB = 'bl_ext.user_default.mpfb'
 PRE = 100  # frames in which the clothes settle before the scene starts
@@ -49,6 +49,22 @@ LOOKS = {
         'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13,
         'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)), 'late': 0.05,
     },
+    'mary': {
+        'macro': {'gender': 0.0, 'age': 0.34, 'muscle': 0.42, 'weight': 0.46, 'height': 0.50, 'cupsize': 0.42}, 'mix': (0.66, 0.18, 0.16),
+        'skin': ('young_caucasian_female/young_lightskinned_female_diffuse.png', (0.74, 0.58, 0.46)), 'brow': (0.10, 0.07, 0.06),
+        'tunic': (0.16, 0.24, 0.36), 'hem': 0.13,
+        'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.62, 'cord': None,
+        'stoop': 13, 'nod': 24, 'late': 0.0, 'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)),
+    },
+    'joseph': {
+        'macro': {'age': 0.62, 'muscle': 0.55, 'weight': 0.50, 'height': 0.58}, 'mix': (0.68, 0.18, 0.14),
+        'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.68, 0.53, 0.42)),
+        'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.24, 0.18, 0.14), 1.0, 1.2), 'brow': (0.14, 0.10, 0.08),
+        'tunic': (0.44, 0.36, 0.26), 'hem': 0.14,
+        'mantle': (0.24, 0.15, 0.10), 'mantle_trim': (0.42, 0.33, 0.22),
+        'veil': (0.62, 0.54, 0.42), 'veil_stripe': None, 'long': 0.48, 'cord': (0.20, 0.12, 0.08),
+        'stoop': 14, 'nod': 24, 'late': 0.0, 'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)),
+    },
 }
 
 
@@ -67,6 +83,29 @@ def keep_points(obj, keep):
     bmesh.ops.delete(mesh, geom=[v for v in mesh.verts if not keep[v.index]], context='VERTS')
     mesh.to_mesh(obj.data)
     mesh.free()
+
+
+def strip(body):
+    """Leaves the body itself, without the helper shapes that clothes are fitted to."""
+    for mod in [m for m in body.modifiers if m.type == 'MASK']:
+        body.modifiers.remove(mod)
+    real = body.vertex_groups['body'].index
+    keep = np.array([any(e.group == real and e.weight > 0.5 for e in v.groups) for v in body.data.vertices])
+    keep_points(body, keep)
+    return keep
+
+
+def expression(targets, body, shares):
+    """How far each point of the body moves when the face takes on some of MakeHuman's face shapes."""
+    folder = os.path.join(os.path.dirname(importlib.import_module(MPFB).__file__), 'data', 'targets', 'expression', 'units', 'caucasian')
+    base, moved = cloth.points(body), np.zeros((len(body.data.vertices), 3))
+    for name, share in shares.items():
+        targets.load_target(body, os.path.join(folder, f'{name}.target.gz'), weight=0.0, name=name)
+        at = np.empty(base.size, np.float32)
+        body.data.shape_keys.key_blocks[name].data.foreach_get('co', at)
+        moved += (at.reshape(-1, 3) - base) * share
+    body.shape_key_clear()
+    return moved
 
 
 def outline(flat):
@@ -93,7 +132,8 @@ def even(loop, count):
 
 
 class Figure:
-    """One shepherd. He is built and clothed at the origin, facing -y, and set on his mark when he is recorded."""
+    """One person, built and clothed at the origin, facing -y, and set on the mark when recorded. Who walks in
+    does it on the spot first; the recording moves the steps over the ground."""
 
     def __init__(self, member, light_at, floor, look, folder):
         self.member, self.look, self.folder, self.name = member, look, folder, member['id']
@@ -102,6 +142,7 @@ class Figure:
         self.yaw = -math.radians(turn(0, bearing(member['at'], light_at) - member['facing_deg'], 1))
         self.phase = {'elder': 0.0, 'younger': 2.1, 'youth': 4.0}.get(self.name, 1.0)
         self.materials, self.worn = {}, []
+        self.walk = Walk(member)
         x, y = member['at']
         self.place = Matrix.Translation((x, y, floor(x, y))) @ Matrix.Rotation(math.pi - math.radians(member['facing_deg']), 4, 'Z')
         self._person()
@@ -123,7 +164,7 @@ class Figure:
     def _person(self):
         human, targets = service('humanservice', 'HumanService'), service('targetservice', 'TargetService')
         macro = targets.get_default_macro_info_dict()
-        macro.update(gender=1.0, **self.look['macro'])
+        macro.update({'gender': 1.0, **self.look['macro']})
         macro['race'] = dict(zip(('caucasian', 'african', 'asian'), self.look['mix']))
         body = human.create_human(macro_detail_dict=macro)
         targets.bake_targets(body)
@@ -147,8 +188,8 @@ class Figure:
             folder, picture, tint = self.look['hair']
             hair = asset('Hair', ('hair', folder, f'{folder}.mhclo'))
             self.wear(hair, self.material(f'hair_{self.name}', paint.tinted(paint_, f'hair_{self.name}', assets('hair', folder, picture), tint, 'hair', 0.7, alpha=True, gray=1.0, gain=2.4)))
-        wonder = self._wonder(targets, body)
-        real = self._strip(body)
+        wonder = expression(targets, body, AWED)
+        real = strip(body)
         self.rig, self.body = rig, body
         rig.animation_data_clear()
         self.bones = Skeleton(rig)
@@ -164,29 +205,6 @@ class Figure:
         self.wonder_key = skin.shape_key_add(name='wonder')
         self.wonder_key.data.foreach_set('co', (base + wonder[real][self.bare]).ravel())
         self.skin = self.wear(skin, self.material(f'skin_{self.name}', paint.tinted(paint_, f'skin_{self.name}', assets('skins', *picture.split('/')), tint, 'skin', 0.55)))
-
-    @staticmethod
-    def _strip(body):
-        """Leaves the body itself, without the helper shapes that clothes are fitted to."""
-        for mod in [m for m in body.modifiers if m.type == 'MASK']:
-            body.modifiers.remove(mod)
-        real = body.vertex_groups['body'].index
-        keep = np.array([any(e.group == real and e.weight > 0.5 for e in v.groups) for v in body.data.vertices])
-        keep_points(body, keep)
-        return keep
-
-    @staticmethod
-    def _wonder(targets, body):
-        """How far each point of the body moves when he is awed."""
-        folder = os.path.join(os.path.dirname(importlib.import_module(MPFB).__file__), 'data', 'targets', 'expression', 'units', 'caucasian')
-        base, moved = cloth.points(body), np.zeros((len(body.data.vertices), 3))
-        for name, share in AWED.items():
-            targets.load_target(body, os.path.join(folder, f'{name}.target.gz'), weight=0.0, name=name)
-            at = np.empty(base.size, np.float32)
-            body.data.shape_keys.key_blocks[name].data.foreach_get('co', at)
-            moved += (at.reshape(-1, 3) - base) * share
-        body.shape_key_clear()
-        return moved
 
     def joint(self, bone):
         return self.bones.rest[bone].to_translation()
@@ -303,7 +321,6 @@ class Figure:
     def _veil(self):
         look, name = self.look, self.name
         wool = self.material(f'veil_{name}', paint.weave(self.folder, f'veil_{name}', look['veil'], look['veil_stripe'], threads=140, seed=20 + len(name)))
-        rope = self.material(f'cord_{name}', paint.grain(self.folder, f'cord_{name}', look['cord'], 60, 0.95, 'cloth', 40, 40, 2.0))
         crown, veil, held, line = cloth.head_cloth(f'{name}-veil', self, wool, long=look['long'])
         for piece in (crown, veil):
             cloth.flat_uv(piece)
@@ -312,6 +329,9 @@ class Figure:
         cloth.group(veil, 'pin', held)
         cloth.hang(veil, 'pin', (1, PRE + 700), [self.core, self._padding()], mass=0.25, bend=0.6)
         self.layers += [(veil, self.skin, 0.006, 0.05), (veil, self.outermost, 0.010, 0.09)]
+        if not look['cord']:
+            return
+        rope = self.material(f'cord_{name}', paint.grain(self.folder, f'cord_{name}', look['cord'], 60, 0.95, 'cloth', 40, 40, 2.0))
         a, m, d, brow = line
         band = cloth.cord(f'{name}-cord', (a + 0.006, m, d + 0.006), brow + 0.004, 0.008, rope, tall=1.0, turns=30)
         cloth.flat_uv(band, 0.1)
@@ -414,21 +434,29 @@ class Figure:
         """Breathes and shifts his weight at rest; with awe he turns to the light, leans away and lifts an arm."""
         b, awe = self.bones, self.awe(m)
         breath, sway = math.sin(1.7 * m.time + self.phase), math.sin(0.55 * m.time + self.phase)
+        stride, pace = self.walk.step(m)
+        beat = math.tau * stride
         b.clear()
         if self.seated:
             b.shift = Vector((0, 0.06, 0.415 - self.joint('pelvis').z))
         else:
             b.shift = Vector((0.018 * (1 - awe) * (1 if self.staff else -1) + 0.004 * sway, 0.03 * awe, -0.022 - 0.02 * awe))
+            b.shift += Vector((0.012 * math.sin(beat), 0, -0.030 + 0.016 * math.cos(2 * beat))) * pace
         yaw = self.yaw * (0.80 if self.seated else 0.92) * awe
         shares = {'pelvis': 0.0 if self.seated else 0.22, 'spine_01': 0.14, 'spine_02': 0.16, 'spine_03': 0.16, 'neck_01': 0.12, 'head': 0.20}
-        stoop = {'elder': 12, 'younger': 3, 'youth': 16}.get(self.name, 4)
+        stoop = self.look.get('stoop') or {'elder': 12, 'younger': 3, 'youth': 16}.get(self.name, 4)
+        if self.walk.long:
+            stoop = lerp(16, 7, pace)  # he bows a little to what he came for
         lean = lerp(stoop, -9, awe) + 0.6 * breath
-        nod = lerp({'elder': 4, 'younger': 7, 'youth': -4}.get(self.name, 0) + 1.5 * sway, -8, awe)
+        down = self.look.get('nod') or {'elder': 4, 'younger': 7, 'youth': -4}.get(self.name, 0)
+        if self.walk.long:
+            down = lerp(18, 2, pace)
+        nod = lerp(down + 1.5 * sway, -8, awe)
         glance = (1 - awe) * math.radians(9) * math.sin(0.6 * m.time + self.phase)
         facing = 0.0
         for bone, share in shares.items():
             facing += yaw * share
-            b.turn(bone, UP, math.degrees(yaw * share))
+            b.turn(bone, UP, math.degrees(yaw * share) + (4 * pace * math.sin(beat) * {'pelvis': 1, 'spine_02': -1, 'spine_03': -1}.get(bone, 0)))
             across = Quaternion(UP, facing) @ Vector((1, 0, 0))
             if bone.startswith('spine'):
                 b.turn(bone, across, lean / 3)
@@ -436,21 +464,25 @@ class Figure:
                 b.turn(bone, across, nod / 2 - (lean * 0.35 if awe < 1 else 0) * (1 - awe))
                 b.turn(bone, UP, math.degrees(glance) / 2)
         for s, side in (('l', 1), ('r', -1)):
-            self._leg(s, side)
+            self._leg(s, side, (stride + (0 if side > 0 else 0.5)) % 1, pace)
             b.turn(f'clavicle_{s}', Vector((0, 1, 0)), -side * (0.8 * breath + 5 * awe))
-        self._arms(awe, breath)
+        self._arms(awe, breath, pace * math.sin(beat))
 
-    def _leg(self, s, side):
+    def _leg(self, s, side, phase=0.0, pace=0.0):
+        """Puts a foot on its mark. In a step it stands for 0.6 of the stride, moving back under him, and then swings forward."""
         ankle = self.joint(f'foot_{s}')
         if self.seated:
             x, y = side * (0.13 if side > 0 else 0.17), (-0.40 if side > 0 else -0.52)
         else:
             x, y = ankle.x * 0.78, ankle.y + (-0.10 if side > 0 else 0.03)
-        target = Vector((x, y, ankle.z + self.below(x, y - 0.06) + 0.014))
+        swing = max(0.0, (phase - 0.6) / 0.4)
+        ahead = lerp(0.5, -0.5, phase / 0.6) if phase < 0.6 else lerp(-0.5, 0.5, smoothstep(swing))
+        y, lift = lerp(y, ankle.y - ahead * 0.6 * STRIDE_M, pace), 0.085 * math.sin(math.pi * swing) * pace
+        target = Vector((x, y, ankle.z + self.below(x, y - 0.06) + 0.014 + lift))
         self.bones.limb(f'thigh_{s}', f'calf_{s}', f'foot_{s}', target, (side * (0.45 if self.seated else 0.12), -1, 0.1))
-        self.level(f'foot_{s}', side * 8)
+        self.level(f'foot_{s}', side * 8, pace * (18 * math.sin(math.pi * swing) - 10 * max(0.0, ahead - 0.3)))
 
-    def _arms(self, awe, breath):
+    def _arms(self, awe, breath, swing=0.0):
         """The left arm goes up against the light; the right one holds on."""
         b = self.bones
         raised = smoothstep(awe)
@@ -468,10 +500,10 @@ class Figure:
             hold = (knees[1] + Vector((0.01, 0.08, 0.13)), Vector((-0.6, 0.6, -0.4)), Vector((0.15, -1, -0.45)), Vector((0, -0.4, -1)), 12)
         else:
             shoulder = b.head('upperarm_l')
-            rest = shoulder + Vector((0.10, -0.09 + 0.006 * breath, -0.50))
+            rest = shoulder + Vector((0.10, -0.09 + 0.006 * breath + 0.13 * swing, -0.50 + 0.03 * abs(swing)))
             calm = (Vector((0.02, -0.28, -1)), Vector((-1, 0.25, 0)))
             shoulder = b.head('upperarm_r')
-            hold = (shoulder + Vector((-0.10, -0.12, -0.49 + 0.07 * raised)), Vector((-0.5, 0.8, 0)), Vector((-0.05, -0.35 - 0.5 * raised, -1)), Vector((1, 0.2, 0)), 14 + 14 * raised)
+            hold = (shoulder + Vector((-0.10, -0.12 - 0.13 * swing, -0.49 + 0.07 * raised)), Vector((-0.5, 0.8, 0)), Vector((-0.05, -0.35 - 0.5 * raised, -1)), Vector((1, 0.2, 0)), 14 + 14 * raised)
         middle = rest.lerp(lifted, 0.5) + to_light * 0.12 + left * 0.06
         wrist = rest.lerp(middle, raised).lerp(middle.lerp(lifted, raised), raised)
         fingers = calm[0].normalized().lerp(lifted_fingers, raised)
@@ -526,7 +558,14 @@ class Figure:
         by_object = {take.obj.name: take for take in takes}
         for outer, inner, gap, reach in self.layers:
             keep_outside(by_object[outer.name], by_object[inner.name], gap, reach)
-        spin, shift = np.array(self.place.to_3x3(), np.float32), np.array(self.place.translation, np.float32)
+        marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         for take in takes:
-            take.frames = [at @ spin.T + shift for at in take.frames]
+            take.frames = [at @ spin.T + shift for at, (spin, shift) in zip(take.frames, marks)]
         return takes
+
+    def mark(self, m):
+        """Where he stands at a moment, as a rotation and a shift. Before he walks in he is far under the ground."""
+        x, y = self.walk.at(m)
+        turned = Matrix.Rotation(math.pi - math.radians(self.walk.turned(m)), 3, 'Z')
+        height = self.floor(x, y) if self.walk.seen(m) else -90.0
+        return np.array(turned, np.float32), np.array((x, y, height), np.float32)

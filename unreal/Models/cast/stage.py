@@ -6,19 +6,31 @@ import os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'build', 'unreal', 'shepherds')
+BUILD = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), 'build', 'unreal')
+
+MANGER_TOP_M = 0.50  # where the straw in the manger of stable.py is
 
 
 class Stage:
     """Turns stage coordinates into the journey's metres east and north, and back."""
 
-    def __init__(self, folder=DATA):
-        with open(os.path.join(folder, 'scene.json')) as f:
+    def __init__(self, name):
+        """`name` is the scene's folder in build/unreal, or the path of another folder."""
+        self.folder = os.path.join(BUILD, name)
+        with open(os.path.join(self.folder, 'scene.json')) as f:
             info = json.load(f)
         self.scene = info['scene']
         self.x0, self.y0 = info['viewpoint_m']['x'], info['viewpoint_m']['y']
         self.heading = self.scene['staging']['viewpoint']['heading_deg']
         self.sin, self.cos = math.sin(math.radians(self.heading)), math.cos(math.radians(self.heading))
+
+    def focus(self):
+        """What the people of the scene turn to: the light, or else the first of the props to be a manger."""
+        light = next((tuple(c['at']) for c in self.scene['cast'] if c['depict'] == 'light'), None)
+        return light or next(tuple(p['placements'][0]['at']) for p in self.scene['props'] if p['kind'] == 'manger')
+
+    def figures(self):
+        return [m for c in self.scene['cast'] if c['depict'] == 'figures' for m in c['members']]
 
     def to_map(self, x, y):
         return self.x0 + x * self.cos + y * self.sin, self.y0 - x * self.sin + y * self.cos
@@ -29,9 +41,9 @@ class Stage:
 
 
 class Floor:
-    """Heights of the finished ground around the stage, above the ground at the viewpoint. Written by shepherds.py."""
+    """Heights of the finished ground around the stage, above the ground at the viewpoint. Written by field.py."""
 
-    def __init__(self, folder=DATA):
+    def __init__(self, folder):
         with np.load(os.path.join(folder, 'floor.npz')) as f:
             self.h, self.gap, self.half = f['h'], float(f['gap']), float(f['half'])
 

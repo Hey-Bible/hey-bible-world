@@ -102,9 +102,9 @@ class LayoutTest(unittest.TestCase):
 
     def test_every_frame_of_a_shot_has_its_cues(self):
         with tempfile.TemporaryDirectory() as folder:
-            keep, shepherds.DATA = shepherds.DATA, folder
-            self.addCleanup(setattr, shepherds, 'DATA', keep)
-            shepherds.shots(Flat())
+            flat = Flat()
+            flat.stage.folder = folder
+            shepherds.shots(flat)
             with open(os.path.join(folder, 'shots.json')) as f:
                 shots = json.load(f)
         self.assertEqual(list(shots), ['dark', 'light_comes', 'after'])

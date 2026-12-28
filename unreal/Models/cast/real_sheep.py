@@ -14,9 +14,6 @@ from . import real_textures as paint
 from .real_bake import Take
 from .timeline import bearing, moment, turn
 
-NECK, POLL = np.array((0.0, -0.33, 0.62)), np.array((0.0, -0.52, 0.86))  # where the neck and the head turn
-DROP = 0.37  # how much lower the body is when it lies
-CALM = {'grazing': (112, -62), 'lying': (6, 4), 'standing': (14, 6)}  # degrees down at the neck and at the head
 SIZES = (1.0, 1.04, 0.95, 1.0, 1.02, 0.92, 0.98, 1.03)
 
 
@@ -42,10 +39,14 @@ def spun(at, pivot, down, side, share):
 
 
 class Sheep:
+    NECK, POLL = np.array((0.0, -0.33, 0.62)), np.array((0.0, -0.52, 0.86))  # where the neck and the head turn
+    DROP = 0.37  # how much lower the body is when it lies
+    CALM = {'grazing': (112, -62), 'lying': (6, 4), 'standing': (14, 6)}  # degrees down at the neck and at the head
+
     def __init__(self, placement, index, light_at, floor, materials):
-        self.pose, self.index = placement['pose'], index
+        self.pose, self.index = placement.get('pose', 'standing'), index
         self.phase = index * 1.7
-        facing = placement['facing_deg']
+        facing = placement.get('facing_deg', 0)
         look = turn(0, bearing(placement['at'], light_at) - facing, 1)
         self.look = -min(max(look, -80), 80)
         self.size = placement.get('scale', 1) * SIZES[index % len(SIZES)]
@@ -53,12 +54,15 @@ class Sheep:
         a = math.pi - math.radians(facing)
         self.spin = np.array(((math.cos(a), -math.sin(a), 0), (math.sin(a), math.cos(a), 0), (0, 0, 1)))
         self.at, self.floor = np.array((x, y, 0)), floor
-        self.low = DROP if self.pose == 'lying' else 0.0
-        self.parts = [self._wool(materials['fleece']), self._head(materials['sheep_face']), self._legs(materials['sheep_face']),
-                      self._eyes(materials['sheep_eye'])]
+        self.low = self.DROP if self.pose == 'lying' else 0.0
+        self.parts = self._parts(materials)
         self.takes = [Take(obj) for obj, _, _ in self.parts]
         for take, (obj, _, _) in zip(self.takes, self.parts):
             take.shape = take._shape(obj.data)
+
+    def _parts(self, materials):
+        """Objects, each with how far every point turns with the neck and with the head."""
+        return [self._wool(materials['fleece']), self._head(materials['sheep_face']), self._legs(materials['sheep_face']), self._eyes(materials['sheep_eye'])]
 
     def _wool(self, material):
         low = self.low
@@ -85,10 +89,14 @@ class Sheep:
         p = p + normal * rise[:, None]
         obj.data.vertices.foreach_set('co', p.ravel())
         cloth.flat_uv(obj, 0.45)
-        axis = POLL - NECK
-        t = (p + np.array((0, 0, low)) - NECK) @ axis / (axis @ axis)
-        neck = smooth((t + 0.35) / 1.15) * smooth((-0.16 - p[:, 1]) / 0.14)
-        return obj, neck, smooth((t - 0.72) / 0.35) * neck
+        return obj, *self._bend(p + np.array((0, 0, low)))
+
+    def _bend(self, p):
+        """How far points of the body and the neck turn with the neck and with the head."""
+        axis = self.POLL - self.NECK
+        t = (p - self.NECK) @ axis / (axis @ axis)
+        neck = smooth((t + 0.35) / 1.15) * smooth((self.NECK[1] + 0.17 - p[:, 1]) / 0.14)
+        return neck, smooth((t - 0.72) / 0.35) * neck
 
     def _head(self, material):
         solids = [
@@ -135,7 +143,7 @@ class Sheep:
     def update(self, m):
         breath, sway = math.sin(1.9 * m.time + self.phase), math.sin(0.5 * m.time + self.phase)
         awe = min(max(m.awe * 1.25 - 0.05 * (self.index % 5), 0), 1)  # they do not all look up at the same moment
-        down, nod = CALM[self.pose]
+        down, nod = self.CALM[self.pose]
         nibble = 5 * math.sin(2.6 * m.time + self.phase) if self.pose == 'grazing' else 1.5 * breath
         down, nod = down * (1 - awe) - 4 * awe, (nod + nibble) * (1 - awe) - 8 * awe
         side = (1 - awe) * 14 * sway + awe * self.look
@@ -144,8 +152,8 @@ class Sheep:
             p = self.rest(take)
             swell = 1 + 0.013 * breath * np.clip(1 - np.abs(p[:, 1]) / 0.4, 0, 1) * (1 - neck)
             p = p * np.stack([swell, np.ones(len(p)), np.ones(len(p))], -1)
-            p = spun(p, POLL - low, nod, side * 0.5, head)
-            p = spun(p, NECK - low, down, side * 0.5, neck)
+            p = spun(p, self.POLL - low, nod, side * 0.5, head)
+            p = spun(p, self.NECK - low, down, side * 0.5, neck)
             p = p * self.size @ self.spin.T + self.at
             ground = np.array([self.floor(x, y) for x, y in self.marks(p)])
             p[:, 2] += self.plane(p, ground)
