@@ -28,11 +28,13 @@ bun run unreal:journey                                  # heights, water, river 
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/journey.py -unattended -AllowCommandletRendering
 ```
 
-This makes `/Game/Journey/Realistic` and `/Game/Journey/Storybook`: 104 by 178 km of land, 41 million triangles, eleven villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
+This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journey/Map` (both roads on bare land, seen from high up). They hold 104 by 178 km of land, 41 million triangles, eleven villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
 
 ## Render
 
-`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json` or `journey_shots.json`. Run it inside an open editor. Pictures go to `build/unreal/renders/`.
+`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json` or `journey_shots.json`. Run it inside an open editor. Pictures go to `build/unreal/renders/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
+
+`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions. It needs ffmpeg and Swift.
 
 Only one Unreal process may have the project open at a time.
 
@@ -56,6 +58,7 @@ On the journey:
 | Which places a road passes | The claims of those places: Shunem on a well-used route, Bethel on the ridge road, Shiloh three miles east of the road, fords near Beth-shan and Jericho |
 | The line of a road between two places | Staging: the easiest walk over the measured land |
 | The line of the Jordan | The lowest ground in the valley today, not the river bed of that time |
+| The width of the Jordan | Staging. The heights are 30 m apart, too coarse for the river, so a bed about 60 m wide is cut for it, wider than the real one |
 | Sychar | Built as a village. Shechem beside it is left empty, because it was probably destroyed in 128 BC |
 | Jerusalem's wall and temple | Staging: plain stand-ins. We have no cited sizes yet |
 | Fields, desert colours, palms at Jericho | Staging |
