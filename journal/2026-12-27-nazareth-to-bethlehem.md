@@ -4,7 +4,7 @@
 
 ## Asked
 
-Fix the stutter from the Bethlehem test, then build the land Joseph and Mary crossed.
+Fix the stutter from [the Bethlehem test](2026-12-27-bethlehem-in-two-looks.md), then build the land Joseph and Mary crossed.
 
 ## Built
 
@@ -12,7 +12,7 @@ Joseph built 104 by 178 km of land in Unreal, in both looks, and a 91-second fil
 
 ![Two frames from the journey film: Nazareth in the storybook look, and Jerusalem in the realistic look with its wall and temple as plain blocks](media/2026-12-27-journey.jpg)
 
-- **Real:** the hills and valleys, from NASA heights, and the villages, placed where the sources put them.
+- **Real:** the hills and valleys, and the villages, placed where the sources put them.
 - **Eleven villages.** Eight were new to the data, each with a Scripture passage that names it: Shunem, Nain, Shechem, Sychar, Shiloh, Bethel, Beth-shan and Jericho.
 - **Both possible roads,** because the sources differ. Each road joins cited places by the easiest walk over the land. The road over the hills comes out at 119 km, where the Bible dictionary the project uses says about 113. The road down the Jordan valley comes out at 152 km.
 - **Staging:** the houses, trees, fields and the exact line of each road.

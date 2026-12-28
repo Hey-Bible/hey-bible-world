@@ -27,7 +27,7 @@ The film shows the scene twice, about 21 seconds in each look. The shepherds' fi
 
 ## Went wrong
 
-- In the realistic look, faces still look like mannequins up close.
+- The realistic faces are no better than in [the shepherds' field](2026-12-28-shepherds-field.md).
 - The animals are a choice. Luke mentions none, and the film's caption says so.
 - Nobody can prove the exact place.
 

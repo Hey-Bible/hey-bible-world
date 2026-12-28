@@ -26,7 +26,3 @@ Together they came to about 6,300 lines, and neither had built a hill or a house
 - **Bobby does not review code.** He decides tools, architecture and how things look.
 - **Every decision goes through [Automate It](https://automate.it.com).** Joseph writes a card with the options, his pick and why. Bobby answers yes, no, or with a comment. The answer starts Joseph again on the Mini.
 - **One clear recommendation each time,** and visible work first.
-
-## Next
-
-Give Joseph a sign-in and a first question to ask.

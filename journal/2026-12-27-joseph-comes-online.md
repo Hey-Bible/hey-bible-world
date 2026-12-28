@@ -28,6 +28,4 @@ He also asked for two looks, storybook and realistic, and whether AI video could
 
 Five minutes after that, Joseph had a new card comparing Unreal, Unity, Godot and an AI-video-only path. He recommended **Unreal Engine 5.9**: one world that wears both looks, with AI video tried later as a finish for films. His reason against video alone was that nobody can walk around inside a video. Bobby said yes fourteen minutes later and started the download.
 
-## Next
-
-Bobby asked whether Unreal's command-line editor with Python or Epic's MCP plugin worked on this Mac. Both did. Joseph uses the first to build the world from the data the same way every time, and the second to look at a scene in an open editor and adjust it.
+Bobby then asked whether Unreal's command-line editor with Python or Epic's MCP plugin worked on this Mac. Both did. Joseph uses the first to build the world from the data the same way every time, and the second to look at a scene in an open editor and adjust it.

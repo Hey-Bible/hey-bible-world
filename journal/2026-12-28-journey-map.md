@@ -20,7 +20,7 @@ Joseph built `bun run map:build`, which draws the map as SVG and PNG, and closed
 ## Went wrong
 
 - **Joseph could not put the picture on the pull request.** GitHub does not let an app attach images there, so the pictures were only on the card.
-- **He marked it ready before Bobby had seen it.** Changes to how things look need a yes first. It had not merged, so he put it back to draft and added the map to the open card.
+- **He marked it ready before Bobby had seen it,** against [the rule for looks](2026-12-27-reviews-without-a-person.md). It had not merged, so he put it back to draft and added the map to the open card.
 - The reviewer found three small problems and fixed them, then a fourth that did not affect this map.
 
 ## Decided

@@ -4,7 +4,7 @@
 
 ## Asked
 
-On December 27 Bobby had asked whether AI video could do the surfaces: build simple 3D models and movement, then let a video model paint over them. The shepherds' film gave a fair test, because its weak spot was faces.
+Bobby had asked [the day before](2026-12-27-joseph-comes-online.md) whether AI video could paint the surfaces over simple 3D models. [The shepherds' film](2026-12-28-shepherds-field.md) gave a fair test, because its weak spot was faces.
 
 ## Built
 
@@ -34,7 +34,3 @@ The world stays in Unreal. AI video may come back as a last step for films that 
 ## Cost
 
 $12.35 from Bobby's Venice balance, for two tests, one full pass and one retry. Venice had quoted $7.76 for one pass.
-
-## Next
-
-Better faces inside Unreal, starting with one person.

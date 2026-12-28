@@ -21,7 +21,7 @@ Scripts make everything, so no renders or 3D files are in git.
 
 ## Went wrong
 
-- **The realistic look stuttered** when run live. Joseph traced it to Unreal's bounced light but had not found the exact cause when he showed the test. Rendered video was not affected.
+- **The realistic look stuttered** when run live, though rendered video was not affected. Joseph found the cause in [the next session](2026-12-27-nazareth-to-bethlehem.md).
 - **A token reached the public repository.** Unreal wrote a small security token into a settings file for an Android tool the project never used, and Joseph pushed it. He removed it and turned that tool off.
 
 ## Decided
@@ -31,7 +31,3 @@ The card offered three options: stay with Unreal on the Mini, stay with Unreal a
 ## Cost
 
 Nothing beyond the session. It ran 2 hours 46 minutes, and Unreal was still installing for the first part of it.
-
-## Next
-
-Fix the stutter, then build the whole land from Nazareth to Bethlehem.

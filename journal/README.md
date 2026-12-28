@@ -29,6 +29,7 @@ Add one entry for each pull request that builds or changes something a person ca
 - **Top of the file:** a title, then one line with the date and links to the pull request and the decision card. Card links open only for the team.
 - **Sections, in this order, leaving out any that are empty:** Asked, Built, Went wrong, Decided, Cost, Next.
 - **Say who did what, in the past tense:** "Joseph built", "Bobby said no". Quote a person's words only when the exact words matter, and keep the quote short.
+- **Tell each thing once.** When an earlier entry already says something, link to that entry and do not say it again. When your entry picks up what an older entry lists under Next, delete that Next section.
 - **Include the dead ends:** what was tried and dropped, what is still weak, and any mistake. An entry that only lists successes is not finished.
 - **Numbers come from a measurement or a source.** Give money as what was charged. Give time as how long the session ran.
 - **Mark what is real and what is staging,** the same way `docs/unreal.md` does.
