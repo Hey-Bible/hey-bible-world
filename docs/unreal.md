@@ -49,6 +49,23 @@ The realistic people are MakeHuman bodies in simulated wool. They need [MPFB 2.0
 
 The angel is a flat card of light that faces the camera, with a strong lamp in the same place that throws the shadows. The host is drawn by the sky.
 
+## MetaHuman heads
+
+Realistic people can wear a MetaHuman head, Epic's lifelike faces with real strands of beard. So far Joseph does. Body, clothes and head cloth stay ours. This needs "MetaHuman Creator Core Data": in the Epic launcher, under Options of Unreal 5.9. It needs no sign-in.
+
+```sh
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering
+```
+
+`people.py` says who has which face and beard. `faces.py` makes `/Game/People/<name>` from it; run it once before the scene script, and again when `people.py` changes. After choosing another preset, delete that folder first. `'face': 'metahuman'` on a look in `cast/real_people.py` takes the old head off and writes how chest, neck and head move to `<name>.head.json`. The scene's `cast` step turns that into an animation, and its `levels` step puts the head on (`heads.py`, with the arithmetic in `headfit.py`).
+
+What we ran into:
+
+- Without a sign-in at Epic the skin has 1K pictures and the face has no expressions: the full skin and the face rig come from Epic's servers.
+- The skin pictures live only in the editor's memory, so `faces.py` draws them on a canvas to save them. The canvas needs a gamma of 1, or brown skin turns pale.
+- Hair that is bound to a head is missing or misplaced on the Mac. Unbound hair works, so `headfit.py` stretches it to the head and it hangs on the head bone.
+- A beard's own shadow is a black smudge in lamplight, so hair casts none.
+
 ## Build the birth of Jesus
 
 Build the shepherds' field first: this scene uses its night sky, its cloth and its ink lines. Its materials are made from the field's, so whenever `shepherds.py materials` runs again, run `birth.py materials levels` again after it. The plan is [`scenes/nativity/birth.yaml`](../scenes/nativity/birth.yaml).
@@ -63,7 +80,7 @@ BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-co
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/birth.py -unattended -AllowCommandletRendering
 ```
 
-This makes `/Game/Birth/Realistic` and `/Game/Birth/Storybook`. The shepherds are the same people as in the field. They walk in while the `arrival` cue of a shot runs from 0 to 1: `from` in the plan is where they start and `at` is where they stop. Name one person to `cast_real.py` to make only that one; each takes a few minutes, and several can run at the same time.
+This makes `/Game/Birth/Realistic` and `/Game/Birth/Storybook`. The shepherds are the same people as in the field. They walk in while the `arrival` cue of a shot runs from 0 to 1: `from` in the plan is where they start and `at` is where they stop. Name one person to `cast_real.py` to make only that one; each takes a few minutes, and several can run at the same time. Joseph needs his head from `faces.py` first; see above.
 
 The land under the house is dug out to the height of the yard. The rock from `stable.py` stands over the hole and holds the cave.
 

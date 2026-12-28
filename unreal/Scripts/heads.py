@@ -86,6 +86,7 @@ def put_hair(head, piece, bone):
     actor.set_actor_label(f'hair_{os.path.basename(piece["groom"])}')
     part = actor.get_component_by_class(unreal.GroomComponent)
     part.set_groom_asset(unreal.load_asset(piece['groom']))
+    put(part, cast_shadow=False)  # by lamplight a beard's shadow falls on itself, and turns it into a black smudge
     rule = unreal.AttachmentRule.KEEP_RELATIVE
     if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):
         raise RuntimeError(f'{piece["groom"]} does not stay on the head')

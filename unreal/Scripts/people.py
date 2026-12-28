@@ -10,7 +10,7 @@ COMBED_ON = f'{GROOMS}/GroomMesh/SKM_Groom_Head_Legacy02'  # the head that all b
 PEOPLE = {
     'joseph': {
         'preset': 'Mateo',
-        'hair': {'Beards': 'Beard_M_Curly', 'Mustaches': 'Mustache_M_Curly', 'Eyebrows': 'Eyebrows_M_Wide', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Wide', 'Eyelashes': 'Eyelashes_S_Sparse'},
     },
 }
 
