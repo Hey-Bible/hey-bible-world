@@ -120,6 +120,14 @@ describe('the Nativity map', async () => {
     expect(tall(buildMap({ ...input, config: { ...config, journeys: [long, ...rest] } }))).toBeGreaterThan(tall(svg) + 5 * 38);
   });
 
+  it('draws a map with no journeys and no cards', () => {
+    const out = buildMap({ ...input, config: { ...config, journeys: [] } });
+    const height = Number(/<svg [^>]*height="([\d.]+)"/.exec(out)![1]);
+    expect(Number.isFinite(height)).toBe(true);
+    expect(out).not.toContain('Infinity');
+    expect(out).not.toContain('rx="26"');
+  });
+
   it('refuses a claim, road or place that does not exist', () => {
     const [first, ...rest] = config.journeys;
     expect(() => buildMap({ ...input, config: { ...config, journeys: [{ ...first!, claim: 'nope' }, ...rest] } })).toThrow('nope');

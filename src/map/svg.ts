@@ -200,7 +200,7 @@ export function buildMap(input: MapInputs): string {
   const map = projection(defaultLocation(find(input.places, input.origin)), config.view, config.width_px);
   const cardWidth = Math.floor((map.width - 3 * CARD.gap) / 2);
   if (cardWidth < CARD.least) throw new Error(`width_px ${map.width} is too narrow for two cards of at least ${CARD.least} px side by side.`);
-  const cardTall = Math.max(...config.journeys.map((journey) => cardHeight(journey, cardWidth)));
+  const cardTall = Math.max(0, ...config.journeys.map((journey) => cardHeight(journey, cardWidth)));
   const rows = Math.ceil(config.journeys.length / 2);
   const footer = rows * (cardTall + CARD.gap) + CARD.gap + 60;
   const height = HEADER + map.height + footer;
