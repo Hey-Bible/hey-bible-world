@@ -51,9 +51,18 @@ describe('cutArea', () => {
     expect(() => cutArea(slope, BBOX, { ...centre, spacingM: 500 })).toThrow('outside the terrain bbox');
   });
 
-  it('refuses heights an Unreal landscape cannot hold', () => {
-    const cliff = gridOf((lon) => (lon > 35.1 ? 900 : 0));
-    expect(() => cutArea(cliff, BBOX, centre)).toThrow('more than an Unreal landscape holds');
+  it('takes coarser steps when the land is too tall for the usual ones', () => {
+    const cliff = gridOf((lon) => (lon > 35.1 ? 1400 : 0));
+    const { raw, heights, sidecar } = cutArea(cliff, BBOX, centre);
+    expect(sidecar.steps_per_m).toBe(32);
+    expect(sidecar.unreal_z_scale).toBe(400);
+    expect((raw.readUInt16LE(0) - 32768) / 32 + sidecar.base_elevation_m).toBeCloseTo(heights[0]!, 1);
+    expect((raw.readUInt16LE(100 * 2) - 32768) / 32 + sidecar.base_elevation_m).toBeCloseTo(heights[100]!, 1);
+  });
+
+  it('refuses heights that cannot be real', () => {
+    const broken = gridOf((lon) => (lon > 35.1 ? 90000 : 0));
+    expect(() => cutArea(broken, BBOX, centre)).toThrow('Check the terrain');
   });
 });
 

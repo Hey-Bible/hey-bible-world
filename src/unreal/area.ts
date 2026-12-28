@@ -4,9 +4,11 @@ import { round } from '../terrain/heightmap.js';
 import type { Entity } from '../types.js';
 
 const M_PER_DEG = (Math.PI / 180) * 6371008.8;
-/** Unreal stores landscape heights in 16 bits: 32768 is zero and one step is 1/128 m at a z scale of 100. */
+/** Unreal stores landscape heights in 16 bits: 32768 is zero and one step is 1/128 m at a z scale of 100. A larger z scale makes the steps coarser. */
 const UNREAL_ZERO = 32768;
 const UNREAL_STEPS_PER_M = 128;
+/** 1/2 m steps already hold 32 km of height. */
+const MIN_STEPS_PER_M = 2;
 
 export interface AreaOptions {
   lon: number;
@@ -21,6 +23,8 @@ export interface AreaSidecar {
   format: 1;
   file: string;
   encoding: string;
+  steps_per_m: number;
+  unreal_z_scale: number;
   samples: number;
   spacing_m: number;
   centre: { lon: number; lat: number; elevation_m: number };
@@ -86,15 +90,19 @@ export function cutArea(grid: Grid, bbox: BBox, options: AreaOptions): Area {
   }
 
   const base = Math.round((min + max) / 2);
-  const reach = Math.max(max - base, base - min) * UNREAL_STEPS_PER_M;
-  if (reach >= UNREAL_ZERO) throw new Error(`The area spans ${round(max - min, 0)} m, more than an Unreal landscape holds at a z scale of 100.`);
+  const reach = Math.max(max - base, base - min);
+  let stepsPerM = UNREAL_STEPS_PER_M;
+  while (reach * stepsPerM >= UNREAL_ZERO) stepsPerM /= 2;
+  if (stepsPerM < MIN_STEPS_PER_M) throw new Error(`The area spans ${round(max - min, 0)} m, which is more than there is on Earth. Check the terrain.`);
   const raw = Buffer.alloc(heights.length * 2);
-  for (let k = 0; k < heights.length; k++) raw.writeUInt16LE(Math.round((heights[k]! - base) * UNREAL_STEPS_PER_M) + UNREAL_ZERO, k * 2);
+  for (let k = 0; k < heights.length; k++) raw.writeUInt16LE(Math.round((heights[k]! - base) * stepsPerM) + UNREAL_ZERO, k * 2);
 
   const sidecar: AreaSidecar = {
     format: 1,
     file: 'heightmap.r16',
-    encoding: 'uint16 little-endian; metres = (value - 32768) / 128 + base_elevation_m; north-west first, rows run east',
+    encoding: 'uint16 little-endian; metres = (value - 32768) / steps_per_m + base_elevation_m; north-west first, rows run east',
+    steps_per_m: stepsPerM,
+    unreal_z_scale: (100 * UNREAL_STEPS_PER_M) / stepsPerM,
     samples,
     spacing_m: spacingM,
     centre: { lon, lat, elevation_m: round(sampleSmooth(grid, lon, lat), 2) },

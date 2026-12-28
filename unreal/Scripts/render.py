@@ -1,0 +1,120 @@
+"""Renders shots of the Bethlehem scene with Unreal's movie renderer.
+
+Run it inside an open editor (it needs a graphics card and a ticking engine):
+
+    render.py <Realistic|Storybook> <shot> [still|video|draft]
+
+Pictures go to build/unreal/renders/<look>/<shot>/. Both looks use the same cameras, from
+shots.json, where heights are metres above the ground (unreal/Models/build.py adds the ground). When all
+frames are written the log says RENDERED, or RENDER FAILED.
+"""
+import json
+import os
+import shutil
+import sys
+
+import unreal
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+FPS = 30
+SENSOR_MM = 36.0
+
+SIZES = {'still': (2560, 1440), 'video': (1920, 1080), 'draft': (1280, 720)}
+
+# These outlive the script, or the renderer would be collected halfway through a shot.
+unreal.hbw_render = getattr(unreal, 'hbw_render', None)
+
+
+def camera_track(sequence, shot):
+    # The camera lives in the open level only; the level is not saved with it.
+    actor = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).spawn_actor_from_class(unreal.CineCameraActor, unreal.Vector())
+    camera = sequence.add_possessable(actor)
+    part = actor.get_cine_camera_component()
+    film = part.filmback
+    film.sensor_width, film.sensor_height = SENSOR_MM, SENSOR_MM * 9 / 16
+    part.set_editor_property('filmback', film)
+    focus = part.focus_settings
+    focus.focus_method = unreal.CameraFocusMethod.DISABLE
+    part.set_editor_property('focus_settings', focus)
+    part.set_editor_property('current_focal_length', shot['lens_mm'])
+
+    last = max(1, round(shot['keys'][-1]['s'] * FPS))
+    section = camera.add_track(unreal.MovieScene3DTransformTrack).add_section()
+    section.set_range(-FPS, last + FPS)  # the renderer looks a little before the first frame
+    channels = {str(c.channel_name): c for c in section.get_all_channels()}
+    turn = None
+    for key in shot['keys']:
+        at, to = (unreal.Vector(v[0] * 100, -v[1] * 100, v[2] * 100) for v in (key['at'], key['to']))
+        look = unreal.MathLibrary.find_look_at_rotation(at, to)
+        turn = look.yaw if turn is None else turn + (look.yaw - turn + 180) % 360 - 180
+        values = {'Location.X': at.x, 'Location.Y': at.y, 'Location.Z': at.z, 'Rotation.X': 0.0, 'Rotation.Y': look.pitch, 'Rotation.Z': turn}
+        for name, value in values.items():
+            channels[name].add_key(unreal.FrameNumber(round(key['s'] * FPS)), value, 0.0, unreal.MovieSceneTimeUnit.DISPLAY_RATE, unreal.MovieSceneKeyInterpolation.AUTO)
+
+    cut = sequence.add_track(unreal.MovieSceneCameraCutTrack).add_section()
+    cut.set_range(-FPS, last + FPS)
+    cut.set_camera_binding_id(sequence.get_binding_id(camera))
+    return last
+
+
+def make_sequence(name, shot, mode):
+    folder = '/Game/Bethlehem/Shots'
+    path = f'{folder}/{name}'
+    if unreal.EditorAssetLibrary.does_asset_exist(path):
+        unreal.EditorAssetLibrary.delete_asset(path)
+    sequence = unreal.AssetToolsHelpers.get_asset_tools().create_asset(name, folder, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+    sequence.set_display_rate(unreal.FrameRate(FPS, 1))
+    last = camera_track(sequence, shot)
+    still = round(shot.get('still_at_s', 0) * FPS)
+    start, end = (0, last) if mode == 'video' else (still, still + 1)
+    sequence.set_playback_start(start)
+    sequence.set_playback_end(end)
+    unreal.EditorAssetLibrary.save_loaded_asset(sequence)
+    return path
+
+
+def render(look, shot_name, mode):
+    with open(os.path.join(ROOT, 'build', 'unreal', 'bethlehem-judah', 'layout.json')) as f:
+        shot = json.load(f)['shots'][shot_name]
+    out = os.path.join(ROOT, 'build', 'unreal', 'renders', look.lower(), f'{shot_name}-{mode}')
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    level = f'/Game/Bethlehem/{look}'
+    unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(level)
+    sequence = make_sequence(f'{shot_name}_{mode}', shot, mode)
+
+    system = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
+    queue = system.get_queue()
+    for job in list(queue.get_jobs()):
+        queue.delete_job(job)
+    job = queue.allocate_new_job(unreal.MoviePipelineExecutorJob)
+    job.map, job.sequence = unreal.SoftObjectPath(level), unreal.SoftObjectPath(sequence)
+    config = job.get_configuration()
+    config.find_or_add_setting_by_class(unreal.MoviePipelineDeferredPassBase)
+    config.find_or_add_setting_by_class(unreal.MoviePipelineImageSequenceOutput_PNG)
+    output = config.find_or_add_setting_by_class(unreal.MoviePipelineOutputSetting)
+    output.output_directory = unreal.DirectoryPath(out)
+    output.file_name_format = '{frame_number}'
+    output.output_resolution = unreal.IntPoint(*SIZES[mode])
+    output.zero_pad_frame_numbers = 4
+    smooth = config.find_or_add_setting_by_class(unreal.MoviePipelineAntiAliasingSetting)
+    smooth.engine_warm_up_count, smooth.render_warm_up_count = 48, 48
+    # Ink lines are drawn last, so only averaging whole pictures smooths them.
+    smooth.spatial_sample_count = {'still': 16, 'video': 6, 'draft': 4}[mode] if look == 'Storybook' else {'still': 8, 'video': 1, 'draft': 1}[mode]
+    smooth.override_anti_aliasing = True
+    smooth.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE if look == 'Storybook' else unreal.AntiAliasingMethod.AAM_TSR
+
+    def finished(executor, success):
+        unreal.log(f'{"RENDERED" if success else "RENDER FAILED"} {out}')
+        unreal.hbw_render = None
+
+    executor = unreal.MoviePipelinePIEExecutor()
+    executor.on_executor_finished_delegate.add_callable_unique(finished)
+    unreal.hbw_render = (executor, finished)
+    system.render_queue_with_executor_instance(executor)
+
+
+if len(sys.argv) not in (3, 4) or sys.argv[1] not in ('Realistic', 'Storybook') or (sys.argv[3:] or ['draft'])[0] not in SIZES:
+    raise RuntimeError('Usage: render.py <Realistic|Storybook> <shot> [still|video|draft]')
+render(sys.argv[1], sys.argv[2], (sys.argv[3:] or ['draft'])[0])

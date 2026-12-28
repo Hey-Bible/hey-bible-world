@@ -8,6 +8,7 @@
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },
 		{ "Name": "ModelContextProtocol", "Enabled": true },
 		{ "Name": "EditorToolset", "Enabled": true },
+		{ "Name": "MovieRenderPipeline", "Enabled": true },
 		{ "Name": "AndroidFileServer", "Enabled": false }
 	]
 }
