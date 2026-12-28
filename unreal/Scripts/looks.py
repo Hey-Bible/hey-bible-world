@@ -104,19 +104,20 @@ class Graph:
         unreal.log(f'BUILT {self.name}')
 
 
-def common_inputs(g):
-    """Where the pixel is and which way it faces, in the world and in the space of its own copy."""
+def common_inputs(g, masks=False):
+    """Where the pixel is and which way it faces, in the world and in the space of its own copy. `masks` adds a third pair of masks."""
     space = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
     normal = g.node('VertexNormalWS')
     local = g.node('Transform', transform_source_type=space[0].TRANSFORMSOURCE_WORLD, transform_type=space[1].TRANSFORM_INSTANCE)
     g.link(normal, local)
-    return {'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'VN': normal, 'LP': g.node('LocalPosition'), 'LN': local, 'Rnd': g.node('PerInstanceRandom'),
+    third = {'UV2': g.node('TextureCoordinate', coordinate_index=2)} if masks else {}
+    return {**third, 'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'VN': normal, 'LP': g.node('LocalPosition'), 'LN': local, 'Rnd': g.node('PerInstanceRandom'),
             'UV0': g.node('TextureCoordinate', coordinate_index=0), 'UV1': g.node('TextureCoordinate', coordinate_index=1)}
 
 
-def real(name, file, textures, folder, local_normal=False, **properties):
+def real(name, file, textures, folder, local_normal=False, masks=False, **properties):
     g = Graph(f'M_Real_{name}', tangent_space_normal=False, **properties)
-    inputs = common_inputs(g)
+    inputs = common_inputs(g, masks)
     for surface in textures:
         for part in ('colour', 'normal', 'arm'):
             inputs[f'{surface}_{part}'] = g.texture(f'{folder}/{TEXTURE_NAMES[surface]}_{part}')
@@ -139,9 +140,9 @@ def real(name, file, textures, folder, local_normal=False, **properties):
 TEXTURE_NAMES = {'Wall': 'stone_wall', 'Trail': 'rocky_trail', 'Sand': 'sand_01', 'Boulder': 'rock_boulder_dry'}
 
 
-def toon(name, file, profile):
+def toon(name, file, profile, masks=False):
     g = Graph(f'M_Story_{name}', tangent_space_normal=False)
-    code = g.code(file, F3, common_inputs(g))
+    code = g.code(file, F3, common_inputs(g, masks))
     bsdf = g.node('SubstrateToonBSDF')
     g.link(code, bsdf, 'BaseColor')
     g.link(g.node('Constant', r=1.0), bsdf, 'Roughness')
@@ -198,6 +199,8 @@ def build_materials(textures, only=''):
 def build_real(textures):
     leafy = {'shading_model': unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE, 'two_sided': True}
     real('Land', 'real_land', ('Trail', 'Sand', 'Wall', 'Boulder'), textures)
+    real('Country', 'real_country', ('Trail', 'Sand', 'Wall', 'Boulder'), textures, masks=True)
+    real('Ashlar', 'real_ashlar', (), textures, True)
     real('Stone', 'real_house', ('Wall', 'Sand'), textures, True)
     real('Rock', 'real_rock', ('Boulder',), textures, True)
     real('Wood', 'real_wood', (), textures)
@@ -209,7 +212,8 @@ def build_real(textures):
 
 def build_story():
     profile = toon_profile()
-    for name in ('Land', 'Stone', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass'):
+    toon('Country', 'story_country', profile, masks=True)
+    for name in ('Land', 'Stone', 'Ashlar', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass'):
         toon(name, f'story_{name.lower()}', profile)
     ink()
     sky_dome()
@@ -256,7 +260,7 @@ def picture(actors, **settings):
 
 
 def look_materials(prefix):
-    return {slot: unreal.load_asset(f'{FOLDER}/M_{prefix}_{slot}') for slot in ('Land', 'Stone', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass')}
+    return {slot: unreal.load_asset(f'{FOLDER}/M_{prefix}_{slot}') for slot in ('Land', 'Country', 'Stone', 'Ashlar', 'Rock', 'Wood', 'Bark', 'Leaf', 'Shrub', 'Grass')}
 
 
 class Realistic:
@@ -299,7 +303,7 @@ class Storybook:
 
     @staticmethod
     def model(name):
-        return name.replace('olive_', 'olive_story_').replace('tuft_', 'tuft_story_').replace('shrub_', 'shrub_story_')
+        return name.replace('olive_', 'olive_story_').replace('palm_', 'palm_story_').replace('tuft_', 'tuft_story_').replace('shrub_', 'shrub_story_')
 
     @staticmethod
     def every(name):
@@ -321,7 +325,7 @@ class Storybook:
     def light(actors):
         sun(actors, math.pi, unreal.Color(r=255, g=250, b=238), 0.2)
         dome = spawn(actors, unreal.StaticMeshActor, 'Sky')
-        dome.set_actor_scale3d(unreal.Vector(200000, 200000, 200000))
+        dome.set_actor_scale3d(unreal.Vector(800000, 800000, 800000))  # 400 km to each side
         part = dome.static_mesh_component
         part.set_static_mesh(unreal.load_asset('/Engine/BasicShapes/Sphere'))
         part.set_material(0, unreal.load_asset(f'{FOLDER}/M_Story_Sky'))

@@ -10,8 +10,8 @@ import os
 import unreal
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-with open(os.path.join(ROOT, 'build', 'unreal', 'bethlehem-judah', 'layout.json')) as f:
-    key = json.load(f)['shots']['village']['keys'][2]
+with open(os.path.join(ROOT, 'build', 'unreal', 'bethlehem-judah', 'shots.json')) as f:
+    key = json.load(f)['village']['keys'][2]
 at, to = (unreal.Vector(v[0] * 100, -v[1] * 100, v[2] * 100) for v in (key['at'], key['to']))
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)

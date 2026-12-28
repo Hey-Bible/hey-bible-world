@@ -3,8 +3,8 @@
     Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/build.py -- [only ...]
 
 Reads build/unreal/bethlehem-judah and bethlehem-judah-wide (from `bun run unreal:area`), writes
-build/unreal/bethlehem-judah/models/*.glb and layout.json. Pass names (land, houses, olives, rocks,
-plants, layout) to build only those.
+build/unreal/bethlehem-judah/models/*.glb, layout.json and shots.json. Pass names (land, houses,
+olives, rocks, plants, layout, shots) to build only those.
 
 The place and its heights come from cited data. The houses, trees, terraces and track are staging.
 """
@@ -355,17 +355,23 @@ def layout(land):
     rows = np.stack([x, y, land.staged(x, y)[0], rng.uniform(0, 360, len(x)), rng.uniform(0.7, 1.7, len(x))], -1).round(3)
     for k in range(3):
         items[f'tuft_{k}'] = rows[k::3].tolist()
+    checks = [[x, y, round(float(land.staged(x, y)[0]), 2)] for x, y in ((0, 0), (300, -200), (-400, 350), (800, 900), (-300, -700))]
+    with open(os.path.join(DATA, 'layout.json'), 'w') as f:
+        json.dump({"note": "Metres east, north and up from the cited location; [x, y, z, yaw, scale]. Staging, not claims.",
+                   "track": TRACK, "land_checks": checks, "items": items}, f)
+    print({k: len(v) for k, v in sorted(items.items())})
+
+
+def camera_shots(land):
+    """Adds the ground to the heights in shots.json."""
     with open(os.path.join(os.path.dirname(HERE), 'Scripts', 'shots.json')) as f:
         shots = json.load(f)
     for key in (key for shot in shots.values() for key in shot['keys']):
         for end in ('at', 'to'):
             x, y, above = key[end]
             key[end] = [x, y, round(float(land.staged(x, y)[0]) + above, 2)]
-    checks = [[x, y, round(float(land.staged(x, y)[0]), 2)] for x, y in ((0, 0), (300, -200), (-400, 350), (800, 900), (-300, -700))]
-    with open(os.path.join(DATA, 'layout.json'), 'w') as f:
-        json.dump({"note": "Metres east, north and up from the cited location; [x, y, z, yaw, scale]. Staging, not claims.",
-                   "track": TRACK, "shots": shots, "land_checks": checks, "items": items}, f)
-    print({k: len(v) for k, v in sorted(items.items())})
+    with open(os.path.join(DATA, 'shots.json'), 'w') as f:
+        json.dump(shots, f)
 
 
 def main():
@@ -388,6 +394,7 @@ def main():
             tuft('tuft_0', 1, 130, 0.34, 0.09), tuft('tuft_1', 2, 200, 0.24, 0.16), tuft('tuft_2', 3, 90, 0.5, 0.06),
             tuft('tuft_story_0', 1, 9, 0.34, 0.05, 13), tuft('tuft_story_1', 2, 11, 0.24, 0.07, 13), tuft('tuft_story_2', 3, 7, 0.45, 0.04, 13)],
         "layout": lambda: layout(land),
+        "shots": lambda: camera_shots(land),
     }
     unknown = set(only) - set(steps)
     if unknown:

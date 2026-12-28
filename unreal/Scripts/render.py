@@ -1,11 +1,12 @@
-"""Renders shots of the Bethlehem scene with Unreal's movie renderer.
+"""Renders shots of a scene with Unreal's movie renderer.
 
 Run it inside an open editor (it needs a graphics card and a ticking engine):
 
     render.py <Realistic|Storybook> <shot> [still|video|draft]
 
 Pictures go to build/unreal/renders/<look>/<shot>/. Both looks use the same cameras, from
-shots.json, where heights are metres above the ground (unreal/Models/build.py adds the ground). When all
+shots.json (Bethlehem) and journey_shots.json (the whole land), where heights are metres above the
+ground. The model builders add the ground. When all
 frames are written the log says RENDERED, or RENDER FAILED.
 """
 import json
@@ -20,6 +21,8 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 FPS = 30
 SENSOR_MM = 36.0
 
+# Where the levels of a scene are, and the folder with its layout.
+SCENES = {'/Game/Bethlehem': 'bethlehem-judah', '/Game/Journey': 'journey'}
 SIZES = {'still': (2560, 1440), 'video': (1920, 1080), 'draft': (1280, 720)}
 
 # These outlive the script, or the renderer would be collected halfway through a shot.
@@ -74,16 +77,27 @@ def make_sequence(name, shot, mode):
     return path
 
 
+def find_shot(name):
+    for game, data in SCENES.items():
+        layout = os.path.join(ROOT, 'build', 'unreal', data, 'shots.json')
+        if not os.path.exists(layout):
+            continue
+        with open(layout) as f:
+            shots = json.load(f)
+        if name in shots:
+            return game, shots[name]
+    raise RuntimeError(f'No shot called {name}. Run the model builder of its scene first.')
+
+
 def render(look, shot_name, mode):
     system = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
     if system.is_rendering() or unreal.hbw_render:
         raise RuntimeError('Another render is still running. Wait for its RENDERED line.')
-    with open(os.path.join(ROOT, 'build', 'unreal', 'bethlehem-judah', 'layout.json')) as f:
-        shot = json.load(f)['shots'][shot_name]
+    game, shot = find_shot(shot_name)
     out = os.path.join(ROOT, 'build', 'unreal', 'renders', look.lower(), f'{shot_name}-{mode}')
     if os.path.isdir(out):
         shutil.rmtree(out)
-    level = f'/Game/Bethlehem/{look}'
+    level = f'{game}/{look}'
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(level)
     sequence = make_sequence(f'{shot_name}_{mode}', shot, mode)
 

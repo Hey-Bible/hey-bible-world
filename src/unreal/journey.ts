@@ -16,7 +16,15 @@ export interface JourneyConfig {
   water: { name: string; at: Frame; below_m: number; north_of?: number }[];
   river: { from: Frame; to: Frame };
   roads: { id: string; name: string; claim: string; legs: Leg[] }[];
-  stops: { place: string; houses: number; size_m: [number, number] }[];
+  stops: Stop[];
+}
+
+/** A village to build. `size_m` is half its width east and north, `off_m` its middle, from the cited point. */
+export interface Stop {
+  place: string;
+  houses: number;
+  size_m: [number, number];
+  off_m?: [number, number];
 }
 
 export interface Road {
@@ -35,7 +43,7 @@ export interface Journey {
   water: Uint8Array;
   river: Point[];
   roads: Road[];
-  stops: { place: string; name: string; claim: string; x: number; y: number; houses: number; size_m: [number, number] }[];
+  stops: (Stop & { name: string; claim: string; x: number; y: number })[];
 }
 
 /** Every `step`th height, for finding roads. */

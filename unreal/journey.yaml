@@ -43,7 +43,8 @@ roads:
       - { to: place.jerusalem, beside_m: [750, -250] }
       - { to: place.bethlehem-judah }
 
-# Villages to build. `houses` and `size_m` (half width east and north) are staging.
+# Villages to build. `houses`, `size_m` (half width east and north) and `off_m` (middle of the village, from
+# the cited point) are staging.
 stops:
   - { place: place.nazareth, houses: 60, size_m: [110, 70] }
   - { place: place.nain, houses: 35, size_m: [80, 55] }
@@ -55,4 +56,4 @@ stops:
   - { place: place.beth-shan, houses: 420, size_m: [330, 260] }
   - { place: place.jericho, houses: 220, size_m: [260, 180] }
   - { place: place.jerusalem, houses: 1100, size_m: [420, 520] }
-  - { place: place.bethlehem-judah, houses: 105, size_m: [150, 66] }
+  - { place: place.bethlehem-judah, houses: 105, size_m: [150, 66], off_m: [18, -58] }
