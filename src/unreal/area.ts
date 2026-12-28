@@ -92,7 +92,8 @@ export function cutArea(grid: Grid, bbox: BBox, options: AreaOptions): Area {
   const base = Math.round((min + max) / 2);
   const reach = Math.max(max - base, base - min);
   let stepsPerM = UNREAL_STEPS_PER_M;
-  while (reach * stepsPerM >= UNREAL_ZERO) stepsPerM /= 2;
+  // Keep half a step of room, so the highest sample cannot round up past 65535.
+  while (reach * stepsPerM >= UNREAL_ZERO - 1) stepsPerM /= 2;
   if (stepsPerM < MIN_STEPS_PER_M) throw new Error(`The area spans ${round(max - min, 0)} m, which is more than there is on Earth. Check the terrain.`);
   const raw = Buffer.alloc(heights.length * 2);
   for (let k = 0; k < heights.length; k++) raw.writeUInt16LE(Math.round((heights[k]! - base) * stepsPerM) + UNREAL_ZERO, k * 2);

@@ -9,11 +9,11 @@ const USAGE = 'Usage: bun run unreal:area <place id> [--samples 2017] [--spacing
 const root = process.cwd();
 const args = process.argv.slice(2);
 
-function numberOption(name: string, fallback: number): number {
+function numberOption(name: string, fallback: number, whole = false): number {
   const i = args.indexOf(name);
   if (i < 0) return fallback;
   const value = Number(args[i + 1]);
-  if (!(value > 0)) throw new Error(`${name} needs a number above 0. ${USAGE}`);
+  if (!(value > 0) || (whole && !Number.isInteger(value))) throw new Error(`${name} needs a ${whole ? 'whole ' : ''}number above 0. ${USAGE}`);
   return value;
 }
 
@@ -28,7 +28,7 @@ function nameOption(fallback: string): string {
 async function main(): Promise<void> {
   const [id] = args;
   if (!id || id.startsWith('--')) throw new Error(USAGE);
-  const samples = numberOption('--samples', 2017);
+  const samples = numberOption('--samples', 2017, true);
   const spacingM = numberOption('--spacing', 5);
   const name = nameOption(id.replace(/^place\./, ''));
 

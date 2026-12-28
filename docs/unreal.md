@@ -32,7 +32,7 @@ This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journ
 
 ## Render
 
-`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json` or `journey_shots.json`. Run it inside an open editor. Pictures go to `build/unreal/renders/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
+`unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json` or `journey_shots.json` (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
 
 `python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions. It needs ffmpeg and Swift.
 

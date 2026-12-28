@@ -1,0 +1,12 @@
+# supermog config. The schema is documented in workingdevshero/supermog (README, Verification).
+
+# Merge a pull request by squash once a round ends with supermog/verified: success.
+merge: auto
+
+# Review and verify a pull request when it is marked ready, and again on every push.
+# A draft is left alone, so work in progress stays a draft.
+humans:
+  pullRequests: verify
+  # Joseph, the project's lead engineer agent, opens pull requests as this GitHub App.
+  allow:
+    - "hey-bible-joseph[bot]"

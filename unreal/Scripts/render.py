@@ -4,9 +4,9 @@ Run it inside an open editor (it needs a graphics card and a ticking engine):
 
     render.py <Realistic|Storybook|Map> <shot> [still|video|draft]
 
-Pictures go to build/unreal/renders/<look>/<shot>/. Both looks use the same cameras, from
+Pictures go to build/unreal/renders/<look in lower case>/<shot>-<mode>/. Both looks use the same cameras, from
 shots.json (Bethlehem) and journey_shots.json (the whole land), where heights are metres above the
-ground. The model builders add the ground. When all
+ground. The model builders add the ground, so run them again after editing those files. When all
 frames are written the log says RENDERED, or RENDER FAILED.
 """
 import json
@@ -128,7 +128,11 @@ def render(look, shot_name, mode):
     executor = unreal.MoviePipelinePIEExecutor()
     executor.on_executor_finished_delegate.add_callable_unique(finished)
     unreal.hbw_render = (executor, finished)
-    system.render_queue_with_executor_instance(executor)
+    try:
+        system.render_queue_with_executor_instance(executor)
+    except Exception:
+        unreal.hbw_render = None
+        raise
 
 
 if len(sys.argv) not in (3, 4) or sys.argv[1] not in ('Realistic', 'Storybook', 'Map') or (sys.argv[3:] or ['draft'])[0] not in SIZES:

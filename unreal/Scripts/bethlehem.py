@@ -35,6 +35,8 @@ actors, levels = scene.actors, scene.levels
 def import_textures():
     tasks = []
     for file in sorted(os.listdir(SURFACES)):
+        if not file.endswith('.jpg'):
+            continue  # an interrupted fetch leaves <file>.partial behind
         task = unreal.AssetImportTask()
         task.filename, task.destination_path = os.path.join(SURFACES, file), TEXTURES
         task.destination_name = file[:-4].replace('-', '_')
