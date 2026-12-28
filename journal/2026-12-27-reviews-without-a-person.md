@@ -8,7 +8,7 @@ Bobby [does not review code](2026-12-25-change-of-direction.md), so he asked whe
 
 ## Built
 
-- **A second agent reviews every pull request.** [Pull request 32](https://github.com/Hey-Bible/hey-bible-world/pull/32) added a `.supermog.yml`. When a pull request is marked ready, a reviewer called supermogger reads it, verifies it, pushes fixes for what it finds, and squash-merges it once its own check passes. Drafts are left alone.
+- **A second agent reviews every pull request.** [Pull request 32](https://github.com/Hey-Bible/hey-bible-world/pull/32) added a `.supermog.yml`, which turns on [Supermog](https://workingdevshero.com/portfolio/factory/), the software factory that Working Dev's Hero runs. When a pull request is marked ready, Supermog's reviewer, called supermogger, reads it, verifies it, pushes fixes for what it finds, and squash-merges it once its own check passes. Drafts are left alone.
 - **A rule for looks.** Code can merge on review alone. A change to how the world looks needs Bobby's yes on a card first, so Joseph keeps that pull request a draft until the yes arrives.
 
 ## Went wrong
