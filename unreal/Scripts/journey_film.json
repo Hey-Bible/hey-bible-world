@@ -1,5 +1,5 @@
 [
-  { "look": "Map", "shot": "whole_land", "title": "Nazareth to Bethlehem", "line": "Red: the hills, 119 km. Brown: the valley, 152 km.",
+  { "look": "Map", "shot": "whole_land", "title": "Nazareth to Bethlehem", "line": "Red: hills, 119 km. Brown: valley, 152 km.",
     "places": ["Nazareth", "Shunem", "Sychar", "Beth-shan", "Bethel", "Jericho", "Jerusalem", "Bethlehem"] },
   { "look": "Storybook", "shot": "nazareth", "title": "Nazareth", "line": "The start, in the hills of Galilee" },
   { "look": "Realistic", "shot": "nazareth", "title": "Nazareth", "line": "The same place, realistic look" },

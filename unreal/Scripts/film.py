@@ -59,7 +59,7 @@ def clip(number, part, mode, folder, caption):
     long = count / FPS
     fade = f'[1]format=rgba,fade=in:st=0.3:d=0.5:alpha=1,fade=out:st={long - 0.7:.2f}:d=0.5:alpha=1[c];[0][c]overlay=shortest=1,format=yuv420p'
     run('ffmpeg', '-y', '-framerate', str(FPS), '-i', os.path.join(frames, '%04d.png'), '-loop', '1', '-framerate', str(FPS), '-i', words,
-        '-filter_complex', fade, '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-threads', '3', out)
+        '-filter_complex', fade, '-c:v', 'libx264', '-crf', '23', '-preset', 'medium', '-threads', '3', out)
     return out
 
 

@@ -86,4 +86,11 @@ Live at 1920 x 1080 on the Mac Mini (M6, 32 GB), looking over the village, on 20
 | Realistic | high, 58% screen percentage | 24 ms (41 a second) |
 | Realistic | full | 37 ms (27 a second) |
 
+On the journey, both at full settings:
+
+| Look | Over Nazareth | Over Jerusalem |
+| --- | --- | --- |
+| Storybook | 22 ms (46 a second) | 17 ms (60 a second) |
+| Realistic | 39 ms (26 a second) | 35 ms (29 a second) |
+
 An 11 second video at 1920 x 1080 renders in about a minute (realistic) or a minute and a half (storybook).
