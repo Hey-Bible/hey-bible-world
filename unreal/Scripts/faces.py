@@ -43,7 +43,9 @@ def dressed(name, look):
         raise RuntimeError(f'{path} cannot be edited')
     if 'skin' in look:
         settings = character.skin_settings
-        settings.skin.set_editor_properties(look['skin'])
+        skin = settings.skin
+        skin.set_editor_properties(look['skin'])
+        settings.skin = skin
         system.commit_skin_settings(character, settings)
     return system, character
 
@@ -95,6 +97,23 @@ def kept_material(live, path, folder, kept):
     editing.update_material_instance(copy)
     library.save_loaded_asset(copy)
     return copy
+
+
+def hair_material(look, folder):
+    """Epic's hair in another colour, or None where theirs is right."""
+    if 'hair_colour' not in look:
+        return None
+    path = fresh(f'{folder}/M_Hair')
+    copy = unreal.AssetToolsHelpers.get_asset_tools().create_asset('M_Hair', folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    editing.set_material_instance_parent(copy, unreal.load_asset(people.HAIR))
+    known = {str(name) for name in editing.get_scalar_parameter_names(copy)}
+    if set(look['hair_colour']) - known:
+        raise RuntimeError(f'the hair material has no {set(look["hair_colour"]) - known}')
+    for name, value in look['hair_colour'].items():
+        editing.set_material_instance_scalar_parameter_value(copy, name, value)
+    editing.update_material_instance(copy)
+    library.save_loaded_asset(copy)
+    return path
 
 
 def saved_head(character, folder):
@@ -164,7 +183,7 @@ def make(name, look):
             slots[index].material_interface = kept_material(live, f'{folder}/M_{index}', folder, kept)
         head.set_editor_property('materials', slots)
         library.save_loaded_asset(head)
-        about = measured(head, look)
+        about = {**measured(head, look), 'hair_material': hair_material(look, folder)}
         os.makedirs(people.ABOUT, exist_ok=True)
         with open(os.path.join(people.ABOUT, f'{name}.json'), 'w') as file:
             json.dump(about, file, indent=1)

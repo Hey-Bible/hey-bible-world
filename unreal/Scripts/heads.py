@@ -77,15 +77,17 @@ def put_heads(folder, stage, heading):
         part.set_position(0.0)
         known = about(name)
         for piece in known['hair']:
-            put_hair(part, piece, known['bones']['head'])
+            put_hair(part, piece, known['bones']['head'], known.get('hair_material'))
 
 
-def put_hair(head, piece, bone):
+def put_hair(head, piece, bone, material):
     (w, x, y, z), shift, scale = headfit.seen_from(bone, piece['scale'], piece['shift'])
     actor = scene.actors.spawn_actor_from_class(unreal.GroomActor, unreal.Vector())
     actor.set_actor_label(f'hair_{os.path.basename(piece["groom"])}')
     part = actor.get_component_by_class(unreal.GroomComponent)
     part.set_groom_asset(unreal.load_asset(piece['groom']))
+    if material:
+        part.set_material(0, unreal.load_asset(material))  # 0 is the strands; the rest is for cheaper hair
     put(part, cast_shadow=False)  # by lamplight a beard's shadow falls on itself, and turns it into a black smudge
     rule = unreal.AttachmentRule.KEEP_RELATIVE
     if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):
