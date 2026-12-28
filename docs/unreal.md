@@ -38,7 +38,7 @@ SRTM measured the land in 2000, with the modern town on it. Heights in the villa
 
 - A sky light with real-time capture comes out far too bright (5.9.0, M6). The scenes capture the sky once instead.
 - Hardware ray tracing is off.
-- Live, the realistic look stalls for about ten frames in every forty. The stalls are in Lumen (bounced light): with `r.DynamicGlobalIlluminationMethod 0` they are gone. Leaving the land out of Lumen makes them worse, so the cause is still open. Rendered pictures and video are not affected.
+- Lumen (bounced light) kept capturing the plants and houses again, which stalled the realistic look for about ten frames in every forty. `r.LumenScene.SurfaceCache.CardCaptureRefreshFraction=0` in `DefaultEngine.ini` stops that. Turn it back on if something in a scene ever changes its colour while it runs.
 
 ## Speed
 
@@ -47,7 +47,7 @@ Live at 1920 x 1080 on the Mac Mini (M6, 32 GB), looking over the village, on 20
 | Look | Settings | Usual frame |
 | --- | --- | --- |
 | Storybook | full | 15 ms (66 a second) |
-| Realistic | high, 58% screen percentage | 24 ms (41 a second), with the stalls above |
-| Realistic | full | 37 ms (27 a second), with the stalls above |
+| Realistic | high, 58% screen percentage | 24 ms (41 a second) |
+| Realistic | full | 37 ms (27 a second) |
 
 An 11 second video at 1920 x 1080 renders in about a minute (realistic) or a minute and a half (storybook).
