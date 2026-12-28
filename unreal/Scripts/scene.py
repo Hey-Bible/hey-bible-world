@@ -5,7 +5,7 @@ import os
 import unreal
 
 MESH_SETTINGS = 1  # raise this when tune_mesh changes, so unchanged models are imported again
-MESHES = ('/Game/Bethlehem/Meshes', '/Game/Journey/Meshes')
+MESHES = ('/Game/Bethlehem/Meshes', '/Game/Journey/Meshes', '/Game/Shepherds/Meshes')
 
 assets = unreal.EditorAssetLibrary
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -50,6 +50,11 @@ def import_models(folder, target):
 
 
 def tune_mesh(mesh, name):
+    if name.startswith(('card_', 'lamp')):
+        plain = mesh.get_editor_property('nanite_settings')
+        plain.enabled = False  # Nanite cannot draw see-through surfaces
+        mesh.set_editor_property('nanite_settings', plain)
+        return
     leafy = name.startswith(('olive', 'palm', 'tuft', 'shrub'))
     close = name == 'land_near' or name.startswith('ground_')
     if not leafy and not close:

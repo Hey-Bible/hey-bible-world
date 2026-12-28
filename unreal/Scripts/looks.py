@@ -22,6 +22,11 @@ PALETTE = {
     "cream": "#ECE3D3", "sage": "#969675", "olive": "#686A58", "sky": "#B7CFD8", "wheat": "#D1B161",
     "terracotta": "#AC6F52", "brown": "#574133", "ink": "#33241F", "stone": "#A79C8C", "house": "#E0CBA6",
     "sage-deep": "#7A7B5D", "cream-deep": "#CDBFA8", "wheat-deep": "#AD8C45", "leaf": "#A3A67F", "meadow": "#83875F", "grass": "#9BA06B",
+    # Night, people and animals.
+    "night": "#3B465E", "night-low": "#7F95AE", "night-mid": "#586A86", "cloud": "#8598B2", "cloud-rose": "#A897A8",
+    "light-core": "#FFF8E8", "light": "#F8E2AE", "light-edge": "#E6BC72", "flame": "#E39A4F", "flame-core": "#F7DD95",
+    "skin": "#CE9164", "skin-deep": "#A96E48", "blush": "#C4795F", "hair": "#453229", "grey-hair": "#B9AE9F", "white": "#FFFFFF",
+    "wool": "#F1E8DA", "face-wool": "#D9B899", "terracotta-deep": "#8A5540", "meadow-deep": "#6C724F", "paper-shade": "#D6C9B3",
 }
 
 nodes = unreal.MaterialEditingLibrary
@@ -55,11 +60,11 @@ def shader(name):
     return text
 
 
-def new_asset(name, kind, factory):
-    path = f'{FOLDER}/{name}'
+def new_asset(name, kind, factory, folder=FOLDER):
+    path = f'{folder}/{name}'
     if assets.does_asset_exist(path):
         assets.delete_asset(path)
-    asset = tools.create_asset(name, FOLDER, kind, factory)
+    asset = tools.create_asset(name, folder, kind, factory)
     if not asset:
         raise RuntimeError(f'could not make {path}')
     return asset
@@ -68,9 +73,9 @@ def new_asset(name, kind, factory):
 class Graph:
     """A material whose work is done by one shader file."""
 
-    def __init__(self, name, **properties):
+    def __init__(self, name, folder=FOLDER, **properties):
         self.name = name
-        self.material = new_asset(name, unreal.Material, unreal.MaterialFactoryNew())
+        self.material = new_asset(name, unreal.Material, unreal.MaterialFactoryNew(), folder)
         if properties.get('material_domain') is None:
             # Without these a command-line build shows the default material on the houses and trees.
             properties = {'used_with_nanite': True, 'used_with_instanced_static_meshes': True, **properties}
@@ -156,7 +161,11 @@ TEXTURE_NAMES = {'Wall': 'stone_wall', 'Trail': 'rocky_trail', 'Sand': 'sand_01'
 
 def toon(name, file, profile, masks=False):
     g = Graph(f'M_Story_{name}', tangent_space_normal=False)
-    code = g.code(file, F3, common_inputs(g, masks))
+    toon_surface(g, g.code(file, F3, common_inputs(g, masks)), profile)
+
+
+def toon_surface(g, code, profile):
+    """Finishes a storybook material whose colour comes from the node `code`."""
     bsdf = g.node('SubstrateToonBSDF')
     g.link(code, bsdf, 'BaseColor')
     g.link(g.node('Constant', r=1.0), bsdf, 'Roughness')
@@ -187,13 +196,13 @@ def toon_profile():
     return profile
 
 
-def ink():
+def ink(file='story_ink', name='M_Story_Ink', folder=FOLDER):
     """Ink lines and paper grain over the finished picture."""
-    g = Graph('M_Story_Ink', material_domain=unreal.MaterialDomain.MD_POST_PROCESS, blendable_location=unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
+    g = Graph(name, folder, material_domain=unreal.MaterialDomain.MD_POST_PROCESS, blendable_location=unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
     ids = unreal.SceneTextureId
-    inputs = {n: g.node('SceneTexture', scene_texture_id=i) for n, i in (('Pic', ids.PPI_POST_PROCESS_INPUT0), ('Depth', ids.PPI_SCENE_DEPTH), ('Facing', ids.PPI_WORLD_NORMAL))}
+    inputs = {n: g.node('SceneTexture', scene_texture_id=i) for n, i in (('Pic', ids.PPI_POST_PROCESS_INPUT0), ('Depth', ids.PPI_SCENE_DEPTH), ('Facing', ids.PPI_WORLD_NORMAL), ('Light', ids.PPI_CUSTOM_DEPTH))}
     inputs['Cam'] = g.node('CameraPositionWS')
-    g.out(g.code('story_ink', F3, inputs), Property.MP_EMISSIVE_COLOR)
+    g.out(g.code(file, F3, inputs), Property.MP_EMISSIVE_COLOR)
     g.done()
 
 
