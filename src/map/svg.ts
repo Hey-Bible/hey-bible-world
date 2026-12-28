@@ -127,7 +127,7 @@ function journeyLines(journey: MapJourney, number: number, input: MapInputs, map
 /** Names the place that an arrow over the edge of the map points to. */
 function offMap(text: string, far: { point: Point; outside: boolean }): string {
   if (!far.outside) return '';
-  return label(text, { x: far.point.x + 66, y: far.point.y + 12 }, 34, 'right', 0);
+  return label(text, { x: far.point.x + 66, y: far.point.y }, 34, 'right', 0);
 }
 
 function roadOf(roads: Road[], id: string): Road {
