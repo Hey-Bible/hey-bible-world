@@ -24,6 +24,16 @@ Bible geocoding data from OpenBible.info, CC BY 4.0.
 - Used for: Candidate coordinates and identifications for biblical places, with OpenBible.info's own confidence scores and sources.
 - Notes: We import only ancient.jsonl, modern.jsonl and source.jsonl. The repository's OpenStreetMap-derived geometry is ODbL and its images have mixed licenses, so neither is imported.
 
+## NASA Shuttle Radar Topography Mission Global 1 arc second (SRTMGL1 v003)
+
+Elevation data: NASA Shuttle Radar Topography Mission (SRTM) Global 1 arc second, v003 (NASA JPL, 2013, doi:10.5067/MEaSUREs/SRTM/SRTMGL1.003), via OpenTopography (doi:10.5069/G9445JDF). Public domain.
+
+- Publisher: NASA JPL; distributed by NASA LP DAAC, USGS EROS and OpenTopography
+- Source: <https://doi.org/10.5067/MEaSUREs/SRTM/SRTMGL1.003>
+- License: Public domain
+- Used for: Terrain for the Nativity slice (Galilee to Judea): web heightmap tiles, the Blender heightmap and the elevation of places. See docs/terrain.md.
+- Notes: The files are OpenTopography's GeoTIFF copies of the 1x1 degree SRTMGL1 tiles (3601x3601 int16, pixel-is-point, WGS84, heights in metres above the EGM96 geoid). Copernicus GLO-30 was considered first; see docs/terrain.md for why it is not used yet.
+
 ## TAGNT: Translators Amalgamated Greek New Testament
 
 Greek New Testament data from STEP Bible (www.STEPBible.org), CC BY 4.0.

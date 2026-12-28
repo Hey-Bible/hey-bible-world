@@ -19,9 +19,10 @@ bun install
 bun test            # unit tests
 bun run check       # structural checks on everything in data/
 bun run build:data  # check, then compile data/ into build/world.json
+bun run sources:fetch srtm-gl1 && bun run terrain:build  # terrain into build/terrain/
 ```
 
-The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema).
+The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema). How the terrain is built is in [docs/terrain.md](docs/terrain.md).
 
 ## License
 
