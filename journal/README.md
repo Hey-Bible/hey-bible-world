@@ -45,3 +45,14 @@ Pictures and films are not kept in git anywhere else in this repository. The jou
 - Write alt text that says what the picture shows.
 
 `test/journal.test.ts` checks the table, the links and the picture sizes.
+
+## The site
+
+The journal is also a website, at <https://hey-bible.github.io/hey-bible-world/>. `bun run site:build` writes it to `build/site`, and the Site workflow publishes it from main.
+
+- **The journal list** follows the table above, newest first, and each entry is a page.
+- **The first picture in an entry** is the one shown in the list and when the entry is shared.
+- **"Where it stands"** comes from [`site/progress.yaml`](../site/progress.yaml). Change it in the same pull request as the entry that moves a part of the milestone forward. Mark a part done only when its goal in the manifesto is met.
+- **The text at the top** is [`site/home.md`](../site/home.md).
+
+`test/site.test.ts` builds the site and checks that no link or picture in it is broken.

@@ -8,7 +8,7 @@ Read the [manifesto](MANIFESTO.md) for the goals, principles and first milestone
 
 ## Status
 
-Planning. The first milestone is the Nativity, built end to end: data, world, scene and map.
+The first milestone is the Nativity, built end to end: data, world, scene and map. [The site](https://hey-bible.github.io/hey-bible-world/) shows how far it has come, and the [build journal](journal/README.md) records each piece of work.
 
 ## Development
 
@@ -21,6 +21,7 @@ bun run check       # structural checks on everything in data/
 bun run build:data  # check, then compile data/ into build/world.json
 bun run sources:fetch srtm-gl1 && bun run terrain:build  # terrain into build/terrain/
 bun run map:build            # the journey map into build/maps/ (needs srtm-gl1 too)
+bun run site:build           # the journal site into build/site/
 ```
 
 The data format is described in [data/README.md](data/README.md) and defined by the JSON Schemas in [schema/](schema). How the terrain is built is in [docs/terrain.md](docs/terrain.md), and the journey map in [docs/map.md](docs/map.md).
