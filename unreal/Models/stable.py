@@ -168,8 +168,8 @@ def stalks(rng, count, long, thick, middle, spread, rise):
     """Loose straw in a heap."""
     parts = []
     for _ in range(count):
-        at = np.array(middle) + rng.normal(size=3) * spread
-        turn, tilt, length = rng.uniform(0, math.tau), rng.normal() * rise, rng.uniform(*long)
+        at = np.array(middle) + np.clip(rng.normal(size=3), -1.5, 1.5) * spread  # no straw hangs in the air next to the heap
+        turn, tilt, length = rng.uniform(0, math.tau), np.clip(rng.normal(), -1.2, 1.2) * rise, rng.uniform(*long)
         way = np.array([math.cos(turn) * math.cos(tilt), math.sin(turn) * math.cos(tilt), math.sin(tilt)]) * length / 2
         sag = np.array([0, 0, 0.02])
         parts.append(tube([at - way, at + sag, at + way], np.full(3, rng.uniform(*thick)), 4))

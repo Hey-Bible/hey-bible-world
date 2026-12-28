@@ -64,7 +64,7 @@ class Infant:
         eyes.data.vertices.foreach_set('co', laid(cloth.points(eyes)).ravel())
         for obj in (body, eyes):
             obj.modifiers.clear()
-        skin = paint.tinted(self.folder, f'skin_{self.name}', assets('skins', 'young_caucasian_female', 'young_lightskinned_female_diffuse.png'), (0.86, 0.66, 0.56), 'skin', 0.5)
+        skin = paint.tinted(self.folder, f'skin_{self.name}', assets('skins', 'young_caucasian_female', 'young_lightskinned_female_diffuse.png'), (0.80, 0.68, 0.59), 'skin', 0.5)
         self._add(body, f'skin_{self.name}', skin)
         self._add(eyes, f'eyes_{self.name}', {'colour': [0.05, 0.03, 0.02], 'rough': 0.2, 'kind': 'eye'})
 
@@ -74,7 +74,7 @@ class Infant:
         middle, half = (low + high) / 2, (high - low) / 2 + 0.007
         hood = cloth.mesh_object(f'{self.name}-hood', g.ellipsoid(tuple(middle), tuple(half), 72, 44))
         p = cloth.points(hood)
-        ends = np.hypot((p[:, 0] - middle[0] - 0.026) / (half[0] * 0.95), (p[:, 1] - middle[1]) / (half[1] * 0.86)) < 1
+        ends = np.hypot((p[:, 0] - middle[0] - 0.036) / (half[0] * 0.80), (p[:, 1] - middle[1]) / (half[1] * 0.86)) < 1
         cloth.cut(hood, ends & (p[:, 2] > middle[2] + 0.002))
         cloth.flat_uv(hood, 0.2)
         self._add(hood, f'swaddle_{self.name}', linen)

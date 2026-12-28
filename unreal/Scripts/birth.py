@@ -20,7 +20,7 @@ import night  # noqa: E402
 
 for module in (looks, scene, night):
     importlib.reload(module)  # a live editor keeps the old module between runs
-from looks import linear  # noqa: E402
+from looks import linear, put  # noqa: E402
 from night import MATERIALS, card, flat, glowing, lamp, real_clothes, sky_inputs, story_colours, variant  # noqa: E402
 
 DATA = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal', 'birth')
@@ -91,10 +91,18 @@ class RealNight(night.RealNight):
     def cast(cls):
         return {name: cls.cloth for name in ('mary', 'joseph', 'jesus', 'elder', 'younger', 'youth', 'sheep', 'beasts')}
 
+    @classmethod
+    def tune_part(cls, name, part):
+        super().tune_part(name, part)
+        if name == 'oil_lamp':  # the flame's own light, a hand away, would turn the bowl and its cords white
+            put(part, lighting_channels=unreal.LightingChannels(channel0=False, channel1=True))
+
     @staticmethod
     def lamps(spots):
-        lamp('Lamp light', spots['lamp'], 0.10, 7.5, unreal.Color(r=255, g=160, b=82), 30, 'Fire', size=7)
-        lamp('Cave light', spots['cave'], 0.0, 1.0, unreal.Color(r=255, g=150, b=76), 9, 'Fire', size=30).set_editor_property('cast_shadows', False)
+        lamp('Lamp light', spots['lamp'], 0.10, 17.0, unreal.Color(r=255, g=192, b=130), 30, 'Fire', size=7)
+        for label, spot, candela, colour in (('Cave light', 'cave', 5.0, (188, 124)), ('Yard light', 'yard', 3.0, (196, 136))):
+            soft = lamp(label, spots[spot], 0.0, candela, unreal.Color(r=255, g=colour[0], b=colour[1]), 9, 'Fire', size=35)
+            put(soft, cast_shadows=False, lighting_channels=unreal.LightingChannels(channel0=True, channel1=True))
         for k, at in enumerate(spots['windows']):
             lamp(f'Window light {k}', at, 0.0, 1.2, unreal.Color(r=255, g=158, b=80), 12, 'Fire', size=20)
         card('Flame', 'card_lamp', {'Flame': unreal.load_asset(f'{MATERIALS}/M_Real_Flame')}, spots['flame'], 0.0)

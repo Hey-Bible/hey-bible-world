@@ -294,7 +294,7 @@ def belt_line(figure, waist, wide):
     return ring[0] + wide, (ring[1] + ring[2]) / 2, (ring[2] - ring[1]) / 2 + wide
 
 
-def head_cloth(name, figure, material, long=0.52, open_deg=62):
+def head_cloth(name, figure, material, long=0.52, open_deg=62, full=0.75, hold=11):
     """A sheet over the crown that falls to the shoulders, open at the face.
 
     The part over the crown is a piece of its own, because it does not move. Returns both pieces, how firmly
@@ -314,12 +314,12 @@ def head_cloth(name, figure, material, long=0.52, open_deg=62):
             size, z, gap = math.sin(t * math.pi / 2), brow + (crown + 0.012 - brow) * math.cos(t * math.pi / 2), 0.0
         else:
             down = (j - dome) / (rows - 1 - dome)
-            size, z, gap = 1 + 0.13 * min(down * 5, 1) + 0.75 * down, brow - long * down * 0.92, math.radians(open_deg) * (0.8 + 0.2 * min(1, down * 6))
+            size, z, gap = 1 + 0.13 * min(down * 5, 1) + full * down, brow - long * down * 0.92, math.radians(open_deg) * (0.8 + 0.2 * min(1, down * 6))
         for i in range(columns):
             turn = -math.pi / 2 + gap + (math.tau - 2 * gap) * i / (columns - 1)  # from the face around the back to the face
             wave = 1 + (0.03 * math.sin(turn * 11) if t > 1 else 0.012 * math.sin(turn * 9 + 5 * t) * t)
             verts.append((a * size * wave * math.cos(turn), mid + (deep * size * wave) * math.sin(turn), z))
-            held.append(1.0 if j <= dome else 0.9 * max(0.0, 1 - (j - dome) / 11))
+            held.append(1.0 if j <= dome else 0.9 * max(0.0, 1 - (j - dome) / hold))
     split = (dome - 1) * columns
     for j in range(rows - 1):
         for i in range(columns - 1):

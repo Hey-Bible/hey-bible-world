@@ -47,7 +47,9 @@ class Hillside(Field):
         self.yard = float(h[near].mean()) - 0.6
         done, self.mine = carved(side, ahead, h - self.yard)
         self.wall = self.wall * (1 - self.mine)
-        self.track = np.maximum(self.track, 0.8 * self.mine * smoothstep(0.30, 0.62, 1.25 - np.hypot(side / 9, (ahead + 2) / 9)))  # trodden earth
+        trodden = smoothstep(0.30, 0.62, 1.25 - np.hypot(side / 9, (ahead + 2) / 9))
+        cave = (np.abs(side) < 6) & (ahead > 0) & (ahead < 11)  # no grass grows under the rock
+        self.track = np.maximum(self.track, 0.8 * np.where(cave, 1.0, self.mine * trodden))
         return done + self.yard
 
     def bumps(self, x, y):
@@ -121,7 +123,7 @@ def layout(field, journey):
         return [*map(float, stage.to_map(right, ahead)), base + up]
 
     lamp = props['oil-lamp'][0]['at']
-    spots = {'lamp': spot(*lamp, LAMP_M), 'flame': spot(lamp[0], lamp[1] - 0.115, LAMP_M + 0.02), 'cave': spot(0, 3.6, 1.9),
+    spots = {'lamp': spot(*lamp, LAMP_M), 'flame': spot(lamp[0], lamp[1] - 0.115, LAMP_M + 0.02), 'cave': spot(0, 3.6, 1.9), 'yard': spot(0, -3.0, 1.9),
              'windows': [spot(HOUSE_AT[0] + x, HOUSE_AT[1] + y - 0.5, HOUSE_AT[2] + 1.6) for x, y in ((-2.7, -2.4), (2.9, -1.7))]}
     land = dict(journey['land'])
     x, y = land.pop('ground_bethlehem_judah')

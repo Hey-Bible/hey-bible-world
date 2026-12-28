@@ -116,7 +116,7 @@ class Herd(Flock):
         hair = {'rough': 0.9, 'kind': 'wool', 'across': 160, 'along': 60, 'strength': 0.5}
         self.materials = {
             'donkey': paint.grain(folder, 'donkey', (0.36, 0.32, 0.28), 90, **hair), 'donkey_dark': paint.grain(folder, 'donkey_dark', (0.09, 0.075, 0.065), 91, **hair),
-            'donkey_pale': paint.grain(folder, 'donkey_pale', (0.62, 0.57, 0.50), 92, **hair), 'ox': paint.grain(folder, 'ox', (0.40, 0.22, 0.12), 93, **hair),
+            'donkey_pale': paint.grain(folder, 'donkey_pale', (0.62, 0.57, 0.50), 92, **hair), 'ox': paint.grain(folder, 'ox', (0.36, 0.25, 0.17), 93, **hair),
             'ox_dark': paint.grain(folder, 'ox_dark', (0.13, 0.08, 0.055), 94, **hair), 'horn': {'colour': [0.52, 0.45, 0.33], 'rough': 0.45, 'kind': 'horn'},
             'beast_eye': {'colour': [0.012, 0.007, 0.004], 'rough': 0.1, 'kind': 'eye'},
         }

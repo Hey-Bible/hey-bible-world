@@ -320,8 +320,6 @@ class Newborn:
         kit.mesh(name + "-nose", g.ellipsoid(on(0, -0.012), (0.009, 0.009, 0.008), 12, 8), "skin", head)
         smile = [(*on(px, py, 0.001), 0.003) for px, py in ((-0.013, -0.032), (-0.005, -0.038), (0.005, -0.038), (0.013, -0.032))]
         kit.mesh(name + "-smile", g.tube(smile, 8, 4), "ink", head)
-        curl = [(*on(px, py, 0.003), rr) for px, py, rr in ((-0.018, 0.052, 0.006), (0.0, 0.046, 0.008), (0.016, 0.054, 0.005))]
-        kit.mesh(name + "-hair", g.tube(curl, 8, 4), "hair", head)
 
     def update(self, m):
         self.chest.scale = (1, 1 + 0.012 * math.sin(m.time * 2.6), 1 + 0.02 * math.sin(m.time * 2.6))

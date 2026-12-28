@@ -53,13 +53,13 @@ LOOKS = {
         'macro': {'gender': 0.0, 'age': 0.34, 'muscle': 0.42, 'weight': 0.46, 'height': 0.50, 'cupsize': 0.42}, 'mix': (0.66, 0.18, 0.16),
         'skin': ('young_caucasian_female/young_lightskinned_female_diffuse.png', (0.74, 0.58, 0.46)), 'brow': (0.10, 0.07, 0.06),
         'tunic': (0.16, 0.24, 0.36), 'hem': 0.06, 'close': True, 'calm': {'mouth-corner-puller': 0.55, 'eyebrows-left-inner-up': 0.35, 'eyebrows-right-inner-up': 0.35, 'eye-left-slit': 0.25, 'eye-right-slit': 0.25},
-        'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.62, 'cord': None,
+        'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.66, 'veil_cut': {'open_deg': 40, 'full': 1.25, 'hold': 17}, 'cord': None,
         'stoop': 13, 'nod': 24, 'late': 0.0, 'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)),
     },
     'joseph': {
         'macro': {'age': 0.62, 'muscle': 0.55, 'weight': 0.50, 'height': 0.58}, 'mix': (0.68, 0.18, 0.14),
-        'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.68, 0.53, 0.42)),
-        'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.24, 0.18, 0.14), 1.0, 1.2), 'brow': (0.14, 0.10, 0.08),
+        'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.66, 0.55, 0.45)),
+        'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.38, 0.29, 0.22), 1.0, 1.3), 'brow': (0.14, 0.10, 0.08),
         'tunic': (0.44, 0.36, 0.26), 'hem': 0.12, 'flare': 0.25, 'clasped': True, 'calm': {'mouth-corner-puller': 0.5, 'eyebrows-left-inner-up': 0.3, 'eyebrows-right-inner-up': 0.3},
         'mantle': (0.24, 0.15, 0.10), 'mantle_trim': (0.42, 0.33, 0.22),
         'veil': (0.62, 0.54, 0.42), 'veil_stripe': None, 'long': 0.48, 'cord': (0.20, 0.12, 0.08),
@@ -335,7 +335,7 @@ class Figure:
     def _veil(self):
         look, name = self.look, self.name
         wool = self.material(f'veil_{name}', paint.weave(self.folder, f'veil_{name}', look['veil'], look['veil_stripe'], threads=140, seed=20 + len(name)))
-        crown, veil, held, line = cloth.head_cloth(f'{name}-veil', self, wool, long=look['long'])
+        crown, veil, held, line = cloth.head_cloth(f'{name}-veil', self, wool, long=look['long'], **look.get('veil_cut', {}))
         for piece in (crown, veil):
             cloth.flat_uv(piece)
             self._on_head(piece)
