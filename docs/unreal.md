@@ -32,7 +32,7 @@ This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journ
 
 ## Build the shepherds' field
 
-Build the journey first: this scene stands on its land. The plan is [`scenes/nativity/shepherds.yaml`](../scenes/nativity/shepherds.yaml) (see [scenes.md](scenes.md)); the scripts add nothing to the story that the plan does not list.
+Build the journey first: this scene stands on its land. The plan is [`scenes/nativity/shepherds.yaml`](../scenes/nativity/shepherds.yaml) (its fields are described in [`scene.schema.json`](../schema/scene.schema.json)); the scripts add nothing to the story that the plan does not list.
 
 ```sh
 bun run unreal:scene nativity/shepherds                 # the plan, on the map
@@ -45,7 +45,7 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 This makes `/Game/Shepherds/Realistic` and `/Game/Shepherds/Storybook`, at night. All shots run on one clock, 22 seconds long. The cast is animated once over that clock and saved as Alembic files; each camera films its own part. `render.py` moves whatever `shepherds.py` tagged: the cast, the flicker of the fire, the light of the angel, and the numbers `Glory` and `Host` that the sky shaders read.
 
-The realistic people are MakeHuman bodies in simulated wool. They need [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/) (sha256 `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`) installed under `build/tools/blender`, with the two asset packs that `sources:fetch` puts in `sources/cache/makehuman-assets` loaded into it. `BLENDER_USER_RESOURCES` keeps it apart from your own Blender. MPFB is GPL-3 code and stays out of git; its assets are CC0.
+The realistic people are MakeHuman bodies in simulated wool. They need [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/) (sha256 `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`) installed under `build/tools/blender`, with two asset packs loaded into it. `bun run sources:fetch makehuman-assets` puts them (287 MB) in `sources/cache/makehuman-assets`; the plain `sources:fetch` leaves them out. `BLENDER_USER_RESOURCES` keeps it apart from your own Blender. MPFB is GPL-3 code and stays out of git; its assets are CC0.
 
 The angel is a flat card of light that faces the camera, with a strong lamp in the same place that throws the shadows. The host is drawn by the sky.
 

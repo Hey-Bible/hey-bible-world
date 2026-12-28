@@ -51,13 +51,13 @@ async function download(url: string, fetchImpl: typeof fetch): Promise<Buffer> {
 }
 
 /**
- * Downloads every pinned file of the imported sources into sources/cache/, skipping files
- * already there with the right hash. A file whose hash does not match the registry is an
+ * Downloads every pinned file of the imported sources into sources/cache/, or of the `only` ones.
+ * Optional sources are left out unless `only` names them. Skips files already there with the right hash. A file whose hash does not match the registry is an
  * error: the source changed, and someone has to look at what changed before re-pinning it.
  */
 export async function fetchSources(root: string, registry: Registry, options: FetchOptions = {}): Promise<FetchReport> {
   const { attempts = 4, backoffMs = 1000, log = () => {}, fetchImpl = fetch } = options;
-  const sources = importedSources(registry).filter((s) => !options.only || options.only.includes(s.id));
+  const sources = importedSources(registry).filter((s) => (options.only ? options.only.includes(s.id) : !s.optional));
   if (options.only) {
     const known = new Set(sources.map((s) => s.id));
     const missing = options.only.filter((id) => !known.has(id));

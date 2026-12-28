@@ -1,9 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { parse, YAMLParseError } from 'yaml';
 import { compileSchema, describeErrors } from './schema.js';
 import type { Entity, Problem } from './types.js';
+import { type BibleIndex, expandPassage } from './validate/bible.js';
 import { parsePassage, type Passage, type VerseRef } from './validate/refs.js';
+import { distanceKm } from './validate/validate.js';
 
 export type Point = [number, number];
 export type Point3 = [number, number, number];
@@ -99,7 +101,7 @@ export async function loadScenes(root: string): Promise<{ scenes: LoadedScene[];
   try {
     names = (await readdir(join(root, 'scenes'), { recursive: true, withFileTypes: true }))
       .filter((e) => e.isFile() && !e.name.startsWith('.'))
-      .map((e) => join(e.parentPath, e.name).slice(root.length).replaceAll('\\', '/').replace(/^\/+/, ''))
+      .map((e) => relative(root, join(e.parentPath, e.name)).split(sep).join('/'))
       .sort();
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
@@ -146,7 +148,13 @@ const order = (a: VerseRef, b: VerseRef) => a.chapter - b.chapter || a.verse - b
 const contains = (outer: Passage, inner: Passage) =>
   outer.start.book === inner.start.book && order(outer.start, inner.start) <= 0 && order(inner.end, outer.end) <= 0;
 
-/** Checks that every `verses` entry parses and falls inside one of the `allowed` passages. */
+/** How far a viewpoint may be from the claim it says it rests on. */
+const MAX_VIEWPOINT_KM = 0.1;
+
+/**
+ * Checks that every `verses` entry parses and falls inside one of the `allowed` passages. Whether the
+ * verses exist needs the Bible index: see missingVerses.
+ */
 function checkVerses(verses: string[], allowed: string[], where: string, say: (message: string) => void): void {
   const outer = allowed.map(parsePassage).filter((p) => typeof p !== 'string');
   for (const verse of verses) {
@@ -154,6 +162,18 @@ function checkVerses(verses: string[], allowed: string[], where: string, say: (m
     if (typeof passage === 'string') say(passage);
     else if (!outer.some((o) => contains(o, passage))) say(`${verse} is outside ${where} (${allowed.join(', ')})`);
   }
+}
+
+/** The verses of a scene that passed its checks, but are not in the Bible. */
+export function missingVerses(scene: LoadedScene, bible: BibleIndex): Problem[] {
+  const spec = scene.data as SceneSpec;
+  const problems: Problem[] = [];
+  for (const verse of new Set([...spec.verses, ...spec.shots.flatMap((s) => s.verses)])) {
+    const passage = parsePassage(verse);
+    const found = typeof passage === 'string' ? passage : expandPassage(bible, passage);
+    if (typeof found === 'string') problems.push({ path: scene.path, message: found });
+  }
+  return problems;
 }
 
 /** Checks one scene spec against its schema, its path and the data graph. */
@@ -188,6 +208,8 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   if (viewpoint.claim) {
     const found = claim(viewpoint.claim);
     if (found && !found.location) say(`the viewpoint rests on "${viewpoint.claim}", which gives no location`);
+    const km = found?.location ? distanceKm([viewpoint.lat, viewpoint.lon], [found.location.lat, found.location.lon]) : 0;
+    if (km > MAX_VIEWPOINT_KM) say(`the viewpoint rests on "${viewpoint.claim}", but is ${km.toFixed(1)} km from its location`);
   }
 
   const seenClaims = new Set<string>();

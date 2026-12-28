@@ -1,6 +1,8 @@
 """Builds the shepherds' field (Luke 2:8-14) in Unreal, at night, in two looks.
 
-    UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [models] [cast] [materials] [levels]"
+    UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [models] [cast] [materials] [levels] [real | story]"
+
+With no steps it does all of them. `real` or `story` does the materials and levels of one look only.
 
 Run the scripts of the journey first: the land, houses, trees and daytime materials are theirs. Then
 unreal/Models/shepherds.py and cast_story.py (and cast_real.py). Makes /Game/Shepherds/Realistic and
@@ -412,7 +414,7 @@ def build_level(look, layout):
 
 
 def main(words):
-    steps = words or ['models', 'cast', 'materials', 'levels']
+    steps = words if set(words) - {'real', 'story'} else [*words, 'models', 'cast', 'materials', 'levels']
     unknown = set(steps) - {'models', 'cast', 'materials', 'levels', 'real', 'story'}
     if unknown:
         raise RuntimeError(f'Unknown step: {", ".join(sorted(unknown))}')

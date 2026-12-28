@@ -30,6 +30,10 @@
           "attribution": { "type": "string", "minLength": 1 },
           "used_for": { "type": "string", "minLength": 1 },
           "notes": { "type": "string" },
+          "optional": {
+            "description": "True for files that no check needs. `sources:fetch` leaves them out unless the source is named.",
+            "const": true
+          },
           "rejected_reason": { "type": "string", "minLength": 1 },
           "files": {
             "type": "array",

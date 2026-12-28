@@ -2,8 +2,9 @@ import { readFile } from 'node:fs/promises';
 import { parse, stringify } from 'yaml';
 import { beforeAll, describe, expect, it } from 'bun:test';
 import { checkData } from '../src/check.js';
-import { checkScene, loadScenes, resolvePosition, type SceneSpec } from '../src/scenes.js';
+import { checkScene, loadScenes, missingVerses, resolvePosition, type SceneSpec } from '../src/scenes.js';
 import type { Entity } from '../src/types.js';
+import type { BibleIndex } from '../src/validate/bible.js';
 import { runValidation } from '../src/validate/run.js';
 import { sampleWith } from './helpers.js';
 
@@ -100,7 +101,15 @@ describe('staging', () => {
     expect(problemsAfter(located('place.shepherds-fields#near-bethlehem'))).toEqual([
       'the viewpoint rests on "place.shepherds-fields#near-bethlehem", which gives no location',
     ]);
-    expect(problemsAfter(located('place.bethlehem-judah#location'))).toEqual([]);
+    // The shepherds' field is not at the village, so it cannot rest on the village's location.
+    expect(problemsAfter(located('place.bethlehem-judah#location'))).toEqual([
+      'the viewpoint rests on "place.bethlehem-judah#location", but is 0.9 km from its location',
+    ]);
+    const there = (s: any) => {
+      located('place.bethlehem-judah#location')(s);
+      Object.assign(s.staging.viewpoint, { lat: 31.704306, lon: 35.207639 });
+    };
+    expect(problemsAfter(there)).toEqual([]);
     // A staging choice cannot borrow a claim's authority.
     expect(problemsAfter((s) => (s.staging.viewpoint.claim = 'place.bethlehem-judah#location'))).not.toEqual([]);
   });
@@ -172,6 +181,11 @@ describe('npm run check and npm run validate', () => {
     expect(messages).toContain(`${PATH}: refers to "event.announcement-to-the-shepherds", which does not exist`);
   });
 
+  it('are found from a root that is not normalised', async () => {
+    const root = await sampleWith({ [PATH]: text });
+    expect((await loadScenes(`${root}/./`)).scenes.map((s) => s.path)).toEqual([PATH]);
+  });
+
   it('check that the verses a scene names exist', async () => {
     const spec = parse(text) as any;
     const event = 'event.birth-of-jesus';
@@ -181,5 +195,11 @@ describe('npm run check and npm run validate', () => {
     const good = await sampleWith({ 'scenes/nativity/birth.yaml': stringify(spec) });
     expect((await checkData(good)).problems).toEqual([]);
     expect((await runValidation(good, { cacheDerived: false })).content?.errors).toEqual([]);
+
+    // The structural check cannot see this: it only compares chapter and verse numbers.
+    const bible = { chapters: new Map([['Luk', [80, 52]]]), verses: new Set<string>(), strongs: new Map() } as unknown as BibleIndex;
+    expect(missingVerses({ path: PATH, data: { ...spec, verses: ['Luke 2:60'], shots: [] } }, bible).map((p) => p.message)).toEqual([
+      'Luke 2:60: verse 2:60 does not exist',
+    ]);
   });
 });
