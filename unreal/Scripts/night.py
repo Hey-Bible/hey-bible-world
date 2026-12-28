@@ -97,11 +97,11 @@ def glowing(name, file, inputs, cover=False, folder=MATERIALS, **properties):
     g.done()
 
 
-def sky_inputs(heading):
+def sky_inputs(heading, clouds=1.0):
     def inputs(g):
         a = math.radians(heading)
         ahead = g.node('Constant3Vector', constant=unreal.LinearColor(math.sin(a), -math.cos(a), 0))
-        return {'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'Ahead': ahead, **cue_inputs(g, 'Glory', 'Host', 'Clock')}
+        return {'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'Ahead': ahead, 'Clouds': g.node('Constant', r=clouds), **cue_inputs(g, 'Glory', 'Host', 'Clock')}
     return inputs
 
 

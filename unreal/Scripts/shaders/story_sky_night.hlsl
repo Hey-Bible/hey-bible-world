@@ -41,7 +41,7 @@ for (int k = 0; k < 2; k++)
         float2 q = float2(turn * (1.6 - 0.5 * k), (up - foot) * 26);
         puff = max(puff, step(length(q - mid), r) * step(0, q.y));
     }
-    c = lerp(c, k == 0 ? $cloud$ : lerp($cloud$, $cloud-rose$, 0.5), puff * 0.75);
+    c = lerp(c, k == 0 ? $cloud$ : lerp($cloud$, $cloud-rose$, 0.5), puff * 0.75 * Clouds);
 }
 
 // The warm light of the glory spreads into the lower sky.

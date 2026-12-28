@@ -7,7 +7,6 @@ and build/unreal/journey, and writes to build/unreal/shepherds. The people and a
 cast_story.py and cast_real.py.
 """
 import json
-import math
 import os
 import sys
 

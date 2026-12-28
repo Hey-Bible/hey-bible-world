@@ -302,7 +302,7 @@ class Newborn:
             ring = [(at + 0.022 * math.sin(a + k), r * math.cos(a), r * math.sin(a), 0.0055) for a in (math.tau * i / 20 for i in range(21))]
             kit.mesh(f"{name}-band{k}", g.tube(ring, 6, 2), "paper-shade", self.chest)
         head = kit.empty(name + "-head", (-0.205, 0, 0.022), lie)
-        head.rotation_euler = (0, 0, math.radians(90))  # his crown points to -x, his face up
+        head.rotation_euler = (0, math.radians(-30), math.radians(90))  # his crown points to -x, his face up and towards us
         r = (0.076, 0.083, 0.07)
         kit.mesh(name + "-face", g.ellipsoid((0, 0, 0), r, 28, 18), "skin", head)
         hood = g.ellipsoid((0, 0.012, -0.012), (0.088, 0.092, 0.078), 28, 18)

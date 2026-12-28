@@ -29,7 +29,7 @@ OURS = f'{GAME}/Materials'
 
 
 def story_materials(heading):
-    glowing('M_Story_Night', 'story_sky_night', sky_inputs(heading), folder=OURS)
+    glowing('M_Story_Night', 'story_sky_night', sky_inputs(heading, clouds=0.0), folder=OURS)
     story_colours(GAME, 'people', 'sheep', 'beasts')
     cloth = unreal.load_asset(f'{MATERIALS}/M_Story_Cast')
     for slot, role in (('Straw', 'wheat'), ('Clay', 'terracotta')):
@@ -72,8 +72,8 @@ class StoryNight(night.StoryNight):
 
     @staticmethod
     def lamps(spots):
-        lamp('Lamp light', spots['lamp'], 0.06, 5.0, unreal.Color(r=255, g=190, b=112), 8.5, 'Fire', falloff=1.9)
-        lamp('Cave light', spots['cave'], 0.0, 1.3, unreal.Color(r=255, g=176, b=100), 5.5, 'Fire', falloff=1.6).set_editor_property('cast_shadows', False)
+        lamp('Lamp light', spots['lamp'], 0.06, 4.8, unreal.Color(r=255, g=214, b=160), 8.5, 'Fire', falloff=1.9)
+        lamp('Cave light', spots['cave'], 0.0, 1.2, unreal.Color(r=255, g=200, b=140), 5.5, 'Fire', falloff=1.6).set_editor_property('cast_shadows', False)
         for k, at in enumerate(spots['windows']):
             lamp(f'Window light {k}', at, 0.0, 1.6, unreal.Color(r=255, g=196, b=120), 4.0, 'Fire', falloff=2.0)
         card('Flame', 'card_lamp_story', {slot: unreal.load_asset(f'{OURS}/M_Story_{slot}') for slot in ('Flame', 'Core')}, spots['flame'], 0.0)

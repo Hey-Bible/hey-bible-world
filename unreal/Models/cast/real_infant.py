@@ -83,7 +83,7 @@ class Infant:
         p = cloth.points(roll)
         normal = np.empty(p.size)
         roll.data.vertices.foreach_get('normal', normal)
-        turns = p[:, 0] / 0.050 + np.arctan2(p[:, 2], p[:, 1]) / math.tau * (1 + 0.0 * p[:, 0]) + 0.10 * np.sin(p[:, 0] * 50)
+        turns = p[:, 0] / 0.050 + np.arctan2(p[:, 2], p[:, 1]) / math.tau + 0.10 * np.sin(p[:, 0] * 50)
         lap = turns % 1  # one strip of linen wound around him: each turn lies on the edge of the one before
         rise = 0.0048 * (1 - lap) ** 0.6 * np.clip(lap / 0.06, 0, 1) + 0.0012 * np.sin(p[:, 0] * 160 + 5 * np.arctan2(p[:, 2], p[:, 1]))
         roll.data.vertices.foreach_set('co', (p + normal.reshape(-1, 3) * rise[:, None]).ravel())
