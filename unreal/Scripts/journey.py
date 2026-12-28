@@ -44,6 +44,8 @@ def build_level(look, layout):
             continue  # each look has its own width of road
         actor = scene.mesh_actor(name, materials | {'Land': map_surface(name, materials)} if look is looks.Map else materials)
         actor.set_actor_location(unreal.Vector(x * 100, -y * 100, 0), False, False)
+        if name.startswith(('road_', 'river')):
+            actor.static_mesh_component.set_cast_shadow(False)  # a strip just above the ground would throw a black edge
     for name, items in sorted(layout['items'].items()) if look is not looks.Map else ():
         part = scene.instances(look.model(name), items[::look.every(name)], materials)
         look.tune_part(name, part)

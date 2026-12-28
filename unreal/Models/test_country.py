@@ -91,6 +91,11 @@ class CountryTest(unittest.TestCase):
         np.testing.assert_allclose(above[mask == 1], 0.4)
         np.testing.assert_allclose(above[mask == 0], 0)
 
+    def test_the_river_never_runs_uphill_and_lies_in_its_bed(self):
+        land = self.land(lambda x, y: 50 + y / 200 + 4 * np.sin(y / 90) + 0 * x)
+        self.assertLessEqual(np.diff(land.river_h).max(), 1e-9)
+        self.assertTrue((land.on_mesh(land.river[:, 0], land.river[:, 1]) < land.river_h).mean() > 0.95)
+
     def test_houses_keep_off_the_road_and_stand_on_the_ground(self):
         c = self.land(lambda x, y: 600 + 0.1 * y)
         patch, items = country.Patch(c, STOP), journey.Items()

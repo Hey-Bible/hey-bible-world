@@ -85,9 +85,9 @@ float3 chalk = lerp(float3(0.33, 0.262, 0.185), float3(0.47, 0.405, 0.315), smoo
 c = lerp(c, chalk, dry * 0.88 * (1 - UV1.x * 0.5));
 c = lerp(c, float3(0.075, 0.100, 0.036) * (0.6 + 0.9 * T.fbm(p / 24)), smoothstep(0.25, 0.75, bank + (mid - 0.5) * 0.8) * 0.9);
 
-float3 dust = T.earth(Sand_colour, Sand_colourSampler, l / 2.5) * float3(1.0, 0.95, 0.88);
+float3 dust = T.earth(Sand_colour, Sand_colourSampler, l / 2.5) * float3(1.0, 0.95, 0.88) * lerp(1.0, 1.5, dry);
 float trodden = saturate(saturate(UV0.y * 2 - 1) * (0.70 + 0.6 * fine) + smoothstep(0.25, 0.8, UV1.x) * (0.55 + 0.5 * mid));
-c = lerp(c, lerp(dust, gravel * 1.7, 0.25), trodden * 0.85);
+c = lerp(c, lerp(dust, gravel * 1.7, 0.25 * (1 - dry)), trodden * 0.85);
 
 float water = smoothstep(0.45, 0.62, UV1.y + (fine - 0.5) * 0.15);
 c = lerp(c, lerp(float3(0.018, 0.045, 0.060), float3(0.050, 0.060, 0.040), bank), water);

@@ -26,7 +26,7 @@ OUT = os.path.join(DATA, 'models')
 BLOCK = 1160  # cells along one side of a block of land
 SKIRT_M = 90.0
 BEYOND_M = 60000  # how far the land is carried on past the edge of the data, for the horizon
-RIVER_HALF_M = 16.0
+RIVER_HALF_M = 45.0  # it runs in under the banks
 HOUSE_RADIUS = [4.4, 5.6, 6.2, 5.4, 3.8, 7.2]
 HOUSE_SHARE = [0.24, 0.2, 0.18, 0.14, 0.14, 0.10]
 TEMPLE_HALF = (140.0, 230.0)  # a stand-in: no size is cited yet
@@ -181,16 +181,21 @@ def ribbon(country, path, half, edge, lift):
 
 
 def roads(country):
-    """Roads and river on the open land. Inside a patch the road is worn into the ground itself."""
+    """Roads and river on the open land. Inside a patch the road is worn into the ground itself.
+
+    They lie a little above the ground, or the land would poke through where Unreal simplifies it.
+    """
     middles = [(p.x0, p.y0) for p in patches(country)]
     dgy, dgx = np.gradient(country.h, country.y, country.x)
-    jobs = [(f'road_{k}', p, ROAD_HALF_M * 0.8, 0.8, 0.4, True) for k, p in country.roads.items()]
-    jobs += [(f'road_story_{k}', p, STORY_ROAD_HALF_M, 1.0, 0.8, True) for k, p in country.roads.items()]
+    jobs = [(f'road_{k}', p, ROAD_HALF_M * 0.8, 1.2, 0.5, True) for k, p in country.roads.items()]
+    jobs += [(f'road_story_{k}', p, STORY_ROAD_HALF_M, 1.5, 1.2, True) for k, p in country.roads.items()]
     # On the map level, seen from 100 km up, only a very wide line shows.
     jobs += [(f'road_map_{k}', resample(p, 60.0), 380.0, 1.0, 40.0, False) for k, p in country.roads.items()]
-    jobs.append(('river', country.river, RIVER_HALF_M, 7.0, 0.5, False))
+    jobs.append(('river', country.river, RIVER_HALF_M, 1.0, 0.0, False))
     for name, path, half, edge, lift, is_road in jobs:
         x, y, h, mask = ribbon(country, path, half, edge, lift)
+        if name == 'river':  # flat from bank to bank, in the bed that was cut for it
+            h, mask = np.repeat(country.river_h[:, None], x.shape[1], 1), np.ones(x.shape)
         inside = np.zeros(len(path), bool)
         for a, b in middles if is_road else ():
             inside |= np.maximum(np.abs(path[:, 0] - a), np.abs(path[:, 1] - b)) < HALF_M - 1

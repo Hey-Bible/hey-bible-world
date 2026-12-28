@@ -1,9 +1,9 @@
 {
   "whole_land": {
-    "lens_mm": 40, "still_at_s": 0,
+    "lens_mm": 35, "still_at_s": 0,
     "keys": [
-      { "s": 0, "at": ["bethlehem-judah", 4000, -62000, 140000], "to": ["bethlehem-judah", 4000, 54000, 0] },
-      { "s": 7, "at": ["bethlehem-judah", 4000, -62000, 140000], "to": ["bethlehem-judah", 4000, 54000, 0] }
+      { "s": 0, "at": ["bethlehem-judah", 2000, -52000, 172000], "to": ["bethlehem-judah", 2000, 47000, 0] },
+      { "s": 7, "at": ["bethlehem-judah", 2000, -52000, 172000], "to": ["bethlehem-judah", 2000, 47000, 0] }
     ]
   },
   "nazareth": {
@@ -44,8 +44,8 @@
   "jordan": {
     "lens_mm": 28, "still_at_s": 3,
     "keys": [
-      { "s": 0, "at": ["beth-shan", 4700, 2600, 200], "to": ["beth-shan", 4900, 800, 0] },
-      { "s": 6, "at": ["beth-shan", 4900, 1700, 130], "to": ["beth-shan", 5300, -900, 0] }
+      { "s": 0, "at": ["beth-shan", 4750, 2150, 150], "to": ["beth-shan", 5150, 850, 0] },
+      { "s": 6, "at": ["beth-shan", 4950, 1500, 110], "to": ["beth-shan", 5500, -150, 0] }
     ]
   },
   "jericho": {
@@ -58,8 +58,8 @@
   "desert_road": {
     "lens_mm": 28, "still_at_s": 3,
     "keys": [
-      { "s": 0, "at": ["valley@124.5", 120, -160, 150], "to": ["valley@126.4", 0, 0, 0] },
-      { "s": 6, "at": ["valley@126.6", 120, -160, 170], "to": ["valley@128.6", 0, 0, 0] }
+      { "s": 0, "at": ["valley@131.0", 90, -120, 140], "to": ["valley@132.1", 0, 0, 0] },
+      { "s": 6, "at": ["valley@132.3", 90, -120, 140], "to": ["valley@133.4", 0, 0, 0] }
     ]
   },
   "jerusalem": {

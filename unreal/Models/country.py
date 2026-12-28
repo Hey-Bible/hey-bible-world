@@ -14,6 +14,8 @@ from shapes import fbm, noise, smoothstep
 HALF_M = 1200  # half the width of a village patch: a whole number of country cells
 ROAD_HALF_M = 3.0
 STORY_ROAD_HALF_M = 7.0
+RIVER_BED_M = 32.0
+RIVER_DEEP_M = 5.0
 # Where two pieces of land meet, each runs on under the other for five cells, this many metres lower. Unreal
 # simplifies an open edge far too early, which left trenches in the land when the pieces only touched.
 TUCK_M = np.array([0, 1.5, 5, 12, 25, 45.0])
@@ -36,6 +38,28 @@ class Country:
         self.y = self.north - np.arange(i['rows']) * self.step
         self.roads = {r['id']: wander(resample(np.array(r['path'], float), 5.0)) for r in i['roads']}
         self.river = resample(np.array(i['river'], float), 10.0)
+        self.river_h = self.cut_river()
+
+    def cut_river(self):
+        """Cuts a bed for the river into the land, and returns the height of the water along it.
+
+        The radar heights are too coarse to hold the river, and water laid on top of them breaks into pieces.
+        The water never runs uphill, and the bed is only as wide as the grid allows.
+        """
+        ground = self.on_mesh(self.river[:, 0], self.river[:, 1])
+        down = ground if ground[0] >= ground[-1] else ground[::-1]
+        level = np.minimum.accumulate(down)
+        wide = np.ones(41) / 41
+        level = np.minimum(level, np.convolve(np.pad(level, 20, mode='edge'), wide, 'valid')) - 1.0
+        level = level if down is ground else level[::-1]
+        bed = np.full(self.h.shape, np.inf)
+        for (x, y), z in zip(self.river, level):
+            i, j = round((self.north - y) / self.step), round((x - self.west) / self.step)
+            rows, cols = slice(max(0, i - 2), i + 3), slice(max(0, j - 2), j + 3)
+            near = np.hypot(self.x[cols][None, :] - x, self.y[rows][:, None] - y) < RIVER_BED_M
+            bed[rows, cols] = np.where(near, np.minimum(bed[rows, cols], z - RIVER_DEEP_M), bed[rows, cols])
+        self.h = np.minimum(self.h, bed)
+        return level
 
     def cell(self, x, y):
         c = np.clip((np.asarray(x, float) - self.west) / self.step, 0, self.h.shape[1] - 1.0001)
