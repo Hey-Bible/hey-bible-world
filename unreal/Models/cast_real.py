@@ -87,8 +87,11 @@ def main():
         takes, materials, head = cast(name, stage, total, pictures)
         real_bake.export(name, takes, folder, FPS, scratch)
         write(os.path.join(scratch, f'{name}.materials.json'), json.dumps(materials))
+        motion = os.path.join(folder, f'{name}.head.json')
         if head:
-            write(os.path.join(folder, f'{name}.head.json'), json.dumps(head))
+            write(motion, json.dumps(head))
+        elif os.path.exists(motion):
+            os.remove(motion)  # left from when Unreal added the head; he would get two
     known = {}
     for path in sorted(glob.glob(os.path.join(scratch, '*.materials.json'))):
         with open(path) as f:
