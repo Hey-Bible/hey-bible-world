@@ -241,7 +241,6 @@ def real_cast():
 
 
 def real_materials(heading):
-    real_cast()
     glowing('M_Real_Night', 'real_sky_night', sky_inputs(heading))
     glowing('M_Real_Glory', 'real_glory', lambda g: {**on_card(g), **cue_inputs(g, 'Glory', 'Clock')}, cover=True, blend_mode=Blend.BLEND_ADDITIVE)
     glowing('M_Real_Flame', 'real_fire', lambda g: {**on_card(g), **cue_inputs(g, 'Clock')}, blend_mode=Blend.BLEND_ADDITIVE)
@@ -335,7 +334,7 @@ class StoryNight(looks.Storybook):
 
 class RealNight(looks.Realistic):
     CAST = 'Real'
-    LAMP, LAMP_SIZE = 'M_Real_Lamp', 1.3
+    LAMP, LAMP_SIZE = 'M_Real_Lamp', 1.8
 
     @staticmethod
     def cast():
@@ -351,14 +350,14 @@ class RealNight(looks.Realistic):
     def light(spots, heading):
         actors = scene.actors
         dome('M_Real_Night')
-        direction('Night light', heading + 125, 42, 0.11, unreal.Color(r=164, g=192, b=255), 8.0)
-        looks.sky_light(actors, intensity=2.2)
+        direction('Night light', heading + 125, 42, 0.42, unreal.Color(r=158, g=188, b=255), 6.0)
+        looks.sky_light(actors, intensity=2.6)
         fog = spawn(actors, unreal.ExponentialHeightFog, 'Haze', 550).component
         put(fog, fog_density=0.006, fog_height_falloff=0.02, start_distance=6000.0, sky_atmosphere_ambient_contribution_color_scale=unreal.LinearColor(0, 0, 0),
-            fog_inscattering_luminance=unreal.LinearColor(0.010, 0.016, 0.026), directional_inscattering_luminance=unreal.LinearColor(0, 0, 0))
-        lamp('Fire light', spots['fire'], 0.45, 9.0, unreal.Color(r=255, g=138, b=56), 25, 'Fire', size=14)
-        lamp('Glory light', spots['angel'], 1.9, 55.0, unreal.Color(r=255, g=214, b=160), 260, 'Glory', size=45)
-        village(spots['village'], 0.05, unreal.Color(r=255, g=170, b=96))
+            fog_inscattering_luminance=unreal.LinearColor(0.022, 0.034, 0.056), directional_inscattering_luminance=unreal.LinearColor(0, 0, 0))
+        lamp('Fire light', spots['fire'], 0.55, 10.0, unreal.Color(r=255, g=164, b=86), 30, 'Fire', size=14)
+        lamp('Glory light', spots['angel'], 2.2, 330.0, unreal.Color(r=255, g=222, b=178), 400, 'Glory', size=45)
+        village(spots['village'], 1.5, unreal.Color(r=255, g=184, b=116))
         card('Angel', 'card_glory', {'Glory': unreal.load_asset(f'{MATERIALS}/M_Real_Glory')}, spots['angel'], 2.1)
         card('Flames', 'card_flame', {'Flame': unreal.load_asset(f'{MATERIALS}/M_Real_Flame')}, spots['fire'], 0.02)
         picture(actors, auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_apply_physical_camera_exposure=False, auto_exposure_bias=0.0,
@@ -428,6 +427,7 @@ def main(words):
             story_materials(layout['heading_deg'])
         if 'story' not in steps:
             real_materials(layout['heading_deg'])
+            real_cast()
     if 'levels' in steps:
         for look in (RealNight, StoryNight):
             if ('real' in steps and look is StoryNight) or ('story' in steps and look is RealNight):

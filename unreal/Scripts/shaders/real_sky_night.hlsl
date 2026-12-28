@@ -13,12 +13,12 @@ struct Tools
 float3 d = normalize(WP - Cam);
 float up = saturate(d.z);
 float side = atan2(Ahead.x * d.y - Ahead.y * d.x, dot(Ahead.xy, d.xy)) * 57.2958, rise = asin(clamp(d.z, -1, 1)) * 57.2958;
-float3 c = lerp(float3(0.0125, 0.0190, 0.0300), float3(0.0030, 0.0056, 0.0125), smoothstep(0.0, 0.45, up));
+float3 c = lerp(float3(0.034, 0.050, 0.078), float3(0.0085, 0.0150, 0.0320), smoothstep(0.0, 0.45, up));
 
 // Stars: many faint, few bright. The band of the Milky Way crosses the sky.
 float3 pole = normalize(float3(0.55, 0.62, 0.45));
 float band = exp(-pow(dot(d, pole) / 0.20, 2)) * (0.45 + 0.9 * T.fbm(float2(atan2(d.y, d.x) * 5, d.z * 8)));
-c += float3(0.0075, 0.0080, 0.0105) * band * smoothstep(0.02, 0.25, up);
+c += float3(0.016, 0.017, 0.022) * band * smoothstep(0.02, 0.25, up);
 for (int layer = 0; layer < 2; layer++)
 {
     float gap = layer == 0 ? 1.5 : 4.2;
@@ -30,6 +30,7 @@ for (int layer = 0; layer < 2; layer++)
         float r = length(grid - mid) * gap;
         float bright = pow(T.hash(cell + 17), layer == 0 ? 6 : 3) * (layer == 0 ? 0.35 + band * 0.5 : 1.6);
         float wide = layer == 0 ? 0.035 : 0.050;
+        bright *= 2.2;
         float3 tone = lerp(float3(1.0, 0.86, 0.70), float3(0.75, 0.86, 1.0), T.hash(cell + 61));
         c += tone * bright * exp(-r * r / (wide * wide)) * smoothstep(0.01, 0.16, up);
     }
@@ -54,7 +55,7 @@ for (int s = 0; s < 2; s++)
         float size = lerp(0.16, 0.42, T.hash(cell + 31)) * (s == 0 ? 1 : 0.45);
         float2 q = (sky - mid) * float2(1.25, 0.8);
         float r2 = dot(q, q) / (size * size);
-        c += float3(1.0, 0.80, 0.52) * level * (9.0 * exp(-r2 * 3) + 0.55 / (1 + r2 * 1.4) * exp(-r2 / 60));
+        c += level * (float3(1.0, 0.88, 0.68) * 2.6 * exp(-r2 * 3) + float3(1.0, 0.70, 0.36) * 0.50 / (1 + r2 * 1.6) * exp(-r2 / 40));
     }
 }
 return c;
