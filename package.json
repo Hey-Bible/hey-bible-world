@@ -12,6 +12,7 @@
   "scripts": {
     "check": "bun src/cli.ts check",
     "build:data": "bun src/cli.ts build",
+    "map:build": "bun src/map/cli.ts",
     "typecheck": "bun --bun tsc --noEmit",
     "test": "bun test",
     "sources:check": "bun src/sources/cli.ts check",
@@ -28,6 +29,7 @@
     "bun": ">=1.4"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "fflate": "^0.8.4",
