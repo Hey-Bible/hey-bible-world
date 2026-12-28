@@ -77,10 +77,11 @@ bun run unreal:scene nativity/birth
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/stable.py              # the rock with its cave, the house, the shelter, the manger, the lamp
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- birth
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- birth
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # Joseph's head, once; needs MetaHuman Creator Core Data, see above
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/birth.py -unattended -AllowCommandletRendering
 ```
 
-This makes `/Game/Birth/Realistic` and `/Game/Birth/Storybook`. The shepherds are the same people as in the field. They walk in while the `arrival` cue of a shot runs from 0 to 1: `from` in the plan is where they start and `at` is where they stop. Name one person to `cast_real.py` to make only that one; each takes a few minutes, and several can run at the same time. Joseph needs his head from `faces.py` first; see above.
+This makes `/Game/Birth/Realistic` and `/Game/Birth/Storybook`. The shepherds are the same people as in the field. They walk in while the `arrival` cue of a shot runs from 0 to 1: `from` in the plan is where they start and `at` is where they stop. Name one person to `cast_real.py` to make only that one; each takes a few minutes, and several can run at the same time. Without MetaHuman Creator Core Data, leave out `faces.py` and give `birth.py` the word `story`: `-script="unreal/Scripts/birth.py story"` builds only the Storybook look, which needs no MetaHuman.
 
 The land under the house is dug out to the height of the yard. The rock from `stable.py` stands over the hole and holds the cave.
 

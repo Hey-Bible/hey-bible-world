@@ -30,6 +30,14 @@ def head_path(name):
     return f'{people.GAME}/{name}/{name}_Head'
 
 
+def drop_motion(name, target):
+    """Deletes the animation of a head, if there is one. Without it, put_heads leaves the person his own head."""
+    path = f'{target}/{name}_head'
+    if library.does_asset_exist(path) and not library.delete_asset(path):
+        raise RuntimeError(f'could not delete {path}')
+    return path
+
+
 def import_motion(file, target):
     """Makes the animation of a head from <name>.head.json. It holds the place on the stage too, like the rest of the cast."""
     name = os.path.basename(file).removesuffix('.head.json')
@@ -38,9 +46,7 @@ def import_motion(file, target):
     theirs = about(name)
     rest, seated = theirs['bones'], headfit.seat(theirs, ours)
     frames = [headfit.bones(rest, seated, turns) for turns in ours['frames']]
-    path = f'{target}/{name}_head'
-    if library.does_asset_exist(path) and not library.delete_asset(path):
-        raise RuntimeError(f'could not replace {path}')
+    path = drop_motion(name, target)
     factory = unreal.AnimSequenceFactory()
     factory.target_skeleton = unreal.load_asset(head_path(name)).get_editor_property('skeleton')
     asset = tools.create_asset(f'{name}_head', target, unreal.AnimSequence, factory)
