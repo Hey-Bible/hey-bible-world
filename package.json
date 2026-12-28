@@ -13,6 +13,7 @@
     "check": "bun src/cli.ts check",
     "build:data": "bun src/cli.ts build",
     "map:build": "bun src/map/cli.ts",
+    "site:build": "bun src/site/cli.ts",
     "typecheck": "bun --bun tsc --noEmit",
     "test": "bun test",
     "sources:check": "bun src/sources/cli.ts check",
@@ -38,6 +39,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@fontsource-variable/fredoka": "^6.0.0",
+    "@fontsource-variable/nunito": "^6.0.1",
     "@types/bun": "^1.5.0",
     "typescript": "^7.1.2"
   },

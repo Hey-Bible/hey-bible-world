@@ -1,0 +1,35 @@
+# What the site shows under "Where it stands". The four parts are the four forms
+# of the first milestone in MANIFESTO.md.
+#
+# Change this file in the same pull request as the journal entry that moves a
+# part forward. A part is `done` only when its goal in the manifesto is met.
+# status: not-started | in-progress | done
+# entry: the journal entry to read for more, without `.md`
+
+milestone: The Nativity, end to end
+now: Better faces for the people, starting with Joseph.
+
+parts:
+  - name: Data
+    goal: Every person, place and event in Matthew 1–2 and Luke 1–2, with citations and confidence levels.
+    status: done
+    note: The people, places and events of both accounts are in. Each one is tied to a verse or a source and has passed a validator. A second AI model has checked the first Nativity data, but not the places and claims added since.
+    entry: 2026-12-13-data-foundation
+
+  - name: World
+    goal: An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem.
+    status: in-progress
+    note: The land is built in Unreal Engine from NASA heights, 104 by 178 km, with eleven villages and both possible roads. The houses, trees and fields are staging, and nobody outside the project can explore it yet.
+    entry: 2026-12-27-nazareth-to-bethlehem
+
+  - name: Scenes
+    goal: At least one rendered clip in the Storybook Sticker style.
+    status: in-progress
+    note: Two scenes are filmed in a storybook look and a realistic look, the shepherds' field and the birth. In the realistic look, faces still look like mannequins up close.
+    entry: 2026-12-28-birth-scene
+
+  - name: Maps
+    goal: A journey map generated from the same data.
+    status: done
+    note: One map draws four journeys from the data, to Bethlehem, to the temple, to Egypt and home again. Dotted lines mark the routes nobody knows.
+    entry: 2026-12-28-journey-map
