@@ -75,6 +75,9 @@ def make_sequence(name, shot, mode):
 
 
 def render(look, shot_name, mode):
+    system = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
+    if system.is_rendering() or unreal.hbw_render:
+        raise RuntimeError('Another render is still running. Wait for its RENDERED line.')
     with open(os.path.join(ROOT, 'build', 'unreal', 'bethlehem-judah', 'layout.json')) as f:
         shot = json.load(f)['shots'][shot_name]
     out = os.path.join(ROOT, 'build', 'unreal', 'renders', look.lower(), f'{shot_name}-{mode}')
@@ -84,7 +87,6 @@ def render(look, shot_name, mode):
     unreal.get_editor_subsystem(unreal.LevelEditorSubsystem).load_level(level)
     sequence = make_sequence(f'{shot_name}_{mode}', shot, mode)
 
-    system = unreal.get_editor_subsystem(unreal.MoviePipelineQueueSubsystem)
     queue = system.get_queue()
     for job in list(queue.get_jobs()):
         queue.delete_job(job)

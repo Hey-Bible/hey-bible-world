@@ -162,6 +162,9 @@ def build_level(look, layout):
         part = instances(look.model(name), items[::look.every(name)], materials)
         look.tune_part(name, part)
     look.light(actors)
+    x, y, z = layout['shots']['street']['keys'][0]['at']
+    start = actors.spawn_actor_from_class(unreal.PlayerStart, unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(0, 0, -35))
+    start.set_actor_label('Start')
     if not levels.save_current_level():
         raise RuntimeError(f'could not save {path}')
     unreal.log(f'BUILT {path}: {len(actors.get_all_level_actors())} actors')
