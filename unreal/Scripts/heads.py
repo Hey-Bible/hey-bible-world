@@ -97,6 +97,13 @@ def put_hair(head, piece, bone, material):
         for slot, was in enumerate(part.get_materials()):
             if was and was.get_name() in ('MI_Hair', 'MI_Facial_Hair'):  # the other slots are for cheaper hair
                 part.set_material(slot, unreal.load_asset(material))
+    # Real strands however far off the head is. The cheaper hair has materials without our colours: a grey beard turns dark.
+    groups = part.get_editor_property('groom_groups_desc')
+    for i in range(len(groups)):
+        group = groups[i]
+        group.set_editor_property('lod_bias', -7.0)
+        groups[i] = group
+    put(part, groom_groups_desc=groups)
     put(part, cast_shadow=False)  # by lamplight a beard's shadow falls on itself, and turns it into a black smudge
     rule = unreal.AttachmentRule.KEEP_RELATIVE
     if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):

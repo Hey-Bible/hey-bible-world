@@ -66,6 +66,7 @@ What we ran into:
 - Hair that is bound to a head is missing or misplaced on the Mac. Unbound hair works, so `headfit.py` stretches it to the head and it hangs on the head bone.
 - An editor that has shown about twenty of Epic's people runs out of room on the graphics chip and crashes. Name one or two people to `faces.py` at a time, and restart after comparing faces.
 - A beard's own shadow is a black smudge in lamplight, so hair casts none.
+- From a distance Unreal swaps the strands for cheaper hair with its own materials, and a grey beard turns dark. `heads.py` gives each piece an `lod_bias` that keeps the strands.
 
 ## Build the birth of Jesus
 
