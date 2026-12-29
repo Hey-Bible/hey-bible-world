@@ -140,7 +140,7 @@ def bones_at_rest(head):
     actor = actors.spawn_actor_from_object(head, unreal.Vector())
     try:
         rest = {}
-        for bone in ('root', 'spine_05', 'neck_01', 'neck_02', 'head', 'FACIAL_L_Eye'):
+        for bone in ('root', 'spine_04', 'spine_05', 'neck_01', 'neck_02', 'head', 'FACIAL_L_Eye'):
             at = actor.skeletal_mesh_component.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT)
             q, shift = at.rotation, at.translation
             rest[bone] = (q.w, q.x, q.y, q.z), (shift.x, shift.y, shift.z), 1.0
@@ -159,12 +159,14 @@ def measured(head, look):
 
 def fit_hair(ours, pieces):
     """What to place on the head, and with which scale and shift."""
-    standard = points(unreal.load_asset(people.COMBED_ON))
+    standard = points(unreal.load_asset(people.STANDARD_HEAD))
     fitted = []
     for kind, piece in pieces.items():
-        if not library.does_asset_exist(people.groom(kind, piece)):
+        binding = unreal.load_asset(people.binding(kind, piece))
+        if not binding or not library.does_asset_exist(people.groom(kind, piece)):
             raise RuntimeError(f'There is no {kind} called {piece}')
-        scale, shift = headfit.fit(kind, standard, ours)
+        combed_on = points(binding.get_editor_property('source_skeletal_mesh'))
+        scale, shift = headfit.fit(kind, standard, combed_on, ours)
         fitted.append({'groom': people.groom(kind, piece), 'scale': scale, 'shift': shift})
     return fitted
 

@@ -44,8 +44,9 @@ def import_motion(file, target):
     with open(file) as source:
         ours = json.load(source)
     theirs = about(name)
-    rest, seated = theirs['bones'], headfit.seat(theirs, ours)
-    frames = [headfit.bones(rest, seated, turns) for turns in ours['frames']]
+    look = people.PEOPLE[name]
+    rest, seated = theirs['bones'], headfit.seat(theirs, ours, look.get('size', 1.0))
+    frames = [headfit.bones(rest, seated, turns, look.get('chest', 1.0)) for turns in ours['frames']]
     path = drop_motion(name, target)
     factory = unreal.AnimSequenceFactory()
     factory.target_skeleton = unreal.load_asset(head_path(name)).get_editor_property('skeleton')
@@ -93,7 +94,9 @@ def put_hair(head, piece, bone, material):
     part = actor.get_component_by_class(unreal.GroomComponent)
     part.set_groom_asset(unreal.load_asset(piece['groom']))
     if material:
-        part.set_material(0, unreal.load_asset(material))  # 0 is the strands; the rest is for cheaper hair
+        for slot, was in enumerate(part.get_materials()):
+            if was and was.get_name() in ('MI_Hair', 'MI_Facial_Hair'):  # the other slots are for cheaper hair
+                part.set_material(slot, unreal.load_asset(material))
     put(part, cast_shadow=False)  # by lamplight a beard's shadow falls on itself, and turns it into a black smudge
     rule = unreal.AttachmentRule.KEEP_RELATIVE
     if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):

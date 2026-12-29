@@ -60,7 +60,7 @@ LOOKS = {
         'macro': {'gender': 0.0, 'age': 0.34, 'muscle': 0.42, 'weight': 0.46, 'height': 0.50, 'cupsize': 0.42}, 'mix': (0.66, 0.18, 0.16),
         'skin': ('young_caucasian_female/young_lightskinned_female_diffuse.png', (0.74, 0.58, 0.46)), 'brow': (0.10, 0.07, 0.06),
         'tunic': (0.16, 0.24, 0.36), 'hem': 0.06, 'close': True, 'calm': {'mouth-corner-puller': 0.55, 'eyebrows-left-inner-up': 0.35, 'eyebrows-right-inner-up': 0.35, 'eye-left-slit': 0.25, 'eye-right-slit': 0.25},
-        'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.66, 'veil_cut': {'open_deg': 40, 'full': 1.25, 'hold': 17}, 'cord': None,
+        'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.66, 'veil_cut': {'open_deg': 66, 'full': 1.0, 'hold': 22}, 'cord': None,
         'stoop': 13, 'nod': 24, 'late': 0.0, 'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)),
     },
     'joseph': {
