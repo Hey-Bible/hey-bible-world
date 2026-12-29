@@ -32,6 +32,19 @@ PEOPLE = {
         'preset': 'Trey', 'chest': 0.78,
         'hair': {'Hair': 'Hair_S_Messy', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Fine'},
     },
+    'magus1': {
+        'preset': 'Jorge', 'size': 0.95, 'chest': 0.85, 'skin': {'u': 0.55, 'v': 0.60},
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Unruly', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.65, 'hairMelanin': 0.6},
+    },
+    'magus2': {
+        'preset': 'Orlando', 'size': 0.97, 'skin': {'u': 0.58, 'v': 0.64},
+        'hair': {'Beards': 'Beard_M_Curly', 'Mustaches': 'Mustache_M_Curly', 'Eyebrows': 'Eyebrows_M_Thick', 'Eyelashes': 'Eyelashes_S_Fine'},
+    },
+    'magus3': {
+        'preset': 'Mikel', 'size': 0.96, 'chest': 0.85, 'skin': {'u': 0.52, 'v': 0.60},
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Fine'},
+    },
 }
 
 

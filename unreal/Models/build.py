@@ -76,7 +76,9 @@ def hard_edged(boxes):
 
 def house(index, shape, path=None, foundation=FOUNDATION_M):
     """Stone walls worn soft, a flat roof with a low parapet, wooden door and shutters. A shape may also list
-    `lit` windows and wooden `beams`. It is written to `path`, or else among the houses of the village."""
+    `lit` windows and wooden `beams`, and for a house that people go into: `open` doors, `hollow` boxes cut out of
+    it, which get walls of plaster and a floor of earth, and `more` solid boxes. It is written to `path`, or else
+    among the houses of the village."""
     import bpy
 
     solids, cuts, wood, panes = [], [], list(shape.get('beams', [])), []
@@ -93,6 +95,12 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     for x, y, z in shape.get("lit", []):
         cuts.append(box(x - 0.24, y - 1, z, x + 0.24, y + 0.30, z + 0.55))
         panes.append(box(x - 0.3, y + 0.24, z - 0.05, x + 0.3, y + 0.27, z + 0.6))
+    for x, y in shape.get("open", []):
+        cuts.append(box(x - 0.5, y - 1, 0.0, x + 0.5, y + 0.8, 1.95))
+        wood.append(box(x - 0.8, y - 0.06, 1.93, x + 0.8, y + 0.46, 2.09))
+        wood.append(box(x + 0.52, y + 0.40, 0.03, x + 0.58, y + 1.30, 1.92))  # the door leaf, turned in
+    cuts += shape.get("hollow", [])
+    solids += shape.get("more", [])
     if "stair" in shape:
         x, y, top = shape["stair"]
         steps = 11
@@ -118,7 +126,7 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     boolean(obj, cuts[rooms:], 'DIFFERENCE')
 
     m = obj.modifiers.new('r', 'REMESH')
-    m.mode, m.voxel_size = 'VOXEL', 0.07
+    m.mode, m.voxel_size = 'VOXEL', shape.get('voxel', 0.07)
     s = obj.modifiers.new('s', 'SMOOTH')
     s.factor, s.iterations = 0.5, 2
     done = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
@@ -136,11 +144,24 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     bpy.data.objects.remove(obj)
     path = path or os.path.join(OUT, f'house_{index}.glb')
     name = os.path.basename(path)[:-4]
-    parts = [('Stone', verts, faces, normals(verts, faces)), ('Wood', *hard_edged(wood))]
+    n = normals(verts, faces)
+    parts = [(slot, *compact(verts, faces[of], n)) for slot, of in linings(verts, faces, shape.get('hollow', [])).items() if of.any()]
+    parts.append(('Wood', *hard_edged(wood)))
     if panes:
         parts.append(('Window', *hard_edged(panes)))
     write_glb(path, name, parts)
     print(f'{name}: {len(faces)} triangles')
+
+
+def linings(verts, faces, hollows, near=0.13):
+    """Which triangles are bare stone, which line a hollow with plaster, and which are its floor."""
+    middle, inside = verts[faces].mean(1), np.zeros(len(faces), bool)
+    for corners, _ in hollows:
+        inside |= ((middle > corners.min(0) - near) & (middle < corners.max(0) + near)).all(1)
+    across = np.cross(verts[faces[:, 1]] - verts[faces[:, 0]], verts[faces[:, 2]] - verts[faces[:, 0]])
+    level = across[:, 2] > 0.75 * np.linalg.norm(across, axis=1)
+    floor = inside & level & (middle[:, 2] < 0.2)
+    return {'Stone': ~inside, 'Plaster': inside & ~floor, 'Earth': floor}
 
 
 def cloud_of_balls(centres, radii):

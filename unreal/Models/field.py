@@ -62,6 +62,10 @@ class Field:
         fr, fc, h = r - i, c - j, self.h
         return (h[i, j] * (1 - fc) + h[i, j + 1] * fc) * (1 - fr) + (h[i + 1, j] * (1 - fc) + h[i + 1, j + 1] * fc) * fr
 
+    def standing(self, right, ahead):
+        """What people and cameras stand on, at a place on the stage: the ground, unless a scene has built a floor there."""
+        return self.height(*self.stage.to_map(right, ahead))
+
     def write(self, name):
         x, y, h, p = self.x, self.y, self.h, self.patch
         gy, gx = np.gradient(h, y[:, 0], x[0])
@@ -72,7 +76,7 @@ class Field:
         half, gap = 40.0, 0.25
         line = np.arange(-half, half + gap / 2, gap)
         sx, sy = np.meshgrid(line, line)
-        np.savez(os.path.join(self.stage.folder, 'floor.npz'), h=self.height(*self.stage.to_map(sx, sy)) - base, gap=gap, half=half)
+        np.savez(os.path.join(self.stage.folder, 'floor.npz'), h=self.standing(sx, sy) - base, gap=gap, half=half)
         print(f'{name}: {h.size * 2} triangles; the stage is {base:.1f} m up')
 
 
@@ -89,7 +93,7 @@ def shots(field):
 
     def point(at):
         x, y = stage.to_map(at[0], at[1])
-        return [float(x), float(y), float(field.height(x, y)) + at[2]]
+        return [float(x), float(y), float(field.standing(at[0], at[1])) + at[2]]
 
     out = {}
     for shot in scene['shots']:
