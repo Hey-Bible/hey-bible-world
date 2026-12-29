@@ -52,7 +52,7 @@ LOOKS = {
         'macro': {'age': 0.275, 'muscle': 0.48, 'weight': 0.42, 'height': 0.50}, 'mix': (0.68, 0.18, 0.14),
         'skin': ('young_caucasian_male/young_lightskinned_male_diffuse.png', (0.70, 0.55, 0.43)),
         'hair': ('short02', 'short02_diffuse.png', (0.17, 0.12, 0.09)), 'brow': (0.10, 0.07, 0.06),
-        'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13,
+        'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13, 'slender': True,  # his sleeves slid off his arms
         'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)), 'late': 0.05,
     },
     'mary': {
@@ -252,7 +252,12 @@ class Figure:
         bare |= at[:, 2] < self.joint('calf_l').z * (1.0 if self.seated else 0.80)
         for s in 'lr':
             t, far = cloth.along(at, self.joint(f'lowerarm_{s}'), self.joint(f'hand_{s}'))
-            bare |= (far < 0.2) & (t > 0.42) & (np.abs(at[:, 0]) > self.joint('upperarm_l').x)
+            outside = np.abs(at[:, 0]) > self.joint('upperarm_l').x
+            bare |= (far < 0.2) & (t > 0.42) & outside
+            if self.look.get('slender'):  # the whole arm, so that no gap in the cloth shows an arm that is not there
+                bare |= (far < 0.2) & outside
+                t, far = cloth.along(at, self.joint(f'upperarm_{s}'), self.joint(f'lowerarm_{s}'))
+                bare |= (far < 0.2) & (t > 0.1) & outside
         self.bare = bare
 
     # -- the clothes --------------------------------------------------------------------------
@@ -309,7 +314,7 @@ class Figure:
     def _sleeves(self, p):
         """Slender arms slip through loose cloth when they bend far, so there the sleeves follow the arms more closely."""
         out = np.zeros(len(p))
-        if not (self.look.get('close') or self.look.get('clasped')):
+        if not any(self.look.get(k) for k in ('close', 'clasped', 'slender')):
             return out
         for s in 'lr':
             for a, b in (('upperarm', 'lowerarm'), ('lowerarm', 'hand')):
