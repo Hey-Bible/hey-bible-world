@@ -68,6 +68,32 @@ class TempleTest(unittest.TestCase):
         self.assertAlmostEqual(h[-1], -20)
         self.assertLess(np.abs(np.diff(h)).max(), 0.25)
 
+    def test_no_two_surfaces_share_a_plane(self):
+        """Else the picture flickers between them. Where a third box covers both, it does not matter."""
+        slots = np.array([slot for slot, _, _ in self.built.boxes])
+        low, high = (np.array([np.minimum(a, b) if k == 0 else np.maximum(a, b) for _, a, b in self.built.boxes]) for k in (0, 1))
+        clashes = []
+        for axis in range(3):
+            flat = [k for k in range(3) if k != axis]
+            for face, way in ((low, -1), (high, 1)):
+                order = np.argsort(face[:, axis])
+                at = face[order, axis]
+                for place, i in enumerate(order):
+                    others = order[place + 1:np.searchsorted(at, at[place] + 0.03, 'right')]
+                    others = others[slots[others] != slots[i]]
+                    a, b = np.maximum(low[others][:, flat], low[i, flat]), np.minimum(high[others][:, flat], high[i, flat])
+                    for j, start, end in zip(others, a, b):
+                        if (end - start).min() < 0.05:
+                            continue
+                        shares = np.stack(np.meshgrid([0.1, 0.5, 0.9], [0.1, 0.5, 0.9]), -1).reshape(-1, 2)
+                        points = np.zeros((len(shares), 3))
+                        points[:, flat] = start + (end - start) * shares
+                        points[:, axis] = (max if way > 0 else min)(face[i, axis], face[j, axis]) + way * 0.01
+                        covered = ((points[:, None] > low) & (points[:, None] < high)).all(-1).any(1)
+                        if not covered.all():
+                            clashes.append((slots[i], slots[j], 'xyz'[axis], way, points[~covered][0].round(2).tolist()))
+        self.assertEqual(clashes, [])
+
     def test_the_visitor_arrives_in_the_open(self):
         self.assertGreater(self.room_at(*temple.ARRIVE), 1)
         self.assertAlmostEqual(float(self.height(*temple.ARRIVE)), 0)

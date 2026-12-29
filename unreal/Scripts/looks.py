@@ -201,7 +201,7 @@ def toon_profile():
 
 def ink(file='story_ink', name='M_Story_Ink', folder=FOLDER):
     """Ink lines and paper grain over the finished picture."""
-    g = Graph(name, folder, material_domain=unreal.MaterialDomain.MD_POST_PROCESS, blendable_location=unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
+    g = Graph(name, folder, material_domain=unreal.MaterialDomain.MD_POST_PROCESS, blendable_location=unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_DOF)
     ids = unreal.SceneTextureId
     inputs = {n: g.node('SceneTexture', scene_texture_id=i) for n, i in (('Pic', ids.PPI_POST_PROCESS_INPUT0), ('Depth', ids.PPI_SCENE_DEPTH), ('Facing', ids.PPI_WORLD_NORMAL), ('Light', ids.PPI_CUSTOM_DEPTH))}
     inputs['Cam'] = g.node('CameraPositionWS')

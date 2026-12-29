@@ -57,7 +57,7 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 - `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses and walls block the way; trees do not. The temple has a floor file of its own (`temple.floor`), like the scenes, so its steps, gates and columns are exact to 25 cm. Near the temple the sun moves to the east, because the golden front looks that way. Under the roofs of its covered walks the realistic picture gets brighter, as eyes do.
 - `HbwStage` plays a scene around the visitor. It moves what the scene scripts tagged, as `render.py` does for the films, and holds the last picture. The scenes are at the same place on the map as the land, so going in and out only changes the level. To keep them fast, only the two strongest lamps throw shadows, and shadows are coarser than in the films.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys and folds into an (i) at the bottom. The words for how sure we are stand for the four levels in [validation.md](validation.md).
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple. `story_check.json` and `story_film.json` do the same for the scenes. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
@@ -94,6 +94,8 @@ The app draws 720 lines in the storybook look and 600 in the realistic look, and
 | Wise men | 20.3 ms (49 a second) | 26.3 ms (38 a second) |
 
 In the courts of the temple the usual frame is 16.7 ms in both looks, and one in twenty takes 33 ms.
+
+The ink of the storybook look is drawn before the frames are smoothed over time. Drawn after it, every line crawls while you stand still. Two different surfaces must not lie in one plane, or the picture flickers between them: Nanite rounds to 1 cm, so keep them 6 cm apart (`SKIN` in `temple.py`; `test_temple.py` checks it).
 
 Almost all of the extra time in the scenes goes into shadows. With a shadow for every lamp, the wise men took 44 ms in the realistic look.
 

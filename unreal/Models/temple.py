@@ -66,6 +66,7 @@ ARRIVE = (105.0, -95.0)  # where the app puts a visitor: in the outer court, wit
 
 FLOOR_HALF, FLOOR_GAP = 270.0, 0.25
 FREE_M = 1.5  # free room is measured up to here
+SKIN = 0.06  # how far one surface lies before another. Nanite rounds to 1 cm, and in one plane the two would flicker
 STAIR = (STEP, 0.32)  # the outer stairs: high and deep. Ours
 
 
@@ -73,7 +74,7 @@ class Build:
     """Collects what one model is made of, by surface, and what stands in the way of people."""
 
     def __init__(self):
-        self.models, self.solids, self.rounds, self.items = {}, [], [], {}
+        self.models, self.solids, self.rounds, self.items, self.boxes = {}, [], [], {}, []
         self.into = None
 
     def model(self, name):
@@ -85,6 +86,7 @@ class Build:
     def box(self, slot, x0, y0, z0, x1, y1, z1, solid=False):
         x0, x1, y0, y1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
         self.add(slot, *box(x0, y0, z0, x1, y1, z1))
+        self.boxes.append((slot, (x0, y0, z0), (x1, y1, z1)))
         if solid:
             self.solids.append((x0, y0, x1, y1))
 
@@ -158,6 +160,7 @@ def porticoes(b):
     b.model('temple_porticoes')
     thick = 1.5
     high = COLUMN + 1.6
+    roof = high + SKIN  # it ends inside the walls, and not in one plane with their tops
     # The wall behind them, on the rim of the platform.
     b.wall('Ashlar', (-w, -l, -w + thick, l), 0, high, [(y, 7.0, 9.0) for y in WEST_GATES])
     b.wall('Ashlar', (w - thick, -l, w, l), 0, high, [(AXIS, 7.0, 9.0)])
@@ -170,9 +173,10 @@ def porticoes(b):
         b.add('Marble', *leaning(NORTH_GATE, l + 0.02, 7.0, side))
     for x, faces in ((-w, 1), (w, -1)):
         inner = x + faces * PORTICO
-        low, top = sorted((x, inner))
-        b.box('Wood', low + 0.05, ROYAL_IN, COLUMN + 0.55, top - 0.05, l - 0.05, COLUMN + 0.75)
-        b.box('Marble', low + 0.02, ROYAL_IN, COLUMN + 0.75, top + 0.25 * (faces > 0), l - 0.02, high)
+        within = sorted((x + faces * (thick - 0.2), inner))
+        b.box('Wood', within[0], ROYAL_IN, COLUMN + 0.55, within[1], l - thick + 0.2, COLUMN + 0.75)
+        within = sorted((x + faces * (thick - 0.2), inner + faces * 0.25))
+        b.box('Marble', within[0], ROYAL_IN, COLUMN + 0.75, within[1], l - thick + 0.2, roof)
         for at in (inner - faces * 0.7, x + faces * (PORTICO / 2 + 0.5)):
             b.box('Marble', at - 0.55, ROYAL_IN, COLUMN, at + 0.55, l - thick, COLUMN + 0.55)
             for y in rows(ROYAL_IN + 2.5, l - PORTICO + 0.7, 5.4):
@@ -181,8 +185,8 @@ def porticoes(b):
         b.box('Marble', -w + thick, at - 0.55, COLUMN, w - thick, at + 0.55, COLUMN + 0.55)
         for x in rows(-w + PORTICO - 0.7, w - PORTICO + 0.7, 5.4)[1:-1]:
             b.column('temple_column', x, at, 0, 1.3)
-    b.box('Wood', -w + PORTICO, l - PORTICO + 0.05, COLUMN + 0.55, w - PORTICO, l - 0.05, COLUMN + 0.75)
-    b.box('Marble', -w + PORTICO, l - PORTICO - 0.25, COLUMN + 0.75, w - PORTICO, l - 0.02, high)
+    b.box('Wood', -w + PORTICO, l - PORTICO + 0.05, COLUMN + 0.55, w - PORTICO, l - thick + 0.2, COLUMN + 0.75)
+    b.box('Marble', -w + PORTICO, l - PORTICO - 0.25, COLUMN + 0.75, w - PORTICO, l - thick + 0.2, roof)
     b.merlons((-w, -l, w, l), high, 'Ashlar', 3.2, (1.5, 0.6, 1.2))
     for x in rows(-w + 4, w - 4, 6.1):  # flat pillars on the outside of the rim, to break up the long wall. Ours
         for y in (-l - 0.35, l):
@@ -206,20 +210,20 @@ def royal(b, w, l, thick):
             b.column('temple_column_royal', x, y, 0, 1.6, solid=k > 0)
         b.box('Marble', ends[0], y - 0.75, ROYAL_COLUMN, ends[1], y + 0.75, ROYAL_LOW)
     for a, c in ((lines[0], lines[1]), (lines[2], lines[3])):
-        b.box('Wood', ends[0], a, ROYAL_LOW, ends[1], c, ROYAL_LOW + 0.25)
-        b.box('Marble', ends[0], a - 0.9, ROYAL_LOW + 0.25, ends[1], c + 0.9, ROYAL_LOW + 1.2)
+        b.box('Wood', ends[0], a, ROYAL_LOW, ends[1], c - 0.2, ROYAL_LOW + 0.25)
+        b.box('Marble', ends[0], a - 0.9, ROYAL_LOW + 0.25, ends[1], c + 0.9, ROYAL_LOW + 1.2 + SKIN)
     for y in lines[1:3]:  # the wall over the middle walk, with a window between each two half columns
         x = rows(ends[0] + 2.2, ends[1] - 2.2, (ends[1] - ends[0] - 4.4) / (ROYAL_ROW - 1))
         b.box('Marble', ends[0], y - 0.6, ROYAL_LOW, ends[1], y + 0.6, 20.5)
         b.box('Marble', ends[0], y - 0.6, 26.5, ends[1], y + 0.6, ROYAL_HIGH - 0.6)
         for at in x:
             b.box('Marble', at - 1.9, y - 0.6, 20.5, at + 1.9, y + 0.6, 26.5)
-            b.box('Marble', at - 0.6, y - 0.85, ROYAL_LOW, at + 0.6, y + 0.85, ROYAL_HIGH - 0.6)
+            b.box('Marble', at - 0.6, y - 0.85, ROYAL_LOW + 0.3, at + 0.6, y + 0.85, ROYAL_HIGH - 0.6)
     b.box('Wood', ends[0], lines[1] - 0.5, ROYAL_HIGH - 0.6, ends[1], lines[2] + 0.5, ROYAL_HIGH - 0.3)
     b.box('Marble', ends[0], lines[1] - 1.3, ROYAL_HIGH - 0.3, ends[1], lines[2] + 1.3, ROYAL_HIGH + 0.5)
     ridge(b, 'Marble', ends[0], lines[1] - 1.3, ends[1], lines[2] + 1.3, ROYAL_HIGH + 0.5, 2.4)
     for x in ends:  # the two short ends are closed above the side walks
-        b.box('Marble', x - 0.75, lines[1] - 0.6, ROYAL_LOW, x + 0.75, lines[2] + 0.6, ROYAL_HIGH - 0.3)
+        b.box('Marble', x - 0.75, lines[1] - 0.6, ROYAL_LOW + 1.2, x + 0.75, lines[2] + 0.6, ROYAL_HIGH - 0.3)
         b.box('Ashlar', x - 0.75, -l, 0, x + 0.75, lines[3], ROYAL_LOW + 1.2, True)
 
 
@@ -329,18 +333,19 @@ def courts(b):
             gatehouse(b, x, y, way, PRIESTS, PRIESTS + 40 * C, DOOR)
             for k in range(10):  # ten steps outside (J W 5.5.3), and as many in the passage
                 b.box('Marble', x - 4.4, y + way[1] * 1.0, CHEL, x + 4.4, y + way[1] * (1.0 + (10 - k) * STEP), CHEL + (k + 1) * STEP)
-                b.box('Marble', x - DOOR[0] / 2, y + way[1] * (1.0 - k * STEP), CHEL, x + DOOR[0] / 2, y - way[1] * 6.5, CHEL + (11 + k) * STEP)
+                b.box('Marble', x - DOOR[0] / 2, y + way[1] * (1.0 - k * STEP), CHEL, x + DOOR[0] / 2, y - way[1] * WALL, CHEL + (11 + k) * STEP)
         gatehouse(b, WOMEN_X, y, way, CHEL, CHEL + 40 * C, DOOR)
     gatehouse(b, EAST + WALL, AXIS, (1, 0), CHEL, CHEL + 40 * C, DOOR)
     gatehouse(b, WOMEN, AXIS, (1, 0), ISRAEL, ISRAEL + 50 * C, (20 * C, 40 * C), 15.0, (1.4, WALL + 0.6), 'Bronze')  # 50 cubits high, its doors 40 (J W 5.5.3)
     edge(b, (WEST - WALL, s - WALL, EAST + WALL, n + WALL))
 
     # The floors: the Court of Israel, and the Court of the Priests two and a half cubits higher.
-    b.box('Paving', WEST, s, CHEL - 0.5, NICANOR + WALL, n, ISRAEL)
+    b.box('Paving', WEST, s, CHEL - 0.5, NICANOR + 0.2, n, ISRAEL)
+    b.box('Paving', NICANOR + 0.2, AXIS - 10 * C, CHEL - 0.5, WOMEN + 1.4, AXIS + 10 * C, ISRAEL)  # through the gate
     b.box('Paving', WEST, s, ISRAEL, ISRAEL_X, n, PRIESTS)
     for k in range(4):  # one step of a cubit and three of half a cubit (M 2.6)
         b.box('Marble', ISRAEL_X, s, ISRAEL, ISRAEL_X + (4 - k) * STEP * 1.2, n, ISRAEL + C + (k - 1) * STEP if k else ISRAEL + STEP)
-    b.box('Paving', WOMEN - 0.02, s, CHEL - 0.5, EAST, n, CHEL + 0.01)
+    b.box('Paving', WOMEN - 0.2, s, CHEL - 0.5, EAST, n, CHEL + SKIN)
     for side in (-1, 1):  # rails between Israel and the priests (M 2.6), open in the middle
         for y in np.arange(5.0, SIDE - 6, 0.45):
             b.box('Wood', ISRAEL_X - 0.1, AXIS + side * y, PRIESTS, ISRAEL_X, AXIS + side * y + 0.1, PRIESTS + 0.95)
@@ -380,9 +385,11 @@ def barrier(b, area):
 def edge(b, area):
     """A gold line and a battlement on the walls of the courts, except on the low one in the east."""
     x0, y0, x1, y1 = area
+    gates = (*GATES_X, WOMEN_X)  # their towers are as wide as 11 m, and higher than the wall
     for y in (y0, y1 - WALL):
-        b.box('Marble', x0 - 0.3, y - 0.3, TOP, x1 + 0.3, y + WALL + 0.3, TOP + 0.6)
-        b.merlons((x0, y, x1, y + WALL), TOP + 0.6)
+        for low, high in zip((x0, *(x + 5.4 for x in gates)), (*(x - 5.4 for x in gates), x1)):
+            b.box('Marble', low - 0.3 * (low == x0), y - 0.3, TOP, high + 0.3 * (high == x1), y + WALL + 0.3, TOP + 0.6)
+            b.merlons((low, y, high, y + WALL), TOP + 0.6)
     b.box('Marble', x0 - 0.3, y0, TOP, x0 + WALL + 0.3, y1, TOP + 0.6)
     b.merlons((x0, y0, x0 + WALL, y1), TOP + 0.6)
     for low, high in ((y0 + WALL, AXIS - 5.6), (AXIS + 5.6, y1 - WALL)):
@@ -448,7 +455,7 @@ def altar(b):
     m = ALTAR + 16 * C
     for half, low, high in ((16, 0, 1), (15, 1, 6), (14, 6, 9)):
         b.box('Marble', m - half * C, AXIS - half * C, PRIESTS + low * C, m + half * C, AXIS + half * C, PRIESTS + high * C, low == 0)
-    b.box('Veil', m - 15 * C - 0.03, AXIS - 15 * C - 0.03, PRIESTS + 4.9 * C, m + 15 * C + 0.03, AXIS + 15 * C + 0.03, PRIESTS + 5.1 * C)
+    b.box('Veil', m - 15 * C - SKIN, AXIS - 15 * C - SKIN, PRIESTS + 4.9 * C, m + 15 * C + SKIN, AXIS + 15 * C + SKIN, PRIESTS + 5.1 * C)
     for a in (-13.5, 13.5):
         for d in (-13.5, 13.5):
             b.box('Marble', m + (a - 0.5) * C, AXIS + (d - 0.5) * C, PRIESTS + 9 * C, m + (a + 0.5) * C, AXIS + (d + 0.5) * C, PRIESTS + 10 * C)
@@ -497,7 +504,7 @@ def house(b):
         for level in range(3):
             for x in rows(x0 + 2.7, porch - 2.7, 5.4):
                 z = FLOOR + 5 + level * 6.4
-                b.box('Wood', x - 0.35, a + side * (body - 0.05), z, x + 0.35, a + side * (body + 0.04), z + 1.3)
+                b.box('Wood', x - 0.35, a + side * (body - 0.05), z, x + 0.35, a + side * (body + 0.1), z + 1.3)
     # The porch: a gate without doors, 25 cubits wide and 70 high (J W 5.5.4), and all of its front in plates of gold.
     door_w, door_top = 25 * C, FLOOR + 70 * C
     front = x1 - 5 * C
@@ -508,7 +515,7 @@ def house(b):
     b.box('Wood', porch, a - 25 * C, roof - 2.3, front, a + 25 * C, roof - 2.0)
     facade(b, x1, a, wide, door_w / 2, door_top, roof)
     b.box('Gold', porch, a - 25 * C, FLOOR, porch + 0.25, a + 25 * C, roof - 2.3, True)
-    b.box('Paving', porch, a - 25 * C, FLOOR - 0.01, x1, a + 25 * C, FLOOR + 0.02)
+    b.box('Paving', porch, a - 25 * C, FLOOR - 0.2, x1 - 0.1, a + 25 * C, FLOOR + SKIN)
     veil(b, porch + 0.25, a)
     vine(b, porch + 0.5, a)
     # The roof, with a battlement and golden spikes against the birds (J W 5.5.6, M 4.6).
@@ -544,11 +551,11 @@ def facade(b, x, a, wide, half, door_top, roof):
             b.box('Marble', x, y0 - 0.25, FLOOR, x + 0.85, y1 + 0.25, FLOOR + 1.6)
             for k, more in enumerate((0.15, 0.35, 0.6)):
                 b.box('Gold', x, y0 - more, roof - 4.2 + k * 0.6, x + 0.6 + more, y1 + more, roof - 3.6 + k * 0.6)
-        b.box('Gold', x - 0.02, a + side * half, FLOOR, x + 0.4, a + side * (half + 0.9), door_top)  # the frame of the gate
+        b.box('Gold', x, a + side * half, FLOOR, x + 0.4, a + side * (half + 0.9), door_top)  # the frame of the gate
     b.box('Gold', x, a - half - 0.9, door_top + 9 * C, x + 0.12, a + half + 0.9, roof - 3.2)
     for k in range(5):  # five beams over the gate, each a cubit longer on both sides, with a row of stones between (M 3.7)
         reach, z = half + (k + 1) * C, door_top + 2 * k * C
-        b.box('Wood', x - 0.5, a - reach, z, x + 0.45, a + reach, z + C)
+        b.box('Wood', x - 0.5, a - reach, z - SKIN, x + 0.45, a + reach, z + C)
         if k < 4:
             b.box('Marble', x - 0.5, a - reach, z + C, x + 0.3, a + reach, z + 2 * C)
     b.box('Marble', x, a - wide, roof - 2.4, x + 0.9, a + wide, roof - 0.9)
@@ -559,7 +566,7 @@ def veil(b, x, a):
     """The curtain before the golden doors, 55 cubits high and 16 wide (J W 5.5.4)."""
     half, high = 8 * C, 55 * C
     y = np.linspace(-half, half, 161)
-    fold = 0.35 + 0.13 * np.sin(y * 9.0) + 0.05 * np.sin(y * 23 + 1)
+    fold = 0.33 + 0.16 * np.sin(y * 4.8) + 0.03 * np.sin(y * 9.6 + 1)  # broad folds: finer ones shimmer from the outer court
     verts = np.array([(x + f, a + v, z) for z in (FLOOR + 0.05, FLOOR + high) for v, f in zip(y, fold)], float)
     n = len(y)
     b.add('Veil', verts, np.array([t for i in range(n - 1) for t in ((i, i + 1, i + n), (i + 1, i + n + 1, i + n))]))
