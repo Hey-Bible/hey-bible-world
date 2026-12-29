@@ -216,8 +216,8 @@ class Figure:
             obj = kit.mesh(f"{name}-brow{side}", stroke(brow, look.get("brow", 0.0105)), look["hair"], neck)
             self.awed.append(None)
             setattr(self, f"brow{side}", obj)
-        smile = stroke([(-0.036, -0.07), (-0.015, -0.087), (0.015, -0.087), (0.036, -0.07)], 0.0062)
-        self.calm.append(kit.mesh(name + "-smile", smile, "ink", neck))
+        smile = stroke([(-0.028, -0.068), (-0.011, -0.077), (0.011, -0.077), (0.028, -0.068)], 0.0042)
+        self.calm.append(kit.mesh(name + "-smile", smile, "terracotta-deep", neck))  # a dark line looks like a moustache from the side
         mouth = g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.078, -0.002), (0.015, 0.01, 0.019), 12, 8)
         self.awed.append(kit.mesh(name + "-gasp", mouth, "ink", neck))
         self.awed = [o for o in self.awed if o]

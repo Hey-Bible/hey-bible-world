@@ -31,6 +31,7 @@ The film shows the scene twice, about 20 seconds in each look.
 - **The old man's cloak tore into his tunic at the back** when he knelt. It ends higher now.
 - **Dark stains stood on the walls.** Joseph blamed the plaster first, then the lamp, then the house model. The real cause: Unreal kept old shadows of people who had moved on. It draws every shadow new now. The plaster was also too rough so close to a lamp, and is laid flat.
 - **The flap of the old man's cap was pulled into threads** when it caught on his cloak. It is shorter now.
+- **In the storybook look, Mary and the child seemed to have moustaches** when seen from the side. It was the dark line of their smile. The line is thinner now, and the color of lips.
 - **The faces do not move.** Nobody smiles or speaks yet.
 
 ## Cost
