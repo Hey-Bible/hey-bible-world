@@ -38,7 +38,3 @@ Bobby said yes to the plan, and then to the finished scene: "That looks excellen
 ## Cost
 
 Nothing beyond the session, which ran 1 hour 11 minutes.
-
-## Next
-
-Better faces with MetaHuman, Epic's tool for lifelike people. MetaHuman is free at this project's size, but it is untried on the Mini, so Joseph starts with one person and shows a before and after. If it is not better, he drops it and builds the visit of the wise men.

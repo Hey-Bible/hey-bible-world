@@ -9,6 +9,7 @@ import os
 
 import unreal
 
+import heads
 import looks
 import scene
 from looks import F1, F3, Graph, Property, linear, picture, put, spawn
@@ -60,9 +61,15 @@ def import_cast(data, game, wanted=('story', 'real')):
         if not os.path.isdir(folder):
             unreal.log_warning(f'{folder} is missing, so the {look} cast is not imported')
             continue
-        for file in sorted(os.listdir(folder)):
+        target, files = f'{game}/{look.capitalize()}', sorted(os.listdir(folder))
+        for file in files:
             if file.endswith('.abc') and not file.endswith('.part.abc'):  # half-written ones are left alone
-                import_cache(os.path.join(folder, file), f'{game}/{look.capitalize()}')
+                import_cache(os.path.join(folder, file), target)
+                name = file.removesuffix('.abc')
+                if f'{name}.head.json' not in files:
+                    heads.drop_motion(name, target)
+            if file.endswith('.head.json'):
+                heads.import_motion(os.path.join(folder, file), target)
 
 
 # ---- Materials ----
@@ -359,6 +366,7 @@ def build_level(look, layout):
         if name.startswith(('olive', 'palm', 'shrub', 'rock', 'lamp', 'straw')):
             part.set_editor_property('affect_dynamic_indirect_lighting', False)
     put_cast(look, layout['stage'], layout['heading_deg'])
+    heads.put_heads(f'{look.GAME}/{look.CAST}', layout['stage'], layout['heading_deg'])
     look.light(layout['spots'], layout['heading_deg'])
     if not scene.levels.save_current_level():
         raise RuntimeError(f'could not save {path}')

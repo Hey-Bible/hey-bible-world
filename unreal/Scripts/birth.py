@@ -4,8 +4,9 @@
 
 The steps are those of shepherds.py. Run that script first: the sky, the ink and the cloth of the night are made there.
 Its materials are the parents of these, so after its `materials` step runs again, run `materials levels` here again.
-Then unreal/Models/birth.py, stable.py and cast_story.py (and cast_real.py). Makes /Game/Birth/Realistic and
-/Game/Birth/Storybook.
+Then unreal/Models/birth.py, stable.py and cast_story.py (and cast_real.py). The realistic look also needs faces.py,
+which needs "MetaHuman Creator Core Data"; `story` builds the storybook look without it. Makes /Game/Birth/Realistic
+and /Game/Birth/Storybook.
 """
 import importlib
 import os
@@ -15,11 +16,12 @@ import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import heads  # noqa: E402
 import looks  # noqa: E402
 import scene  # noqa: E402
 import night  # noqa: E402
 
-for module in (looks, scene, night):
+for module in (looks, scene, heads, night):
     importlib.reload(module)  # a live editor keeps the old module between runs
 from looks import linear, put  # noqa: E402
 from night import MATERIALS, card, flat, glowing, lamp, real_clothes, sky_inputs, story_colours, variant  # noqa: E402
