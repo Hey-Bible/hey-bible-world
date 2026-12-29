@@ -152,12 +152,18 @@
                   "required": ["id", "look", "pose", "at", "facing_deg"],
                   "properties": {
                     "id": { "$ref": "common.schema.json#/$defs/slug" },
-                    "look": { "enum": ["shepherd-elder", "shepherd-adult", "shepherd-youth", "mary", "joseph", "newborn"] },
-                    "pose": { "enum": ["leaning-on-staff", "standing", "seated", "in-manger"] },
+                    "look": { "enum": ["shepherd-elder", "shepherd-adult", "shepherd-youth", "mary", "joseph", "newborn", "small-child", "magus-old", "magus-middle", "magus-young"] },
+                    "pose": { "enum": ["leaning-on-staff", "standing", "seated", "in-manger", "holding-child", "on-lap", "bringing-gift"] },
+                    "gift": { "enum": ["gold", "frankincense", "myrrh"], "description": "What someone with the pose bringing-gift holds." },
                     "at": { "$ref": "#/$defs/point" },
                     "from": { "$ref": "#/$defs/point", "description": "Where someone walks in from while the arrival cue runs. Before that they are not in the picture." },
+                    "via": { "$ref": "#/$defs/point", "description": "A corner on the way from `from` to `at`, such as a door." },
                     "facing_deg": { "$ref": "#/$defs/facing" }
-                  }
+                  },
+                  "dependentRequired": { "via": ["from"] },
+                  "if": { "properties": { "pose": { "const": "bringing-gift" } } },
+                  "then": { "required": ["gift"] },
+                  "else": { "not": { "required": ["gift"] } }
                 }
               }
             }
@@ -192,7 +198,7 @@
             "required": ["id", "kind", "placements"],
             "properties": {
               "id": { "$ref": "common.schema.json#/$defs/slug" },
-              "kind": { "enum": ["sheep", "donkey", "ox", "campfire", "olive-tree", "rock", "house-with-cave", "wooden-shelter", "manger", "oil-lamp"] },
+              "kind": { "enum": ["sheep", "donkey", "ox", "campfire", "olive-tree", "rock", "house-with-cave", "wooden-shelter", "manger", "oil-lamp", "house-with-room", "star"] },
               "placements": {
                 "type": "array",
                 "minItems": 1,
@@ -261,7 +267,8 @@
               "glory": { "$ref": "#/$defs/cue", "description": "How brightly the glory of the Lord shines. It is always light." },
               "host": { "$ref": "#/$defs/cue", "description": "How much of the heavenly host has appeared, as lights." },
               "awe": { "$ref": "#/$defs/cue", "description": "How far the people and animals have turned to the light." },
-              "arrival": { "$ref": "#/$defs/cue", "description": "How far those who walk in have come, from their `from` to their `at`. Left out, nobody walks." }
+              "arrival": { "$ref": "#/$defs/cue", "description": "How far those who walk in have come, from their `from` to their `at`. Left out, nobody walks." },
+              "worship": { "$ref": "#/$defs/cue", "description": "How far those who bring gifts have knelt down. Left out, they stand." }
             }
           }
         }

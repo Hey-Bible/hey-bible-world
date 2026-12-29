@@ -1,8 +1,8 @@
 """Animates the storybook people and animals of a scene, and writes them as Alembic files.
 
-    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth>
+    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi>
 
-Reads what shepherds.py or birth.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
+Reads what shepherds.py, birth.py or magi.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
 """
 import os
 import sys
@@ -12,7 +12,7 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from cast import story  # noqa: E402
+from cast import story, story_magi  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
@@ -71,7 +71,7 @@ def export(folder, name, roots, total):
 def main():
     words = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if len(words) != 1:
-        raise SystemExit('Say which scene: -- shepherds, or -- birth.')
+        raise SystemExit('Say which scene: -- shepherds, -- birth or -- magi.')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage = Stage(words[0])
     scene, folder = stage.scene, os.path.join(stage.folder, 'story')
@@ -89,10 +89,15 @@ def main():
         return actors, [o for o in bpy.data.objects if o not in before and o.parent is None]
 
     def person(member):
-        return story.Newborn(kit, member, MANGER_TOP_M) if member['pose'] == 'in-manger' else story.Figure(kit, member, stage.focus())
+        if member['pose'] == 'in-manger':
+            return story.Newborn(kit, member, MANGER_TOP_M)
+        if member['pose'] in story_magi.POSES:
+            return story_magi.POSES[member['pose']](kit, member)
+        return story.Figure(kit, member, stage.focus())
 
     files = {'people': cast_of(person, *stage.figures())}
-    files['sheep'] = cast_of(lambda prop: story.Flock(kit, prop, stage.focus()), props['sheep'])
+    if 'sheep' in props:
+        files['sheep'] = cast_of(lambda prop: story.Flock(kit, prop, stage.focus()), props['sheep'])
     if 'campfire' in props:
         files['fire'] = cast_of(lambda prop: story.Campfire(kit, prop, eyes), props['campfire'])
     beasts = [props[kind] for kind in story.BEASTS if kind in props]

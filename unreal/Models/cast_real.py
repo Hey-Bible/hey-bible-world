@@ -1,9 +1,9 @@
 """Builds the realistic people and animals of a scene, and writes one Alembic file each.
 
     BLENDER_USER_RESOURCES=<repo>/build/tools/blender Blender --background --python-exit-code 1 \\
-        --python unreal/Models/cast_real.py -- <shepherds | birth> [names of people, sheep, beasts ...] [--frames N] [--out DIR]
+        --python unreal/Models/cast_real.py -- <shepherds | birth | magi> [names of people, sheep, beasts ...] [--frames N] [--out DIR]
 
-Needs the MPFB add-on with its CC0 assets there, and what shepherds.py or birth.py wrote; run its `ground` step first.
+Needs the MPFB add-on with its CC0 assets there, and what shepherds.py, birth.py or magi.py wrote; run its `ground` step first.
 Without names it makes everybody. Every name is made on its own, so several can run at the same time.
 Stage coordinates, metres, 30 frames a second. Every actor has a materials file; they are joined into materials.json.
 """
@@ -18,7 +18,7 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from cast import real_bake, real_beasts, real_infant, real_people, real_sheep  # noqa: E402
+from cast import real_bake, real_beasts, real_infant, real_magi, real_people, real_sheep  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, starts  # noqa: E402
 
@@ -63,7 +63,9 @@ def cast(name, stage, total, folder):
         if member['pose'] == 'in-manger':
             actor = real_infant.Infant(member, floor, MANGER_TOP_M, folder)
         else:
-            actor = real_people.Figure(member, stage.focus(), floor, real_people.LOOKS[member['look']], folder)
+            kind = real_magi.POSES.get(member['pose'], real_people.Figure)
+            look = {**real_people.LOOKS, **real_magi.LOOKS}[member['look']]
+            actor = kind(member, stage.focus(), floor, look, folder)
     return actor.record(scene, total), actor.materials, actor.head() if isinstance(actor, real_people.Figure) else None
 
 

@@ -7,7 +7,7 @@
 # entry: the journal entry to read for more, without `.md`
 
 milestone: The Nativity, end to end
-now: The visit of the wise men.
+now: Choosing what comes after the visit of the wise men.
 
 parts:
   - name: Data
@@ -25,8 +25,8 @@ parts:
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
     status: in-progress
-    note: Two scenes are filmed in a storybook look and a realistic look, the shepherds' field and the birth. In the realistic look, Joseph, Mary and the shepherds have lifelike faces, but the faces do not move yet.
-    entry: 2026-12-28-faces-for-mary-and-the-shepherds
+    note: Three scenes are filmed in a storybook look and a realistic look, the shepherds' field, the birth, and the wise men at the house. In the realistic look the grown-ups have lifelike faces, but the faces do not move yet.
+    entry: 2026-12-28-the-wise-men
 
   - name: Maps
     goal: A journey map generated from the same data.

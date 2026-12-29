@@ -22,16 +22,17 @@ class Stage:
                 info = json.load(f)
         except FileNotFoundError:
             raise SystemExit(f'Unknown scene {name!r}: no {self.folder}/scene.json. Build it with bun run unreal:scene nativity/{name}, '
-                             'and name the scene first: -- shepherds, or -- birth.') from None
+                             'and name the scene first: -- shepherds, -- birth or -- magi.') from None
         self.scene = info['scene']
         self.x0, self.y0 = info['viewpoint_m']['x'], info['viewpoint_m']['y']
         self.heading = self.scene['staging']['viewpoint']['heading_deg']
         self.sin, self.cos = math.sin(math.radians(self.heading)), math.cos(math.radians(self.heading))
 
     def focus(self):
-        """What the people of the scene turn to: the light, or else the first of the props to be a manger."""
+        """What the people of the scene turn to: the light, or a child on a lap, or else the first of the props to be a manger."""
         light = next((tuple(c['at']) for c in self.scene['cast'] if c['depict'] == 'light'), None)
-        return light or next(tuple(p['placements'][0]['at']) for p in self.scene['props'] if p['kind'] == 'manger')
+        child = next((tuple(m['at']) for m in self.figures() if m.get('pose') == 'on-lap'), None)
+        return light or child or next(tuple(p['placements'][0]['at']) for p in self.scene['props'] if p['kind'] == 'manger')
 
     def figures(self):
         return [m for c in self.scene['cast'] if c['depict'] == 'figures' for m in c['members']]

@@ -1,0 +1,178 @@
+id: nativity/magi
+name: The visit of the wise men
+event: event.visit-of-the-magi
+verses: ["Matthew 2:9-11"]
+place: place.bethlehem-judah
+time_of_day: night
+summary: >-
+  Some months after the birth, wise men from the east follow the star to a house in Bethlehem. They see
+  the child with Mary his mother, kneel down before him, and give him gold, frankincense and myrrh.
+
+staging:
+  viewpoint:
+    lat: 31.704504
+    lon: 35.208294
+    heading_deg: 234
+    basis: staging-choice
+    reason: >-
+      Matthew says they came into a house in Bethlehem, but not where it stood. We use the house above the
+      cave from our scene of the birth. It does not identify the place.
+  choices:
+    - id: same-house
+      choice: The house stands on the rock above the cave where we showed the birth
+      reason: >-
+        Matthew 2:11 says house and Luke 2:7 says manger, and no text joins the two. The same house lets
+        one place carry both scenes. No source says that the family stayed there.
+    - id: wooden-shelter
+      choice: The wooden shelter from the scene of the birth still stands at the entrance of the cave
+      reason: No source mentions one. It is ours, and it shows that this is the same place.
+    - id: some-months-later
+      choice: Jesus is about one year old and sits on Mary's lap
+      reason: >-
+        Matthew calls him a child, and Herod asks about children up to two years old. The exact age is ours.
+        Matthew names only Mary with him, so Joseph is not in the picture.
+    - id: three-men
+      choice: Three wise men, one for each gift
+      reason: Matthew does not give a number. Three is the oldest custom in Christian art, and comes from the three gifts.
+    - id: persian-clothes
+      choice: Belted tunics, trousers and soft pointed caps, and no crowns
+      reason: >-
+        The text does not describe them. This is how the earliest Christian pictures dress them, and it fits
+        men from Persia. The colours and the cut are ours. Crowns come much later.
+    - id: marys-clothes
+      choice: Mary wears blue with a pale veil, as in the scene of the birth
+      reason: >-
+        The text does not describe her. Blue for Mary comes from Christian art. The clothing is a simple
+        stand-in and has not been checked against archaeology yet.
+    - id: seat
+      choice: In the realistic look Mary sits on a plain wooden bench
+      reason: The text does not mention one. It lets her hold the child on her lap.
+    - id: kneeling
+      choice: They kneel and bow their heads
+      reason: Matthew says that they fell down and worshiped him. How they did it is ours.
+    - id: vessels
+      choice: The gold is coins in a small wooden chest, the frankincense is in a bronze bowl and the myrrh in a stone jar
+      reason: Matthew names the gifts, but not what they were in.
+    - id: one-star
+      choice: The star is one bright point that stands still over the roof, with soft rays
+      reason: Matthew says it stood over the place where the child was. What it was and how it looked is debated, so we show a sign and no known star or planet.
+    - id: night
+      choice: They arrive at night
+      reason: Matthew does not say so. It lets the star be seen.
+    - id: the-room
+      choice: One plastered room with a beam ceiling, a stone bench, jars, a mat and lamps in the walls
+      reason: No source describes the house. The room is simple and mostly empty, as we think small village houses were.
+    - id: lamplight
+      choice: Four oil lamps, three in the walls and one hanging from a beam, stronger than real ones, and a night brighter than a real one
+      reason: The text does not mention lamps. In true light the room and the hillside would be almost black.
+    - id: village-lamps
+      choice: Lamps burn in a few other houses of the village
+      reason: The text does not mention them. They show that people live here.
+    - id: ages
+      choice: The wise men are an old man, a man of middle age and a younger one
+      reason: The text does not say. It tells the three apart, and it is also an old custom in Christian art.
+    - id: ground-detail
+      choice: The terrace, the rock face and every bump smaller than about 30 m are invented
+      reason: The elevation data has one height about every 30 m. The land is modern (2000) elevation, uncorrected.
+
+positions:
+  - claim: event.visit-of-the-magi#timing
+    position: default
+    effect: They find a small child in a house, not a newborn in a manger, and no shepherds.
+  - claim: event.visit-of-the-magi#star
+    position: default
+    effect: The star is a sign that stands over the house. The picture does not explain it.
+  - claim: person.magi#number
+    position: alternative 1
+    effect: There are three of them.
+  - claim: person.magi#homeland
+    position: default
+    effect: They wear Persian clothes.
+  - claim: place.bethlehem-judah#a-village
+    position: default
+    effect: Bethlehem is a cluster of small houses, not a town.
+
+cast:
+  - entity: person.mary
+    depict: figures
+    members:
+      - { id: mary, look: mary, pose: holding-child, at: [-2.6, 8.2], facing_deg: 106 }
+  - entity: person.jesus
+    depict: figures
+    members:
+      - { id: jesus, look: small-child, pose: on-lap, at: [-2.27, 8.08], facing_deg: 122 }
+  - entity: person.magi
+    depict: figures
+    members:
+      - { id: magus1, look: magus-old, pose: bringing-gift, gift: gold, from: [4.38, 3.22], via: [-0.1, 5.0], at: [-1.32, 7.99], facing_deg: 279 }
+      - { id: magus2, look: magus-middle, pose: bringing-gift, gift: frankincense, from: [5.62, 2.72], via: [-0.1, 5.0], at: [-0.2, 7.7], facing_deg: 281 }
+      - { id: magus3, look: magus-young, pose: bringing-gift, gift: myrrh, from: [3.17, 3.7], via: [-0.1, 5.0], at: [-0.55, 8.85], facing_deg: 249 }
+
+props:
+  - id: house # magi.py builds the house, its room and the terrace at fixed places, so it stays at [0, 0]
+    kind: house-with-room
+    placements:
+      - { at: [0, 0] }
+  - id: shelter
+    kind: wooden-shelter
+    placements:
+      - { at: [0, 0] }
+  - id: star
+    kind: star
+    placements:
+      - { at: [-0.6, 8.2] }
+  - id: rocks
+    kind: rock
+    placements:
+      - { at: [-5.2, -1.2], scale: 1.1 }
+      - { at: [5.6, -0.8], facing_deg: 70, scale: 1.3 }
+      - { at: [6.6, -2.6], facing_deg: 30, scale: 0.6 }
+  - id: trees
+    kind: olive-tree
+    placements:
+      - { at: [-10.5, 1.5], scale: 1.0 }
+      - { at: [11.5, 4.5], facing_deg: 70, scale: 1.1 }
+
+shots:
+  - id: star-over-the-house
+    verses: ["Matthew 2:9-10"]
+    action: The star stands over a house at the edge of Bethlehem. Three wise men walk to its open door.
+    seconds: 5.5
+    key_frame_at: 2.8
+    shows: [house, star, magus1, magus2, magus3]
+    camera:
+      from: { at: [-3.4, -10.8, 4.6], look_at: [0.7, 6, 6.9], lens_mm: 28 }
+      to: { at: [-2.6, -9.2, 4.6], look_at: [0.3, 6, 6.8], lens_mm: 28 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0, 0.58] }
+  - id: into-the-house
+    verses: ["Matthew 2:11"]
+    action: Seen from beside Mary, the wise men come in and see the child.
+    seconds: 5
+    key_frame_at: 3.6
+    shows: [mary, jesus, magus1, magus2, magus3]
+    camera:
+      from: { at: [-3.05, 9.6, 1.66], look_at: [-0.15, 6.1, 4.55], lens_mm: 22 }
+      to: { at: [-3.0, 9.65, 1.6], look_at: [-0.2, 6.3, 4.45], lens_mm: 22 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0.58, 1] }
+  - id: they-fell-down
+    verses: ["Matthew 2:11"]
+    action: The three kneel down before the child on his mother's lap.
+    seconds: 5
+    key_frame_at: 4.4
+    shows: [mary, jesus, magus1, magus2, magus3]
+    camera:
+      from: { at: [-0.95, 5.8, 1.6], look_at: [-1.3, 8.3, 4.45], lens_mm: 22 }
+      to: { at: [-1.1, 5.95, 1.4], look_at: [-1.35, 8.3, 4.2], lens_mm: 22 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], worship: [0, 1] }
+  - id: gold-frankincense-myrrh
+    verses: ["Matthew 2:11"]
+    action: They hold out gold, frankincense and myrrh. The child looks at the gifts.
+    seconds: 5
+    key_frame_at: 2.5
+    shows: [mary, jesus, magus1]
+    camera:
+      from: { at: [-2.15, 5.9, 1.25], look_at: [-1.85, 8.1, 4.2], lens_mm: 30 }
+      to: { at: [-2.1, 6.3, 1.2], look_at: [-1.9, 8.1, 4.2], lens_mm: 30 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], worship: [1, 1] }
+
+render: { width: 1920, height: 1080, fps: 30 }

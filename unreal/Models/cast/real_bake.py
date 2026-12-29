@@ -41,17 +41,21 @@ class Take:
         return loops, sizes, slots, uv, [m.name for m in mesh.materials]
 
 
-def keep_outside(outer, inner, gap, reach):
-    """Lifts the outer cloth off the inner one wherever they come too close or cross, at every frame."""
+def keep_outside(outer, inner, gap, reach, upright=False):
+    """Lifts the outer cloth off the inner one wherever they come too close or cross, at every frame. `upright` leaves
+    out the places where the inner cloth has turned over, as it does in the folds at a belt: there it faces inwards,
+    and would pull the outer one in."""
     loops, sizes = inner.shape[0], inner.shape[1]
     ends = np.cumsum(sizes)
     faces = [loops[end - size:end].tolist() for end, size in zip(ends, sizes)]
     for frame, (at, under) in enumerate(zip(outer.frames, inner.frames)):
         tree = BVHTree.FromPolygons(under.tolist(), faces)
-        lifted = at.copy()
+        lifted, middle = at.copy(), under.mean(0)
         for i, p in enumerate(at):
             spot, normal, _, _ = tree.find_nearest(p, reach)
             if spot is None:
+                continue
+            if upright and (spot.x - middle[0]) * normal.x + (spot.y - middle[1]) * normal.y < 0:
                 continue
             near = (Vector(p) - spot).dot(normal)
             if near < gap:

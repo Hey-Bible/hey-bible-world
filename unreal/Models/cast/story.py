@@ -85,6 +85,7 @@ LOOKS = {
         "hair": "hair", "beard": 1.3, "height": 1.05, "nod": 24,
     },
 }
+SEATED_ARMS = {side: [((s * 0.29, 0.12, 0.45), (s * 0.150, 0.33, 0.46), 80)] * 2 for side, s in (("east", 1), ("west", -1))}
 
 # Elbow position, hand position and hand angle for each arm, at rest and when the light comes. The
 # angle tips the fingers forward from straight up, in degrees; a second one tips them to the +x side. "east" is the +x side, which is the
@@ -105,6 +106,7 @@ POSES = {
         "west": [((-0.28, 0.14, 0.45), (-0.15, 0.40, 0.46), 80), ((-0.32, 0.18, 0.64), (-0.22, 0.31, 0.95), 20)],
         "seated": True,
     },
+    "holding-child": {**SEATED_ARMS, "seated": True},
 }
 
 
@@ -214,8 +216,8 @@ class Figure:
             obj = kit.mesh(f"{name}-brow{side}", stroke(brow, look.get("brow", 0.0105)), look["hair"], neck)
             self.awed.append(None)
             setattr(self, f"brow{side}", obj)
-        smile = stroke([(-0.036, -0.07), (-0.015, -0.087), (0.015, -0.087), (0.036, -0.07)], 0.0062)
-        self.calm.append(kit.mesh(name + "-smile", smile, "ink", neck))
+        smile = stroke([(-0.028, -0.068), (-0.011, -0.077), (0.011, -0.077), (0.028, -0.068)], 0.0042)
+        self.calm.append(kit.mesh(name + "-smile", smile, "terracotta-deep", neck))  # a dark line looks like a moustache from the side
         mouth = g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.078, -0.002), (0.015, 0.01, 0.019), 12, 8)
         self.awed.append(kit.mesh(name + "-gasp", mouth, "ink", neck))
         self.awed = [o for o in self.awed if o]
@@ -227,7 +229,9 @@ class Figure:
             for side in (-1, 1):
                 half = stroke([(side * 0.004, -0.047), (side * 0.035, -0.054), (side * 0.066, -0.076)], 0.013)
                 kit.mesh(f"{name}-moustache{side}", half, look["hair"], neck)
-        if look["cloth"]:
+        if look.get("cap"):
+            self._cap(kit, name, look)
+        elif look["cloth"]:
             k = 1.13
             rx, ry = HEAD_R[0] * k, HEAD_R[1] * k
             rows = []
@@ -247,6 +251,16 @@ class Figure:
             kit.mesh(name + "-hair", hair, look["hair"], neck)
             for side in (-1, 1):
                 kit.mesh(f"{name}-ear{side}", g.ellipsoid((side * 0.152, 0.01, -0.01), (0.022, 0.03, 0.038), 12, 8), "skin", neck)
+
+    def _cap(self, kit, name, look):
+        """A soft cap whose point falls forward, with a flap over ears and neck."""
+        crown = [(0, -0.006, 0.055, 0.170), (0, -0.008, 0.12, 0.168), (0, -0.012, 0.19, 0.142), (0, 0.0, 0.255, 0.108), (0, 0.05, 0.30, 0.080), (0, 0.11, 0.295, 0.062), (0, 0.15, 0.262, 0.042)]
+        kit.mesh(name + "-cap", g.tube(crown, 36), look["cap"], self.neck)
+        rows = [(0.170, 0.168, -0.006, 0.036, 68), (0.172, 0.170, -0.008, 0.0, 72), (0.178, 0.176, -0.012, -0.09, 78), (0.192, 0.188, -0.022, -0.19, 84)]
+        flap = kit.mesh(name + "-flap", g.arc_sheet(rows, 36), look["cap"], self.neck)
+        thick = flap.modifiers.new("cloth", "SOLIDIFY")
+        thick.thickness, thick.offset = 0.014, 1
+        kit.mesh(name + "-band", g.lathe([(0.172, 0.026), (0.190, 0.034), (0.192, 0.066), (0.172, 0.078)], 40, 0.985), look["trim"], self.neck)
 
     @staticmethod
     def _cheek(side):

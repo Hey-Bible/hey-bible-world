@@ -1,0 +1,10 @@
+[
+  { "look": "Storybook", "shot": "star_over_the_house", "title": "The star stands over the house", "line": "Matthew 2:9-10. Storybook look" },
+  { "look": "Storybook", "shot": "into_the_house", "title": "The wise men come in", "line": "Matthew 2:11. That they are three is our choice" },
+  { "look": "Storybook", "shot": "they_fell_down", "title": "They fall down and worship him", "line": "Matthew 2:11" },
+  { "look": "Storybook", "shot": "gold_frankincense_myrrh", "title": "Gold, frankincense and myrrh", "line": "Matthew 2:11" },
+  { "look": "Realistic", "shot": "star_over_the_house", "title": "The star stands over the house", "line": "Matthew 2:9-10. Realistic look" },
+  { "look": "Realistic", "shot": "into_the_house", "title": "The wise men come in", "line": "Matthew 2:11. That they are three is our choice" },
+  { "look": "Realistic", "shot": "they_fell_down", "title": "They fall down and worship him", "line": "Matthew 2:11" },
+  { "look": "Realistic", "shot": "gold_frankincense_myrrh", "title": "Gold, frankincense and myrrh", "line": "Matthew 2:11" }
+]

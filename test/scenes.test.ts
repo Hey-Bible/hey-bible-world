@@ -233,3 +233,35 @@ describe('the birth scene', () => {
     expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['wooden-shelter', 'animals', 'house-over-the-cave']));
   });
 });
+
+describe('the scene of the wise men', () => {
+  const path = 'scenes/nativity/magi.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+  const magi = (spec: any) => spec.cast.find((c: any) => c.entity === 'person.magi').members;
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('shows only the people whom Matthew names in the house', async () => {
+    const errors = await after((s) => (s.cast[0].entity = 'person.joseph'));
+    expect(errors).toEqual(['person.joseph is not a participant in event.visit-of-the-magi']);
+  });
+
+  it('has the three gifts, one in the hands of each', async () => {
+    const spec = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    expect(magi(spec).map((m: any) => m.gift)).toEqual(['gold', 'frankincense', 'myrrh']);
+    expect(await after((s) => delete magi(s)[0].gift)).not.toEqual([]);
+    expect(await after((s) => (s.cast[0].members[0].gift = 'gold'))).not.toEqual([]);
+  });
+
+  it('says that their number, the house and the hour are our choice', async () => {
+    const { staging, positions } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['three-men', 'same-house', 'some-months-later', 'night']));
+    expect(positions).toContainEqual(expect.objectContaining({ claim: 'person.magi#number', position: 'alternative 1' }));
+  });
+});

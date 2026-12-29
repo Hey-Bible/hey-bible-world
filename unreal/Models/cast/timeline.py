@@ -31,6 +31,7 @@ class Moment:
     awe: float  # how far the people and animals have turned to the light
     arrival: float = 0.0  # how far those who walk in have come
     arrived: bool = False  # whether they are in the picture at all
+    worship: float = 0.0  # how far those who bring gifts have knelt down
 
 
 def frames_of(shot):
@@ -57,9 +58,19 @@ def moment(scene, frame):
     def cue(name, begin, end):
         return lerp(*shot['cues'][name], smoothstep((t - begin) / (end - begin)))
 
+    def later(name, course):
+        """A cue that a shot may leave out."""
+        return lerp(*shot['cues'].get(name, (0, 0)), course)
+
     walk = shot['cues'].get('arrival', (0, 0))
+    steps = stroll(t / 0.86) if walk[1] == 1 else t  # who is still under way when the shot ends does not slow down
     return Moment(shot['id'], frame / FPS, cue('glory', 0.12, 0.5), cue('host', 0.05, 0.85), cue('awe', 0.22, 0.6),
-                  lerp(*walk, stroll(t / 0.86)), walk[1] > 0)
+                  lerp(*walk, steps), walk[1] > 0, later('worship', min(max((t - 0.05) / 0.75, 0.0), 1.0)))
+
+
+def kneeling(m, late):
+    """How far somebody has knelt down who starts a little later than the first: 0 to 1."""
+    return smoothstep((m.worship - late) / 0.7)
 
 
 def stroll(t):
@@ -70,26 +81,39 @@ def stroll(t):
 
 
 STRIDE_M = 1.15  # two steps
+TURN_M = 0.9  # how much way it takes to go round a corner
 
 
 class Walk:
-    """How somebody walks in from member['from'] to member['at']. Without a `from` they are there all the time."""
+    """How somebody walks in from member['from'] to member['at'], and past member['via'] if there is one. Without a
+    `from` they are there all the time."""
 
     def __init__(self, member):
         self.end, self.facing = member['at'], member['facing_deg']
         self.start = member.get('from', self.end)
-        self.long = math.dist(self.start, self.end)
-        self.way = bearing(self.start, self.end) if self.long else self.facing
+        corner = member.get('via', self.end)
+        self.corner, self.first = corner, math.dist(self.start, corner)
+        self.long = self.first + math.dist(corner, self.end)
+        self.way = bearing(self.start, corner) if self.long else self.facing
+        self.then = bearing(corner, self.end) if corner != self.end else self.way
 
     def seen(self, m):
         return not self.long or m.arrived
 
     def at(self, m):
-        return lerp(tuple(self.start), tuple(self.end), m.arrival) if self.long else tuple(self.end)
+        if not self.long:
+            return tuple(self.end)
+        gone = m.arrival * self.long
+        if gone < self.first:
+            return lerp(tuple(self.start), tuple(self.corner), gone / self.first)
+        return lerp(tuple(self.corner), tuple(self.end), (gone - self.first) / (self.long - self.first or 1))
 
     def turned(self, m):
         """Which way they face: along the way, and at the end to what they came for."""
-        return turn(self.way, self.facing, smoothstep((m.arrival - 0.82) / 0.18)) if self.long else self.facing
+        if not self.long:
+            return self.facing
+        way = turn(self.way, self.then, smoothstep((m.arrival * self.long - self.first) / TURN_M + 0.5))
+        return turn(way, self.facing, smoothstep((m.arrival - 0.82) / 0.18))
 
     def step(self, m):
         """Where in the stride they are, 0 to 1 and on, and how long their steps are: 0 when they stand."""

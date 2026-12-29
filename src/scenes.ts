@@ -23,6 +23,8 @@ export interface FigureMember {
   pose: string;
   at: Point;
   from?: Point;
+  via?: Point;
+  gift?: 'gold' | 'frankincense' | 'myrrh';
   facing_deg: number;
 }
 
@@ -33,7 +35,19 @@ export type CastEntry =
 export type Prop =
   | {
       id: string;
-      kind: 'sheep' | 'donkey' | 'ox' | 'campfire' | 'olive-tree' | 'rock' | 'house-with-cave' | 'wooden-shelter' | 'manger' | 'oil-lamp';
+      kind:
+        | 'sheep'
+        | 'donkey'
+        | 'ox'
+        | 'campfire'
+        | 'olive-tree'
+        | 'rock'
+        | 'house-with-cave'
+        | 'wooden-shelter'
+        | 'manger'
+        | 'oil-lamp'
+        | 'house-with-room'
+        | 'star';
       placements: { at: Point; facing_deg?: number; scale?: number; pose?: string }[];
     }
   | { id: string; kind: 'village'; claim: string; houses: number; scale: number };
@@ -46,7 +60,7 @@ export interface Shot {
   action?: string;
   shows: string[];
   camera: { from: CameraState; to?: CameraState };
-  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue };
+  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue };
 }
 
 export interface SceneSpec {
