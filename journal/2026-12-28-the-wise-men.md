@@ -29,7 +29,7 @@ The film shows the scene twice, about 20 seconds in each look.
 - **The child has a simpler face than the others.** Epic's lifelike people come only as grown-ups.
 - **His tunic did not cover him.** Joseph's clothes are cut for grown people, so he first built the child 2.2 times as large, dressed him, and made him small again. Then the tunic slid up over his knees. It is longer now, with a linen wrap under it.
 - **The old man's cloak tore into his tunic at the back** when he knelt. It ends higher now.
-- **Dark stains stood on the walls.** Joseph blamed the plaster first, then the lamp, then the way the house was imported. The real cause: Unreal kept old shadows of people who had moved on. It draws every shadow new now. The plaster was also too rough so close to a lamp, and is laid flat.
+- **Dark stains stood on the walls.** Joseph blamed the plaster first, then the lamp, then the house model. The real cause: Unreal kept old shadows of people who had moved on. It draws every shadow new now. The plaster was also too rough so close to a lamp, and is laid flat.
 - **The flap of the old man's cap was pulled into threads** when it caught on his cloak. It is shorter now.
 - **The faces do not move.** Nobody smiles or speaks yet.
 

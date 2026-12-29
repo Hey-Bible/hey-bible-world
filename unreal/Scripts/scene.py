@@ -12,6 +12,11 @@ actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
 
+# Nanite draws a simpler mesh until the fine one is loaded: after a cut, a lamp niche in a flat wall was a triangle for two
+# frames. These are imported without it. Turning it off after the import keeps the simple mesh.
+EXACT = ('magi_house',)
+
+
 def digest(file):
     with open(file, 'rb') as f:
         return hashlib.file_digest(f, 'sha256').hexdigest()
@@ -22,7 +27,6 @@ def import_models(folder, target):
     pipeline = unreal.InterchangeGenericAssetsPipeline()
     pipeline.material_pipeline.set_editor_property('import_materials', False)
     pipeline.material_pipeline.texture_pipeline.set_editor_property('import_textures', False)
-    pipeline.mesh_pipeline.set_editor_property('build_nanite', True)
     pipeline.mesh_pipeline.set_editor_property('generate_lightmap_u_vs', False)
     pipeline.mesh_pipeline.set_editor_property('collision', False)
     pipeline.common_meshes_properties.set_editor_property('recompute_normals', False)
@@ -31,11 +35,12 @@ def import_models(folder, target):
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
     for name in sorted(f[:-4] for f in os.listdir(folder) if f.endswith('.glb')):
         path, file = f'{target}/{name}', os.path.join(folder, f'{name}.glb')
-        stamp = f'{digest(file)} {MESH_SETTINGS}'
+        stamp = f'{digest(file)} {MESH_SETTINGS}' + (' without nanite' if name in EXACT else '')
         if assets.does_asset_exist(path):
             if assets.get_metadata_tag(unreal.load_asset(path), 'SourceStamp') == stamp:
                 continue
             assets.delete_asset(path)
+        pipeline.mesh_pipeline.set_editor_property('build_nanite', name not in EXACT)
         source = unreal.InterchangeManager.create_source_data(file)
         options = unreal.ImportAssetParameters(is_automated=True, replace_existing=True, override_pipelines=[unreal.SoftObjectPath(pipeline.get_path_name())])
         if not manager.import_asset(target, source, options):
