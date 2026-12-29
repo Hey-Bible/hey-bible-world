@@ -1,6 +1,7 @@
 #include "HbwDemo.h"
 
 #include "Dom/JsonObject.h"
+#include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -209,6 +210,11 @@ void UHbwDemo::Do(const FJsonObject& What)
 		Visit.Up = Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + 1.65;
 		Visit.Heading = Moment->Heading + What.GetNumberField(TEXT("turn"));
 		Visit.Tilt = What.GetNumberField(TEXT("tilt"));
+		return;
+	}
+	if (Kind == TEXT("console"))
+	{
+		GEngine->Exec(GetGameInstance()->GetWorld(), *What.GetStringField(TEXT("line")));
 		return;
 	}
 	if (Kind == TEXT("shot"))

@@ -5,6 +5,7 @@
 #include "HbwStage.generated.h"
 
 class UGeometryCacheComponent;
+class UInstancedStaticMeshComponent;
 class ULightComponent;
 class UMaterialParameterCollection;
 class USkeletalMeshComponent;
@@ -23,6 +24,7 @@ class AHbwStage : public AActor
 public:
 	AHbwStage();
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Why) override;
 	virtual void Tick(float Seconds) override;
 
 private:
@@ -33,6 +35,18 @@ private:
 		float Full = 0;
 	};
 
+	/** One lamp of the village, seen from afar. */
+	struct FSpark
+	{
+		TWeakObjectPtr<UInstancedStaticMeshComponent> Crowd;
+		int32 Index = 0;
+		FTransform Full;
+		double Share = 1;
+	};
+
+	void KeepStrongShadows();
+	void KeepSparks(UInstancedStaticMeshComponent& Crowd);
+	void DimSparks(const FVector& Eye);
 	void Show(const FHbwMoment& Moment, double Clock);
 
 	UPROPERTY()
@@ -49,4 +63,7 @@ private:
 	TObjectPtr<UMaterialParameterCollection> Numbers;
 
 	TArray<FCueLight> Lights;
+	TArray<FSpark> Sparks;
+	/** The settings of the land by day, to put back. */
+	TArray<float> Before;
 };

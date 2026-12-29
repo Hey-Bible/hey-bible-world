@@ -1,16 +1,36 @@
 #include "HbwStage.h"
 
 #include "Camera/PlayerCameraManager.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GeometryCacheComponent.h"
+#include "HAL/IConsoleManager.h"
 #include "HbwExplorer.h"
 #include "HeyBibleWorld.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Materials/MaterialParameterCollection.h"
+
+namespace
+{
+	// The lamps of the village are large sparks, made to be seen from afar. They shrink to nothing on the way there.
+	constexpr double SparkGoneCm = 6000;
+	constexpr double SparkFullCm = 25000;
+
+	constexpr int32 ShadowLamps = 2;  // every lamp with shadows draws the whole stage again from six sides
+
+	/** What a scene draws more coarsely than the land by day, to run smoothly with people in it. */
+	const TPair<const TCHAR*, float> Lighter[] = {
+		{TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional"), 1.5f},
+		{TEXT("r.Shadow.Virtual.ResolutionLodBiasLocal"), 1.0f},
+		{TEXT("r.VolumetricFog"), 0.0f},
+	};
+}
 
 AHbwStage::AHbwStage()
 {
@@ -33,6 +53,11 @@ void AHbwStage::BeginPlay()
 		{
 			Actor->GetRootComponent()->SetMobility(EComponentMobility::Movable);
 			Cards.Add(Actor);
+		}
+		UInstancedStaticMeshComponent* Crowd = Actor->FindComponentByClass<UInstancedStaticMeshComponent>();
+		if (Crowd && Crowd->GetStaticMesh() && Crowd->GetStaticMesh()->GetName().Equals(TEXT("lamp"), ESearchCase::IgnoreCase))
+		{
+			KeepSparks(*Crowd);
 		}
 		if (Actor->ActorHasTag(TEXT("clock")))
 		{
@@ -59,7 +84,71 @@ void AHbwStage::BeginPlay()
 			}
 		}
 	}
-	UE_LOG(LogHbw, Display, TEXT("The stage has %d bodies, %d heads, %d lights and %d cards."), Bodies.Num(), Heads.Num(), Lights.Num(), Cards.Num());
+	KeepStrongShadows();
+	for (const TPair<const TCHAR*, float>& Setting : Lighter)
+	{
+		IConsoleVariable* Variable = IConsoleManager::Get().FindConsoleVariable(Setting.Key);
+		Before.Add(Variable->GetFloat());
+		Variable->SetWithCurrentPriority(Setting.Value);
+	}
+	UE_LOG(LogHbw, Display, TEXT("The stage has %d bodies, %d heads, %d lights, %d cards and %d far lamps."), Bodies.Num(), Heads.Num(), Lights.Num(), Cards.Num(), Sparks.Num());
+}
+
+void AHbwStage::EndPlay(const EEndPlayReason::Type Why)
+{
+	for (int32 K = 0; K < Before.Num(); ++K)
+	{
+		IConsoleManager::Get().FindConsoleVariable(Lighter[K].Key)->SetWithCurrentPriority(Before[K]);
+	}
+	Before.Reset();
+	Super::EndPlay(Why);
+}
+
+void AHbwStage::KeepSparks(UInstancedStaticMeshComponent& Crowd)
+{
+	for (int32 K = 0; K < Crowd.GetInstanceCount(); ++K)
+	{
+		FSpark& Spark = Sparks.AddDefaulted_GetRef();
+		Spark.Crowd = &Crowd;
+		Spark.Index = K;
+		Crowd.GetInstanceTransform(K, Spark.Full, true);
+	}
+}
+
+void AHbwStage::DimSparks(const FVector& Eye)
+{
+	for (FSpark& Spark : Sparks)
+	{
+		const double Far = FVector::Dist(Eye, Spark.Full.GetLocation());
+		const double Share = FMath::Clamp((Far - SparkGoneCm) / (SparkFullCm - SparkGoneCm), 0.001, 1.0);
+		if (!Spark.Crowd.IsValid() || FMath::Abs(Share - Spark.Share) < 0.01)
+		{
+			continue;
+		}
+		Spark.Share = Share;
+		FTransform Now = Spark.Full;
+		Now.SetScale3D(Spark.Full.GetScale3D() * Share);
+		Spark.Crowd->UpdateInstanceTransform(Spark.Index, Now, true, true, true);
+	}
+}
+
+/** Only the strongest lamps throw shadows. In the films all do, but a film may take its time. */
+void AHbwStage::KeepStrongShadows()
+{
+	TArray<UPointLightComponent*> Lamps;
+	for (const FCueLight& Cue : Lights)
+	{
+		UPointLightComponent* Lamp = Cast<UPointLightComponent>(Cue.Light.Get());
+		if (Lamp && Lamp->CastShadows)
+		{
+			Lamps.Add(Lamp);
+		}
+	}
+	Lamps.Sort([](const UPointLightComponent& A, const UPointLightComponent& B) { return A.Intensity * A.AttenuationRadius > B.Intensity * B.AttenuationRadius; });
+	for (int32 K = ShadowLamps; K < Lamps.Num(); ++K)
+	{
+		Lamps[K]->SetCastShadows(false);
+	}
 }
 
 void AHbwStage::Tick(float Delta)
@@ -113,6 +202,7 @@ void AHbwStage::Show(const FHbwMoment& Moment, double Clock)
 		return;
 	}
 	const FVector Eye = Player->PlayerCameraManager->GetCameraLocation();
+	DimSparks(Eye);
 	for (AActor* Card : Cards)
 	{
 		const FVector Way = Eye - Card->GetActorLocation();

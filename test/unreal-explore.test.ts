@@ -70,7 +70,7 @@ describe('momentCard', () => {
     name: 'A son lives',
     summary: 'At the gate\n  of the village.\n',
     verses: ['Luke 7:12', 'Luke 7:14-15'],
-    staging: { choices: [{ id: 'gate', choice: 'A wooden\n gate', reason: 'Luke names a gate and not what it was made of.' }] },
+    staging: { choices: [{ id: 'gate', choice: 'A wooden\n gate', reason: 'Luke names a gate and not\n what it was made of (place.gate#wood).' }] },
     shots: [{ action: 'They carry him out.', verses: ['Luke 7:12'] }, { verses: ['Luke 7:14'] }],
   } as unknown as SceneSpec;
   const card = momentCard(scene, { ...NAIN, id: 'event.a-son-lives' } as Entity, 'place.nain', TITLES);
