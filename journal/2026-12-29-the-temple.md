@@ -26,7 +26,7 @@ The film is 39 seconds long. The temple runs at about 60 pictures a second in bo
 ## Went wrong
 
 - **The gold was in the shade.** The app has the sun of a late afternoon, in the southwest. That is why the temple now has its own time of day.
-- **The covered walks were too dark** in the realistic look. The picture now brightens when the visitor steps under a roof, the way eyes do.
+- **The covered walks were too dark** in the realistic look. The picture now brightens when the visitor steps under a roof, the way eyes do. How light it gets still depends a little on where the visitor came from.
 - **The walls flickered.** Bobby saw it and asked whether it was real. It was, and there were two causes. Beside the bronze gate a wall and the edge of a floor lay in exactly the same place, so the picture changed between them. And in the storybook look every ink line trembled, everywhere in the land, because the lines were drawn after the step that smooths the picture over time. Now they are drawn before it. In six still views of the storybook look, 95% fewer dots change from one picture to the next. A few faint lines on far-away walls still shimmer a little.
 - **The first gold was too pale,** almost white in full sun. It is deeper now.
 
