@@ -186,6 +186,8 @@ def render(look, shot_name, mode):
     smooth.spatial_sample_count = {'still': 16, 'video': 6, 'draft': 4}[mode] if look != 'Realistic' else {'still': 8, 'video': 1, 'draft': 1}[mode]
     smooth.override_anti_aliasing = True
     smooth.anti_aliasing_method = unreal.AntiAliasingMethod.AAM_NONE if look != 'Realistic' else unreal.AntiAliasingMethod.AAM_TSR
+    # People are not still, but the engine keeps their shadows for later frames, and old ones stay on a wall as stains.
+    config.find_or_add_setting_by_class(unreal.MoviePipelineConsoleVariableSetting).add_or_update_console_variable('r.Shadow.Virtual.Cache', 0.0)
 
     def finished(executor, success):
         unreal.log(f'{"RENDERED" if success else "RENDER FAILED"} {out}')

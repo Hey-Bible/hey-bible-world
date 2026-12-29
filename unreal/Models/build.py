@@ -143,11 +143,14 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     push = (fbm(a / 1.6 + z * 0.3, b / 1.6 + z / 1.6, 40 + index, 3) - 0.5) * 0.2 + (fbm(a / 0.35 + b, z / 0.24, 60 + index, 2) - 0.5) * 0.06
     verts = verts + n * push[:, None]
     if 'hollow' in shape:
-        verts = plastered(verts, normals(verts, faces), shape['hollow'][0][0])
+        verts, walls = plastered(verts, normals(verts, faces), shape['hollow'][0][0])
     bpy.data.objects.remove(obj)
     path = path or os.path.join(OUT, f'house_{index}.glb')
     name = os.path.basename(path)[:-4]
     n = normals(verts, faces)
+    if 'hollow' in shape:
+        flat = walls.any(1)  # up to its edge a wall is lit as a wall, or the rim of a niche gets a dark line
+        n[flat] = walls[flat]
     parts = [(slot, *compact(verts, faces[of], n)) for slot, of in linings(verts, faces, shape.get('hollow', [])).items() if of.any()]
     parts.append(('Wood', *hard_edged(wood)))
     if panes:
@@ -159,8 +162,9 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
 def plastered(verts, n, corners, near=0.16):
     """Lays the walls, floor and ceiling of a room flat again, with only the soft waves of a hand. The small steps that
     the remeshing leaves would show under a lamp close by. Only what faces into the room moves, so a window that is cut
-    into the other side of the wall stays where it is."""
-    low, high, out = corners.min(0), corners.max(0), verts.copy()
+    into the other side of the wall stays where it is. Also gives the way each
+    point on a wall faces: zero elsewhere, and in the corners between two walls."""
+    low, high, out, walls = corners.min(0), corners.max(0), verts.copy(), np.zeros_like(verts)
     for axis in range(3):
         u, w = (k for k in range(3) if k != axis)
         inside = ((verts[:, [u, w]] > low[[u, w]] - 0.02) & (verts[:, [u, w]] < high[[u, w]] + 0.02)).all(1)
@@ -168,7 +172,9 @@ def plastered(verts, n, corners, near=0.16):
             deep, facing = (wall - verts[:, axis]) * way, n[:, axis] * way  # below the plaster, and turned to the room
             on = inside & (deep > -near) & (deep < np.where(facing > 0.3, near, 0.08)) & (facing > -0.3)
             out[on, axis] = wall + depth * (fbm(verts[on, u] / 1.3 + 9 * axis, verts[on, w] / 1.3 + wall, 70, 2) - 0.5)
-    return out
+            walls[on, axis] = way
+    walls[(walls != 0).sum(1) > 1] = 0
+    return out, walls
 
 
 def linings(verts, faces, hollows, near=0.13):

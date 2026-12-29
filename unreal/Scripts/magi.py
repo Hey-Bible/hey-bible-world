@@ -103,8 +103,8 @@ class RealNight(night.RealNight):
     @classmethod
     def tune_part(cls, name, part):
         super().tune_part(name, part)
-        if name in ('oil_lamp', 'wall_lamp'):  # the flame's own light, a hand away, would turn the clay white, and throw its cords across a whole wall
-            put(part, lighting_channels=unreal.LightingChannels(channel0=False, channel1=True), cast_shadow=False)
+        if name in ('oil_lamp', 'wall_lamp'):  # the flame's own light, a hand away, would turn the clay white
+            put(part, lighting_channels=unreal.LightingChannels(channel0=False, channel1=True))
 
     @staticmethod
     def lamps(spots):
