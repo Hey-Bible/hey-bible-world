@@ -127,6 +127,8 @@ public:
 	/** Opens the page about the nearest place, or closes the page that is open. */
 	void ToggleReading();
 	bool IsStorybook() const;
+	/** Whether the visitor is on the platform of the temple, or above it. */
+	bool InTemple() const;
 
 	/** Opens the level of a scene, with the visitor at its edge, and starts it. */
 	void EnterMoment(int32 Moment);
@@ -146,6 +148,7 @@ public:
 	/** The middle of the platform of the temple, and half its size. Metres east and north. */
 	FVector2D TempleAt = FVector2D::ZeroVector;
 	FVector2D TempleHalf = FVector2D::ZeroVector;
+	int32 TemplePlace = INDEX_NONE;
 	TArray<FHbwPlace> Places;
 	TArray<FHbwMoment> Moments;
 	TArray<FHbwRoad> Roads;

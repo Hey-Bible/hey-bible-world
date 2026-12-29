@@ -196,13 +196,13 @@ claims:
         section: "Temple"
         quote: "To the east of the Court of Israel, and separated from it by a flight of 15 steps and by the ornate Great Gate, made of Corinthian bronze, was the Court of the Women."
   - id: inner-court
-    claim: The whole court inside the bronze gate was 187 cubits long from east to west and 135 cubits wide
+    claim: The inner court, with the altar and the temple building in it, was 187 cubits long from east to west and 135 cubits wide
     basis: single-source
     evidence:
       - type: source
         source: mishnah-middot-barclay
-        section: "Measurements 2.6"
-        quote: "The court of Israel was one hundred and thirty-five cubits long, and eleven broad ; and likewise the court of the priests was one hundred and thirty-five cubits long, and eleven broad."
+        section: "Measurements 5.1"
+        quote: "From east to west one hundred and eighty-seven. The place for the tread of the feet of Israel was eleven cubits. The place for the tread of the priests eleven cubits. The altar thirty-two. Between the porch and the altar twenty-two cubits. The Temple one hundred cubits; and eleven cubits behind the House of Atonement."
       - type: source
         source: mishnah-middot-barclay
         section: "Measurements 2.6"

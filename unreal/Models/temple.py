@@ -62,7 +62,7 @@ WEST_GATES = (-150.0, -60.0, 50.0, 185.0)  # four (J A 15.11.5, T). The last is 
 SOUTH_GATES = ((-50.0, 2), (25.0, 3))  # two, the Huldah gates (M 1.3)
 NORTH_GATE = -60.0  # one (M 1.3)
 FENCE = 3.0  # from the lowest step to the stone barrier. Ours
-ARRIVE = (112.0, -4.0)  # where the app puts a visitor: in the outer court, with the front of the house in sight
+ARRIVE = (105.0, -95.0)  # where the app puts a visitor: in the outer court, with the front of the house in sight
 
 FLOOR_HALF, FLOOR_GAP = 270.0, 0.25
 FREE_M = 1.5  # free room is measured up to here

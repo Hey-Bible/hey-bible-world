@@ -366,7 +366,8 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 		const double Up = Explorer->Ground.HeightAt(Place.At.X, Place.At.Y) + 14 + FMath::Min(Away * 0.07, 60.0) + Away * 0.015;  // above the houses, and above the temple
 		FVector2D Point;
 		FLabel& Spot = Spots[K];
-		Spot.bShown = !Explorer->Playing() && Away < FarM && Screen.X > 0 && UGameplayStatics::ProjectWorldToScreen(Player.Get(), FVector(Place.At.X, -Place.At.Y, Up) * 100, Point);
+		const bool bOwn = K == Explorer->TemplePlace && Explorer->InTemple();  // its name would hang before its front
+		Spot.bShown = !Explorer->Playing() && !bOwn && Away < FarM && Screen.X > 0 && UGameplayStatics::ProjectWorldToScreen(Player.Get(), FVector(Place.At.X, -Place.At.Y, Up) * 100, Point);
 		if (!Spot.bShown)
 		{
 			continue;

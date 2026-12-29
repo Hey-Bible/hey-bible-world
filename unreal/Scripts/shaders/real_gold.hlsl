@@ -30,4 +30,4 @@ float2 dent = float2(T.fbm(uv * 3.1) - 0.5, T.fbm(uv * 3.1 + 40) - 0.5) * 0.10 +
 Nrm = normalize(n + (w.x > w.y ? float3(0, dent.x, dent.y) : float3(dent.x, 0, dent.y)));
 Rough = 0.34 + 0.16 * T.fbm(uv * 1.7) + 0.2 * seam;
 Glow = 0;
-return float3(0.95, 0.66, 0.27) * (0.86 + 0.18 * T.hash(floor(cell) + 7)) * (1 - 0.5 * seam);
+return float3(0.88, 0.53, 0.16) * (0.86 + 0.18 * T.hash(floor(cell) + 7)) * (1 - 0.5 * seam);

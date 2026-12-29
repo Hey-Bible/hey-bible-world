@@ -26,6 +26,7 @@ c = edge < 0.10 ? linen : c;
 float2 star = frac(float2(uv.x / 0.75, (band - 0.75) / 1.5)) - 0.5;
 float dots = 1 - smoothstep(0.15, 0.17, length(star * float2(1, 2)) * (1 + 0.35 * cos(atan2(star.y * 2, star.x) * 8)));
 c = lerp(c, linen * float3(1.1, 0.85, 0.45), dots * step(0.25, edge));
+c = lerp(dot(c, float3(0.3, 0.59, 0.11)), c, 0.8) * 0.65;
 c *= 0.85 + 0.25 * T.noise(uv * float2(160, 160));
 Nrm = n;
 Rough = 0.9;
