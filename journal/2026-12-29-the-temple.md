@@ -1,6 +1,6 @@
 # Herod's temple
 
-2026-12-29 · [pull request 43](https://github.com/Hey-Bible/hey-bible-world/pull/43) · cards: [what to build next](https://automate.it.com/app/hey-bible-world/task/681bf62c-c231-45e6-8570-66f4627d1094)
+2026-12-29 · [pull request 43](https://github.com/Hey-Bible/hey-bible-world/pull/43) · cards: [what to build next](https://automate.it.com/app/hey-bible-world/task/681bf62c-c231-45e6-8570-66f4627d1094), [the temple](https://automate.it.com/app/hey-bible-world/task/66abcea4-5362-4575-86cb-7deba088b642)
 
 ## Asked
 
