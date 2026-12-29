@@ -4,6 +4,7 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
@@ -28,6 +29,7 @@ namespace
 	constexpr double TurnDps = 70.0;
 	constexpr double MorningM = 900.0, AfternoonM = 3000.0;  // from the temple
 	const FRotator MorningSun(-26, 106 + 90, 0);  // from the east, where the temple looks: about half past eight in spring
+	constexpr double ShadeStops = 1.3;  // how much brighter the picture gets under a roof
 	constexpr double NoonDeg = 18.0;  // how much higher the sun stands half way between
 
 	double Ease(double Now, double Wanted, double Seconds, double Speed)
@@ -73,6 +75,12 @@ void AHbwTraveller::BeginPlay()
 		Sun = *Light;
 		Afternoon = Sun->GetActorRotation();
 	}
+	TActorIterator<APostProcessVolume> Volume(GetWorld());
+	if (Volume && !Explorer->IsStorybook())
+	{
+		Settings = *Volume;
+		Bright = Settings->Settings.AutoExposureBias;
+	}
 }
 
 void AHbwTraveller::Tick(float Delta)
@@ -101,6 +109,7 @@ void AHbwTraveller::Tick(float Delta)
 	StayNear();
 	Place();
 	TurnSun();
+	OpenEyes(Seconds);
 }
 
 bool AHbwTraveller::Held(const FKey& Key) const
@@ -288,6 +297,16 @@ void AHbwTraveller::TurnSun()
 	Morning = Share;
 	Sun->SetActorRotation(FRotator(FMath::Lerp(Afternoon.Pitch, MorningSun.Pitch, Share) - NoonDeg * FMath::Sin(UE_DOUBLE_PI * Share),
 		Afternoon.Yaw + FMath::FindDeltaAngleDegrees(Afternoon.Yaw, MorningSun.Yaw) * Share, 0));
+}
+
+void AHbwTraveller::OpenEyes(double Seconds)
+{
+	if (!Settings.IsValid())
+	{
+		return;
+	}
+	Shade = Ease(Shade, Explorer->InPortico() ? 1 : 0, Seconds, 2.5);
+	Settings->Settings.AutoExposureBias = float(Bright + ShadeStops * Shade);
 }
 
 /** Draws fewer dots than a large screen has and scales the picture up, so that it stays smooth. */

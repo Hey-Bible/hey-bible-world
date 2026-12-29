@@ -31,7 +31,7 @@
   {"t": 54.6, "do": "film", "on": true},
   {"t": 54.6, "do": "turn", "heading": 312, "tilt": 6, "over": 4},
   {"t": 58.6, "do": "film", "on": false},
-  {"t": 58.7, "do": "stand", "x": 2761, "y": 7964.7, "above": 1.65, "heading": 268, "tilt": 6},
+  {"t": 58.7, "do": "stand", "x": 2761, "y": 7971.7, "above": 1.65, "heading": 270, "tilt": 6},
   {"t": 60.3, "do": "film", "on": true},
   {"t": 60.3, "do": "down", "key": "W"},
   {"t": 64.3, "do": "up", "key": "W"},

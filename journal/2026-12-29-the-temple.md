@@ -15,15 +15,22 @@ Joseph asked what should follow [the scenes in the app](2026-12-29-inside-the-st
 - **The disagreements.** The Mishnah makes the altar 32 cubits wide, Josephus 50. Josephus makes the gate of the porch 70 cubits high, the Mishnah 40. We built one of them and the page lists the other. A cubit is about 44 centimeters.
 - **Morning light.** The golden front faces east and Josephus says that it blazed at sunrise, so near the temple the sun of the app moves to the east.
 
-MEDIA
+![The temple from the outer court, in the storybook look](media/2026-12-29-temple-from-the-court.jpg)
+
+![The altar and the golden front, seen through the bronze gate in the realistic look](media/2026-12-29-altar-and-golden-front.jpg)
+
+![The royal portico in the realistic look](media/2026-12-29-royal-portico.jpg)
+
+The film is 39 seconds long. The temple runs at about 60 pictures a second in both looks.
 
 ## Went wrong
 
 - **The gold was in the shade.** The app has the sun of a late afternoon, in the southwest. That is why the temple now has its own time of day.
+- **The covered walks were too dark** in the realistic look. The picture now brightens when the visitor steps under a roof, the way eyes do.
 - **The first gold was too pale,** almost white in full sun. It is deeper now.
 
 Some of it is ours, and the page says so: where the courts stand on the platform, how thick the walls are, the carving, the stairs outside and the pattern of the curtain. Herod's builders were still at work when Jesus was born, and we show the temple finished. There are no people in it. The fortress Antonia beside it and the real line of the city wall are still missing.
 
 ## Cost
 
-Nothing extra, and no new account. SESSION
+Nothing extra, and no new account. The session ran for about one hour.

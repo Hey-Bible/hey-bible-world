@@ -104,6 +104,7 @@ bool UHbwExplorer::LoadTemple(const FString& Folder)
 	const TArray<TSharedPtr<FJsonValue>>& At = Temple->GetArrayField(TEXT("at"));
 	TempleAt = FVector2D(At[0]->AsNumber(), At[1]->AsNumber());
 	TempleHalf = ReadPoint(*Temple, TEXT("half"));
+	TemplePorticoes = ReadPoint(*Temple, TEXT("porticoes"));
 	TemplePlace = Places.IndexOfByPredicate([](const FHbwPlace& Place) { return Place.Id == TEXT("place.jerusalem-temple"); });
 	return Ground.LoadTemple(Folder / Temple->GetStringField(TEXT("floor")), FVector(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()));
 }
@@ -380,6 +381,13 @@ bool UHbwExplorer::InTemple() const
 {
 	const FVector2D Off = Visit.At - TempleAt;
 	return FMath::Abs(Off.X) < TempleHalf.X && FMath::Abs(Off.Y) < TempleHalf.Y;
+}
+
+bool UHbwExplorer::InPortico() const
+{
+	const FVector2D Off = Visit.At - TempleAt;
+	const bool bOpen = FMath::Abs(Off.X) < TempleHalf.X - TemplePorticoes.X && Off.Y < TempleHalf.Y - TemplePorticoes.X && Off.Y > TemplePorticoes.Y - TempleHalf.Y;
+	return Visit.Mode == EHbwMode::Walk && InTemple() && !bOpen;
 }
 
 int32 UHbwExplorer::Nearest(double& OutMetres) const

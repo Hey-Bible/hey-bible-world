@@ -600,7 +600,7 @@ void SHbwOverlay::FillPage()
 		}
 		if (Place.Id == TEXT("place.jerusalem-temple"))
 		{
-			About(8, Words(LOCTEXT("StagingTemple", "The sizes of the temple come from the sources below. Where they disagree we built the first view and list the others."), "Regular", 13, Ink));
+			About(8, Words(LOCTEXT("StagingTemple", "The sizes of the temple come from the sources on this page. Where they disagree, we built the first view and list the others."), "Regular", 13, Ink));
 			About(8, Words(LOCTEXT("StagingTempleOurs", "Ours are the spot of the courts on the platform, the thickness of the walls, the carving, the colours of the stone, the stairs outside and the pattern of the curtain."), "Regular", 13, Ink));
 			About(8, Words(LOCTEXT("StagingTempleTime", "Herod's builders were still at work when Jesus was born. We show it finished, in the morning, and without people. The fortress Antonia is not built yet."), "Regular", 13, Ink));
 		}
