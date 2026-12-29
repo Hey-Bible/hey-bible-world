@@ -5,6 +5,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HbwExplorer.h"
 #include "HbwOverlay.h"
+#include "HbwStage.h"
 #include "HbwTraveller.h"
 
 AHbwGameMode::AHbwGameMode()
@@ -20,6 +21,10 @@ void AHbwGameMode::StartPlay()
 	if (!Player || !GetWorld()->GetGameViewport())
 	{
 		return;
+	}
+	if (Explorer->Playing())
+	{
+		GetWorld()->SpawnActor<AHbwStage>();
 	}
 	Player->SetShowMouseCursor(true);
 	FInputModeGameAndUI Input;

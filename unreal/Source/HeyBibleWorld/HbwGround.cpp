@@ -8,6 +8,8 @@
 namespace
 {
 	const ANSICHAR Magic[] = "HBWG0002";
+	const ANSICHAR FloorMagic[] = "HBWF0001";
+	constexpr double SceneM = 17.0;  // the scenes take away the houses of the village that are nearer than this
 	constexpr double BucketM = 16.0;  // wider than the widest house and a person together
 
 	template <typename T>
@@ -131,8 +133,76 @@ double FHbwGround::PatchHeight(const FPatch& Patch, double X, double Y) const
 	return FMath::Lerp(FMath::Lerp(double(At[0]), double(At[1]), Fc), FMath::Lerp(double(At[Size]), double(At[Size + 1]), Fc), Fr);
 }
 
+bool FHbwGround::LoadFloor(const FString& Path, const FVector& Stage, double Heading)
+{
+	TArray64<uint8> Bytes;
+	if (!FFileHelper::LoadFileToArray(Bytes, *Path) || Bytes.Num() < 32 || FMemory::Memcmp(Bytes.GetData(), FloorMagic, 8) != 0)
+	{
+		UE_LOG(LogHbw, Error, TEXT("%s is missing or has another format. Run unreal/Models/moments.py."), *Path);
+		return false;
+	}
+	FLargeMemoryReader From(Bytes.GetData(), Bytes.Num());
+	From.Seek(8);
+	From << Floor.HeightCount << Floor.HeightGap << Floor.RoomCount << Floor.RoomGap;
+	ReadMany(From, Floor.Heights, int64(Floor.HeightCount) * Floor.HeightCount);
+	ReadMany(From, Floor.Room, int64(Floor.RoomCount) * Floor.RoomCount);
+	const double Angle = FMath::DegreesToRadians(Heading);
+	Floor.Ahead = FVector2D(FMath::Sin(Angle), FMath::Cos(Angle));
+	Floor.Right = FVector2D(Floor.Ahead.Y, -Floor.Ahead.X);
+	Floor.Stage = Stage;
+	Floor.Half = Floor.HeightGap * (Floor.HeightCount - 1) / 2;
+	Floor.bThere = !From.IsError();
+	return Floor.bThere;
+}
+
+void FHbwGround::ClearFloor()
+{
+	Floor = FFloor();
+}
+
+FVector2D FHbwGround::FFloor::OnStage(const FVector2D& At) const
+{
+	const FVector2D Away = At - FVector2D(Stage);
+	return FVector2D(Away | Right, Away | Ahead);
+}
+
+bool FHbwGround::FFloor::Holds(const FVector2D& Spot) const
+{
+	return bThere && FMath::Max(FMath::Abs(Spot.X), FMath::Abs(Spot.Y)) < Half;
+}
+
+double FHbwGround::FFloor::Read(const TArray<float>& Grid, int32 Count, double Gap, double Half, const FVector2D& Spot)
+{
+	const double C = FMath::Clamp((Spot.X + Half) / Gap, 0.0, Count - 1.001), R = FMath::Clamp((Spot.Y + Half) / Gap, 0.0, Count - 1.001);
+	const int32 I = int32(R), J = int32(C), K = I * Count + J;
+	return FMath::BiLerp(double(Grid[K]), double(Grid[K + 1]), double(Grid[K + Count]), double(Grid[K + Count + 1]), C - J, R - I);
+}
+
+/** Away from the nearest thing, along the slope of the map of free room. */
+FVector2D FHbwGround::PushOutOfScene(FVector2D At, double Radius) const
+{
+	FVector2D Spot = Floor.OnStage(At);
+	const auto Room = [this](const FVector2D& Here) { return FFloor::Read(Floor.Room, Floor.RoomCount, Floor.RoomGap, Floor.Half, Here); };
+	for (int32 Pass = 0; Pass < 4 && Floor.Holds(Spot); ++Pass)
+	{
+		const double Short = Radius - Room(Spot), D = Floor.RoomGap;
+		if (Short <= 0)
+		{
+			break;
+		}
+		const FVector2D Slope(Room(Spot + FVector2D(D, 0)) - Room(Spot - FVector2D(D, 0)), Room(Spot + FVector2D(0, D)) - Room(Spot - FVector2D(0, D)));
+		Spot += Slope.GetSafeNormal() * Short;
+	}
+	return FVector2D(Floor.Stage) + Floor.Right * Spot.X + Floor.Ahead * Spot.Y;
+}
+
 double FHbwGround::HeightAt(double X, double Y) const
 {
+	const FVector2D Spot = Floor.bThere ? Floor.OnStage(FVector2D(X, Y)) : FVector2D::ZeroVector;
+	if (Floor.Holds(Spot))
+	{
+		return Floor.Stage.Z + FFloor::Read(Floor.Heights, Floor.HeightCount, Floor.HeightGap, Floor.Half, Spot);
+	}
 	for (const FPlatform& Platform : Platforms)
 	{
 		if (Platform.Area.IsInside(FVector2D(X, Y)))
@@ -173,6 +243,11 @@ FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
 		{
 			Blocks.MultiFind(Bucket(At) + FIntPoint(I, J), Near);
 		}
+	}
+	if (Floor.bThere)
+	{
+		At = PushOutOfScene(At, Radius);
+		Near.RemoveAll([this](const FVector& Circle) { return FVector2D::Distance(FVector2D(Circle), FVector2D(Floor.Stage)) < SceneM; });
 	}
 	for (int32 Pass = 0; Pass < 3; ++Pass)  // between two houses, one push can lead into the other
 	{

@@ -25,6 +25,7 @@ private:
 	void Walk(double Seconds);
 	void Fly(double Seconds);
 	void FollowRoad(double Seconds);
+	void StayNear();
 	void Place();
 	void FitPicture();
 	/** Forward and to the right, from the keys held down. */

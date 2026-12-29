@@ -23,6 +23,9 @@ private:
 	TSharedRef<SWidget> Labels();
 	TSharedRef<SWidget> Bar();
 	TSharedRef<SWidget> GoList();
+	TSharedRef<SWidget> MomentButton(int32 Index);
+	TSharedRef<SWidget> SceneButtons();
+	void AddMoments(const FString& PlaceId);
 	TSharedRef<SWidget> Page();
 	TSharedRef<SWidget> Controls();
 	void ToggleGoList();

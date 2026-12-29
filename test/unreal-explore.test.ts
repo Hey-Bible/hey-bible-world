@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
+import type { SceneSpec } from '../src/scenes.js';
 import type { Entity } from '../src/types.js';
-import { placeCard } from '../src/unreal/explore.js';
+import { momentCard, placeCard } from '../src/unreal/explore.js';
 
 const TITLES = new Map([['source.atlas', 'An atlas'], ['source.dig', 'A dig']]);
 
@@ -60,5 +61,30 @@ describe('placeCard', () => {
 
   it('refuses a source that is not in the registry', () => {
     expect(() => placeCard(NAIN, { x: 0, y: 0 }, [], new Map())).toThrow('source.dig');
+  });
+});
+
+describe('momentCard', () => {
+  const scene = {
+    id: 'galilee/a-son-lives',
+    name: 'A son lives',
+    summary: 'At the gate\n  of the village.\n',
+    verses: ['Luke 7:12', 'Luke 7:14-15'],
+    staging: { choices: [{ id: 'gate', choice: 'A wooden\n gate', reason: 'Luke names a gate and not what it was made of.' }] },
+    shots: [{ action: 'They carry him out.', verses: ['Luke 7:12'] }, { verses: ['Luke 7:14'] }],
+  } as unknown as SceneSpec;
+  const card = momentCard(scene, { ...NAIN, id: 'event.a-son-lives' } as Entity, 'place.nain', TITLES);
+
+  it('says what is seen, with the verse, and skips a shot without words', () => {
+    expect(card).toMatchObject({ id: 'galilee/a-son-lives', place: 'place.nain', passages: 'Luke 7:12; Luke 7:14-15', summary: 'At the gate of the village.' });
+    expect(card.seen).toEqual([{ action: 'They carry him out.', passages: 'Luke 7:12' }]);
+  });
+
+  it('shows the claims of the event as sure as the validator is', () => {
+    expect(card.claims.map((c) => [c.confidence, c.others.length])).toEqual([['disputed', 1], ['high', 0]]);
+  });
+
+  it('lists everything that the plan made up, with the reason', () => {
+    expect(card.madeUp).toEqual([{ choice: 'A wooden gate', reason: 'Luke names a gate and not what it was made of.' }]);
   });
 });

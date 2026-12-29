@@ -146,7 +146,7 @@ shots:
     cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0, 0.58] }
   - id: into-the-house
     verses: ["Matthew 2:11"]
-    action: Seen from beside Mary, the wise men come in and see the child.
+    action: The wise men come in and see the child.
     seconds: 5
     key_frame_at: 3.6
     shows: [mary, jesus, magus1, magus2, magus3]
