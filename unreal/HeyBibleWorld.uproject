@@ -3,6 +3,9 @@
 	"EngineAssociation": "5.9",
 	"Category": "",
 	"Description": "Hey Bible World, built by scripts from the data in this repository",
+	"Modules": [
+		{ "Name": "HeyBibleWorld", "Type": "Runtime", "LoadingPhase": "Default" }
+	],
 	"Plugins": [
 		{ "Name": "PythonScriptPlugin", "Enabled": true },
 		{ "Name": "EditorScriptingUtilities", "Enabled": true },

@@ -7,7 +7,7 @@
 # entry: the journal entry to read for more, without `.md`
 
 milestone: The Nativity, end to end
-now: Choosing what comes after the visit of the wise men.
+now: An app for the Mac to walk and fly from Nazareth to Bethlehem.
 
 parts:
   - name: Data
@@ -19,8 +19,8 @@ parts:
   - name: World
     goal: An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem.
     status: in-progress
-    note: The land is built in Unreal Engine from NASA heights, 104 by 178 km, with eleven villages and both possible roads. The houses, trees and fields are staging, and nobody outside the project can explore it yet.
-    entry: 2026-12-27-nazareth-to-bethlehem
+    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. The land comes from NASA heights. The houses, trees and fields are staging. It runs only on the project's own Mac so far.
+    entry: 2026-12-29-an-app-to-explore
 
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
