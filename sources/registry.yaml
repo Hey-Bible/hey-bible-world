@@ -298,3 +298,51 @@ sources:
     license: CC-BY-NC-4.0
     license_verified: "File name and STEPBible-Data listing mark it CC BY-NC, at commit 5de0a47f"
     rejected_reason: "NonCommercial terms are incompatible with our CC BY-SA data license."
+
+  - id: josephus-jewish-war
+    title: "Josephus, The Jewish War (trans. William Whiston)"
+    publisher: "Project Gutenberg"
+    url: "https://www.gutenberg.org/ebooks/2850"
+    status: imported
+    license: public-domain
+    license_verified: "Whiston published his translation in 1737, and Project Gutenberg lists the text as public domain in the USA; checked 2026-12-29"
+    attribution: "Flavius Josephus, translated by William Whiston (1737, public domain), via Project Gutenberg."
+    used_for: "An eyewitness description of the temple that Herod rebuilt (book 5, chapter 5)."
+    notes: "Outside Scripture. Josephus was a priest in Jerusalem and knew the temple before it was destroyed in AD 70, but some of his numbers are round or too large. Sections give book, chapter and paragraph."
+    files:
+      - name: josephus-jewish-war.txt
+        url: "https://www.gutenberg.org/files/2850/2850.txt"
+        sha256: 18ea011af8db18fea178d1bfa285e1b1fd1249e5e3dbfdefb6f76a61333e13f7
+        bytes: 1342577
+
+  - id: josephus-antiquities
+    title: "Josephus, Antiquities of the Jews (trans. William Whiston)"
+    publisher: "Project Gutenberg"
+    url: "https://www.gutenberg.org/ebooks/2848"
+    status: imported
+    license: public-domain
+    license_verified: "Whiston published his translation in 1737, and Project Gutenberg lists the text as public domain in the USA; checked 2026-12-29"
+    attribution: "Flavius Josephus, translated by William Whiston (1737, public domain), via Project Gutenberg."
+    used_for: "How Herod rebuilt the temple, its gates and the royal portico (book 15, chapter 11)."
+    notes: "Outside Scripture. Josephus was a priest in Jerusalem and knew the temple before it was destroyed in AD 70, but some of his numbers are round or too large. Sections give book, chapter and paragraph."
+    files:
+      - name: josephus-antiquities.txt
+        url: "https://www.gutenberg.org/files/2848/2848-0.txt"
+        sha256: a95ef77f4a3c57b71e23548623e144783cb23a2fcd45659438dab14706ae1ded
+        bytes: 3047445
+
+  - id: mishnah-middot-barclay
+    title: "Mishnah, tractate Middot (in Joseph Barclay, The Talmud, 1878)"
+    publisher: "John Murray, London; scanned by the University of Toronto for the Internet Archive"
+    url: "https://archive.org/details/thetalmud00barcuoft"
+    status: imported
+    license: public-domain
+    license_verified: "Published in 1878 by an author who died in 1881; the Internet Archive marks the scan NOT_IN_COPYRIGHT; checked 2026-12-29"
+    attribution: "Joseph Barclay, The Talmud (London: John Murray, 1878; public domain), via the Internet Archive."
+    used_for: "The measurements of the temple as the rabbis remembered them."
+    notes: "Outside Scripture. Written down in the second century, after the temple was destroyed. Barclay calls the tractate Measurements. The text is a machine reading of the scan, with some misread letters. Sections give chapter and paragraph."
+    files:
+      - name: barclay-talmud.txt
+        url: "https://archive.org/download/thetalmud00barcuoft/thetalmud00barcuoft_djvu.txt"
+        sha256: b1d337d34f013565e1868b88fa3807fbf117d2f7f22ee36ffb652b979cce7bed
+        bytes: 907327

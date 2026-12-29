@@ -45,3 +45,232 @@ claims:
     evidence:
       - { type: source, source: openbible-geocoding, record: "Holy Place 2" }
       - { type: source, source: openbible-geocoding, record: m6a8ed6 }
+  - id: platform-size
+    claim: >-
+      Herod levelled an area about 457 meters from north to south and about 297 meters from east to west for the temple and its
+      outer court
+    basis: scholarly-majority
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "clearing and leveling an area approximately 500 yards (457.2 meters) from north to south and about 325 yards (297.2 meters) from east to west"
+    alternatives:
+      - claim: The Mountain of the House was a square of five hundred cubits
+        basis: single-source
+        evidence:
+          - type: source
+            source: mishnah-middot-barclay
+            section: "Measurements 2.1"
+            quote: "The Mountain of the House was five hundred cubits square."
+      - claim: The hill was walled all round, one furlong on each side and four furlongs in all
+        basis: single-source
+        evidence:
+          - type: source
+            source: josephus-antiquities
+            section: "15.11.3"
+            quote: "This hill was walled all round, and in compass four furlongs, [the distance of] each angle containing in length a furlong"
+      - claim: The outer court measured six furlongs around, including the tower of Antonia
+        basis: single-source
+        evidence:
+          - type: source
+            source: josephus-jewish-war
+            section: "5.5.2"
+            quote: "the entire compass of it was by measure six furlongs, including the tower of Antonia"
+  - id: porticoes
+    claim: >-
+      Covered walks ran inside the wall of the outer court. They were double and thirty cubits deep, and their white marble
+      columns were twenty-five cubits high
+    basis: single-source
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.2"
+        quote: "all the cloisters were double, and the pillars to them belonging were twenty-five cubits in height, and supported the cloisters. These pillars were of one entire stone each of them, and that stone was white marble"
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.2"
+        quote: "The cloisters [of the outmost court] were in breadth thirty cubits"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "Immediately inside its walls was a portico, supported by four rows of columns almost 40 feet (12.2 meters) high on the south side (the Royal Porch), and two rows on the other sides"
+  - id: royal-portico
+    claim: >-
+      The royal portico on the south side had 162 Corinthian columns in four rows and three walks. The two outer walks were
+      thirty feet wide and fifty feet high; the middle one was one and a half times as wide and twice as high
+    basis: single-source
+    evidence:
+      - type: source
+        source: josephus-antiquities
+        section: "15.11.5"
+        quote: "the number of all the pillars [in that court] was a hundred and sixty-two. Their chapiters were made with sculptures after the Corinthian order"
+      - type: source
+        source: josephus-antiquities
+        section: "15.11.5"
+        quote: "This cloister had pillars that stood in four rows one over against the other all along"
+      - type: source
+        source: josephus-antiquities
+        section: "15.11.5"
+        quote: "the breadth of each of them was thirty feet, the length was a furlong, and the height fifty feet; but the breadth of the middle part of the cloister was one and a half of the other, and the height was double"
+  - id: outer-gates
+    claim: Eight gates led into the outer court, four in the west wall, two in the south wall, and one each in the east and north walls
+    basis: scholarly-majority
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "Access to the Court of the Gentiles was by four gates in the west wall; two in the south wall, where the ground fell away steeply into the valley, a site often identified as the pinnacle of the temple (Mt 4:5; Lk 4:9); and one gate in each of the east and north walls."
+      - type: source
+        source: josephus-antiquities
+        section: "15.11.5"
+        quote: "in the western quarters of the enclosure of the temple there were four gates"
+    alternatives:
+      - claim: The Mountain of the House had five gates, two in the south and one each in the west, the north and the east
+        basis: single-source
+        evidence:
+          - type: source
+            source: mishnah-middot-barclay
+            section: "Measurements 1.3"
+            quote: "There were five gates to the Mountain of the House, two Huldah gates in the south which served for going in and out, Kipunus in the west served for going in and out; Tadi* in the north served for no (ordinary) purpose. Upon the east gate was portrayed the city Shushan."
+  - id: barrier
+    claim: A stone barrier three cubits high kept foreigners out of the inner courts, with warnings on it in Greek and in Latin
+    basis: scholarly-majority
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.2"
+        quote: "there was a partition made of stone all round, whose height was three cubits"
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.2"
+        quote: "declaring the law of purity, some in Greek, and some in Roman letters, that \"no foreigner should go within that sanctuary\""
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "Two of these have been excavated, written in Latin and Greek and forbidding trespass by Gentiles into the inner areas, on pain of death."
+    alternatives:
+      - claim: The barrier was a lattice wall ten hand-breadths high
+        basis: single-source
+        evidence:
+          - type: source
+            source: mishnah-middot-barclay
+            section: "Measurements 2.3"
+            quote: "wall, ten hand-breadths high"
+  - id: court-of-the-women
+    claim: >-
+      The Court of the Women was 135 cubits square, with an open chamber of forty cubits in each corner. Fifteen rounded steps
+      led up from it to the Court of Israel
+    basis: single-source
+    evidence:
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 2.5"
+        quote: "cubits in length, by one hundred and thirty-five in breadth. And in its four corners were four chambers, each forty cubits square, and they had no roofs"
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 2.5"
+        quote: "They were not angular, but deflected like the half of a round threshing-floor."
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.3"
+        quote: "there were fifteen steps, which led away from the wall of the court of the women to this greater gate"
+  - id: bronze-gate
+    claim: The great gate between the Court of the Women and the Court of Israel was of Corinthian bronze and fifty cubits high
+    basis: single-source
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.3"
+        quote: "there was one gate that was without the [inward court of the] holy house, which was of Corinthian brass, and greatly excelled those that were only covered over with silver and gold"
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.3"
+        quote: "that over the Corinthian gate, which opened on the east over against the gate of the holy house itself, was much larger; for its height was fifty cubits; and its doors were forty cubits"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "To the east of the Court of Israel, and separated from it by a flight of 15 steps and by the ornate Great Gate, made of Corinthian bronze, was the Court of the Women."
+  - id: inner-court
+    claim: The inner court, with the altar and the house, was 187 cubits long and 135 cubits wide
+    basis: single-source
+    evidence:
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 2.6"
+        quote: "The whole court was one hundred and eighty-seven cubits in length, and one hundred and thirty-five cubits in breadth"
+  - id: altar
+    claim: The altar of burnt offering was a stepped square of stone, thirty-two cubits on each side at its foot
+    basis: scholarly-majority
+    evidence:
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 3.1"
+        quote: "The altar was thirty-two cubits square. It ascended a cubit and receded a cubit."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "Made of unhewn stone, it was a multilevel construction 15 feet (4.6 meters) high and about 48 feet (14.6 meters) square at its base."
+    alternatives:
+      - claim: The altar was fifty cubits on each side and fifteen cubits high
+        basis: single-source
+        evidence:
+          - type: source
+            source: josephus-jewish-war
+            section: "5.5.6"
+            quote: "Before this temple stood the altar, fifteen cubits high, and equal both in length and breadth; each of which dimensions was fifty cubits."
+  - id: house-size
+    claim: The front of the temple building was a hundred cubits high and a hundred cubits wide
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.4"
+        quote: "in front its height and its breadth were equal, and each a hundred cubits, though it was behind forty cubits narrower"
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 4.6"
+        quote: "The Sanctuary was a square of one hundred cubits, and its height one hundred."
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "The main divergence from Solomon’s temple was the imposing porch, 150 feet (45.7 meters) in width and height."
+  - id: porch-gate
+    claim: The open gate of the porch was seventy cubits high and twenty-five cubits wide
+    basis: divided
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.4"
+        quote: "Its first gate was seventy cubits high, and twenty-five cubits broad; but this gate had no doors"
+    alternatives:
+      - claim: The doorway of the porch was forty cubits high and twenty cubits wide
+        basis: single-source
+        evidence:
+          - type: source
+            source: mishnah-middot-barclay
+            section: "Measurements 3.7"
+            quote: "The doorway of the porch was forty cubits high, and twenty broad."
+      - claim: The doorway was about 9 meters wide and 12 meters high
+        basis: single-source
+        evidence:
+          - type: source
+            source: tyndale-open-bible-dictionary
+            section: "Temple"
+            quote: "Outside was a doorway approximately 30 feet (9.1 meters) wide by 40 feet (12.2 meters) high"
+  - id: gold-and-vine
+    claim: The front of the temple building was covered with gold, and a golden vine with bunches of grapes hung over the inner gate
+    basis: single-source
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.4"
+        quote: "Its front was covered with gold all over"
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.4"
+        quote: "it had also golden vines above it, from which clusters of grapes hung as tall as a man's height"
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 3.8"
+        quote: "way of the sanctuary was a golden vine supported upon the buttresses"
