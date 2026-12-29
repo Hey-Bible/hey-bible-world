@@ -127,6 +127,20 @@ double FHbwGround::HeightAt(double X, double Y) const
 	return LandHeight(X, Y);
 }
 
+bool FHbwGround::IsClear(const FVector& From, const FVector& To) const
+{
+	constexpr int32 Parts = 80;
+	for (int32 K = 1; K < Parts; ++K)
+	{
+		const FVector Point = FMath::Lerp(From, To, double(K) / Parts);
+		if (HeightAt(Point.X, Point.Y) > Point.Z)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
 FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
 {
 	TArray<FVector, TInlineAllocator<16>> Near;

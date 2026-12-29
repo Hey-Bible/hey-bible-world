@@ -68,6 +68,8 @@ struct FHbwVisit
 	double Haste = 1;
 	/** Index of the place whose panel is open, or none. */
 	int32 Reading = INDEX_NONE;
+	/** Seconds for which a sheet of paper still hides the land, while the land around a new spot is read from the disk. */
+	double Veil = 0;
 };
 
 /** What the app knows (the places and the ground) and where the visitor is. */

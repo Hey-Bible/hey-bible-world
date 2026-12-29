@@ -26,5 +26,16 @@ void AHbwGameMode::StartPlay()
 	Input.SetHideCursorDuringCapture(false);
 	Input.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	Player->SetInputMode(Input);
-	GetWorld()->GetGameViewport()->AddViewportWidgetContent(SNew(SHbwOverlay).Explorer(Explorer).Player(Player));
+	GetWorld()->GetGameViewport()->AddViewportWidgetContent(SAssignNew(Overlay, SHbwOverlay).Explorer(Explorer).Player(Player));
+}
+
+/** The viewport outlives the level, so it would keep the old overlay under the next one. */
+void AHbwGameMode::EndPlay(const EEndPlayReason::Type Why)
+{
+	if (Overlay && GetWorld()->GetGameViewport())
+	{
+		GetWorld()->GetGameViewport()->RemoveViewportWidgetContent(Overlay.ToSharedRef());
+	}
+	Overlay.Reset();
+	Super::EndPlay(Why);
 }

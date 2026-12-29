@@ -24,6 +24,7 @@ private:
 	TSharedRef<SWidget> Buttons();
 	TSharedRef<SWidget> GoList();
 	TSharedRef<SWidget> Panel();
+	TSharedRef<SWidget> Veil() const;
 	TSharedRef<SWidget> Position(const FHbwPosition& Position, bool bOther) const;
 	TSharedRef<SWidget> Button(const TAttribute<FText>& Words, TFunction<void()> Do, TAttribute<bool> Chosen = false) const;
 	void FillPanel();

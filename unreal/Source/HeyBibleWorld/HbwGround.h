@@ -11,6 +11,9 @@ public:
 	/** Height of the ground. Past the edge of the land it is the height at the edge. */
 	double HeightAt(double X, double Y) const;
 
+	/** Whether the land leaves a straight line between two points free. */
+	bool IsClear(const FVector& From, const FVector& To) const;
+
 	/** Moves a point out of the houses and walls it stands in. */
 	FVector2D PushOut(FVector2D At, double Radius) const;
 

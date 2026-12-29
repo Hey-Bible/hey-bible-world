@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/PlatformMisc.h"
 #include "HbwExplorer.h"
 #include "Kismet/GameplayStatics.h"
 #include "Styling/CoreStyle.h"
@@ -13,6 +14,7 @@
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SConstraintCanvas.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/Layout/SWrapBox.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
@@ -26,6 +28,7 @@ namespace
 	const FLinearColor Ink(FColor(0x33, 0x24, 0x1F));
 	const FLinearColor InkSoft(FColor(0x6B, 0x57, 0x4A));
 	const FLinearColor Clay(FColor(0xA3, 0x5C, 0x3C));
+	constexpr float AlwaysM = 1200;  // the name of the village you are at shows even from behind a hill
 	constexpr float FarM = 45000;  // names further away than this are not shown
 
 	FSlateFontInfo Font(const char* Weight, int32 Size)
@@ -104,6 +107,7 @@ void SHbwOverlay::Construct(const FArguments& Args)
 	[
 		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot()[Labels()]
+		+ SOverlay::Slot()[Veil()]
 		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(24)[Buttons()]
 		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill).Padding(24)[Panel()]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(24)
@@ -189,22 +193,23 @@ TSharedRef<SWidget> SHbwOverlay::Buttons()
 				Button(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->IsStorybook() ? LOCTEXT("ToReal", "Realistic look") : LOCTEXT("ToStory", "Storybook look"); }),
 					[this] { Explorer->SwitchLook(); })
 			]
-			+ SHorizontalBox::Slot().AutoWidth()
+			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)
 			[
 				Button(LOCTEXT("Go", "Go to a place"), [this] { bGoListOpen = !bGoListOpen; }, TAttribute<bool>::CreateLambda([this] { return bGoListOpen; }))
 			]
+			+ SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("Quit", "Quit"), [] { FPlatformMisc::RequestExit(false); })]
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[RoadRow]
-		+ SVerticalBox::Slot().AutoHeight()[GoList()]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[GoList()]
 	];
 }
 
 TSharedRef<SWidget> SHbwOverlay::GoList()
 {
-	const TSharedRef<SVerticalBox> List = SNew(SVerticalBox).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; });
+	const TSharedRef<SWrapBox> List = SNew(SWrapBox).PreferredSize(640).InnerSlotPadding(FVector2D(8, 8)).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; });
 	for (int32 K = 0; K < Explorer->Places.Num(); ++K)
 	{
-		List->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 8, 0, 0)
+		List->AddSlot()
 		[
 			Button(FText::FromString(Explorer->Places[K].Name), [this, K]
 			{
@@ -214,6 +219,18 @@ TSharedRef<SWidget> SHbwOverlay::GoList()
 		];
 	}
 	return List;
+}
+
+/** Paper over the land, which fades in the last part of a second. */
+TSharedRef<SWidget> SHbwOverlay::Veil() const
+{
+	const auto Faded = [this](const FLinearColor& Colour) { return Colour.CopyWithNewOpacity(Explorer.IsValid() ? float(FMath::Clamp(Explorer->Visit.Veil / 0.6, 0.0, 1.0)) : 0.0f); };
+	return SNew(SBorder).BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush")).HAlign(HAlign_Center).VAlign(VAlign_Center)
+		.Visibility_Lambda([this] { return Explorer.IsValid() && Explorer->Visit.Veil > 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+		.BorderBackgroundColor_Lambda([Faded] { return FSlateColor(Faded(Paper)); })
+		[
+			SNew(STextBlock).Font(Font("Bold", 28)).ColorAndOpacity_Lambda([Faded] { return FSlateColor(Faded(Ink)); }).Text(LOCTEXT("Drawing", "Drawing the land…"))
+		];
 }
 
 TSharedRef<SWidget> SHbwOverlay::Labels()
@@ -242,6 +259,7 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 	{
 		return;
 	}
+	Explorer->Visit.Veil = FMath::Max(0.0, Explorer->Visit.Veil - FMath::Min(Seconds, 0.1f));  // a hitch does not count
 	FVector2D Screen;
 	Player->GetWorld()->GetGameViewport()->GetViewportSize(Screen);
 	TArray<FSlateRect> Taken;
@@ -261,6 +279,11 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 		Spot.bShown = Away < FarM && Screen.X > 0 && UGameplayStatics::ProjectWorldToScreen(Player.Get(), FVector(Place.At.X, -Place.At.Y, Up) * 100, Point);
 		if (!Spot.bShown)
 		{
+			continue;
+		}
+		if (Away > AlwaysM && !Explorer->Ground.IsClear(FVector(Explorer->Visit.At, Explorer->Visit.Up), FVector(Place.At, Up)))
+		{
+			Spot.bShown = false;  // it lies behind a hill
 			continue;
 		}
 		Spot.At = Point / Screen * Geometry.GetLocalSize();
@@ -324,7 +347,7 @@ void SHbwOverlay::FillPanel()
 	const auto Add = [this](float Above, const TSharedRef<SWidget>& Widget) { PanelBody->AddSlot().AutoHeight().Padding(0, Above, 0, 0)[Widget]; };
 	Add(0, SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1)[Words(FText::FromString(Place.Name), "Bold", 24, Ink)]
-		+ SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("Close", "Close"), [this] { Explorer->Visit.Reading = INDEX_NONE; })]);
+		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[Button(LOCTEXT("Close", "Close"), [this] { Explorer->Visit.Reading = INDEX_NONE; })]);
 	Add(2, Words(FText::FromString(Place.Original), "Regular", 17, Clay));
 	Add(10, Words(FText::FromString(Place.Summary), "Regular", 13, Ink));
 	const int32 Index = Shown;

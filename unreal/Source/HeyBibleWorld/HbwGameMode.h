@@ -13,4 +13,8 @@ class AHbwGameMode : public AGameModeBase
 public:
 	AHbwGameMode();
 	virtual void StartPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type Why) override;
+
+private:
+	TSharedPtr<class SHbwOverlay> Overlay;
 };

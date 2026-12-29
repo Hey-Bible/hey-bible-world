@@ -16,6 +16,8 @@
 
 namespace
 {
+	constexpr double LevelVeilS = 3.0;
+	constexpr double JumpVeilS = 1.5;
 	const TCHAR* Realistic = TEXT("/Game/Journey/Realistic");
 	const TCHAR* Storybook = TEXT("/Game/Journey/Storybook");
 	const TCHAR* Options = TEXT("game=/Script/HeyBibleWorld.HbwGameMode");
@@ -77,6 +79,7 @@ void UHbwExplorer::Initialize(FSubsystemCollectionBase& Collection)
 	if (bLoaded)
 	{
 		GoTo(0);
+		Visit.Veil = LevelVeilS;
 	}
 }
 
@@ -136,6 +139,11 @@ void UHbwExplorer::GoTo(int32 Index)
 	Visit.Heading = FMath::RadiansToDegrees(FMath::Atan2(Place.Face.X - Place.Arrive.X, Place.Face.Y - Place.Arrive.Y));
 	Visit.Tilt = 2;
 	Visit.Haste = 1;
+	Visit.Veil = JumpVeilS;
+	if (Visit.Reading != INDEX_NONE)
+	{
+		Visit.Reading = Index;  // an open panel follows the visitor
+	}
 }
 
 void UHbwExplorer::SetMode(EHbwMode Mode)
@@ -171,6 +179,7 @@ bool UHbwExplorer::IsStorybook() const
 void UHbwExplorer::SwitchLook()
 {
 	ShowWhileLoading();
+	Visit.Veil = LevelVeilS;
 	UGameplayStatics::OpenLevel(GetWorld(), IsStorybook() ? Realistic : Storybook, true, Options);
 }
 
