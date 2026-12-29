@@ -33,8 +33,11 @@ namespace
 	const FLinearColor Clay(FColor(0x98, 0x50, 0x32));
 	constexpr float EdgeGap = 20;  // from the edge of the screen
 	constexpr float BarHigh = 54;
-	constexpr float BarFill = 0.5f;  // how much of the land the paper hides; the panel hides more, because people read in it
-	constexpr float PanelFill = 0.8f;
+	constexpr float BarFill = 0.5f;  // how much of the land the paper hides; the page hides more, because people read in it
+	constexpr float PageFill = 0.82f;
+	constexpr float InfoWide = 46;  // the round button that the page folds into
+	constexpr float PageMoveS = 0.28f;
+	constexpr float HelpS = 12;
 	constexpr float ButtonFill = 0.45f;
 	constexpr float AlwaysM = 1200;  // the name of the village you are at shows even from behind a hill
 	constexpr float FarM = 45000;  // names further away than this are not shown
@@ -91,7 +94,7 @@ namespace
 		];
 	}
 
-	/** Without the shadows at its ends, which look like a scroll bar lying across the panel. */
+	/** Without the shadows at its ends, which look like a scroll bar lying across the page. */
 	const FScrollBoxStyle& PlainScroll()
 	{
 		static const FScrollBoxStyle Style = FScrollBoxStyle(FCoreStyle::Get().GetWidgetStyle<FScrollBoxStyle>("ScrollBox"))
@@ -147,27 +150,31 @@ void SHbwOverlay::Construct(const FArguments& Args)
 		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot()[Labels()]
 		+ SOverlay::Slot()[Veil()]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill).Padding(EdgeGap, EdgeGap + BarHigh + 12, EdgeGap, EdgeGap)[Panel()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap, EdgeGap, EdgeGap, EdgeGap + InfoWide + 12)[Help()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap)[Page()]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(EdgeGap)[Bar()]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap)
-		[
-			SNew(SBox).Visibility(EVisibility::HitTestInvisible)
-			[
-				Sheet(BarFill, 14, FMargin(16, 8), SNew(STextBlock).Font(Font("Regular", 12)).ColorAndOpacity(Ink).Text_Lambda([this]
-				{
-					switch (Explorer.IsValid() ? Explorer->Visit.Mode : EHbwMode::Walk)
-					{
-					case EHbwMode::Fly:
-						return LOCTEXT("HelpFly", "Drag to look  ·  W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  F to land  ·  Click a name to read about it");
-					case EHbwMode::Road:
-						return LOCTEXT("HelpRoad", "Following the road  ·  Mouse wheel for speed  ·  Drag to look around  ·  W to leave the road  ·  F to land");
-					default:
-						return LOCTEXT("HelpWalk", "Drag to look  ·  W A S D or arrows to walk  ·  Shift to run  ·  F to fly  ·  Click a name to read about it");
-					}
-				}))
-			]
-		]
 	];
+}
+
+/** The keys of the moment. It fades after a while, and comes back with another way to move or when the mouse rests on the (i). */
+TSharedRef<SWidget> SHbwOverlay::Help()
+{
+	const TSharedRef<SWidget> Line = SNew(STextBlock).Font(Font("Regular", 12)).ColorAndOpacity(Ink).Text_Lambda([this]
+	{
+		switch (Explorer.IsValid() ? Explorer->Visit.Mode : EHbwMode::Walk)
+		{
+		case EHbwMode::Fly:
+			return LOCTEXT("HelpFly", "Drag to look  ·  W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  F to land  ·  I to read about this place");
+		case EHbwMode::Road:
+			return LOCTEXT("HelpRoad", "Following the road  ·  Mouse wheel for speed  ·  Drag to look around  ·  W to leave the road  ·  F to land");
+		default:
+			return LOCTEXT("HelpWalk", "Drag to look  ·  W A S D or arrows to walk  ·  Shift to run  ·  F to fly  ·  I to read about this place");
+		}
+	});
+	const TSharedRef<SWidget> Holder = SNew(SBox)[Sheet(BarFill, 14, FMargin(16, 8), Line)];
+	Holder->SetVisibility(TAttribute<EVisibility>::CreateLambda([this] { return HelpLeft > 0 && Open <= 0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; }));
+	HelpLine = Holder;
+	return Holder;
 }
 
 TSharedRef<SWidget> SHbwOverlay::Button(const TAttribute<FText>& Text, TFunction<void()> Do, TAttribute<bool> Chosen, float Fill) const
@@ -242,7 +249,7 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 	}
 	Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(24, 0, 0, 0)
 	[
-		Button(LOCTEXT("Go", "Go to a place"), [this] { bGoListOpen = !bGoListOpen; }, TAttribute<bool>::CreateLambda([this] { return bGoListOpen; }), ButtonFill)
+		Button(LOCTEXT("Go", "Go to a place"), [this] { ToggleGoList(); }, TAttribute<bool>::CreateLambda([this] { return bGoListOpen; }), ButtonFill)
 	];
 	Add(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->IsStorybook() ? LOCTEXT("ToReal", "Realistic look") : LOCTEXT("ToStory", "Storybook look"); }),
 		[this] { Explorer->SwitchLook(); }, Never);
@@ -250,7 +257,7 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
-			SNew(SBox).HeightOverride(BarHigh)[Sheet(BarFill, 16, FMargin(10, 0), Row)]
+			SNew(SBox).HeightOverride(BarHigh)[(BarSheet = Sheet(BarFill, 16, FMargin(10, 0), Row)).ToSharedRef()]
 		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 12, 0, 0)
 		[
@@ -345,6 +352,11 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 		}
 		Spot.At = Point / Screen * Geometry.GetLocalSize();
 		Spot.At.Y = FMath::Max(Spot.At.Y, EdgeGap + BarHigh + 48.0);  // under the bar, not behind it
+		if (Open > 0 && FMath::Abs(Spot.At.X - Geometry.GetLocalSize().X / 2) < PageSize.X / 2 + 60)
+		{
+			Spot.bShown = false;  // it would shine through the page as a smudge
+			continue;
+		}
 		// Of two names in the same spot, the nearer place keeps its name.
 		const float Half = 22 + 5.0f * Place.Name.Len();
 		const FSlateRect Room(Spot.At.X - Half, Spot.At.Y - 40, Spot.At.X + Half, Spot.At.Y);
@@ -354,25 +366,102 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 			Taken.Add(Room);
 		}
 	}
-	++Settled;
-	if (Shown != Explorer->Visit.Reading)
-	{
-		Settled = 0;
-		FillPanel();
-	}
-	PanelScroll->SetRenderOpacity(Settled > 2 ? 1.0f : 0.0f);
+	MovePage(Geometry, FMath::Min(Seconds, 0.1f));
 }
 
-TSharedRef<SWidget> SHbwOverlay::Panel()
+void SHbwOverlay::ToggleGoList()
 {
-	return SNew(SBox).WidthOverride(560).Visibility_Lambda([this] { return Shown == INDEX_NONE ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
+	bGoListOpen = !bGoListOpen;
+	if (bGoListOpen)
+	{
+		Explorer->Visit.Reading = INDEX_NONE;  // the page and the list want the same place
+	}
+}
+
+void SHbwOverlay::MovePage(const FGeometry& Geometry, float Seconds)
+{
+	const FHbwVisit& Visit = Explorer->Visit;
+	if (HelpMode != int32(Visit.Mode))
+	{
+		HelpMode = int32(Visit.Mode);
+		HelpLeft = HelpS;
+	}
+	if (Visit.Veil <= 0)
+	{
+		HelpLeft = InfoButton->IsHovered() ? FMath::Max(HelpLeft, 0.6f) : HelpLeft - Seconds;
+	}
+	HelpLine->SetRenderOpacity(FMath::Clamp(HelpLeft / 0.6f, 0.0f, 1.0f));
+	PageSize = FVector2D(BarSheet->GetTickSpaceGeometry().GetLocalSize().X, Geometry.GetLocalSize().Y - 2 * EdgeGap - BarHigh - 12);
+	Open = FMath::Clamp(Open + (Visit.Reading == INDEX_NONE ? -1 : 1) * Seconds / PageMoveS, 0.0f, 1.0f);
+	++Settled;
+	if (Shown != Visit.Reading)
+	{
+		bGoListOpen = bGoListOpen && Visit.Reading == INDEX_NONE;  // the list would lie over the page
+		FillPage();
+	}
+	if (Shown == INDEX_NONE || Open < 1)
+	{
+		Settled = 0;
+	}
+	PageScroll->SetRenderOpacity(FMath::Clamp((Settled - 2) / 8.0f, 0.0f, 1.0f));
+}
+
+/** At the bottom: a round (i), which grows into a page as wide as the bar and up to just under it. */
+TSharedRef<SWidget> SHbwOverlay::Page()
+{
+	const auto Between = [this](double Small, double Large) { return float(FMath::Lerp(Small, Large, double(FMath::SmoothStep(0.0f, 1.0f, Open)))); };
+	const auto Round = [Between] { return Between(InfoWide / 2, 16); };
+	const auto Show = [this](bool bPage) { return TAttribute<EVisibility>::CreateLambda([this, bPage] { return (bPage ? Open >= 1 : Open <= 0) ? EVisibility::SelfHitTestInvisible : EVisibility::Hidden; }); };
+	const auto RoundButton = [](const FText& Text, const FSlateFontInfo& Letter, TFunction<void()> Do)
+	{
+		return SNew(SButton).ButtonStyle(&BareButton()).ContentPadding(0).IsFocusable(false).Cursor(EMouseCursor::Hand).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			.OnClicked_Lambda([Do]
+			{
+				Do();
+				return FReply::Handled();
+			})
+			[
+				SNew(STextBlock).Text(Text).Font(Letter).ColorAndOpacity(Ink)
+			];
+	};
+	return SNew(SBox)
+		.WidthOverride_Lambda([this, Between] { return FOptionalSize(Between(InfoWide, PageSize.X)); })
+		.HeightOverride_Lambda([this, Between] { return FOptionalSize(Between(InfoWide, PageSize.Y)); })
 	[
-		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().FillHeight(1).VAlign(VAlign_Top)
+		SNew(SBackgroundBlur).BlurStrength(14).Padding(0).CornerRadius_Lambda([Round] { return FVector4(Round(), Round(), Round(), Round()); })
 		[
-			Sheet(PanelFill, 16, FMargin(24, 20, 12, 20),
-				SAssignNew(PanelScroll, SScrollBox).Style(&PlainScroll()).ScrollBarThickness(FVector2D(6, 6))
-				+ SScrollBox::Slot().Padding(0, 0, 14, 0)[SAssignNew(PanelBody, SVerticalBox)])
+			SNew(SBorder).Padding(0).BorderImage_Lambda([this, Round]
+			{
+				const bool bHover = Open <= 0 && InfoButton && InfoButton->IsHovered();
+				return Box(Paper.CopyWithNewOpacity(bHover ? 0.95f : PageFill), Round());
+			})
+			[
+				SNew(SOverlay)
+				+ SOverlay::Slot()
+				[
+					SNew(SBox).Visibility(Show(false))
+					[
+						SAssignNew(InfoButton, SBox)[RoundButton(LOCTEXT("Info", "i"), OriginalFont(24), [this] { Explorer->ToggleReading(); })]
+					]
+				]
+				+ SOverlay::Slot().Padding(FMargin(32, 26, 12, 22))
+				[
+					SAssignNew(PageScroll, SScrollBox).Style(&PlainScroll()).ScrollBarThickness(FVector2D(6, 6)).Visibility(Show(true))
+					+ SScrollBox::Slot().Padding(0, 0, 58, 0)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(0.4f).Padding(0, 0, 44, 0)[SAssignNew(PageAbout, SVerticalBox)]
+						+ SHorizontalBox::Slot().FillWidth(0.6f)[SAssignNew(PageClaims, SVerticalBox)]
+					]
+				]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0, 16, 26, 0)
+				[
+					SNew(SBox).WidthOverride(36).HeightOverride(36).Visibility(Show(true))
+					[
+						SNew(SBorder).Padding(0).BorderImage(Box(PaperDeep, 18))[RoundButton(LOCTEXT("Fold", "\u00D7"), Font("Bold", 18), [this] { Explorer->Visit.Reading = INDEX_NONE; })]
+					]
+				]
+			]
 		]
 	];
 }
@@ -393,40 +482,44 @@ TSharedRef<SWidget> SHbwOverlay::Position(const FHbwPosition& Position, bool bOt
 	return Lines;
 }
 
-void SHbwOverlay::FillPanel()
+void SHbwOverlay::FillPage()
 {
 	Shown = Explorer->Visit.Reading;
-	PanelBody->ClearChildren();
-	PanelScroll->ScrollToStart();
+	PageAbout->ClearChildren();
+	PageClaims->ClearChildren();
+	PageScroll->ScrollToStart();
+	Settled = 0;
 	if (Shown == INDEX_NONE)
 	{
 		return;
 	}
 	const FHbwPlace& Place = Explorer->Places[Shown];
-	const auto Add = [this](float Above, const TSharedRef<SWidget>& Widget) { PanelBody->AddSlot().AutoHeight().Padding(0, Above, 0, 0)[Widget]; };
-	Add(0, SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().FillWidth(1)[Words(FText::FromString(Place.Name), "Bold", 24, Ink)]
-		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[Button(LOCTEXT("Close", "Close"), [this] { Explorer->Visit.Reading = INDEX_NONE; })]);
+	const auto About = [this](float Above, const TSharedRef<SWidget>& Widget) { PageAbout->AddSlot().AutoHeight().Padding(0, Above, 0, 0)[Widget]; };
+	const auto Known = [this](float Above, const TSharedRef<SWidget>& Widget) { PageClaims->AddSlot().AutoHeight().Padding(0, Above, 0, 0)[Widget]; };
+	About(0, Words(FText::FromString(Place.Name), "Bold", 28, Ink));
 	// Hebrew runs from the right, but the name still belongs under the title.
-	Add(4, SNew(SBox).HAlign(HAlign_Left)[SNew(STextBlock).Text(FText::FromString(Place.Original)).Font(OriginalFont(22)).ColorAndOpacity(Clay)]);
-	Add(10, Words(FText::FromString(Place.Summary), "Regular", 13, Ink));
+	About(4, SNew(SBox).HAlign(HAlign_Left)[SNew(STextBlock).Text(FText::FromString(Place.Original)).Font(OriginalFont(26)).ColorAndOpacity(Clay)]);
+	About(12, Words(FText::FromString(Place.Summary), "Regular", 14, Ink));
 	const int32 Index = Shown;
-	Add(12, SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("GoThere", "Go there"), [this, Index] { Explorer->GoTo(Index); })]);
+	About(14, SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("GoThere", "Go there"), [this, Index] { Explorer->GoTo(Index); })]);
 	if (Place.Events.Num() > 0)
 	{
-		Add(18, Words(LOCTEXT("Events", "What happened here"), "Bold", 16, Clay));
+		About(26, Words(LOCTEXT("Events", "What happened here"), "Bold", 17, Clay));
 		for (const FHbwEvent& Event : Place.Events)
 		{
-			Add(6, Words(FText::Format(LOCTEXT("Event", "{0} ({1})"), FText::FromString(Event.Name), FText::FromString(Event.Passages)), "Regular", 13, Ink));
+			About(8, Words(FText::Format(LOCTEXT("Event", "{0} ({1})"), FText::FromString(Event.Name), FText::FromString(Event.Passages)), "Regular", 13, Ink));
 		}
 	}
-	Add(18, Words(LOCTEXT("Claims", "What we know, and how sure we are"), "Bold", 16, Clay));
+	About(26, Words(LOCTEXT("Staging", "What we made up"), "Bold", 17, Clay));
+	About(8, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
+
+	Known(8, Words(LOCTEXT("Claims", "What we know, and how sure we are"), "Bold", 17, Clay));
 	for (const FHbwClaim& Claim : Place.Claims)
 	{
-		Add(12, Position(Claim, false));
+		Known(14, Position(Claim, false));
 		for (const FHbwPosition& Other : Claim.Others)
 		{
-			Add(8, SNew(SBorder).BorderImage(Box(PaperDeep, 10)).Padding(12)
+			Known(10, SNew(SBorder).BorderImage(Box(PaperDeep.CopyWithNewOpacity(0.6f), 10)).Padding(12)
 			[
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight()[Words(LOCTEXT("Other", "Another view"), "Bold", 11, Clay)]
@@ -434,8 +527,6 @@ void SHbwOverlay::FillPanel()
 			]);
 		}
 	}
-	Add(18, Words(LOCTEXT("Staging", "What we made up"), "Bold", 16, Clay));
-	Add(6, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
 }
 
 #undef LOCTEXT_NAMESPACE

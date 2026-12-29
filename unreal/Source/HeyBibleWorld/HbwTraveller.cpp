@@ -103,6 +103,10 @@ void AHbwTraveller::PressKeys()
 	{
 		Explorer->SwitchLook();
 	}
+	if (Pressed(EKeys::I))
+	{
+		Explorer->ToggleReading();
+	}
 	if (Pressed(EKeys::Escape))
 	{
 		Visit.Reading = INDEX_NONE;

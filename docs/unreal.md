@@ -53,7 +53,7 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 
 - `HbwExplorer` holds the places and where the visitor is. It outlives a level, so the look changes on the spot.
 - `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses, walls and the temple block the way; trees do not.
-- `HbwOverlay` draws the names, the buttons and the panel. The words for how sure we are stand for the four levels in [validation.md](validation.md).
+- `HbwOverlay` draws the names, the buttons and the page about a place, which folds into an (i) at the bottom. The words for how sure we are stand for the four levels in [validation.md](validation.md).
 - `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh

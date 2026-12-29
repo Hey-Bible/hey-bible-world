@@ -66,7 +66,7 @@ struct FHbwVisit
 	double AlongRoadM = 0;
 	/** What the visitor picked with the mouse wheel: 1 is the usual speed. */
 	double Haste = 1;
-	/** Index of the place whose panel is open, or none. */
+	/** Index of the place whose page is open, or none. */
 	int32 Reading = INDEX_NONE;
 	/** Seconds for which a sheet of paper still hides the land, while the land around a new spot is read from the disk. */
 	double Veil = 0;
@@ -85,6 +85,8 @@ public:
 	void SetMode(EHbwMode Mode);
 	void FollowRoad(int32 Road);
 	void SwitchLook();
+	/** Opens the page about the nearest place, or closes the page that is open. */
+	void ToggleReading();
 	bool IsStorybook() const;
 
 	/** The nearest place, and how far it is in metres. */

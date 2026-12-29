@@ -140,10 +140,7 @@ void UHbwExplorer::GoTo(int32 Index)
 	Visit.Tilt = 2;
 	Visit.Haste = 1;
 	Visit.Veil = JumpVeilS;
-	if (Visit.Reading != INDEX_NONE)
-	{
-		Visit.Reading = Index;  // an open panel follows the visitor
-	}
+	Visit.Reading = INDEX_NONE;  // an open page would hide the place
 }
 
 void UHbwExplorer::SetMode(EHbwMode Mode)
@@ -169,6 +166,12 @@ void UHbwExplorer::FollowRoad(int32 Index)
 	Visit.AlongRoadM = Best > Road.Num() - 20 ? 0 : Best * Gap;
 	Visit.Mode = EHbwMode::Road;
 	Visit.Haste = 1;
+}
+
+void UHbwExplorer::ToggleReading()
+{
+	double Metres = 0;
+	Visit.Reading = Visit.Reading == INDEX_NONE ? Nearest(Metres) : INDEX_NONE;
 }
 
 bool UHbwExplorer::IsStorybook() const
