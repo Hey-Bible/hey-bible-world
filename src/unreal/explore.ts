@@ -1,3 +1,4 @@
+import type { SceneSpec } from '../scenes.js';
 import type { Entity } from '../types.js';
 import { assess } from '../validate/rubric.js';
 import type { Confidence, PositionLike } from '../validate/rubric.js';
@@ -25,6 +26,19 @@ export interface PositionCard {
 export interface ClaimCard extends PositionCard {
   /** Other views, when the sources or scholars do not agree. */
   others: PositionCard[];
+}
+
+/** A scene that plays in the app, on the spot: what the Bible tells of it, and what the plan of the scene adds. */
+export interface MomentCard {
+  id: string;
+  name: string;
+  /** The place whose page offers it. */
+  place: string;
+  passages: string;
+  summary: string;
+  seen: { action: string; passages: string }[];
+  claims: ClaimCard[];
+  madeUp: { choice: string; reason: string }[];
 }
 
 interface Evidence {
@@ -57,6 +71,40 @@ function positionCard(position: Position, isMain: boolean, titles: Map<string, s
   return { claim: position.claim, confidence: assess(position, isMain).confidence, sources: sourceLines(position.evidence, titles) };
 }
 
+function claimCards(entity: Entity, titles: Map<string, string>): ClaimCard[] {
+  return (entity.claims as Position[]).map((claim) => ({
+    ...positionCard(claim, true, titles),
+    others: (claim.alternatives ?? []).map((other) => positionCard(other, false, titles)),
+  }));
+}
+
+/** YAML folds long lines, and the app breaks them by itself. */
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/** A plan points to its evidence by id, as in "(person.shepherds#number)". A visitor cannot follow that. */
+const forVisitors = (text: string) => oneLine(text).replace(/ ?\([a-z]+\.[a-z0-9-]+#[a-z0-9-]+\)/g, '');
+
+/** Where the scene stands on the map, unless a claim in the data gives the spot. */
+function spotChoice({ basis, reason }: SceneSpec['staging']['viewpoint']): MomentCard['madeUp'] {
+  return basis === 'staging-choice' ? [{ choice: 'The spot where the scene stands', reason: forVisitors(reason) }] : [];
+}
+
+export function momentCard(scene: SceneSpec, event: Entity, place: string, titles: Map<string, string>): MomentCard {
+  return {
+    id: scene.id,
+    name: scene.name,
+    place,
+    passages: scene.verses.join('; '),
+    summary: oneLine(scene.summary ?? ''),
+    seen: scene.shots.flatMap((shot) => (shot.action ? [{ action: oneLine(shot.action), passages: shot.verses.join('; ') }] : [])),
+    claims: claimCards(event, titles),
+    madeUp: [
+      ...spotChoice(scene.staging.viewpoint),
+      ...scene.staging.choices.map(({ choice, reason }) => ({ choice: forVisitors(choice), reason: forVisitors(reason) })),
+    ],
+  };
+}
+
 export function placeCard(place: Entity, at: { x: number; y: number }, events: Entity[], titles: Map<string, string>): PlaceCard {
   const names = (place.names_original ?? []) as { text: string }[];
   return {
@@ -67,10 +115,7 @@ export function placeCard(place: Entity, at: { x: number; y: number }, events: E
     x: at.x,
     y: at.y,
     summary: ((place.summary as string | undefined) ?? '').trim(),
-    claims: (place.claims as Position[]).map((claim) => ({
-      ...positionCard(claim, true, titles),
-      others: (claim.alternatives ?? []).map((other) => positionCard(other, false, titles)),
-    })),
+    claims: claimCards(place, titles),
     events: events
       .filter((event) => ((event.places ?? []) as string[]).includes(place.id))
       .map((event) => ({ name: event.name, passages: ((event.passages ?? []) as string[]).join('; ') })),

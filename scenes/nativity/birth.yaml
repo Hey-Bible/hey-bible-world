@@ -169,7 +169,7 @@ shots:
     cues: { glory: [0, 0], host: [0, 0], awe: [0, 0] }
   - id: shepherds-arrive
     verses: ["Luke 2:15-16"]
-    action: Seen from inside the cave, the shepherds come out of the night and find the baby.
+    action: The shepherds come out of the night and find the baby.
     seconds: 6.5
     key_frame_at: 5
     shows: [elder, younger, youth, mary, joseph, jesus]

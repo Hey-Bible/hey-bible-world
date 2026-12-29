@@ -1,10 +1,12 @@
 #include "HbwGameMode.h"
 
+#include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HbwExplorer.h"
 #include "HbwOverlay.h"
+#include "HbwStage.h"
 #include "HbwTraveller.h"
 
 AHbwGameMode::AHbwGameMode()
@@ -21,6 +23,11 @@ void AHbwGameMode::StartPlay()
 	{
 		return;
 	}
+	if (Explorer->Playing())
+	{
+		GetWorld()->SpawnActor<AHbwStage>();
+	}
+	GAreScreenMessagesEnabled = false;  // the engine writes its notes for developers across the picture; the log has them too
 	Player->SetShowMouseCursor(true);
 	FInputModeGameAndUI Input;
 	Input.SetHideCursorDuringCapture(false);

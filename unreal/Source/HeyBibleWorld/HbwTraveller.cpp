@@ -14,8 +14,12 @@ namespace
 {
 	constexpr double EyesM = 1.65;
 	constexpr double BodyM = 0.45;
+	constexpr double SlimM = 0.25;  // in a scene there are doors and people to pass
 	constexpr double WalkMps = 3.0;  // a little faster than people walk, or nothing seems to happen
 	constexpr double RunMps = 14.0;
+	constexpr double SceneWalkMps = 1.6;  // the people of a scene walk too
+	constexpr double SceneRunMps = 5.0;
+	constexpr double SceneM = 1500.0;  // the land around a scene has houses and trees only near by
 	constexpr double RoadMps = 120.0;
 	constexpr double RoadUpM = 45.0;
 	constexpr double DegreesPerPixel = 0.12;
@@ -79,6 +83,7 @@ void AHbwTraveller::Tick(float Delta)
 		FollowRoad(Seconds);
 		break;
 	}
+	StayNear();
 	Place();
 }
 
@@ -110,6 +115,14 @@ void AHbwTraveller::PressKeys()
 	if (Pressed(EKeys::Escape))
 	{
 		Visit.Reading = INDEX_NONE;
+	}
+	if (Pressed(EKeys::P))
+	{
+		Explorer->TogglePlay();
+	}
+	if (Pressed(EKeys::R) && Explorer->Playing())
+	{
+		Explorer->PlayAgain();
 	}
 	if (Pressed(EKeys::MouseScrollUp))
 	{
@@ -150,13 +163,14 @@ void AHbwTraveller::Walk(double Seconds)
 {
 	FHbwVisit& Visit = Explorer->Visit;
 	const FVector2D Step = Steps();
-	const double Metres = (Held(EKeys::LeftShift) || Held(EKeys::RightShift) ? RunMps : WalkMps) * Visit.Haste * Seconds;
+	const bool bRun = Held(EKeys::LeftShift) || Held(EKeys::RightShift), bScene = Explorer->Playing() != nullptr;
+	const double Metres = (bScene ? (bRun ? SceneRunMps : SceneWalkMps) : (bRun ? RunMps : WalkMps)) * Visit.Haste * Seconds;
 	const FVector2D Front = Ahead(Visit.Heading), Side(Front.Y, -Front.X);
-	const int32 Parts = FMath::Max(1, FMath::CeilToInt32(Metres / 1.0));  // never step over a wall
+	const int32 Parts = FMath::Max(1, FMath::CeilToInt32(Metres / (bScene ? 0.1 : 1.0)));  // never step over a wall
 	// Also while standing still: somebody who lands on a house must not stay in it. A zero step then goes once.
 	for (int32 K = 0; K < (Step.IsZero() ? 1 : Parts); ++K)
 	{
-		Visit.At = Explorer->Ground.KeepInside(Explorer->Ground.PushOut(Visit.At + (Front * Step.X + Side * Step.Y) * Metres / Parts, BodyM));
+		Visit.At = Explorer->Ground.KeepInside(Explorer->Ground.PushOut(Visit.At + (Front * Step.X + Side * Step.Y) * Metres / Parts, bScene ? SlimM : BodyM));
 	}
 	const double Wanted = Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + EyesM;
 	// Down from the air in about a second; on the ground, soft over every step.
@@ -220,6 +234,18 @@ void AHbwTraveller::FollowRoad(double Seconds)
 	{
 		Explorer->SetMode(EHbwMode::Fly);  // at the end the visitor hangs still over the last village
 	}
+}
+
+/** Keeps the visitor of a scene near it. */
+void AHbwTraveller::StayNear()
+{
+	const FHbwMoment* Moment = Explorer->Playing();
+	if (!Moment)
+	{
+		return;
+	}
+	const FVector2D Away = Explorer->Visit.At - Moment->At;
+	Explorer->Visit.At = Moment->At + Away.GetClampedToMaxSize(SceneM);
 }
 
 /** The map has north up, and Unreal has y to the south. */

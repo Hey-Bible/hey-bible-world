@@ -18,8 +18,6 @@ namespace
 {
 	constexpr double LevelVeilS = 3.0;
 	constexpr double JumpVeilS = 1.5;
-	const TCHAR* Realistic = TEXT("/Game/Journey/Realistic");
-	const TCHAR* Storybook = TEXT("/Game/Journey/Storybook");
 	const TCHAR* Options = TEXT("game=/Script/HeyBibleWorld.HbwGameMode");
 
 	TSharedPtr<FJsonObject> ReadJson(const FString& Path)
@@ -39,6 +37,19 @@ namespace
 		Into.Claim = From.GetStringField(TEXT("claim"));
 		Into.Confidence = From.GetStringField(TEXT("confidence"));
 		From.TryGetStringArrayField(TEXT("sources"), Into.Sources);
+	}
+
+	void ReadClaims(const FJsonObject& Card, TArray<FHbwClaim>& Into)
+	{
+		for (const TSharedPtr<FJsonValue>& Entry : Card.GetArrayField(TEXT("claims")))
+		{
+			FHbwClaim& Claim = Into.AddDefaulted_GetRef();
+			ReadPosition(*Entry->AsObject(), Claim);
+			for (const TSharedPtr<FJsonValue>& Other : Entry->AsObject()->GetArrayField(TEXT("others")))
+			{
+				ReadPosition(*Other->AsObject(), Claim.Others.AddDefaulted_GetRef());
+			}
+		}
 	}
 
 	FVector2D ReadPoint(const FJsonObject& From, const TCHAR* Field)
@@ -70,7 +81,7 @@ void UHbwExplorer::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	const FString Folder = FPaths::ProjectContentDir() / TEXT("Explore");
-	bLoaded = LoadPlaces(Folder) && Ground.Load(Folder / TEXT("ground.bin"));
+	bLoaded = LoadPlaces(Folder) && LoadMoments(Folder) && Ground.Load(Folder / TEXT("ground.bin"));
 	if (bLoaded && Ground.Roads.Num() != Roads.Num())
 	{
 		UE_LOG(LogHbw, Error, TEXT("ground.bin and arrivals.json do not belong together. Run unreal/Models/explore.py again."));
@@ -100,15 +111,7 @@ bool UHbwExplorer::LoadPlaces(const FString& Folder)
 		Place.Original = Card.GetStringField(TEXT("original"));
 		Place.Summary = Card.GetStringField(TEXT("summary"));
 		Place.At = FVector2D(Card.GetNumberField(TEXT("x")), Card.GetNumberField(TEXT("y")));
-		for (const TSharedPtr<FJsonValue>& Entry : Card.GetArrayField(TEXT("claims")))
-		{
-			FHbwClaim& Claim = Place.Claims.AddDefaulted_GetRef();
-			ReadPosition(*Entry->AsObject(), Claim);
-			for (const TSharedPtr<FJsonValue>& Other : Entry->AsObject()->GetArrayField(TEXT("others")))
-			{
-				ReadPosition(*Other->AsObject(), Claim.Others.AddDefaulted_GetRef());
-			}
-		}
+		ReadClaims(Card, Place.Claims);
 		for (const TSharedPtr<FJsonValue>& Entry : Card.GetArrayField(TEXT("events")))
 		{
 			Place.Events.Add({Entry->AsObject()->GetStringField(TEXT("name")), Entry->AsObject()->GetStringField(TEXT("passages"))});
@@ -130,8 +133,77 @@ bool UHbwExplorer::LoadPlaces(const FString& Folder)
 	return Places.Num() > 0;
 }
 
+bool UHbwExplorer::LoadMoments(const FString& Folder)
+{
+	const TSharedPtr<FJsonObject> Cards = ReadJson(Folder / TEXT("moments.json")), Plans = ReadJson(Folder / TEXT("stages.json"));
+	if (!Cards || !Plans)
+	{
+		return false;
+	}
+	const TSharedPtr<FJsonObject> Stages = Plans->GetObjectField(TEXT("stages"));
+	for (const TSharedPtr<FJsonValue>& Value : Cards->GetArrayField(TEXT("moments")))
+	{
+		const FJsonObject& Card = *Value->AsObject();
+		FHbwMoment Moment;
+		Moment.Id = Card.GetStringField(TEXT("id"));
+		Moment.Name = Card.GetStringField(TEXT("name"));
+		Moment.AtPlace = Card.GetStringField(TEXT("place"));
+		Moment.Original = Card.GetStringField(TEXT("passages"));
+		Moment.Summary = Card.GetStringField(TEXT("summary"));
+		ReadClaims(Card, Moment.Claims);
+		for (const TSharedPtr<FJsonValue>& Entry : Card.GetArrayField(TEXT("seen")))
+		{
+			Moment.Events.Add({Entry->AsObject()->GetStringField(TEXT("action")), Entry->AsObject()->GetStringField(TEXT("passages"))});
+		}
+		for (const TSharedPtr<FJsonValue>& Entry : Card.GetArrayField(TEXT("madeUp")))
+		{
+			Moment.MadeUp.Add({Entry->AsObject()->GetStringField(TEXT("choice")), Entry->AsObject()->GetStringField(TEXT("reason"))});
+		}
+		const TSharedPtr<FJsonObject>* Found = nullptr;
+		if (!Stages->TryGetObjectField(Moment.Id, Found))
+		{
+			UE_LOG(LogHbw, Error, TEXT("stages.json does not know %s. Run unreal/Models/moments.py again."), *Moment.Id);
+			return false;
+		}
+		const FJsonObject& Stage = **Found;
+		Moment.Level = Stage.GetStringField(TEXT("level"));
+		Moment.Floor = Folder / Stage.GetStringField(TEXT("floor"));
+		Moment.At = ReadPoint(Stage, TEXT("stage"));
+		Moment.Stage = FVector(Moment.At, Stage.GetArrayField(TEXT("stage"))[2]->AsNumber());
+		Moment.Heading = Stage.GetNumberField(TEXT("heading"));
+		Moment.Arrive = ReadPoint(Stage, TEXT("arrive"));
+		Moment.FaceDeg = Stage.GetNumberField(TEXT("face"));
+		Moment.TiltDeg = Stage.GetNumberField(TEXT("up"));
+		Moment.Fps = Stage.GetNumberField(TEXT("fps"));
+		Moment.Frames = Stage.GetIntegerField(TEXT("frames"));
+		for (const auto& Cue : Stage.GetObjectField(TEXT("cues"))->Values)
+		{
+			TArray<float>& Line = Moment.Cues.Add(FName(FString(Cue.Key)));
+			for (const TSharedPtr<FJsonValue>& Number : Cue.Value->AsArray())
+			{
+				Line.Add(float(Number->AsNumber()));
+			}
+		}
+		Moments.Add(MoveTemp(Moment));
+	}
+	return true;
+}
+
+float FHbwMoment::CueAt(const FName& Name, double Clock) const
+{
+	const TArray<float>* Line = Cues.Find(Name);
+	if (!Line || Line->IsEmpty())
+	{
+		return 1;
+	}
+	const double K = FMath::Clamp(Clock * Fps, 0.0, double(Line->Num() - 1));
+	const int32 I = FMath::Min(int32(K), Line->Num() - 1);
+	return FMath::Lerp((*Line)[I], (*Line)[FMath::Min(I + 1, Line->Num() - 1)], float(K - I));
+}
+
 void UHbwExplorer::GoTo(int32 Index)
 {
+	const bool bWasInMoment = EndMoment();
 	const FHbwPlace& Place = Places[Index];
 	Visit.Mode = EHbwMode::Walk;
 	Visit.At = Place.Arrive;
@@ -141,6 +213,89 @@ void UHbwExplorer::GoTo(int32 Index)
 	Visit.Haste = 1;
 	Visit.Veil = JumpVeilS;
 	Visit.Reading = INDEX_NONE;  // an open page would hide the place
+	if (bWasInMoment)
+	{
+		OpenLevel(IsStorybook());
+	}
+}
+
+bool UHbwExplorer::EndMoment()
+{
+	const bool bWas = Visit.Moment != INDEX_NONE;
+	if (bWas)
+	{
+		Visit.Reading = INDEX_NONE;  // the page of a scene has buttons that only work in it
+	}
+	Visit.Moment = INDEX_NONE;
+	Visit.bPlaying = false;
+	Ground.ClearFloor();
+	return bWas;
+}
+
+void UHbwExplorer::EnterMoment(int32 Index)
+{
+	const FHbwMoment& Moment = Moments[Index];
+	if (!Ground.LoadFloor(Moment.Floor, Moment.Stage, Moment.Heading))
+	{
+		return;
+	}
+	const bool bHere = Visit.Moment == Index;
+	Visit.Moment = Index;
+	Visit.Mode = EHbwMode::Walk;
+	Visit.At = Moment.Arrive;
+	Visit.Up = Ground.HeightAt(Visit.At.X, Visit.At.Y);
+	Visit.Heading = Moment.FaceDeg;
+	Visit.Tilt = Moment.TiltDeg;
+	PlayAgain();
+	if (!bHere)
+	{
+		OpenLevel(IsStorybook());
+	}
+}
+
+void UHbwExplorer::LeaveMoment()
+{
+	const FHbwMoment* Moment = Playing();
+	if (!Moment)
+	{
+		return;
+	}
+	const FString Home = Moment->AtPlace;
+	const int32 Index = Places.IndexOfByPredicate([&Home](const FHbwPlace& Place) { return Place.Id == Home; });
+	GoTo(FMath::Max(Index, 0));
+}
+
+void UHbwExplorer::PlayAgain()
+{
+	Visit.Haste = 1;
+	Visit.Clock = 0;
+	Visit.bPlaying = true;
+	Visit.Reading = INDEX_NONE;
+}
+
+void UHbwExplorer::TogglePlay()
+{
+	const FHbwMoment* Moment = Playing();
+	if (!Moment)
+	{
+		return;
+	}
+	if (Visit.Clock >= Moment->LongS())
+	{
+		PlayAgain();
+		return;
+	}
+	Visit.bPlaying = !Visit.bPlaying;
+}
+
+const FHbwMoment* UHbwExplorer::Playing() const
+{
+	return Moments.IsValidIndex(Visit.Moment) ? &Moments[Visit.Moment] : nullptr;
+}
+
+const FHbwPlace& UHbwExplorer::PageAt(int32 Index) const
+{
+	return Index < Places.Num() ? Places[Index] : Moments[Index - Places.Num()];
 }
 
 void UHbwExplorer::SetMode(EHbwMode Mode)
@@ -151,6 +306,7 @@ void UHbwExplorer::SetMode(EHbwMode Mode)
 
 void UHbwExplorer::FollowRoad(int32 Index)
 {
+	const bool bWasInMoment = EndMoment();
 	const TArray<FVector2D>& Road = Ground.Roads[Index];
 	// Get on where the road is nearest. At its end, start again from Nazareth.
 	int32 Best = 0;
@@ -170,12 +326,21 @@ void UHbwExplorer::FollowRoad(int32 Index)
 	Visit.AlongRoadM = Best * FVector2D::Distance(Road[0], Road[1]);
 	Visit.Mode = EHbwMode::Road;
 	Visit.Haste = 1;
+	if (bWasInMoment)
+	{
+		OpenLevel(IsStorybook());
+	}
 }
 
 void UHbwExplorer::ToggleReading()
 {
+	if (Visit.Reading != INDEX_NONE)
+	{
+		Visit.Reading = INDEX_NONE;
+		return;
+	}
 	double Metres = 0;
-	Visit.Reading = Visit.Reading == INDEX_NONE ? Nearest(Metres) : INDEX_NONE;
+	Visit.Reading = Playing() ? Places.Num() + Visit.Moment : Nearest(Metres);
 }
 
 bool UHbwExplorer::IsStorybook() const
@@ -185,9 +350,16 @@ bool UHbwExplorer::IsStorybook() const
 
 void UHbwExplorer::SwitchLook()
 {
+	OpenLevel(!IsStorybook());
+}
+
+void UHbwExplorer::OpenLevel(bool bStorybook)
+{
 	ShowWhileLoading();
 	Visit.Veil = LevelVeilS;
-	UGameplayStatics::OpenLevel(GetWorld(), IsStorybook() ? Realistic : Storybook, true, Options);
+	const FHbwMoment* Moment = Playing();
+	const FString Level = FString::Printf(TEXT("/Game/%s/%s"), Moment ? *Moment->Level : TEXT("Journey"), bStorybook ? TEXT("Storybook") : TEXT("Realistic"));
+	UGameplayStatics::OpenLevel(GetWorld(), FName(Level), true, Options);
 }
 
 int32 UHbwExplorer::Nearest(double& OutMetres) const

@@ -158,24 +158,27 @@ void SHbwOverlay::Construct(const FArguments& Args)
 TSharedRef<SWidget> SHbwOverlay::Controls()
 {
 	const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
-	const auto Add = [this, &Rows](EHbwMode Mode, const FText& Name, const FText& Keys)
+	const auto KeyRow = [](const FText& Name, const TAttribute<FSlateColor>& Colour, const FText& Keys)
 	{
-		Rows->AddSlot().AutoHeight().Padding(0, 3)
-		[
-			SNew(SHorizontalBox)
+		return SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
-				SNew(SBox).WidthOverride(130)
-				[
-					SNew(STextBlock).Text(Name).Font(Font("Bold", 13)).ColorAndOpacity_Lambda([this, Mode] { return FSlateColor(Explorer.IsValid() && Explorer->Visit.Mode == Mode ? Clay : Ink); })
-				]
+				SNew(SBox).WidthOverride(130)[SNew(STextBlock).Text(Name).Font(Font("Bold", 13)).ColorAndOpacity(Colour)]
 			]
-			+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Words(Keys, "Regular", 13, Ink)]
-		];
+			+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Words(Keys, "Regular", 13, Ink)];
+	};
+	const auto Add = [this, &Rows, &KeyRow](EHbwMode Mode, const FText& Name, const FText& Keys)
+	{
+		const auto Colour = TAttribute<FSlateColor>::CreateLambda([this, Mode] { return FSlateColor(Explorer.IsValid() && Explorer->Visit.Mode == Mode ? Clay : Ink); });
+		Rows->AddSlot().AutoHeight().Padding(0, 3)[KeyRow(Name, Colour, Keys)];
 	};
 	Add(EHbwMode::Walk, LOCTEXT("KeysWalkName", "Walking"), LOCTEXT("KeysWalk", "W A S D or arrows to walk  ·  Shift to run  ·  Drag to look  ·  F to fly"));
 	Add(EHbwMode::Fly, LOCTEXT("KeysFlyName", "Flying"), LOCTEXT("KeysFly", "W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  Drag to look  ·  F to land"));
 	Add(EHbwMode::Road, LOCTEXT("KeysRoadName", "On a road"), LOCTEXT("KeysRoad", "Mouse wheel for speed  ·  Drag to look  ·  W to leave the road  ·  F to land"));
+	if (Explorer->Playing())
+	{
+		Rows->AddSlot().AutoHeight().Padding(0, 3)[KeyRow(LOCTEXT("KeysSceneName", "The scene"), FSlateColor(Ink), LOCTEXT("KeysScene", "P to stop it or let it go on  ·  R to play it again"))];
+	}
 	return SNew(SBorder).BorderImage(Box(PaperDeep.CopyWithNewOpacity(0.6f), 10)).Padding(FMargin(16, 10))[Rows];
 }
 
@@ -202,6 +205,10 @@ TSharedRef<SWidget> SHbwOverlay::Button(const TAttribute<FText>& Text, TFunction
 
 FText SHbwOverlay::Where() const
 {
+	if (const FHbwMoment* Moment = Explorer.IsValid() ? Explorer->Playing() : nullptr)
+	{
+		return FText::FromString(Moment->Name);
+	}
 	double Metres = 0;
 	const int32 Near = Explorer.IsValid() ? Explorer->Nearest(Metres) : INDEX_NONE;
 	if (Near == INDEX_NONE)
@@ -284,7 +291,24 @@ TSharedRef<SWidget> SHbwOverlay::GoList()
 			}, false, ButtonFill)
 		];
 	}
-	return List;
+	const TSharedRef<SWrapBox> Scenes = SNew(SWrapBox).PreferredSize(700).InnerSlotPadding(FVector2D(8, 8)).HAlign(HAlign_Center);
+	for (int32 K = 0; K < Explorer->Moments.Num(); ++K)
+	{
+		Scenes->AddSlot()[MomentButton(K)];
+	}
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[List]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 0, 0)[Scenes];
+}
+
+/** Takes the visitor into a scene. */
+TSharedRef<SWidget> SHbwOverlay::MomentButton(int32 Index)
+{
+	return Button(FText::FromString(Explorer->Moments[Index].Name), [this, Index]
+	{
+		bGoListOpen = false;
+		Explorer->EnterMoment(Index);
+	}, TAttribute<bool>::CreateLambda([this, Index] { return Explorer.IsValid() && Explorer->Visit.Moment == Index; }), ButtonFill);
 }
 
 /** Paper over the land, which fades in the last part of a second. */
@@ -342,7 +366,7 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 		const double Up = Explorer->Ground.HeightAt(Place.At.X, Place.At.Y) + 14 + FMath::Min(Away * 0.07, 60.0) + Away * 0.015;  // above the houses, and above the temple
 		FVector2D Point;
 		FLabel& Spot = Spots[K];
-		Spot.bShown = Away < FarM && Screen.X > 0 && UGameplayStatics::ProjectWorldToScreen(Player.Get(), FVector(Place.At.X, -Place.At.Y, Up) * 100, Point);
+		Spot.bShown = !Explorer->Playing() && Away < FarM && Screen.X > 0 && UGameplayStatics::ProjectWorldToScreen(Player.Get(), FVector(Place.At.X, -Place.At.Y, Up) * 100, Point);
 		if (!Spot.bShown)
 		{
 			continue;
@@ -479,6 +503,47 @@ TSharedRef<SWidget> SHbwOverlay::Position(const FHbwPosition& Position, bool bOt
 	return Lines;
 }
 
+/** Stop, play again and leave. The first two fold the page when there is something to see. */
+TSharedRef<SWidget> SHbwOverlay::SceneButtons()
+{
+	const auto Stopped = [this] { return !Explorer.IsValid() || Explorer->Visit.bPlaying ? LOCTEXT("Stop", "Stop") : LOCTEXT("GoOn", "Go on"); };
+	const auto Running = [this]  // at the end there is nothing to stop, and "Play again" is next to it
+	{
+		const FHbwMoment* Now = Explorer.IsValid() ? Explorer->Playing() : nullptr;
+		return Now && Explorer->Visit.Clock < Now->LongS() ? EVisibility::Visible : EVisibility::Collapsed;
+	};
+	const TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(8, 8));
+	const TSharedRef<SWidget> Toggle = Button(TAttribute<FText>::CreateLambda(Stopped), [this]
+	{
+		Explorer->TogglePlay();
+		Explorer->Visit.Reading = Explorer->Visit.bPlaying ? INDEX_NONE : Explorer->Visit.Reading;
+	});
+	Toggle->SetVisibility(TAttribute<EVisibility>::CreateLambda(Running));
+	Row->AddSlot()[Toggle];
+	Row->AddSlot()[Button(LOCTEXT("Again", "Play again"), [this] { Explorer->PlayAgain(); })];
+	Row->AddSlot()[Button(LOCTEXT("Leave", "Back to the day"), [this] { Explorer->LeaveMoment(); })];
+	return Row;
+}
+
+/** The scenes that play at a place. */
+void SHbwOverlay::AddMoments(const FString& PlaceId)
+{
+	const TSharedRef<SVerticalBox> List = SNew(SVerticalBox);
+	for (int32 K = 0; K < Explorer->Moments.Num(); ++K)
+	{
+		if (Explorer->Moments[K].AtPlace == PlaceId)
+		{
+			List->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 8, 0, 0)[MomentButton(K)];
+		}
+	}
+	if (List->NumSlots() == 0)
+	{
+		return;
+	}
+	PageAbout->AddSlot().AutoHeight().Padding(0, 26, 0, 0)[Words(LOCTEXT("BeThere", "Be there when it happens"), "Bold", 17, Clay)];
+	PageAbout->AddSlot().AutoHeight()[List];
+}
+
 void SHbwOverlay::FillPage()
 {
 	Shown = Explorer->Visit.Reading;
@@ -490,28 +555,48 @@ void SHbwOverlay::FillPage()
 	{
 		return;
 	}
-	const FHbwPlace& Place = Explorer->Places[Shown];
+	const FHbwPlace& Place = Explorer->PageAt(Shown);
+	const FHbwMoment* Moment = Shown < Explorer->Places.Num() ? nullptr : &Explorer->Moments[Shown - Explorer->Places.Num()];
 	const auto About = [this](float Above, const TSharedRef<SWidget>& Widget) { PageAbout->AddSlot().AutoHeight().Padding(0, Above, 0, 0)[Widget]; };
 	const auto Known = [this](float Above, const TSharedRef<SWidget>& Widget) { PageClaims->AddSlot().AutoHeight().Padding(0, Above, 0, 0)[Widget]; };
 	About(0, Words(FText::FromString(Place.Name), "Bold", 28, Ink));
 	// Hebrew runs from the right, but the name still belongs under the title.
 	About(4, SNew(SBox).HAlign(HAlign_Left)[SNew(STextBlock).Text(FText::FromString(Place.Original)).Font(OriginalFont(26)).ColorAndOpacity(Clay)]);
 	About(12, Words(FText::FromString(Place.Summary), "Regular", 14, Ink));
-	const int32 Index = Shown;
-	About(14, SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("GoThere", "Go there"), [this, Index] { Explorer->GoTo(Index); })]);
+	if (Moment)
+	{
+		About(14, SceneButtons());
+	}
+	else
+	{
+		const int32 Index = Shown;
+		About(14, SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("GoThere", "Go there"), [this, Index] { Explorer->GoTo(Index); })]);
+		AddMoments(Place.Id);
+	}
 	if (Place.Events.Num() > 0)
 	{
-		About(26, Words(LOCTEXT("Events", "What happened here"), "Bold", 17, Clay));
+		About(26, Words(Moment ? LOCTEXT("Seen", "What you see") : LOCTEXT("Events", "What happened here"), "Bold", 17, Clay));
 		for (const FHbwEvent& Event : Place.Events)
 		{
 			About(8, Words(FText::Format(LOCTEXT("Event", "{0} ({1})"), FText::FromString(Event.Name), FText::FromString(Event.Passages)), "Regular", 13, Ink));
 		}
 	}
 	About(26, Words(LOCTEXT("Staging", "What we made up"), "Bold", 17, Clay));
-	About(8, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
-	if (Place.Id == TEXT("place.jerusalem") || Place.Id == TEXT("place.jerusalem-temple"))
+	if (Moment)
 	{
-		About(8, Words(LOCTEXT("StagingTemple", "The temple and the city wall are plain stand-ins. We have no cited sizes for them yet."), "Regular", 13, Ink));
+		for (const FHbwChoice& Choice : Moment->MadeUp)
+		{
+			About(10, Words(FText::FromString(Choice.Choice), "Bold", 12, Ink));
+			About(2, Words(FText::FromString(Choice.Reason), "Regular", 11, InkSoft));
+		}
+	}
+	else
+	{
+		About(8, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
+		if (Place.Id == TEXT("place.jerusalem") || Place.Id == TEXT("place.jerusalem-temple"))
+		{
+			About(8, Words(LOCTEXT("StagingTemple", "The temple and the city wall are plain stand-ins. We have no cited sizes for them yet."), "Regular", 13, Ink));
+		}
 	}
 
 	Known(8, Words(LOCTEXT("Claims", "What we know, and how sure we are"), "Bold", 17, Clay));

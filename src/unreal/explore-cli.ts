@@ -2,13 +2,17 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { ifExists } from '../files.js';
 import { loadData } from '../load.js';
+import { loadScenes, type SceneSpec } from '../scenes.js';
 import { loadRegistry } from '../sources/registry.js';
 import type { Entity } from '../types.js';
-import { placeCard } from './explore.js';
+import { momentCard, placeCard } from './explore.js';
 import type { Stop } from './journey.js';
 
 const root = process.cwd();
 const TEMPLE = 'place.jerusalem-temple';
+/** The scenes that play in the app, in the order of the story. All three are at Bethlehem. */
+const MOMENTS = ['nativity/birth', 'nativity/shepherds', 'nativity/magi'];
+const MOMENTS_AT = 'place.bethlehem-judah';
 
 async function readJourney(path: string): Promise<{ stops: (Stop & { x: number; y: number })[]; temple: [number, number] }> {
   const text = await ifExists(readFile(path, 'utf8'));
@@ -31,10 +35,22 @@ async function main(): Promise<void> {
     return placeCard(place, { x, y }, events, titles);
   });
 
+  const plans = await loadScenes(root);
+  if (plans.problems.length > 0) throw new Error(`The scenes have problems. Run \`bun run check\`. The first: ${plans.problems[0]!.path}: ${plans.problems[0]!.message}`);
+  const scenes = plans.scenes.map((s) => s.data as SceneSpec);
+  const moments = MOMENTS.map((id) => {
+    const scene = scenes.find((s) => s.id === id);
+    const event = scene && entities.get(scene.event);
+    if (!event) throw new Error(`No scene "${id}" in scenes/, or its event is not in data/events/.`);
+    return momentCard(scene, event, MOMENTS_AT, titles);
+  });
+
   const out = join(root, 'unreal', 'Content', 'Explore');
   await mkdir(out, { recursive: true });
   await writeFile(join(out, 'places.json'), JSON.stringify({ format: 1, places }));
   console.log(`✓ Wrote ${relative(root, out)}/places.json: ${places.length} places, ${places.reduce((n, p) => n + p.claims.length, 0)} claims`);
+  await writeFile(join(out, 'moments.json'), JSON.stringify({ format: 1, moments }));
+  console.log(`✓ Wrote ${relative(root, out)}/moments.json: ${moments.map((m) => m.name).join(', ')}`);
 }
 
 main().catch((error: Error) => {

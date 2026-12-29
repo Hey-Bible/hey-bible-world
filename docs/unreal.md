@@ -38,23 +38,25 @@ This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journ
 
 ## Build the app
 
-The app lets you walk, fly or follow a road over the land, change the look, and read what we know of a place. Build the land from Nazareth to Bethlehem first.
+The app lets you walk, fly or follow a road over the land, change the look, read what we know of a place, and stand inside the three scenes of the Nativity while they play. Build the land from Nazareth to Bethlehem and the three scenes first.
 
 ```sh
-bun run unreal:explore                                  # the text about each place, from data/
+bun run unreal:explore                                  # the text about each place and scene, from data/ and scenes/
 <Blender's own python3> unreal/Models/explore.py        # the ground to walk on, what blocks the way, where you arrive
+<Blender's own python3> unreal/Models/moments.py        # the same for the three scenes, and their clocks
 
-"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/unreal/HeyBibleWorld.uproject" -platform=Mac -clientconfig=Development -build -cook -stage -pak -map=/Game/Journey/Storybook+/Game/Journey/Realistic -unattended -nop4
+"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/unreal/HeyBibleWorld.uproject" -platform=Mac -clientconfig=Development -build -cook -stage -pak -map=/Game/Journey/Storybook+/Game/Journey/Realistic+/Game/Shepherds/Storybook+/Game/Shepherds/Realistic+/Game/Birth/Storybook+/Game/Birth/Realistic+/Game/Magi/Storybook+/Game/Magi/Realistic -unattended -nop4
 ```
 
-This takes two minutes and makes `unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app` (2.2 GB). Take the app from there: the copy that `-archive` makes lacks its libraries and data, and does not start. After a change in the code or the text only, `-skipcook` saves time.
+This takes about four minutes and makes `unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app` (8.7 GB; 2.2 GB without the scenes, whose people are saved as a shape for every frame). Take the app from there: the copy that `-archive` makes lacks its libraries and data, and does not start. After a change in the code or the text only, `-skipcook` saves time.
 
 How it is put together, in `unreal/Source/HeyBibleWorld`:
 
 - `HbwExplorer` holds the places and where the visitor is. It outlives a level, so the look changes on the spot.
 - `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses, walls and the temple block the way; trees do not. Somebody who lands on the temple platform stands on its top.
+- `HbwStage` plays a scene around the visitor. It moves what the scene scripts tagged, as `render.py` does for the films, and holds the last picture. The scenes are at the same place on the map as the land, so going in and out only changes the level. To keep them fast, only the two strongest lamps throw shadows, and shadows are coarser than in the films.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys and folds into an (i) at the bottom. The words for how sure we are stand for the four levels in [validation.md](validation.md).
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `story_check.json` and `story_film.json` do the same for the scenes. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
@@ -72,13 +74,27 @@ A demo script is a list of steps. Each has `t`, the seconds since the start, and
 | `stand` | `x`, `y`, `above`, `heading`, `tilt` | Puts the visitor there, `above` metres over the ground; more than 5 is flying |
 | `go` | `place` | Goes to a place, by its id |
 | `read` | `place` | Opens the page about a place |
+| `enter` | `scene` | Goes into a scene, by the id of its plan |
+| `clock` | `at`, `play` | Puts the scene at this second, playing or not |
+| `onstage` | `right`, `ahead`, `turn`, `tilt` | Puts the visitor so many metres from the viewpoint of the scene |
+| `console` | `line` | Runs a line on Unreal's console |
 | `shot` | `name` | Takes one picture, `<name>.png` |
 | `film` | `on` | Starts or stops saving every frame to `frames/` |
 | `measure` | `on`, and `name` when it stops | Measures the frame times in between and writes them to `notes.txt` |
 | `note` | `name` | Writes where the visitor is to `notes.txt` |
 | `quit` | | Closes the app |
 
-The app draws 720 lines in the storybook look and 600 in the realistic look, and scales the picture up. On the Mini (M6, 1920 x 1080) the usual frame is then 16.7 ms in both, 60 a second. It may use no network and no files of yours. It is signed for this Mac only: another Mac refuses to open it.
+The app draws 720 lines in the storybook look and 600 in the realistic look, and scales the picture up. On the Mini (M6, 1920 x 1080) the usual frame is then 16.7 ms in both, 60 a second. The scenes are heavier. Close to the people, while they move, on 2026-12-29:
+
+| Scene | Storybook | Realistic |
+| --- | --- | --- |
+| Shepherds' field | 19.5 ms (51 a second) | 23.1 ms (43 a second) |
+| Birth | 18.4 ms (54 a second) | 26.5 ms (38 a second) |
+| Wise men | 20.3 ms (49 a second) | 26.3 ms (38 a second) |
+
+Almost all of the extra time goes into shadows. With a shadow for every lamp, the wise men took 44 ms in the realistic look.
+
+The app may use no network and no files of yours. It is signed for this Mac only: another Mac refuses to open it.
 
 ## Build the shepherds' field
 

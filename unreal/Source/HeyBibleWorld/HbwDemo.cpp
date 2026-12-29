@@ -1,6 +1,7 @@
 #include "HbwDemo.h"
 
 #include "Dom/JsonObject.h"
+#include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
@@ -177,6 +178,45 @@ void UHbwDemo::Do(const FJsonObject& What)
 		Explorer->GoTo(Index);
 		return;
 	}
+	if (Kind == TEXT("enter"))
+	{
+		const FString Id = What.GetStringField(TEXT("scene"));
+		const int32 Index = Explorer->Moments.IndexOfByPredicate([&Id](const FHbwMoment& Moment) { return Moment.Id == Id; });
+		if (Index == INDEX_NONE)
+		{
+			Note(FString::Printf(TEXT("no scene %s"), *Id));
+			return;
+		}
+		Explorer->EnterMoment(Index);
+		return;
+	}
+	if (Kind == TEXT("clock"))
+	{
+		Visit.Clock = What.GetNumberField(TEXT("at"));
+		Visit.bPlaying = What.GetBoolField(TEXT("play"));
+		return;
+	}
+	if (Kind == TEXT("onstage"))
+	{
+		const FHbwMoment* Moment = Explorer->Playing();
+		if (!Moment)
+		{
+			Note(TEXT("onstage: there is no scene"));
+			return;
+		}
+		// Metres right of and forward from the viewpoint, and degrees from the way it looks.
+		const double Angle = FMath::DegreesToRadians(Moment->Heading), Right = What.GetNumberField(TEXT("right")), Ahead = What.GetNumberField(TEXT("ahead"));
+		Visit.At = Moment->At + FVector2D(FMath::Cos(Angle), -FMath::Sin(Angle)) * Right + FVector2D(FMath::Sin(Angle), FMath::Cos(Angle)) * Ahead;
+		Visit.Up = Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + 1.65;
+		Visit.Heading = Moment->Heading + What.GetNumberField(TEXT("turn"));
+		Visit.Tilt = What.GetNumberField(TEXT("tilt"));
+		return;
+	}
+	if (Kind == TEXT("console"))
+	{
+		GEngine->Exec(GetGameInstance()->GetWorld(), *What.GetStringField(TEXT("line")));
+		return;
+	}
 	if (Kind == TEXT("shot"))
 	{
 		FScreenshotRequest::RequestScreenshot(Folder / What.GetStringField(TEXT("name")) + TEXT(".png"), true, false);
@@ -203,8 +243,8 @@ void UHbwDemo::Do(const FJsonObject& What)
 	{
 		double Metres = 0;
 		const int32 Near = Explorer->Nearest(Metres);
-		Note(FString::Printf(TEXT("%s: %s, mode %d, at %.1f %.1f, up %.1f, above ground %.1f, heading %.0f, tilt %.0f, %.0f m from %s, panel %d"), *What.GetStringField(TEXT("name")),
-			*GetGameInstance()->GetWorld()->GetMapName(), int32(Visit.Mode), Visit.At.X, Visit.At.Y, Visit.Up, Visit.Up - Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y), Visit.Heading, Visit.Tilt, Metres, *Explorer->Places[Near].Id, Visit.Reading));
+		Note(FString::Printf(TEXT("%s: %s, mode %d, at %.1f %.1f, up %.1f, above ground %.1f, heading %.0f, tilt %.0f, %.0f m from %s, panel %d, scene %d at %.2f s"), *What.GetStringField(TEXT("name")),
+			*GetGameInstance()->GetWorld()->GetMapName(), int32(Visit.Mode), Visit.At.X, Visit.At.Y, Visit.Up, Visit.Up - Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y), Visit.Heading, Visit.Tilt, Metres, *Explorer->Places[Near].Id, Visit.Reading, Visit.Moment, Visit.Clock));
 		return;
 	}
 	if (Kind == TEXT("quit"))

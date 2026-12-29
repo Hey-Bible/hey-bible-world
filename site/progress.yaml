@@ -7,7 +7,7 @@
 # entry: the journal entry to read for more, without `.md`
 
 milestone: The Nativity, end to end
-now: An app for the Mac to walk and fly from Nazareth to Bethlehem.
+now: An app for the Mac to walk from Nazareth to Bethlehem and stand inside the Christmas story.
 
 parts:
   - name: Data
@@ -19,8 +19,8 @@ parts:
   - name: World
     goal: An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem.
     status: in-progress
-    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. The land comes from NASA heights. The houses, trees and fields are staging. It runs only on the project's own Mac so far.
-    entry: 2026-12-29-an-app-to-explore
+    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. At Bethlehem you can stand inside the three scenes while they play. The land comes from NASA heights. The houses, trees and fields are staging. It runs only on the project's own Mac so far.
+    entry: 2026-12-29-inside-the-story
 
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.

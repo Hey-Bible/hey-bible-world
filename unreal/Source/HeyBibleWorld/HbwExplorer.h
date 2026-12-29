@@ -38,6 +38,38 @@ struct FHbwPlace
 	FVector2D Face = FVector2D::ZeroVector;
 };
 
+/** Something the plan of a scene adds to what the Bible tells, and why. */
+struct FHbwChoice
+{
+	FString Choice;
+	FString Reason;
+};
+
+/** A scene that plays around the visitor, in a level of its own. Its page is like that of a place. */
+struct FHbwMoment : FHbwPlace
+{
+	/** The place whose page offers it. */
+	FString AtPlace;
+	TArray<FHbwChoice> MadeUp;
+	/** The folder of its two levels, and the file with the floor. */
+	FString Level;
+	FString Floor;
+	/** The viewpoint in metres east, north and up, and the compass direction it looks in. */
+	FVector Stage = FVector::ZeroVector;
+	double Heading = 0;
+	/** Where the visitor looks at the start. */
+	double FaceDeg = 0;
+	double TiltDeg = 0;
+	double Fps = 30;
+	int32 Frames = 0;
+	/** The strength of each light, frame by frame. */
+	TMap<FName, TArray<float>> Cues;
+
+	/** The last frame shows the first pose again, so the scene stops before it. */
+	double LongS() const { return (Frames - 2) / Fps; }
+	float CueAt(const FName& Name, double Clock) const;
+};
+
 struct FHbwRoad
 {
 	FString Name;
@@ -66,10 +98,14 @@ struct FHbwVisit
 	double AlongRoadM = 0;
 	/** What the visitor picked with the mouse wheel: 1 is the usual speed. */
 	double Haste = 1;
-	/** Index of the place whose page is open, or none. */
+	/** Index of the page that is open, or none: first come the places, then the moments. */
 	int32 Reading = INDEX_NONE;
 	/** Seconds for which a sheet of paper still hides the land, while the land around a new spot is read from the disk. */
 	double Veil = 0;
+	/** Index of the scene that the visitor stands in, or none, and how far it has played. */
+	int32 Moment = INDEX_NONE;
+	double Clock = 0;
+	bool bPlaying = false;
 };
 
 /** What the app knows (the places and the ground) and where the visitor is. */
@@ -92,15 +128,32 @@ public:
 	void ToggleReading();
 	bool IsStorybook() const;
 
+	/** Opens the level of a scene, with the visitor at its edge, and starts it. */
+	void EnterMoment(int32 Moment);
+	/** Back to the land by day, at the place where the scene was. */
+	void LeaveMoment();
+	/** Stops the scene, or lets it go on. At its end it starts again. */
+	void TogglePlay();
+	void PlayAgain();
+	/** The scene that the visitor stands in, or null. */
+	const FHbwMoment* Playing() const;
+	const FHbwPlace& PageAt(int32 Index) const;
+
 	/** The nearest place, and how far it is in metres. */
 	int32 Nearest(double& OutMetres) const;
 
 	FHbwGround Ground;
 	TArray<FHbwPlace> Places;
+	TArray<FHbwMoment> Moments;
 	TArray<FHbwRoad> Roads;
 	FHbwVisit Visit;
 	bool bLoaded = false;
 
 private:
 	bool LoadPlaces(const FString& Folder);
+	bool LoadMoments(const FString& Folder);
+	/** Opens the level that belongs to where the visitor is. */
+	void OpenLevel(bool bStorybook);
+	/** Out of a scene, if the visitor is in one: then the land by day must be opened. */
+	bool EndMoment();
 };
