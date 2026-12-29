@@ -153,7 +153,8 @@ void AHbwTraveller::Walk(double Seconds)
 	const double Metres = (Held(EKeys::LeftShift) || Held(EKeys::RightShift) ? RunMps : WalkMps) * Visit.Haste * Seconds;
 	const FVector2D Front = Ahead(Visit.Heading), Side(Front.Y, -Front.X);
 	const int32 Parts = FMath::Max(1, FMath::CeilToInt32(Metres / 1.0));  // never step over a wall
-	for (int32 K = 0; K < Parts && !Step.IsZero(); ++K)
+	// Also while standing still: somebody who lands on a house must not stay in it. A zero step then goes once.
+	for (int32 K = 0; K < (Step.IsZero() ? 1 : Parts); ++K)
 	{
 		Visit.At = Explorer->Ground.KeepInside(Explorer->Ground.PushOut(Visit.At + (Front * Step.X + Side * Step.Y) * Metres / Parts, BodyM));
 	}
@@ -197,7 +198,7 @@ void AHbwTraveller::FollowRoad(double Seconds)
 	};
 	Visit.AlongRoadM = FMath::Min(Visit.AlongRoadM + RoadMps * Visit.Haste * Seconds, Long);
 	const FVector2D To = At(Visit.AlongRoadM), Next = At(Visit.AlongRoadM + 500);
-	const bool bFar = FVector2D::Distance(To, Visit.At) > 3000;
+	const bool bFar = FVector2D::Distance(To, Visit.At) > UHbwExplorer::FarM;
 	Visit.At = bFar ? To : FMath::Lerp(Visit.At, To, 1 - FMath::Exp(-1.2 * Seconds));
 
 	double Highest = -1000;

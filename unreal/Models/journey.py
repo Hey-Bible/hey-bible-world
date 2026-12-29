@@ -30,6 +30,9 @@ RIVER_HALF_M = 45.0  # it runs in under the banks
 HOUSE_RADIUS = [4.4, 5.6, 6.2, 5.4, 3.8, 7.2]
 HOUSE_SHARE = [0.24, 0.2, 0.18, 0.14, 0.14, 0.10]
 TEMPLE_HALF = (140.0, 230.0)  # a stand-in: no size is cited yet
+# What stands on the platform, as x0, y0, x1, y1 from its middle: the walls on its rim, and the court around the house.
+TEMPLE_WALLS = ((-140.0, -230.0, -126.0, 230.0), (126.0, -230.0, 140.0, 230.0), (-140.0, 216.0, 140.0, 230.0), (-140.0, -230.0, 140.0, -202.0))
+TEMPLE_COURT = (-62.0, -34.0, 62.0, 34.0)
 
 
 def slug(stop):
@@ -230,9 +233,9 @@ def extras(country):
     """Stand-ins that only one place needs: Jerusalem's wall and temple mount, and Jericho's palms."""
     w, l = TEMPLE_HALF
     parts = [box(-w, -l, -75, w, l, 0)]
-    for x0, y0, x1, y1 in ((-w, -l, -w + 14, l), (w - 14, -l, w, l), (-w, l - 14, w, l), (-w, -l, w, -l + 28)):
+    for x0, y0, x1, y1 in TEMPLE_WALLS:
         parts.append(box(x0, y0, 0, x1, y1, 11))
-    parts += [box(-62, -34, 0, 62, 34, 9), box(-46, -15, 0, 14, 15, 40), box(14, -25, 0, 26, 25, 45)]  # the court, the house and its porch, facing east
+    parts += [box(*TEMPLE_COURT[:2], 0, *TEMPLE_COURT[2:], 9), box(-46, -15, 0, 14, 15, 40), box(14, -25, 0, 26, 25, 45)]  # the court, the house and its porch, facing east
     v, f = merge(parts)
     write_glb(os.path.join(OUT, 'temple.glb'), 'temple', [('Ashlar', v, f, normals(v, f))])
     wall = merge([box(-6.5, -1.6, -14, 6.5, 1.6, 9), *(box(x, -1.6, 9, x + 1.2, -0.9, 10.3) for x in (-6, -3.6, -1.2, 1.2, 3.6))])

@@ -8,13 +8,13 @@ class FHbwGround
 public:
 	bool Load(const FString& Path);
 
-	/** Height of the ground. Past the edge of the land it is the height at the edge. */
+	/** Height of the ground, or of the temple platform on it. Past the edge of the land it is the height at the edge. */
 	double HeightAt(double X, double Y) const;
 
 	/** Whether the land leaves a straight line between two points free. */
 	bool IsClear(const FVector& From, const FVector& To) const;
 
-	/** Moves a point out of the houses and walls it stands in. */
+	/** Moves a point out of the houses, walls and temple buildings it stands in. */
 	FVector2D PushOut(FVector2D At, double Radius) const;
 
 	/** Keeps a point on the measured land. */
@@ -31,6 +31,12 @@ private:
 		TArray<float> Heights;
 	};
 
+	struct FPlatform
+	{
+		FBox2D Area;
+		double Top = 0;
+	};
+
 	double PatchHeight(const FPatch& Patch, double X, double Y) const;
 	double LandHeight(double X, double Y) const;
 	static FIntPoint Bucket(const FVector2D& At);
@@ -40,4 +46,6 @@ private:
 	TArray<float> Land;
 	TArray<FPatch> Patches;
 	TMultiMap<FIntPoint, FVector> Blocks;
+	TArray<FPlatform> Platforms;
+	TArray<FBox2D> Buildings;
 };

@@ -7,7 +7,7 @@
 
 namespace
 {
-	const ANSICHAR Magic[] = "HBWG0001";
+	const ANSICHAR Magic[] = "HBWG0002";
 	constexpr double BucketM = 16.0;  // wider than the widest house and a person together
 
 	template <typename T>
@@ -55,6 +55,22 @@ bool FHbwGround::Load(const FString& Path)
 	{
 		const FVector Circle(Numbers[K * 3], Numbers[K * 3 + 1], Numbers[K * 3 + 2]);
 		Blocks.Add(Bucket(FVector2D(Circle)), Circle);
+	}
+
+	From << Count;
+	ReadMany(From, Numbers, int64(Count) * 5);
+	for (int32 K = 0; K < Count; ++K)
+	{
+		const double* Row = &Numbers[K * 5];
+		Platforms.Add({FBox2D(FVector2D(Row[0], Row[1]), FVector2D(Row[2], Row[3])), Row[4]});
+	}
+
+	From << Count;
+	ReadMany(From, Numbers, int64(Count) * 4);
+	for (int32 K = 0; K < Count; ++K)
+	{
+		const double* Row = &Numbers[K * 4];
+		Buildings.Add(FBox2D(FVector2D(Row[0], Row[1]), FVector2D(Row[2], Row[3])));
 	}
 
 	From << Count;
@@ -117,6 +133,13 @@ double FHbwGround::PatchHeight(const FPatch& Patch, double X, double Y) const
 
 double FHbwGround::HeightAt(double X, double Y) const
 {
+	for (const FPlatform& Platform : Platforms)
+	{
+		if (Platform.Area.IsInside(FVector2D(X, Y)))
+		{
+			return Platform.Top;
+		}
+	}
 	for (const FPatch& Patch : Patches)
 	{
 		if (FMath::Max(FMath::Abs(X - Patch.X0), FMath::Abs(Y - Patch.Y0)) < Patch.Half)
@@ -160,6 +183,24 @@ FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
 			if (Gap < Wanted)
 			{
 				At = FVector2D(Circle) + (Gap > 0.01 ? Away / Gap : FVector2D(0, -1)) * Wanted;
+			}
+		}
+		for (const FBox2D& Building : Buildings)  // out through the nearest side
+		{
+			const double ToWest = At.X - (Building.Min.X - Radius), ToEast = Building.Max.X + Radius - At.X;
+			const double ToSouth = At.Y - (Building.Min.Y - Radius), ToNorth = Building.Max.Y + Radius - At.Y;
+			const double Least = FMath::Min(FMath::Min(ToWest, ToEast), FMath::Min(ToSouth, ToNorth));
+			if (Least <= 0)
+			{
+				continue;
+			}
+			if (Least == ToWest || Least == ToEast)
+			{
+				At.X += Least == ToWest ? -ToWest : ToEast;
+			}
+			else
+			{
+				At.Y += Least == ToSouth ? -ToSouth : ToNorth;
 			}
 		}
 	}

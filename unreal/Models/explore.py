@@ -23,7 +23,7 @@ WADE_M = 1.2  # how deep somebody stands in the Jordan
 ROAD_GAP_M = 20.0
 EYES_M = 1.65
 ROAD_WORTH = 0.25  # to arrive on a road is worth as much as seeing a quarter more of the houses
-MAGIC = b'HBWG0001'
+MAGIC = b'HBWG0002'
 
 
 def walkable(country):
@@ -50,6 +50,18 @@ def blocks(layout):
         rim = resample(np.array([(-w, -l), (w, -l), (w, l), (-w, l), (-w, -l)], float) * 0.98, 6.0)
         rows += [(x + a, y + b, 6.0) for a, b in rim]
     return np.array(rows, float).reshape(-1, 3)
+
+
+def platforms(layout):
+    """The top of the temple platform, to walk on above the land: x0, y0, x1, y1, height."""
+    w, l = journey.TEMPLE_HALF
+    return np.array([(x - w, y - l, x + w, y + l, top) for x, y, top, *_ in layout['items'].get('temple', ())], float).reshape(-1, 5)
+
+
+def buildings(layout):
+    """Boxes nobody can stand in, for somebody who lands on the platform: x0, y0, x1, y1."""
+    return np.array([(x + x0, y + y0, x + x1, y + y1) for x, y, *_ in layout['items'].get('temple', ())
+                     for x0, y0, x1, y1 in (*journey.TEMPLE_WALLS, journey.TEMPLE_COURT)], float).reshape(-1, 4)
 
 
 def clear(x, y, solid, margin):
@@ -124,7 +136,7 @@ def temple_arrival(country, solid, height, trees):
     return best.tolist(), [x, y]
 
 
-def write(path, country, ground, patches, solid, roads):
+def write(path, country, ground, patches, solid, tops, boxes, roads):
     with open(path, 'wb') as f:
         f.write(MAGIC)
         f.write(struct.pack('<iiddd', ground.shape[1], ground.shape[0], country.step, country.west, country.north))
@@ -136,6 +148,9 @@ def write(path, country, ground, patches, solid, roads):
             f.write(heights.astype('<f4').tobytes())
         f.write(struct.pack('<i', len(solid)))
         f.write(solid.astype('<f8').tobytes())
+        for rows in (tops, boxes):
+            f.write(struct.pack('<i', len(rows)))
+            f.write(rows.astype('<f8').tobytes())
         f.write(struct.pack('<i', len(roads)))
         for road in roads:
             f.write(struct.pack('<i', len(road)))
@@ -156,7 +171,7 @@ def main():
     order = [r['id'] for r in country.info['roads']]
     roads = [resample(country.roads[k], ROAD_GAP_M) for k in order]
     os.makedirs(OUT, exist_ok=True)
-    write(os.path.join(OUT, 'ground.bin'), country, walkable(country), patches, solid, roads)
+    write(os.path.join(OUT, 'ground.bin'), country, walkable(country), patches, solid, platforms(layout), buildings(layout), roads)
 
     fine = [country.roads[k] for k in order]
     arrivals = {}

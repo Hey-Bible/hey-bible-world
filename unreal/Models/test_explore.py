@@ -40,6 +40,18 @@ class ExploreTest(unittest.TestCase):
         steps = np.hypot(*np.diff(solid[:, :2], axis=0).T)
         self.assertLess(steps.max(), 2 * solid[0, 2])
 
+    def test_you_can_stand_on_the_temple_platform_but_not_in_its_buildings(self):
+        layout = {'items': {'temple': [[1000, 2000, 740, 0, 1]]}}
+        w, l = journey.TEMPLE_HALF
+        np.testing.assert_allclose(explore.platforms(layout), [[1000 - w, 2000 - l, 1000 + w, 2000 + l, 740]])
+        boxes = explore.buildings(layout)
+        inside = lambda x, y: bool(((boxes[:, 0] < x) & (x < boxes[:, 2]) & (boxes[:, 1] < y) & (y < boxes[:, 3])).any())  # noqa: E731
+        self.assertTrue(inside(1000, 2000))
+        self.assertTrue(inside(1000 + w - 1, 2000))
+        self.assertFalse(inside(1000 + 90, 2000))  # the open yard between the court and the wall
+        self.assertEqual((boxes[:, :2].min(0).tolist(), boxes[:, 2:].max(0).tolist()), ([1000 - w, 2000 - l], [1000 + w, 2000 + l]))
+        self.assertEqual(len(explore.platforms({'items': {}})) + len(explore.buildings({'items': {}})), 0)
+
     def arrive(self, solid=NONE, trees=NONE, height=lambda x, y: 0 * np.asarray(x, float), roads=(ROAD,)):
         at, to = explore.arrival(STOP, roads, solid, HOUSES, height, trees)
         return np.array(at), np.array(to)
@@ -74,13 +86,13 @@ class ExploreTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             country = make(folder, lambda x, y: 50 + 0 * x)
             path = os.path.join(folder, 'ground.bin')
-            explore.write(path, country, country.h, [], NONE, [ROAD])
+            explore.write(path, country, country.h, [], NONE, np.zeros((1, 5)), np.zeros((5, 4)), [ROAD])
             with open(path, 'rb') as f:
                 raw = f.read()
         self.assertEqual(raw[:8], explore.MAGIC)
         cols, rows, step, west, north = struct.unpack_from('<iiddd', raw, 8)
         self.assertEqual((cols, rows, step, west, north), (301, 301, 30, -4500, 4500))
-        self.assertEqual(len(raw), 8 + 32 + 301 * 301 * 4 + 4 + 4 + 4 + 4 + 401 * 16)
+        self.assertEqual(len(raw), 8 + 32 + 301 * 301 * 4 + 4 + 4 + (4 + 5 * 8) + (4 + 5 * 4 * 8) + 4 + 4 + 401 * 16)
 
 
 if __name__ == '__main__':

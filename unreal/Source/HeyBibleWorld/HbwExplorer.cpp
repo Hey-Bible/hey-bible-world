@@ -135,7 +135,7 @@ void UHbwExplorer::GoTo(int32 Index)
 	const FHbwPlace& Place = Places[Index];
 	Visit.Mode = EHbwMode::Walk;
 	Visit.At = Place.Arrive;
-	Visit.Up = 0;  // the traveller stands on the ground
+	Visit.Up = Ground.HeightAt(Visit.At.X, Visit.At.Y);  // the traveller stands up from here; 0 is in the air where land lies below the sea
 	Visit.Heading = FMath::RadiansToDegrees(FMath::Atan2(Place.Face.X - Place.Arrive.X, Place.Face.Y - Place.Arrive.Y));
 	Visit.Tilt = 2;
 	Visit.Haste = 1;
@@ -161,9 +161,13 @@ void UHbwExplorer::FollowRoad(int32 Index)
 			Best = K;
 		}
 	}
-	const double Gap = FVector2D::Distance(Road[0], Road[1]);
+	Best = Best > Road.Num() - 20 ? 0 : Best;
+	if (FVector2D::Distance(Road[Best], Visit.At) > FarM)
+	{
+		Visit.Veil = JumpVeilS;
+	}
 	Visit.Road = Index;
-	Visit.AlongRoadM = Best > Road.Num() - 20 ? 0 : Best * Gap;
+	Visit.AlongRoadM = Best * FVector2D::Distance(Road[0], Road[1]);
 	Visit.Mode = EHbwMode::Road;
 	Visit.Haste = 1;
 }

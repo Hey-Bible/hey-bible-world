@@ -81,6 +81,9 @@ class UHbwExplorer : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
+	/** A jump further than this shows land that must first be read from the disk. */
+	static constexpr double FarM = 3000;
+
 	void GoTo(int32 Place);
 	void SetMode(EHbwMode Mode);
 	void FollowRoad(int32 Road);

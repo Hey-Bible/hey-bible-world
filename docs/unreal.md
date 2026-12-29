@@ -52,7 +52,7 @@ This takes two minutes and makes `unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.ap
 How it is put together, in `unreal/Source/HeyBibleWorld`:
 
 - `HbwExplorer` holds the places and where the visitor is. It outlives a level, so the look changes on the spot.
-- `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses, walls and the temple block the way; trees do not.
+- `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses, walls and the temple block the way; trees do not. Somebody who lands on the temple platform stands on its top.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys and folds into an (i) at the bottom. The words for how sure we are stand for the four levels in [validation.md](validation.md).
 - `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
@@ -60,6 +60,23 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
 /tmp/HeyBibleWorld.app/Contents/MacOS/HeyBibleWorld -HbwDemo=<folder>/demo.json   # pictures and notes.txt go to the same folder; add -UseFixedTimeStep -FPS=30 for a film
 ```
+
+A demo script is a list of steps. Each has `t`, the seconds since the start, and `do`; list them in the order of `t`.
+
+| `do` | Other fields | What it does |
+| --- | --- | --- |
+| `down`, `up` | `key` | Presses or lets go of a key, by Unreal's name for it (`W`, `LeftShift`) |
+| `click` | `x`, `y` | Clicks at a part (0 to 1) of the window's width and height |
+| `cursor` | `dx`, `dy` | Moves the mouse by so many pixels; between `down` and `up` of `LeftMouseButton` it is a drag |
+| `turn` | `heading`, `tilt`, `over` | Turns the head to these degrees in `over` seconds |
+| `stand` | `x`, `y`, `above`, `heading`, `tilt` | Puts the visitor there, `above` metres over the ground; more than 5 is flying |
+| `go` | `place` | Goes to a place, by its id |
+| `read` | `place` | Opens the page about a place |
+| `shot` | `name` | Takes one picture, `<name>.png` |
+| `film` | `on` | Starts or stops saving every frame to `frames/` |
+| `measure` | `on`, and `name` when it stops | Measures the frame times in between and writes them to `notes.txt` |
+| `note` | `name` | Writes where the visitor is to `notes.txt` |
+| `quit` | | Closes the app |
 
 The app draws 720 lines in the storybook look and 600 in the realistic look, and scales the picture up. On the Mini (M6, 1920 x 1080) the usual frame is then 16.7 ms in both, 60 a second. It may use no network and no files of yours. It is signed for this Mac only: another Mac refuses to open it.
 
@@ -198,7 +215,7 @@ SRTM measured the land in 2000, with the modern town on it. Heights in the villa
 
 ## Speed
 
-Live at 1920 x 1080 on the Mac Mini (M6, 32 GB), looking over the village, on 2026-12-27. Not a packaged build.
+Live at 1920 x 1080 on the Mac Mini (M6, 32 GB), looking over the village, on 2026-12-27. Not a packaged build. Both tables are from before `r.Shadow.Virtual.Cache=0` (see above), which makes both looks slower, and have not been measured again. The numbers under "Build the app" are from after it.
 
 | Look | Settings | Usual frame |
 | --- | --- | --- |

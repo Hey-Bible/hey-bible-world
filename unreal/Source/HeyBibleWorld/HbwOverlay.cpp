@@ -509,6 +509,10 @@ void SHbwOverlay::FillPage()
 	}
 	About(26, Words(LOCTEXT("Staging", "What we made up"), "Bold", 17, Clay));
 	About(8, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
+	if (Place.Id == TEXT("place.jerusalem") || Place.Id == TEXT("place.jerusalem-temple"))
+	{
+		About(8, Words(LOCTEXT("StagingTemple", "The temple and the city wall are plain stand-ins. We have no cited sizes for them yet."), "Regular", 13, Ink));
+	}
 
 	Known(8, Words(LOCTEXT("Claims", "What we know, and how sure we are"), "Bold", 17, Clay));
 	for (const FHbwClaim& Claim : Place.Claims)
