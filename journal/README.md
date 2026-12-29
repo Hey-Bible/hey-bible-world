@@ -24,6 +24,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-28 | [Faces for Mary and the shepherds](2026-12-28-faces-for-mary-and-the-shepherds.md) |
 | 2026-12-28 | [The wise men come to the house](2026-12-28-the-wise-men.md) |
 | 2026-12-29 | [An app to explore the land](2026-12-29-an-app-to-explore.md) |
+| 2026-12-29 | [Inside the Christmas story](2026-12-29-inside-the-story.md) |
 
 ## Writing an entry
 
