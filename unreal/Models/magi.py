@@ -23,7 +23,7 @@ from journey import DATA as JOURNEY  # noqa: E402
 FLOOR_M = 3.5  # the floor of the room and the terrace before it, above the yard
 HOUSE_AT = birth.HOUSE_AT[:2]  # right and forward
 ROOM = (-3.75, 5.55, 1.35, 9.85)  # inside the walls: left, front, right, back
-TERRACE = (-4.4, 1.35, 5.2)  # left, front, right; it ends at the house
+TERRACE = (-4.4, 1.35, 6.3)  # left, front, right; it ends at the house
 NICHES = [(-0.7, 9.85, 1.15, (0, 1)), (-3.75, 6.7, 1.2, (-1, 0)), (-2.0, 5.55, 1.2, (0, -1))]  # where lamps stand: right, forward, up, and which way the wall is
 LAMP_M = 1.78  # the lamp that hangs from a beam, above the floor
 LAMP_AT = (-2.95, 7.2)

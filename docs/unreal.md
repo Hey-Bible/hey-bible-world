@@ -90,11 +90,30 @@ This makes `/Game/Birth/Realistic` and `/Game/Birth/Storybook`. The shepherds ar
 
 The land under the house is dug out to the height of the yard. The rock from `stable.py` stands over the hole and holds the cave.
 
+## Build the visit of the wise men
+
+Build the shepherds' field and the birth first: this scene uses their night, rock, shelter and lamp. The plan is [`scenes/nativity/magi.yaml`](../scenes/nativity/magi.yaml). Whenever `shepherds.py materials` runs again, run `magi.py materials levels` again after it.
+
+```sh
+bun run unreal:scene nativity/magi
+
+<Blender's own python3> unreal/Models/magi.py          # the same hillside, what stands where, the cameras
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/room.py                # the house with its room, what stands in it, the star
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- magi
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- magi
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/faces.py magus1 magus2 magus3" -unattended -AllowCommandletRendering   # their heads, once
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/magi.py -unattended -AllowCommandletRendering
+```
+
+This makes `/Game/Magi/Realistic` and `/Game/Magi/Storybook`. The house is the one from the birth with its walls hollowed out (`hollow` and `open` in `build.py`), so people can walk in. They stand on its floor, not on the ground of the land: `Terrace.standing` in `magi.py` says where. Each wise man walks from `from` past `via`, the door, to `at`, and kneels while the `worship` cue runs from 0 to 1.
+
+The child has a MakeHuman face, because MetaHuman has no children. The clothes are cut for grown people, so he is built 2.2 times as large and made small again when he is recorded (`SmallChild` in `cast/real_magi.py`).
+
 ## Render
 
 `unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`, `journey_shots.json` or the plan of a scene (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
 
-`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json` and `birth_film.json` are the lists for the two night scenes). It needs ffmpeg and Swift.
+`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json`, `birth_film.json` and `magi_film.json` are the lists for the night scenes). It needs ffmpeg and Swift.
 
 Only one Unreal process may have the project open at a time.
 
@@ -125,6 +144,8 @@ On the journey:
 | Land past the edge of the data | Made up, only for the horizon |
 
 In the birth scene, the `choices` in its plan say the same: the house over the cave, the wooden shelter, the animals, the lamp, the clothes and the place itself are ours. The cave of a house and the stone manger rest on claims of `event.birth-of-jesus`.
+
+In the scene of the wise men, the house, the room, the hour, the number of the men, their ages, their clothes, what holds the gifts and the look of the star are ours. The star, the house, the child with Mary, the kneeling and the three gifts are in Matthew 2:9-11.
 
 In the shepherds' field, the `choices` in the scene plan list what the text does not say, with a reason for each: the place of the field, the number, age and clothes of the shepherds, the fire, the flock, the lamps in Bethlehem, the shape of the light, and a night drawn brighter than a real one. `bun run check` compares the plan with the data.
 

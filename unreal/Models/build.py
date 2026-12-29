@@ -94,7 +94,8 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
         wood.append(box(x - 0.3, y + 0.28, z - 0.05, x + 0.3, y + 0.33, z + 0.6))
     for x, y, z in shape.get("lit", []):
         cuts.append(box(x - 0.24, y - 1, z, x + 0.24, y + 0.30, z + 0.55))
-        panes.append(box(x - 0.3, y + 0.24, z - 0.05, x + 0.3, y + 0.27, z + 0.6))
+        pane = y + shape.get('pane', 0.24)
+        panes.append(box(x - 0.3, pane, z - 0.05, x + 0.3, pane + 0.03, z + 0.6))
     for x, y in shape.get("open", []):
         cuts.append(box(x - 0.5, y - 1, 0.0, x + 0.5, y + 0.8, 1.95))
         wood.append(box(x - 0.8, y - 0.06, 1.93, x + 0.8, y + 0.46, 2.09))
@@ -141,6 +142,9 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     a, b, z = verts[:, 0] + index * 31, verts[:, 1] + verts[:, 0] * 0.7, verts[:, 2]
     push = (fbm(a / 1.6 + z * 0.3, b / 1.6 + z / 1.6, 40 + index, 3) - 0.5) * 0.2 + (fbm(a / 0.35 + b, z / 0.24, 60 + index, 2) - 0.5) * 0.06
     verts = verts + n * push[:, None]
+    for corners, _ in shape.get('hollow', []):  # people walk here, so the floor is trodden nearly flat
+        trodden = ((verts > corners.min(0) - [0.1, 0.1, 0.2]) & (verts < [*corners.max(0)[:2] + 0.1, 0.2])).all(1)
+        verts[trodden & (n[:, 2] > 0.75), 2] *= 0.1
     bpy.data.objects.remove(obj)
     path = path or os.path.join(OUT, f'house_{index}.glb')
     name = os.path.basename(path)[:-4]

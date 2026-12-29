@@ -36,7 +36,7 @@ def story_materials(heading):
     glowing('M_Story_Night', 'story_sky_night', sky_inputs(heading, clouds=0.0), folder=OURS)
     story_colours(GAME, 'people')
     cloth = unreal.load_asset(f'{MATERIALS}/M_Story_Cast')
-    for slot, role in (('Straw', 'wheat'), ('Clay', 'terracotta'), ('Plaster', 'house'), ('Earth', 'cream-deep'), ('Wool', 'sage')):
+    for slot, role in (('Straw', 'wheat'), ('Clay', 'terracotta'), ('Plaster', 'cream-deep'), ('Earth', 'wheat-deep'), ('Wool', 'sage')):
         variant(f'M_Story_{slot}', cloth, {'Colour': linear(role)}, folder=OURS)
     glow = unreal.load_asset(f'{MATERIALS}/M_Story_CastGlow')
     for slot, role in (('Window', 'light-edge'), ('Flame', 'flame'), ('Core', 'flame-core'), ('Rays', 'light-edge'), ('Edge', 'light'), ('StarCore', 'light-core')):
@@ -76,8 +76,8 @@ class StoryNight(night.StoryNight):
 
     @staticmethod
     def lamps(spots):
-        lamp('Lamp light', spots['lamp'], 0.06, 4.4, unreal.Color(r=255, g=214, b=160), 8.5, 'Fire', falloff=1.6)
-        soft = lamp('Room light', spots['room'], 0.0, 1.3, unreal.Color(r=255, g=206, b=150), 7.0, 'Fire', falloff=1.4)
+        lamp('Lamp light', spots['lamp'], 0.06, 2.1, unreal.Color(r=255, g=214, b=160), 8.5, 'Fire', falloff=1.6)
+        soft = lamp('Room light', spots['room'], 0.0, 0.55, unreal.Color(r=255, g=206, b=150), 7.0, 'Fire', falloff=1.4)
         put(soft, cast_shadows=False)
         lamp('Door light', spots['door'], 0.0, 2.2, unreal.Color(r=255, g=200, b=130), 6.0, 'Fire', falloff=1.8).set_editor_property('cast_shadows', False)
         lamp('Star light', spots['star'], -1.0, 1.4, unreal.Color(r=236, g=236, b=255), 22.0, 'Fire', falloff=1.2)

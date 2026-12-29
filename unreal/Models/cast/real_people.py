@@ -144,9 +144,12 @@ class Figure:
     """One person, built and clothed at the origin, facing -y, and set on the mark when recorded. Who walks in
     does it on the spot first; the recording moves the steps over the ground."""
 
+    GROWN = 1  # a child is dressed this much larger than life, because the clothes are cut for grown people
+
     def __init__(self, member, light_at, floor, look, folder):
         self.member, self.look, self.folder, self.name = member, look, folder, member['id']
-        self.floor, self.seated = floor, member['pose'] == 'seated'
+        self.floor, self.seated = floor, member['pose'] in ('seated', 'holding-child', 'on-lap')
+        self.holds_child = member['pose'] == 'holding-child'
         self.staff = member['pose'] == 'leaning-on-staff'
         self.yaw = -math.radians(turn(0, bearing(member['at'], light_at) - member['facing_deg'], 1))
         self.phase = {'elder': 0.0, 'younger': 2.1, 'youth': 4.0}.get(self.name, 1.0)
@@ -201,6 +204,11 @@ class Figure:
         features = list(self.worn)
         wonder, calm = expression(targets, body, AWED), expression(targets, body, self.look.get('calm', {}))
         real = strip(body)
+        if self.GROWN != 1:
+            wonder, calm = wonder * self.GROWN, calm * self.GROWN
+            for thing in (body, rig, *features):
+                thing.data.transform(Matrix.Scale(self.GROWN, 4))
+            self.eyes *= self.GROWN
         self.rig, self.body = rig, body
         rig.animation_data_clear()
         self.bones = Skeleton(rig)
@@ -346,10 +354,11 @@ class Figure:
     def _mantle(self):
         look, name, neck = self.look, self.name, self.joint('neck_01')
         wool = self.material(f'mantle_{name}', paint.weave(self.folder, f'mantle_{name}', look['mantle'], threads=80, seed=33))
-        mantle = cloth.mantle(f'{name}-mantle', self, wool)
+        hem = look.get('mantle_hem', 0.34)
+        mantle = cloth.mantle(f'{name}-mantle', self, wool, hem=hem)
         cloth.flat_uv(mantle, 0.35)
         band = self.material(f'trim_{name}', paint.weave(self.folder, f'trim_{name}', look['mantle_trim'], threads=80, seed=34))
-        cloth.trim(mantle, band, [(0.40, 0.47), (0.50, 0.52)])
+        cloth.trim(mantle, band, [(hem + 0.06, hem + 0.13), (hem + 0.16, hem + 0.18)])
         cloth.share_weights(mantle, self.body, TRUNK + LIMBS)
         p = cloth.points(mantle)
         collar = np.clip(1 - (np.hypot(p[:, 0], p[:, 1] - neck.y) - 0.135) / 0.03, 0, 1) * (p[:, 2] > neck.z - 0.10) * (p[:, 1] > neck.y - 0.03)
@@ -357,7 +366,7 @@ class Figure:
         self._bones(mantle)
         cloth.hang(mantle, 'pin', (1, PRE + 700), [self._padding(), *self.floor_parts], mass=0.5, bend=4.0)
         self.worn.append(mantle)
-        self.layers.append((mantle, self.outermost, 0.016, 0.17))
+        self.layers.append((mantle, self.outermost, 0.016, 0.17, bool(look.get('mantle_hem'))))
         self.outermost = mantle
 
     def _veil(self):
@@ -442,9 +451,20 @@ class Figure:
         verts = [(x, y, self.below(x, y)) for x, y, _ in verts]
         ground = cloth.mesh_object('ground', (verts, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(n - 1) for i in range(n - 1)]))
         cloth.solid(ground, 0.008)
-        if self.seated:
+        if self.holds_child:
+            self._bench()
+        elif self.seated:
             self._log()  # his skirt does not rest on it: caught between him and the log, it would be pulled up over his knees
         return [ground]
+
+    def _bench(self):
+        """A plain wooden bench, as high as the log."""
+        wood = self.material('bark', paint.grain(self.folder, 'bark', (0.27, 0.19, 0.12), 70, 0.85, 'wood', 26, 5, 3.0))
+        parts = [g.box((1.0, 0.34, 0.045), (0, 0.07, 0.255))] + [g.box((0.055, 0.28, 0.27), (x, 0.07, -0.01)) for x in (-0.40, 0.40)]
+        bench = cloth.mesh_object(f'{self.name}-bench', g.merge(*parts), wood)
+        bench.data.polygons.foreach_set('use_smooth', [False] * len(bench.data.polygons))
+        cloth.flat_uv(bench, 0.5)
+        self.worn.append(bench)
 
     def _log(self):
         """A piece of an olive trunk to sit on."""
@@ -546,6 +566,9 @@ class Figure:
                 lap = b.head('pelvis').lerp((knees[0] + knees[1]) / 2, 0.62) + Vector((0, 0, 0.115))
                 rest, calm = Vector((0.06, -0.50 + 0.004 * breath, 0.60)), (Vector((-0.1, -1, -0.12)), Vector((-0.1, -0.1, -1)))
                 hold = (lap + Vector((-0.05, 0, 0)), Vector((-0.6, 0.5, -0.5)), Vector((0.8, -0.6, -0.1)), Vector((0, -0.1, -1)), 16)
+            if self.holds_child:  # one hand on each side of the child
+                rest, calm = Vector((0.150, -0.27, 0.62 + 0.003 * breath)), (Vector((-0.45, -1, -0.10)), Vector((-1, 0.35, 0.1)))
+                hold = (Vector((-0.150, -0.28, 0.585 + 0.003 * breath)), Vector((-0.7, 0.4, -0.4)), Vector((0.45, -1, -0.10)), Vector((1, 0.35, 0.1)), 14)
         else:
             shoulder = b.head('upperarm_l')
             rest = shoulder + Vector((0.10, -0.09 + 0.006 * breath + 0.13 * swing, -0.50 + 0.03 * abs(swing)))
@@ -588,6 +611,7 @@ class Figure:
             self.pose(moment(scene, frame))
             b.key(PRE + 1 + frame)
             self.turns.append(self._turns(moment(scene, frame)))
+            self._note(moment(scene, frame))
             self.wonder_key.value = self.awe(moment(scene, frame))
             self.wonder_key.keyframe_insert('value', frame=PRE + 1 + frame)
         self.belt_key.value = 0
@@ -609,13 +633,20 @@ class Figure:
             for take in takes:
                 take.grab(graph)
         by_object = {take.obj.name: take for take in takes}
-        for outer, inner, gap, reach in self.layers:
-            keep_outside(by_object[outer.name], by_object[inner.name], gap, reach)
+        for outer, inner, *room in self.layers:
+            keep_outside(by_object[outer.name], by_object[inner.name], *room)
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
-        takes = takes[:len(self.worn)]
+        takes = takes[:len(self.worn)] + self._carried()
         for take in takes:
             take.frames = [at @ spin.T + shift for at, (spin, shift) in zip(take.frames, marks)]
         return takes
+
+    def _note(self, m):
+        """For who carries something: called at every frame, when the pose is set."""
+
+    def _carried(self):
+        """Takes of what somebody carries, as seen from his mark."""
+        return []
 
     def _turns(self, m):
         """How the bones that carry the head have moved since rest, on the stage: a quaternion and a shift each."""

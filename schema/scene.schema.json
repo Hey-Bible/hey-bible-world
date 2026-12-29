@@ -157,8 +157,10 @@
                     "gift": { "enum": ["gold", "frankincense", "myrrh"], "description": "What someone with the pose bringing-gift holds." },
                     "at": { "$ref": "#/$defs/point" },
                     "from": { "$ref": "#/$defs/point", "description": "Where someone walks in from while the arrival cue runs. Before that they are not in the picture." },
+                    "via": { "$ref": "#/$defs/point", "description": "A corner on the way from `from` to `at`, such as a door." },
                     "facing_deg": { "$ref": "#/$defs/facing" }
                   },
+                  "dependentRequired": { "via": ["from"] },
                   "if": { "properties": { "pose": { "const": "bringing-gift" } } },
                   "then": { "required": ["gift"] },
                   "else": { "not": { "required": ["gift"] } }

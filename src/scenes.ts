@@ -23,6 +23,7 @@ export interface FigureMember {
   pose: string;
   at: Point;
   from?: Point;
+  via?: Point;
   gift?: 'gold' | 'frankincense' | 'myrrh';
   facing_deg: number;
 }
