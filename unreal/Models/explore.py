@@ -172,7 +172,7 @@ def main():
     with open(os.path.join(OUT, 'arrivals.json'), 'w') as f:
         json.dump({
             'arrivals': {k: {'at': at, 'to': to} for k, (at, to) in arrivals.items()},
-            'roads': [{'name': r['name'], 'km': r['km']} for r in country.info['roads']],
+            'roads': [{'name': f"{r['id'].capitalize()} road", 'km': r['km']} for r in country.info['roads']],
         }, f)
     print(f'{len(patches)} villages, {len(solid)} things in the way, {len(roads)} roads, {os.path.getsize(os.path.join(OUT, "ground.bin")) / 1e6:.0f} MB')
 

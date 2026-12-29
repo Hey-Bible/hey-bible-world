@@ -13,7 +13,7 @@
   {"t": 19.9, "do": "down", "key": "E"},
   {"t": 21, "do": "turn", "heading": 150, "tilt": -12, "over": 3},
   {"t": 23, "do": "up", "key": "E"},
-  {"t": 24.3, "do": "click", "x": 0.1, "y": 0.143},
+  {"t": 24.3, "do": "click", "x": 0.466, "y": 0.0435},
   {"t": 33, "do": "film", "on": false},
   {"t": 33.1, "do": "down", "key": "L"},
   {"t": 33.2, "do": "up", "key": "L"},

@@ -21,12 +21,13 @@ public:
 
 private:
 	TSharedRef<SWidget> Labels();
-	TSharedRef<SWidget> Buttons();
+	TSharedRef<SWidget> Bar();
 	TSharedRef<SWidget> GoList();
 	TSharedRef<SWidget> Panel();
 	TSharedRef<SWidget> Veil() const;
 	TSharedRef<SWidget> Position(const FHbwPosition& Position, bool bOther) const;
-	TSharedRef<SWidget> Button(const TAttribute<FText>& Words, TFunction<void()> Do, TAttribute<bool> Chosen = false) const;
+	/** `Fill` is how solid the button is while nothing points at it. */
+	TSharedRef<SWidget> Button(const TAttribute<FText>& Words, TFunction<void()> Do, TAttribute<bool> Chosen = false, float Fill = 1) const;
 	void FillPanel();
 	FText Where() const;
 

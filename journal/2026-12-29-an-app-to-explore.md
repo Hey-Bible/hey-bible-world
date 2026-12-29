@@ -29,13 +29,19 @@ The film of the app is 55 seconds long.
 - **Large grey steps lay over the road.** The films were taken from higher up and never showed them. It was the old-shadow problem from the wise men again: the land first loads in a coarse form, and Unreal kept the shadow of that form. Every shadow is drawn new now. That made both looks slower, so the app draws fewer lines and scales the picture up. It now runs at about 60 pictures a second.
 - **Jerusalem greeted the visitor with a bare slope,** and at Nain a tree stood in front of the village. The app now looks for the spot from which most houses can be seen.
 - **The Hebrew names were question marks.** Unreal's own letters do not include Hebrew. The app now uses a font that comes with the Mac.
+- **A black line lay across the foot of the page** and looked like a scroll bar. It was a shadow that Unreal draws where a list goes on. The app draws no such shadow now.
+- **The new blur in Unreal did nothing on this Mac.** The older one works.
 - **Names showed through mountains,** and after a change of look every name was drawn twice.
 
 Trees do not block the way yet, nobody lives in the villages, there is no sound, and the temple is still a plain stand-in.
 
+## Decided
+
+Bobby loved the app and asked for a calmer frame. The buttons stood out too much in the top left corner, and the page had what looked like a scroll bar. Joseph put the buttons in one long row in the middle of the top edge, on thin paper that the land shines through. The page is wider, made of the same paper, and hangs below the row.
+
 ## Cost
 
-Nothing extra, and no new account. The session ran for about one hour.
+Nothing extra, and no new account. The first session ran for about one hour, the change of the frame for about half an hour.
 
 ## Next
 

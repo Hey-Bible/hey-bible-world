@@ -12,6 +12,7 @@
 #include "Misc/Paths.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBackgroundBlur.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SConstraintCanvas.h"
@@ -26,10 +27,15 @@
 namespace
 {
 	const FLinearColor Paper(FColor(0xF8, 0xF0, 0xDF));
-	const FLinearColor PaperDeep(FColor(0xEA, 0xDB, 0xBE));
+	const FLinearColor PaperDeep(FColor(0xE3, 0xD0, 0xAE));
 	const FLinearColor Ink(FColor(0x33, 0x24, 0x1F));
-	const FLinearColor InkSoft(FColor(0x6B, 0x57, 0x4A));
-	const FLinearColor Clay(FColor(0xA3, 0x5C, 0x3C));
+	const FLinearColor InkSoft(FColor(0x57, 0x45, 0x3A));
+	const FLinearColor Clay(FColor(0x98, 0x50, 0x32));
+	constexpr float EdgeGap = 20;  // from the edge of the screen
+	constexpr float BarHigh = 54;
+	constexpr float BarFill = 0.5f;  // how much of the land the paper hides; the panel hides more, because people read in it
+	constexpr float PanelFill = 0.8f;
+	constexpr float ButtonFill = 0.45f;
 	constexpr float AlwaysM = 1200;  // the name of the village you are at shows even from behind a hill
 	constexpr float FarM = 45000;  // names further away than this are not shown
 
@@ -74,6 +80,24 @@ namespace
 	TSharedRef<STextBlock> Words(const FText& Text, const char* Weight, int32 Size, const FLinearColor& Colour)
 	{
 		return SNew(STextBlock).Text(Text).Font(Font(Weight, Size)).ColorAndOpacity(Colour).AutoWrapText(true).LineHeightPercentage(1.08f);
+	}
+
+	/** A sheet of thin paper: the land shines through, blurred, so that words on it stay easy to read. */
+	TSharedRef<SWidget> Sheet(float Fill, float Round, const FMargin& Padding, const TSharedRef<SWidget>& Content)
+	{
+		return SNew(SBackgroundBlur).BlurStrength(14).CornerRadius(FVector4(Round, Round, Round, Round)).Padding(0)
+		[
+			SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(Fill), Round)).Padding(Padding).VAlign(VAlign_Center)[Content]
+		];
+	}
+
+	/** Without the shadows at its ends, which look like a scroll bar lying across the panel. */
+	const FScrollBoxStyle& PlainScroll()
+	{
+		static const FScrollBoxStyle Style = FScrollBoxStyle(FCoreStyle::Get().GetWidgetStyle<FScrollBoxStyle>("ScrollBox"))
+			.SetTopShadowBrush(FSlateNoResource()).SetBottomShadowBrush(FSlateNoResource())
+			.SetLeftShadowBrush(FSlateNoResource()).SetRightShadowBrush(FSlateNoResource());
+		return Style;
 	}
 
 	struct FSure
@@ -123,13 +147,13 @@ void SHbwOverlay::Construct(const FArguments& Args)
 		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot()[Labels()]
 		+ SOverlay::Slot()[Veil()]
-		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(24)[Buttons()]
-		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill).Padding(24)[Panel()]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(24)
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill).Padding(EdgeGap, EdgeGap + BarHigh + 12, EdgeGap, EdgeGap)[Panel()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(EdgeGap)[Bar()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap)
 		[
-			SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(0.86f), 14)).Padding(FMargin(16, 8)).Visibility(EVisibility::HitTestInvisible)
+			SNew(SBox).Visibility(EVisibility::HitTestInvisible)
 			[
-				SNew(STextBlock).Font(Font("Regular", 12)).ColorAndOpacity(Ink).Text_Lambda([this]
+				Sheet(BarFill, 14, FMargin(16, 8), SNew(STextBlock).Font(Font("Regular", 12)).ColorAndOpacity(Ink).Text_Lambda([this]
 				{
 					switch (Explorer.IsValid() ? Explorer->Visit.Mode : EHbwMode::Walk)
 					{
@@ -140,26 +164,31 @@ void SHbwOverlay::Construct(const FArguments& Args)
 					default:
 						return LOCTEXT("HelpWalk", "Drag to look  ·  W A S D or arrows to walk  ·  Shift to run  ·  F to fly  ·  Click a name to read about it");
 					}
-				})
+				}))
 			]
 		]
 	];
 }
 
-TSharedRef<SWidget> SHbwOverlay::Button(const TAttribute<FText>& Text, TFunction<void()> Do, TAttribute<bool> Chosen) const
+TSharedRef<SWidget> SHbwOverlay::Button(const TAttribute<FText>& Text, TFunction<void()> Do, TAttribute<bool> Chosen, float Fill) const
 {
-	return SNew(SButton).ButtonStyle(&BareButton()).ContentPadding(0).IsFocusable(false).Cursor(EMouseCursor::Hand)
+	const TSharedRef<SButton> Made = SNew(SButton).ButtonStyle(&BareButton()).ContentPadding(0).IsFocusable(false).Cursor(EMouseCursor::Hand)
 		.OnClicked_Lambda([Do]
 		{
 			Do();
 			return FReply::Handled();
+		});
+	const TWeakPtr<SButton> Self = Made;  // a strong pointer to itself would keep the button for ever
+	Made->SetContent(SNew(SBorder).Padding(FMargin(14, 8))
+		.BorderImage_Lambda([Chosen, Fill, Self]
+		{
+			const TSharedPtr<SButton> Here = Self.Pin();
+			return Box(Chosen.Get() ? Clay : PaperDeep.CopyWithNewOpacity(Here && Here->IsHovered() ? 1.0f : Fill), 10);
 		})
 		[
-			SNew(SBorder).Padding(FMargin(14, 8)).BorderImage_Lambda([Chosen] { return Box(Chosen.Get() ? Clay : PaperDeep, 10); })
-			[
-				SNew(STextBlock).Text(Text).Font(Font("Bold", 13)).ColorAndOpacity_Lambda([Chosen] { return FSlateColor(Chosen.Get() ? Paper : Ink); })
-			]
-		];
+			SNew(STextBlock).Text(Text).Font(Font("Bold", 13)).ColorAndOpacity_Lambda([Chosen] { return FSlateColor(Chosen.Get() ? Paper : Ink); })
+		]);
+	return Made;
 }
 
 FText SHbwOverlay::Where() const
@@ -180,48 +209,61 @@ FText SHbwOverlay::Where() const
 	return FText::Format(LOCTEXT("Away", "{0} km from {1}"), FText::AsNumber(Metres / 1000, &Digits), Name);
 }
 
-TSharedRef<SWidget> SHbwOverlay::Buttons()
+/** One row in the middle of the top edge, and under it the list of places while it is open. */
+TSharedRef<SWidget> SHbwOverlay::Bar()
 {
-	const auto Gap = FMargin(0, 0, 8, 0);
-	const auto Mode = [this](EHbwMode Wanted) { return TAttribute<bool>::CreateLambda([this, Wanted] { return Explorer.IsValid() && Explorer->Visit.Mode == Wanted; }); };
-	const TSharedRef<SHorizontalBox> RoadRow = SNew(SHorizontalBox);
+	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+	const auto Add = [this, &Row](const TAttribute<FText>& Text, TFunction<void()> Do, TFunction<bool()> Chosen, float Before = 8)
+	{
+		Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(Before, 0, 0, 0)
+		[
+			Button(Text, [this, Do]
+			{
+				bGoListOpen = false;
+				Do();
+			}, TAttribute<bool>::CreateLambda([this, Chosen] { return Explorer.IsValid() && Chosen(); }), ButtonFill)
+		];
+	};
+	const auto Never = [] { return false; };
+	// The width is fixed, or the whole row would move with every kilometre.
+	Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(8, 0, 0, 0)
+	[
+		SNew(SBox).WidthOverride(270)
+		[
+			SNew(STextBlock).Text(this, &SHbwOverlay::Where).Font(Font("Bold", 15)).ColorAndOpacity(Ink).OverflowPolicy(ETextOverflowPolicy::Ellipsis).Justification(ETextJustify::Center)
+		]
+	];
+	Add(LOCTEXT("Walk", "Walk"), [this] { Explorer->SetMode(EHbwMode::Walk); }, [this] { return Explorer->Visit.Mode == EHbwMode::Walk; }, 12);
+	Add(LOCTEXT("Fly", "Fly"), [this] { Explorer->SetMode(EHbwMode::Fly); }, [this] { return Explorer->Visit.Mode == EHbwMode::Fly; });
 	for (int32 K = 0; K < Explorer->Roads.Num(); ++K)
 	{
-		RoadRow->AddSlot().AutoWidth().Padding(Gap)
-		[
-			Button(FText::Format(LOCTEXT("Road", "{0}, {1} km"), FText::FromString(Explorer->Roads[K].Name), FText::AsNumber(FMath::RoundToInt(Explorer->Roads[K].Km))),
-				[this, K] { Explorer->FollowRoad(K); },
-				TAttribute<bool>::CreateLambda([this, K] { return Explorer.IsValid() && Explorer->Visit.Mode == EHbwMode::Road && Explorer->Visit.Road == K; }))
-		];
+		Add(FText::Format(LOCTEXT("Road", "{0}, {1} km"), FText::FromString(Explorer->Roads[K].Name), FText::AsNumber(FMath::RoundToInt(Explorer->Roads[K].Km))),
+			[this, K] { Explorer->FollowRoad(K); }, [this, K] { return Explorer->Visit.Mode == EHbwMode::Road && Explorer->Visit.Road == K; });
 	}
-	return SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(0.92f), 16)).Padding(18)
+	Row->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(24, 0, 0, 0)
 	[
-		SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(this, &SHbwOverlay::Where).Font(Font("Bold", 24)).ColorAndOpacity(Ink)]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)
-		[
-			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)[Button(LOCTEXT("Walk", "Walk"), [this] { Explorer->SetMode(EHbwMode::Walk); }, Mode(EHbwMode::Walk))]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)[Button(LOCTEXT("Fly", "Fly"), [this] { Explorer->SetMode(EHbwMode::Fly); }, Mode(EHbwMode::Fly))]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)
-			[
-				Button(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->IsStorybook() ? LOCTEXT("ToReal", "Realistic look") : LOCTEXT("ToStory", "Storybook look"); }),
-					[this] { Explorer->SwitchLook(); })
-			]
-			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)
-			[
-				Button(LOCTEXT("Go", "Go to a place"), [this] { bGoListOpen = !bGoListOpen; }, TAttribute<bool>::CreateLambda([this] { return bGoListOpen; }))
-			]
-			+ SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("Quit", "Quit"), [] { FPlatformMisc::RequestExit(false); })]
-		]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[RoadRow]
-		+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[GoList()]
+		Button(LOCTEXT("Go", "Go to a place"), [this] { bGoListOpen = !bGoListOpen; }, TAttribute<bool>::CreateLambda([this] { return bGoListOpen; }), ButtonFill)
 	];
+	Add(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->IsStorybook() ? LOCTEXT("ToReal", "Realistic look") : LOCTEXT("ToStory", "Storybook look"); }),
+		[this] { Explorer->SwitchLook(); }, Never);
+	Add(LOCTEXT("Quit", "Quit"), [] { FPlatformMisc::RequestExit(false); }, Never);
+	return SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
+		[
+			SNew(SBox).HeightOverride(BarHigh)[Sheet(BarFill, 16, FMargin(10, 0), Row)]
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 12, 0, 0)
+		[
+			SNew(SBox).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+			[
+				Sheet(BarFill, 16, FMargin(12), GoList())
+			]
+		];
 }
 
 TSharedRef<SWidget> SHbwOverlay::GoList()
 {
-	const TSharedRef<SWrapBox> List = SNew(SWrapBox).PreferredSize(640).InnerSlotPadding(FVector2D(8, 8)).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; });
+	const TSharedRef<SWrapBox> List = SNew(SWrapBox).PreferredSize(700).InnerSlotPadding(FVector2D(8, 8)).HAlign(HAlign_Center);
 	for (int32 K = 0; K < Explorer->Places.Num(); ++K)
 	{
 		List->AddSlot()
@@ -230,7 +272,7 @@ TSharedRef<SWidget> SHbwOverlay::GoList()
 			{
 				Explorer->GoTo(K);
 				bGoListOpen = false;
-			})
+			}, false, ButtonFill)
 		];
 	}
 	return List;
@@ -302,6 +344,7 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 			continue;
 		}
 		Spot.At = Point / Screen * Geometry.GetLocalSize();
+		Spot.At.Y = FMath::Max(Spot.At.Y, EdgeGap + BarHigh + 48.0);  // under the bar, not behind it
 		// Of two names in the same spot, the nearer place keeps its name.
 		const float Half = 22 + 5.0f * Place.Name.Len();
 		const FSlateRect Room(Spot.At.X - Half, Spot.At.Y - 40, Spot.At.X + Half, Spot.At.Y);
@@ -322,16 +365,14 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 
 TSharedRef<SWidget> SHbwOverlay::Panel()
 {
-	return SNew(SBox).WidthOverride(470).Visibility_Lambda([this] { return Shown == INDEX_NONE ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
+	return SNew(SBox).WidthOverride(560).Visibility_Lambda([this] { return Shown == INDEX_NONE ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
 	[
 		SNew(SVerticalBox)
 		+ SVerticalBox::Slot().FillHeight(1).VAlign(VAlign_Top)
 		[
-			SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(0.96f), 16)).Padding(FMargin(22, 18, 10, 18))
-			[
-				SAssignNew(PanelScroll, SScrollBox).ScrollBarThickness(FVector2D(6, 6))
-				+ SScrollBox::Slot().Padding(0, 0, 14, 0)[SAssignNew(PanelBody, SVerticalBox)]
-			]
+			Sheet(PanelFill, 16, FMargin(24, 20, 12, 20),
+				SAssignNew(PanelScroll, SScrollBox).Style(&PlainScroll()).ScrollBarThickness(FVector2D(6, 6))
+				+ SScrollBox::Slot().Padding(0, 0, 14, 0)[SAssignNew(PanelBody, SVerticalBox)])
 		]
 	];
 }
