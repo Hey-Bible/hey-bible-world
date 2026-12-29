@@ -52,7 +52,7 @@ LOOKS = {
         'macro': {'age': 0.275, 'muscle': 0.48, 'weight': 0.42, 'height': 0.50}, 'mix': (0.68, 0.18, 0.14),
         'skin': ('young_caucasian_male/young_lightskinned_male_diffuse.png', (0.70, 0.55, 0.43)),
         'hair': ('short02', 'short02_diffuse.png', (0.17, 0.12, 0.09)), 'brow': (0.10, 0.07, 0.06),
-        'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13, 'slender': True,  # his sleeves slid off his arms
+        'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13, 'slender': True,
         'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)), 'late': 0.05,
     },
     'mary': {
