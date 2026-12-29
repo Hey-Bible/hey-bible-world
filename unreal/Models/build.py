@@ -141,6 +141,8 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     n = normals(verts, faces)
     a, b, z = verts[:, 0] + index * 31, verts[:, 1] + verts[:, 0] * 0.7, verts[:, 2]
     push = (fbm(a / 1.6 + z * 0.3, b / 1.6 + z / 1.6, 40 + index, 3) - 0.5) * 0.2 + (fbm(a / 0.35 + b, z / 0.24, 60 + index, 2) - 0.5) * 0.06
+    for corners, _ in shape.get('hollow', []):  # plaster is smoother than stone, and a niche for a lamp is shallow
+        push[((verts > corners.min(0) - 0.1) & (verts < corners.max(0) + 0.1)).all(1)] *= 0.1
     verts = verts + n * push[:, None]
     if 'hollow' in shape:
         verts, walls = plastered(verts, normals(verts, faces), shape['hollow'][0][0])
@@ -170,7 +172,7 @@ def plastered(verts, n, corners, near=0.16):
         inside = ((verts[:, [u, w]] > low[[u, w]] - 0.02) & (verts[:, [u, w]] < high[[u, w]] + 0.02)).all(1)
         for wall, way, depth in ((low[axis], 1, 0.004 if axis == 2 else 0.012), (high[axis], -1, 0.012)):
             deep, facing = (wall - verts[:, axis]) * way, n[:, axis] * way  # below the plaster, and turned to the room
-            on = inside & (deep > -near) & (deep < np.where(facing > 0.3, near, 0.08)) & (facing > -0.3)
+            on = inside & (deep > -near) & (deep < np.where(facing > 0.3, 0.10, 0.06)) & (facing > -0.3)
             out[on, axis] = wall + depth * (fbm(verts[on, u] / 1.3 + 9 * axis, verts[on, w] / 1.3 + wall, 70, 2) - 0.5)
             walls[on, axis] = way
     walls[(walls != 0).sum(1) > 1] = 0
