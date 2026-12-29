@@ -143,7 +143,7 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     push = (fbm(a / 1.6 + z * 0.3, b / 1.6 + z / 1.6, 40 + index, 3) - 0.5) * 0.2 + (fbm(a / 0.35 + b, z / 0.24, 60 + index, 2) - 0.5) * 0.06
     verts = verts + n * push[:, None]
     if 'hollow' in shape:
-        verts = plastered(verts, shape['hollow'][0][0])
+        verts = plastered(verts, normals(verts, faces), shape['hollow'][0][0])
     bpy.data.objects.remove(obj)
     path = path or os.path.join(OUT, f'house_{index}.glb')
     name = os.path.basename(path)[:-4]
@@ -156,15 +156,17 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     print(f'{name}: {len(faces)} triangles')
 
 
-def plastered(verts, corners, near=0.16):
+def plastered(verts, n, corners, near=0.16):
     """Lays the walls, floor and ceiling of a room flat again, with only the soft waves of a hand. The small steps that
-    the remeshing leaves would show under a lamp close by."""
+    the remeshing leaves would show under a lamp close by. Only what faces into the room moves, so a window that is cut
+    into the other side of the wall stays where it is."""
     low, high, out = corners.min(0), corners.max(0), verts.copy()
     for axis in range(3):
         u, w = (k for k in range(3) if k != axis)
         inside = ((verts[:, [u, w]] > low[[u, w]] - 0.02) & (verts[:, [u, w]] < high[[u, w]] + 0.02)).all(1)
-        for wall, depth in ((low[axis], 0.004 if axis == 2 else 0.05), (high[axis], 0.05)):
-            on = inside & (np.abs(verts[:, axis] - wall) < near)
+        for wall, way, depth in ((low[axis], 1, 0.004 if axis == 2 else 0.012), (high[axis], -1, 0.012)):
+            deep, facing = (wall - verts[:, axis]) * way, n[:, axis] * way  # below the plaster, and turned to the room
+            on = inside & (deep > -near) & (deep < np.where(facing > 0.3, near, 0.08)) & (facing > -0.3)
             out[on, axis] = wall + depth * (fbm(verts[on, u] / 1.3 + 9 * axis, verts[on, w] / 1.3 + wall, 70, 2) - 0.5)
     return out
 

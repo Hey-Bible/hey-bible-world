@@ -110,11 +110,12 @@ class PlaceTest(unittest.TestCase):
     def test_the_walls_are_laid_flat_and_a_niche_stays(self):
         rng = np.random.default_rng(1)
         wall = np.stack([1 + rng.uniform(-0.1, 0.1, 200), rng.uniform(-0.8, 0.8, 200), rng.uniform(0.2, 1.8, 200)], -1)
-        niche = np.array([[1.25, 0.0, 1.0]])
-        done = plastered(np.concatenate([wall, niche]), box(-1, -1, 0, 1, 1, 2)[0])
+        niche, window = [1.25, 0.0, 1.0], [1.1, 0.0, 1.0]  # the window is cut into the other side of the wall
+        verts, n = np.concatenate([wall, [niche, window]]), np.array([[-1.0, 0, 0]] * 201 + [[1.0, 0, 0]])
+        done = plastered(verts, n, box(-1, -1, 0, 1, 1, 2)[0])
         self.assertLess(np.abs(done[:200, 0] - 1).max(), 0.03)
         np.testing.assert_allclose(done[:200, 1:], wall[:, 1:])
-        np.testing.assert_allclose(done[200], niche[0])
+        np.testing.assert_allclose(done[200:], [niche, window])
 
 
 if __name__ == '__main__':
