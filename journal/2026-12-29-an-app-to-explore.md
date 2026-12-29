@@ -1,6 +1,6 @@
 # An app to explore the land
 
-2026-12-29 · [pull request 41](https://github.com/Hey-Bible/hey-bible-world/pull/41) · cards: [what comes next](https://automate.it.com/app/hey-bible-world/task/5be46bb9-98e2-430a-9fc8-fa86068ae5a8)
+2026-12-29 · [pull request 41](https://github.com/Hey-Bible/hey-bible-world/pull/41) · cards: [what comes next](https://automate.it.com/app/hey-bible-world/task/5be46bb9-98e2-430a-9fc8-fa86068ae5a8), [the app](https://automate.it.com/app/hey-bible-world/task/13c4e80f-a612-47ea-88c0-3dfa05cdc34a)
 
 ## Asked
 
