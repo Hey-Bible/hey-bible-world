@@ -1,6 +1,6 @@
 # The wise men come to the house
 
-2026-12-28 · [pull request 40](https://github.com/Hey-Bible/hey-bible-world/pull/40) · cards: [the plan](https://automate.it.com/app/hey-bible-world/task/5f5c625b-57f7-4196-ae36-265f9ffe9097), CARD2
+2026-12-28 · [pull request 40](https://github.com/Hey-Bible/hey-bible-world/pull/40) · cards: [the plan](https://automate.it.com/app/hey-bible-world/task/5f5c625b-57f7-4196-ae36-265f9ffe9097), [the film](https://automate.it.com/app/hey-bible-world/task/861248d5-f705-45e0-bca7-59a414392421)
 
 ## Asked
 
@@ -36,4 +36,4 @@ The film shows the scene twice, about 20 seconds in each look.
 
 ## Cost
 
-COST
+Nothing extra. The session ran for about 1 hour 50 minutes.
