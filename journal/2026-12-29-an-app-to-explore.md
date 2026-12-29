@@ -43,10 +43,12 @@ Bobby loved the row of buttons, but the page at the right was still awkward. Bob
 
 "Much better", Bobby said, and asked for one last thing: the line with the keys should move into the page too. The keys for walking, flying and following a road now stand at its foot. While the page is folded, only the row of buttons and the (i) frame the land.
 
+Bobby said yes to that version on 2026-12-29.
+
 ## Cost
 
 Nothing extra, and no new account. The first session ran for about one hour, the three changes of the frame for about an hour and a half together.
 
 ## Next
 
-Bobby tries the app and says what should change. Sharing it with other people is a separate question.
+Joseph asks Bobby what to build next. Sharing the app with other people is a separate question.
