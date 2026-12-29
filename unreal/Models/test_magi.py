@@ -75,7 +75,24 @@ class StageTest(unittest.TestCase):
             self.assertEqual(Stage(folder).focus(), (-1, 8))
 
 
+class Flat(magi.Terrace):
+    """The terrace on level ground, without the land around it."""
+
+    def __init__(self):
+        self.stage = self
+
+    def to_map(self, right, ahead):
+        return right, ahead
+
+    def height(self, x, y):
+        return np.full(np.shape(x), 700.0)
+
+
 class PlaceTest(unittest.TestCase):
+    def test_people_stand_on_the_floor_of_the_house_and_on_the_ground_of_the_yard(self):
+        door, room, yard = (float(Flat().standing(*at)) for at in ((0.0, 5.0), (-2.0, 8.0), (0.0, -9.0)))
+        self.assertEqual((door, room, yard), (700 + magi.FLOOR_M, 700 + magi.FLOOR_M, 700))
+
     def test_the_lamps_stand_in_the_walls_of_the_room(self):
         left, front, right, back = magi.ROOM
         for x, y, _, (dx, dy) in magi.NICHES:

@@ -42,6 +42,9 @@ class Flat:
     def height(self, x, y):
         return np.zeros(np.broadcast(x, y).shape) + 689.0
 
+    def standing(self, right, ahead):
+        return self.height(*self.stage.to_map(right, ahead))
+
 
 class ClockTest(unittest.TestCase):
     def test_shots_follow_each_other(self):

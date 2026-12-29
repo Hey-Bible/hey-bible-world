@@ -141,6 +141,8 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     n = normals(verts, faces)
     a, b, z = verts[:, 0] + index * 31, verts[:, 1] + verts[:, 0] * 0.7, verts[:, 2]
     push = (fbm(a / 1.6 + z * 0.3, b / 1.6 + z / 1.6, 40 + index, 3) - 0.5) * 0.2 + (fbm(a / 0.35 + b, z / 0.24, 60 + index, 2) - 0.5) * 0.06
+    for corners, _ in shape.get('hollow', []):  # plaster is smoother than stone
+        push = np.where(((verts > corners.min(0) - 0.13) & (verts < corners.max(0) + 0.13)).all(1), push * 0.3, push)
     verts = verts + n * push[:, None]
     for corners, _ in shape.get('hollow', []):  # people walk here, so the floor is trodden nearly flat
         trodden = ((verts > corners.min(0) - [0.1, 0.1, 0.2]) & (verts < [*corners.max(0)[:2] + 0.1, 0.2])).all(1)

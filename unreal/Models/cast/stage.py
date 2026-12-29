@@ -31,7 +31,7 @@ class Stage:
     def focus(self):
         """What the people of the scene turn to: the light, or a child on a lap, or else the first of the props to be a manger."""
         light = next((tuple(c['at']) for c in self.scene['cast'] if c['depict'] == 'light'), None)
-        child = next((tuple(m['at']) for m in self.figures() if m['pose'] == 'on-lap'), None)
+        child = next((tuple(m['at']) for m in self.figures() if m.get('pose') == 'on-lap'), None)
         return light or child or next(tuple(p['placements'][0]['at']) for p in self.scene['props'] if p['kind'] == 'manger')
 
     def figures(self):

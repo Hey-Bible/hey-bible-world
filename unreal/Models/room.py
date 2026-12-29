@@ -39,7 +39,7 @@ def niche(x, y, z, way):
 
 def shape():
     x0, y0, x1, y1 = ROOM
-    return {**stable.HOUSE, 'doors': [], 'open': stable.HOUSE['doors'], 'voxel': 0.045, 'pane': 0.13,
+    return {**stable.HOUSE, 'doors': [], 'open': stable.HOUSE['doors'], 'voxel': 0.045, 'pane': 0.19,
             'hollow': [in_house(x0, y0, 0.0, x1, y1, HIGH), *(niche(*n) for n in NICHES)],
             'more': [in_house(-4.4, 1.35, -1.1, 6.3, 5.4, 0.0)]}  # the terrace before the door
 

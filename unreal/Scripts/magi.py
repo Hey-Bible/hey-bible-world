@@ -47,7 +47,7 @@ def real_materials(heading):
     glowing('M_Real_Night', 'real_sky_night', sky_inputs(heading), folder=OURS)
     glowing('M_Real_Star', 'real_star', lambda g: {**on_card(g), **cue_inputs(g, 'Clock')}, folder=OURS, blend_mode=Blend.BLEND_ADDITIVE)
     solid = unreal.load_asset(f'{MATERIALS}/M_Real_Cast')
-    for slot, tint, rough in (('Straw', (0.36, 0.27, 0.14), 0.8), ('Clay', (0.30, 0.15, 0.08), 0.75), ('Plaster', (0.50, 0.41, 0.30), 0.95),
+    for slot, tint, rough in (('Straw', (0.36, 0.27, 0.14), 0.8), ('Clay', (0.30, 0.15, 0.08), 0.75), ('Plaster', (0.46, 0.41, 0.33), 0.95),
                               ('Earth', (0.25, 0.18, 0.12), 0.95), ('Wool', (0.24, 0.20, 0.15), 0.95)):
         variant(f'M_Real_{slot}', solid, {'Tint': tint}, {'Rough': rough}, folder=OURS)
     flat('M_Real_Window', (1.0, 0.50, 0.17), 0.9, OURS)
@@ -109,12 +109,12 @@ class RealNight(night.RealNight):
     @staticmethod
     def lamps(spots):
         both = unreal.LightingChannels(channel0=True, channel1=True)
-        lamp('Lamp light', spots['lamp'], 0.10, 11.0, unreal.Color(r=255, g=192, b=130), 30, 'Fire', size=7)
-        put(lamp('Room light', spots['room'], 0.0, 3.4, unreal.Color(r=255, g=200, b=144), 9, 'Fire', size=45), cast_shadows=False, lighting_channels=both)
-        lamp('Door light', spots['door'], 0.0, 3.0, unreal.Color(r=255, g=176, b=104), 9, 'Fire', size=30).set_editor_property('cast_shadows', False)
-        lamp('Star light', spots['star'], -0.5, 60.0, unreal.Color(r=206, g=222, b=255), 60, 'Fire', size=30)
+        lamp('Lamp light', spots['lamp'], 0.10, 10.0, unreal.Color(r=255, g=206, b=156), 30, 'Fire', size=7)
+        put(lamp('Room light', spots['room'], 0.0, 5.0, unreal.Color(r=255, g=212, b=168), 9, 'Fire', size=45), cast_shadows=False, lighting_channels=both)
+        lamp('Door light', spots['door'], 0.0, 7.0, unreal.Color(r=255, g=186, b=120), 9, 'Fire', size=30).set_editor_property('cast_shadows', False)
+        lamp('Star light', spots['star'], -0.5, 170.0, unreal.Color(r=206, g=222, b=255), 60, 'Fire', size=30)
         for k, at in enumerate(spots['niches']):
-            lamp(f'Niche light {k}', at, 0.10, 0.9, unreal.Color(r=255, g=176, b=104), 6, 'Fire', size=3)
+            lamp(f'Niche light {k}', at, 0.10, 0.22, unreal.Color(r=255, g=186, b=120), 6, 'Fire', size=3)
         for k, at in enumerate(spots['windows']):
             lamp(f'Window light {k}', at, 0.0, 1.2, unreal.Color(r=255, g=158, b=80), 12, 'Fire', size=20)
         for k, at in enumerate([spots['flame'], *spots['niches']]):

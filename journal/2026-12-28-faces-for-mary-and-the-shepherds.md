@@ -34,7 +34,3 @@ Bobby turned down the first version because of the boy's arms, and said yes to t
 ## Cost
 
 Nothing beyond two sessions, about an hour and twenty minutes for the faces and half an hour for the arms.
-
-## Next
-
-The visit of the wise men.

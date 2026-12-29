@@ -58,8 +58,9 @@ def weights(body, names):
 class Clad(Figure):
     """Somebody with close clothes under his tunic."""
 
-    def _shell(self, name, part, material, gap, fold):
-        """Close cloth or leather: a part of the body itself, a little thicker, with a few soft folds."""
+    def _shell(self, name, part, material, gap, fold, worn_smooth=0):
+        """Close cloth or leather: a part of the body itself, a little thicker, with a few soft folds. `worn_smooth`
+        rounds until toes no longer show."""
         shell = self.body.copy()
         shell.data = self.body.data.copy()
         shell.name = f'{self.name}-{name}'
@@ -70,6 +71,10 @@ class Clad(Figure):
         shell.data.vertices.foreach_get('normal', n)
         crease = np.sin(p[:, 2] * 62 + 3.0 * np.sin(p[:, 0] * 30 + p[:, 1] * 24)) + 0.6 * np.sin(p[:, 2] * 27 + p[:, 1] * 40)
         shell.data.vertices.foreach_set('co', (p + n.reshape(-1, 3) * (gap + fold * crease)[:, None]).ravel())
+        if worn_smooth:
+            soft = shell.modifiers.new('soft', 'SMOOTH')
+            soft.factor, soft.iterations = 0.6, worn_smooth
+            cloth.apply(shell, soft)
         shell.data.materials.clear()
         shell.data.materials.append(material)
         shell.data.polygons.foreach_set('material_index', [0] * len(shell.data.polygons))
@@ -107,7 +112,7 @@ class Magus(Clad):
         part = (leg > 0.55) & (at[:, 2] > ankle + 0.10)
         self.trousers = self._shell('trousers', part, wool, loose[part], 0.0045)
         part = (leg > 0.55) & (at[:, 2] < ankle + 0.20) & (at[:, 2] < knee)
-        self._shell('boots', part, hide, np.where(at[part][:, 2] > ankle + 0.05, 0.034, 0.009), 0.0010)
+        self._shell('boots', part, hide, np.where(at[part][:, 2] > ankle + 0.05, 0.036, 0.016), 0.0010, worn_smooth=14)
         self.layers.append((self.outermost, self.trousers, 0.010, 0.07, True))
 
     def _cap(self):

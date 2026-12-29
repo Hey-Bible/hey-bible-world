@@ -22,6 +22,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-28 | [The birth scene: a house, a cave and some wood](2026-12-28-birth-scene.md) |
 | 2026-12-28 | [A real face for Joseph of Nazareth](2026-12-28-joseph-face.md) |
 | 2026-12-28 | [Faces for Mary and the shepherds](2026-12-28-faces-for-mary-and-the-shepherds.md) |
+| 2026-12-28 | [The wise men come to the house](2026-12-28-the-wise-men.md) |
 
 ## Writing an entry
 
