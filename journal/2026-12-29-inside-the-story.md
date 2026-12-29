@@ -1,6 +1,6 @@
 # Inside the Christmas story
 
-2026-12-29 · [pull request 42](https://github.com/Hey-Bible/hey-bible-world/pull/42) · cards: [what to build next](https://automate.it.com/app/hey-bible-world/task/21f2ac94-4f77-44b3-a2cd-3df0e1846570)
+2026-12-29 · [pull request 42](https://github.com/Hey-Bible/hey-bible-world/pull/42) · cards: [what to build next](https://automate.it.com/app/hey-bible-world/task/21f2ac94-4f77-44b3-a2cd-3df0e1846570), [the scenes in the app](https://automate.it.com/app/hey-bible-world/task/d890eb1c-0734-4de9-bd26-a05d64c4e09f)
 
 ## Asked
 
