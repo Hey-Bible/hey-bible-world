@@ -34,6 +34,10 @@ The film shows the scene twice, about 20 seconds in each look.
 - **In the storybook look, Mary and the child seemed to have moustaches** when seen from the side. It was the dark line of their smile. The line is thinner now, and the color of lips.
 - **The faces do not move.** Nobody smiles or speaks yet.
 
+## Decided
+
+Bobby said yes to the scene.
+
 ## Cost
 
 Nothing extra. The session ran for about 1 hour 50 minutes.
