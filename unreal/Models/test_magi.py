@@ -8,7 +8,9 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import birth  # noqa: E402
 import magi  # noqa: E402
+import stable  # noqa: E402
 from build import box, linings, plastered  # noqa: E402
 from cast import timeline  # noqa: E402
 from cast.stage import Stage  # noqa: E402
@@ -106,6 +108,13 @@ class PlaceTest(unittest.TestCase):
         self.assertTrue(slots['Stone'][12:24].all(), 'the block outside')
         self.assertTrue(slots['Plaster'][24 + 4:].all(), 'the walls')
         self.assertTrue((sum(s.astype(int) for s in slots.values()) == 1).all(), 'each triangle is one thing')
+
+    def test_no_niche_breaks_through_into_a_window(self):
+        for x, _, _, way in magi.NICHES:
+            if way != (0, -1):
+                continue
+            for right, _, _ in stable.HOUSE['lit']:
+                self.assertGreater(abs(x - birth.HOUSE_AT[0] - right), 0.18 + 0.30)
 
     def test_the_walls_are_laid_flat_and_a_niche_stays(self):
         rng = np.random.default_rng(1)

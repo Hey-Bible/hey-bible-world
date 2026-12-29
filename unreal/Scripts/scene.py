@@ -12,6 +12,10 @@ actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
 levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 
 
+# Smooth walls close to a lamp: Nanite may draw a simpler mesh into the shadows, and the wall would then shade itself.
+EXACT = ('magi_house',)
+
+
 def digest(file):
     with open(file, 'rb') as f:
         return hashlib.file_digest(f, 'sha256').hexdigest()
@@ -31,7 +35,7 @@ def import_models(folder, target):
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
     for name in sorted(f[:-4] for f in os.listdir(folder) if f.endswith('.glb')):
         path, file = f'{target}/{name}', os.path.join(folder, f'{name}.glb')
-        stamp = f'{digest(file)} {MESH_SETTINGS}'
+        stamp = f'{digest(file)} {MESH_SETTINGS}' + (' exact' if name in EXACT else '')
         if assets.does_asset_exist(path):
             if assets.get_metadata_tag(unreal.load_asset(path), 'SourceStamp') == stamp:
                 continue
@@ -50,7 +54,7 @@ def import_models(folder, target):
 
 
 def tune_mesh(mesh, name):
-    if name.startswith(('card_', 'lamp')):
+    if name.startswith(('card_', 'lamp')) or name in EXACT:
         plain = mesh.get_editor_property('nanite_settings')
         plain.enabled = False  # Nanite cannot draw see-through surfaces
         mesh.set_editor_property('nanite_settings', plain)

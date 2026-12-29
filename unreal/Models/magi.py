@@ -24,7 +24,7 @@ FLOOR_M = 3.5  # the floor of the room and the terrace before it, above the yard
 HOUSE_AT = birth.HOUSE_AT[:2]  # right and forward
 ROOM = (-3.75, 5.55, 1.35, 9.85)  # inside the walls: left, front, right, back
 TERRACE = (-4.4, 1.35, 6.3)  # left, front, right; it ends at the house
-NICHES = [(-0.7, 9.85, 1.15, (0, 1)), (-3.75, 6.7, 1.2, (-1, 0)), (-2.0, 5.55, 1.2, (0, -1))]  # where lamps stand: right, forward, up, and which way the wall is
+NICHES = [(-0.7, 9.85, 1.15, (0, 1)), (-3.75, 6.7, 1.2, (-1, 0)), (-1.5, 5.55, 1.2, (0, -1))]  # where lamps stand: right, forward, up, and which way the wall is
 LAMP_M = 1.78  # the lamp that hangs from a beam, above the floor
 LAMP_AT = (-2.55, 6.95)
 STAR_M = 10.6  # above the yard
@@ -66,7 +66,7 @@ def layout(field, journey):
     star = props['star'][0]['at']
     spots = {'lamp': spot(*LAMP_AT, floor + LAMP_M), 'flame': spot(LAMP_AT[0], LAMP_AT[1] - 0.115, floor + LAMP_M + 0.02),
              'niches': [spot(x - 0.05 * dx, y - 0.05 * dy, floor + up + 0.07) for x, y, up, (dx, dy) in NICHES],
-             'room': spot(-0.9, 6.3, floor + 2.0), 'door': spot(-0.1, 4.7, floor + 1.5), 'yard': spot(-1.0, -3.0, base + 3.0), 'star': spot(*star, base + STAR_M),
+             'room': spot(-0.9, 6.3, floor + 2.0), 'door': spot(-0.1, 4.0, floor + 2.7), 'yard': spot(-1.0, -3.0, base + 3.0), 'star': spot(*star, base + STAR_M),
              'windows': [spot(birth.HOUSE_AT[0] + x, birth.HOUSE_AT[1] + y - 0.5, floor + 1.6) for x, y in ((-2.7, -2.4), (2.9, -1.7))]}
     birth.write_layout(field, journey, items, spots)
 
