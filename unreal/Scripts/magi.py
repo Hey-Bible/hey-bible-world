@@ -109,8 +109,8 @@ class RealNight(night.RealNight):
     @staticmethod
     def lamps(spots):
         both = unreal.LightingChannels(channel0=True, channel1=True)
-        lamp('Lamp light', spots['lamp'], 0.10, 10.0, unreal.Color(r=255, g=206, b=156), 30, 'Fire', size=7)
-        put(lamp('Room light', spots['room'], 0.0, 5.0, unreal.Color(r=255, g=212, b=168), 9, 'Fire', size=45), cast_shadows=False, lighting_channels=both)
+        lamp('Lamp light', spots['lamp'], 0.10, 10.0, unreal.Color(r=255, g=218, b=180), 30, 'Fire', size=7)
+        put(lamp('Room light', spots['room'], 0.0, 5.0, unreal.Color(r=255, g=222, b=188), 9, 'Fire', size=45), cast_shadows=False, lighting_channels=both)
         lamp('Door light', spots['door'], 0.0, 7.0, unreal.Color(r=255, g=186, b=120), 9, 'Fire', size=30).set_editor_property('cast_shadows', False)
         lamp('Star light', spots['star'], -0.5, 170.0, unreal.Color(r=206, g=222, b=255), 60, 'Fire', size=30)
         for k, at in enumerate(spots['niches']):

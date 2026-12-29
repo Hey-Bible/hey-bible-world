@@ -23,7 +23,7 @@ LOOKS = {
         'skin': ('old_caucasian_male/old_lightskinned_male_diffuse.png', (0.72, 0.57, 0.46)), 'brow': (0.55, 0.53, 0.50),
         'tunic': (0.15, 0.17, 0.27), 'trim': (0.62, 0.47, 0.22), 'hem': 0.44, 'flare': 0.29, 'mantle': (0.33, 0.13, 0.10), 'mantle_trim': (0.62, 0.47, 0.22), 'mantle_hem': 0.62,
         'trousers': (0.36, 0.24, 0.17), 'boots': (0.21, 0.12, 0.07), 'late': 0.0,
-        'veil': (0.34, 0.12, 0.09), 'veil_stripe': None, 'long': 0.27, 'veil_cut': {'open_deg': 66, 'full': 0.42}, 'cord': None, 'cap_band': (0.62, 0.47, 0.22),
+        'veil': (0.34, 0.12, 0.09), 'veil_stripe': None, 'long': 0.19, 'veil_cut': {'open_deg': 66, 'full': 0.30}, 'cord': None, 'cap_band': (0.62, 0.47, 0.22),
     },
     'magus-middle': {
         'face': 'metahuman', 'macro': {'age': 0.56, 'muscle': 0.60, 'weight': 0.48, 'height': 0.58}, 'mix': (0.70, 0.14, 0.16),

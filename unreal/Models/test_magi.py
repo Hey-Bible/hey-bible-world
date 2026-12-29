@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import magi  # noqa: E402
-from build import box, linings  # noqa: E402
+from build import box, linings, plastered  # noqa: E402
 from cast import timeline  # noqa: E402
 from cast.stage import Stage  # noqa: E402
 
@@ -106,6 +106,15 @@ class PlaceTest(unittest.TestCase):
         self.assertTrue(slots['Stone'][12:24].all(), 'the block outside')
         self.assertTrue(slots['Plaster'][24 + 4:].all(), 'the walls')
         self.assertTrue((sum(s.astype(int) for s in slots.values()) == 1).all(), 'each triangle is one thing')
+
+    def test_the_walls_are_laid_flat_and_a_niche_stays(self):
+        rng = np.random.default_rng(1)
+        wall = np.stack([1 + rng.uniform(-0.1, 0.1, 200), rng.uniform(-0.8, 0.8, 200), rng.uniform(0.2, 1.8, 200)], -1)
+        niche = np.array([[1.25, 0.0, 1.0]])
+        done = plastered(np.concatenate([wall, niche]), box(-1, -1, 0, 1, 1, 2)[0])
+        self.assertLess(np.abs(done[:200, 0] - 1).max(), 0.03)
+        np.testing.assert_allclose(done[:200, 1:], wall[:, 1:])
+        np.testing.assert_allclose(done[200], niche[0])
 
 
 if __name__ == '__main__':

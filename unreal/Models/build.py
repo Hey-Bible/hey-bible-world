@@ -141,12 +141,9 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
     n = normals(verts, faces)
     a, b, z = verts[:, 0] + index * 31, verts[:, 1] + verts[:, 0] * 0.7, verts[:, 2]
     push = (fbm(a / 1.6 + z * 0.3, b / 1.6 + z / 1.6, 40 + index, 3) - 0.5) * 0.2 + (fbm(a / 0.35 + b, z / 0.24, 60 + index, 2) - 0.5) * 0.06
-    for corners, _ in shape.get('hollow', []):  # plaster is smoother than stone
-        push = np.where(((verts > corners.min(0) - 0.13) & (verts < corners.max(0) + 0.13)).all(1), push * 0.3, push)
     verts = verts + n * push[:, None]
-    for corners, _ in shape.get('hollow', []):  # people walk here, so the floor is trodden nearly flat
-        trodden = ((verts > corners.min(0) - [0.1, 0.1, 0.2]) & (verts < [*corners.max(0)[:2] + 0.1, 0.2])).all(1)
-        verts[trodden & (n[:, 2] > 0.75), 2] *= 0.1
+    if 'hollow' in shape:
+        verts = plastered(verts, shape['hollow'][0][0])
     bpy.data.objects.remove(obj)
     path = path or os.path.join(OUT, f'house_{index}.glb')
     name = os.path.basename(path)[:-4]
@@ -157,6 +154,19 @@ def house(index, shape, path=None, foundation=FOUNDATION_M):
         parts.append(('Window', *hard_edged(panes)))
     write_glb(path, name, parts)
     print(f'{name}: {len(faces)} triangles')
+
+
+def plastered(verts, corners, near=0.16):
+    """Lays the walls, floor and ceiling of a room flat again, with only the soft waves of a hand. The small steps that
+    the remeshing leaves would show under a lamp close by."""
+    low, high, out = corners.min(0), corners.max(0), verts.copy()
+    for axis in range(3):
+        u, w = (k for k in range(3) if k != axis)
+        inside = ((verts[:, [u, w]] > low[[u, w]] - 0.02) & (verts[:, [u, w]] < high[[u, w]] + 0.02)).all(1)
+        for wall, depth in ((low[axis], 0.004 if axis == 2 else 0.05), (high[axis], 0.05)):
+            on = inside & (np.abs(verts[:, axis] - wall) < near)
+            out[on, axis] = wall + depth * (fbm(verts[on, u] / 1.3 + 9 * axis, verts[on, w] / 1.3 + wall, 70, 2) - 0.5)
+    return out
 
 
 def linings(verts, faces, hollows, near=0.13):

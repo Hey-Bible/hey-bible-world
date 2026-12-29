@@ -379,7 +379,9 @@ class Figure:
             self.worn.append(piece)
         cloth.group(veil, 'pin', held)
         cloth.hang(veil, 'pin', (1, PRE + 700), [self.core, self._padding()], mass=0.25, bend=0.6)
-        self.layers += [(veil, self.skin, 0.006, 0.05), (veil, self.outermost, 0.010, 0.09)]
+        self.layers.append((veil, self.skin, 0.006, 0.05))
+        if 'cap_band' not in look:  # the short flap of a cap hangs free of the shoulders
+            self.layers.append((veil, self.outermost, 0.010, 0.09))
         if not look['cord']:
             return
         rope = self.material(f'cord_{name}', paint.grain(self.folder, f'cord_{name}', look['cord'], 60, 0.95, 'cloth', 40, 40, 2.0))
