@@ -10,9 +10,12 @@ public:
 
 	/** The floor of a scene, and what blocks the way there. It lies over the land until ClearFloor. */
 	bool LoadFloor(const FString& Path, const FVector& Stage, double Heading);
+
+	/** The courts and steps of the temple. They are always there. */
+	bool LoadTemple(const FString& Path, const FVector& Middle);
 	void ClearFloor();
 
-	/** Height of the ground, or of the temple platform on it. Past the edge of the land it is the height at the edge. */
+	/** Height of the ground, or of the temple courts on it. Past the edge of the land it is the height at the edge. */
 	double HeightAt(double X, double Y) const;
 
 	/** Whether the land leaves a straight line between two points free. */
@@ -35,13 +38,7 @@ private:
 		TArray<float> Heights;
 	};
 
-	struct FPlatform
-	{
-		FBox2D Area;
-		double Top = 0;
-	};
-
-	/** Two grids over a stage, in metres right of and forward from its viewpoint. Their rows run forward. */
+	/** Two grids over a scene or the temple, in metres right of and forward from its middle. Their rows run forward. */
 	struct FFloor
 	{
 		bool bThere = false;
@@ -57,12 +54,14 @@ private:
 		/** Metres to the nearest thing in the way. Below zero deep inside something that nobody can walk out of. */
 		TArray<float> Room;
 
+		bool Load(const FString& Path, const FVector& Middle, double Heading);
 		FVector2D OnStage(const FVector2D& At) const;
 		bool Holds(const FVector2D& Spot) const;
+		double HeightAt(const FVector2D& Spot) const;
+		FVector2D PushOut(const FVector2D& At, double Radius) const;
 		static double Read(const TArray<float>& Grid, int32 Count, double Gap, double Half, const FVector2D& Spot);
 	};
 
-	FVector2D PushOutOfScene(FVector2D At, double Radius) const;
 	double PatchHeight(const FPatch& Patch, double X, double Y) const;
 	double LandHeight(double X, double Y) const;
 	static FIntPoint Bucket(const FVector2D& At);
@@ -72,7 +71,6 @@ private:
 	TArray<float> Land;
 	TArray<FPatch> Patches;
 	TMultiMap<FIntPoint, FVector> Blocks;
-	TArray<FPlatform> Platforms;
-	TArray<FBox2D> Buildings;
 	FFloor Floor;
+	FFloor Temple;
 };

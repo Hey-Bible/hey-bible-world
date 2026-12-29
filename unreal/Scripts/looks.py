@@ -135,7 +135,7 @@ def common_inputs(g, masks=False):
             'UV0': g.node('TextureCoordinate', coordinate_index=0), 'UV1': g.node('TextureCoordinate', coordinate_index=1)}
 
 
-def real(name, file, textures, folder, local_normal=False, masks=False, **properties):
+def real(name, file, textures, folder, local_normal=False, masks=False, metal=False, **properties):
     g = Graph(f'M_Real_{name}', tangent_space_normal=False, **properties)
     inputs = common_inputs(g, masks)
     for surface in textures:
@@ -154,6 +154,8 @@ def real(name, file, textures, folder, local_normal=False, masks=False, **proper
     if properties.get('shading_model') == unreal.MaterialShadingModel.MSM_TWO_SIDED_FOLIAGE:
         g.out(code, Property.MP_SUBSURFACE_COLOR, 'Glow')
     g.out(g.node('Constant', r=0.25), Property.MP_SPECULAR)
+    if metal:
+        g.out(g.node('Constant', r=1.0), Property.MP_METALLIC)
     g.done()
 
 
@@ -244,6 +246,21 @@ def build_story():
     sky_dome()
 
 
+TEMPLE = ('Marble', 'Paving', 'Gold', 'Bronze', 'Veil')
+
+
+def build_temple():
+    """What only the temple in Jerusalem is made of. Run build_materials first."""
+    profile = unreal.load_asset(f'{FOLDER}/TP_Story')
+    for name in TEMPLE:
+        real(name, f'real_{name.lower()}', (), '', True, metal=name in ('Gold', 'Bronze'), two_sided=name == 'Veil')
+        toon(name, f'story_{name.lower()}', profile)
+
+
+def temple_materials(prefix):
+    return {slot: unreal.load_asset(f'{FOLDER}/M_{prefix}_{slot}') for slot in TEMPLE}
+
+
 def spawn(actors, kind, label, z=0.0):
     actor = actors.spawn_actor_from_class(kind, unreal.Vector(0, 0, z * 100))
     actor.set_actor_label(label)
@@ -290,6 +307,7 @@ def look_materials(prefix):
 
 class Realistic:
     NAME = 'Realistic'
+    PREFIX = 'Real'
 
     @staticmethod
     def model(name):
@@ -326,6 +344,7 @@ class Realistic:
 
 class Storybook:
     NAME = 'Storybook'
+    PREFIX = 'Story'
 
     @staticmethod
     def model(name):

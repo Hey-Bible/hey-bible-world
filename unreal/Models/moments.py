@@ -166,9 +166,9 @@ def lead_out(room, half, at):
     return np.where(found, room, np.minimum(room, BODY_M - metres_to(found)))
 
 
-def write_floor(path, floor, room):
+def write_floor(path, floor, room, cell=CELL_M):
     with open(path, 'wb') as f:
-        f.write(MAGIC + struct.pack('<idid', len(floor.h), floor.gap, len(room), CELL_M))
+        f.write(MAGIC + struct.pack('<idid', len(floor.h), floor.gap, len(room), cell))
         f.write(floor.h.astype('<f4').tobytes())
         f.write(room.astype('<f4').tobytes())
 

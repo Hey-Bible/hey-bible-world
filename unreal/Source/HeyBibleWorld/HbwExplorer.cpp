@@ -81,7 +81,7 @@ void UHbwExplorer::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	const FString Folder = FPaths::ProjectContentDir() / TEXT("Explore");
-	bLoaded = LoadPlaces(Folder) && LoadMoments(Folder) && Ground.Load(Folder / TEXT("ground.bin"));
+	bLoaded = LoadPlaces(Folder) && LoadMoments(Folder) && Ground.Load(Folder / TEXT("ground.bin")) && LoadTemple(Folder);
 	if (bLoaded && Ground.Roads.Num() != Roads.Num())
 	{
 		UE_LOG(LogHbw, Error, TEXT("ground.bin and arrivals.json do not belong together. Run unreal/Models/explore.py again."));
@@ -92,6 +92,17 @@ void UHbwExplorer::Initialize(FSubsystemCollectionBase& Collection)
 		GoTo(0);
 		Visit.Veil = LevelVeilS;
 	}
+}
+
+bool UHbwExplorer::LoadTemple(const FString& Folder)
+{
+	const TSharedPtr<FJsonObject> Temple = ReadJson(Folder / TEXT("temple.json"));
+	if (!Temple)
+	{
+		return false;
+	}
+	const TArray<TSharedPtr<FJsonValue>>& At = Temple->GetArrayField(TEXT("at"));
+	return Ground.LoadTemple(Folder / Temple->GetStringField(TEXT("floor")), FVector(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()));
 }
 
 bool UHbwExplorer::LoadPlaces(const FString& Folder)

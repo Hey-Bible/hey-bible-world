@@ -18,7 +18,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from country import HALF_M, ROAD_HALF_M, STORY_ROAD_HALF_M, TUCK_M, Country, Patch, distance_to_path, dryness, resample  # noqa: E402
 from land import TRACK  # noqa: E402
-from shapes import compact, fbm, graded_axis, grid_faces, merge, normals, smoothstep, tube, with_skirt, write_glb  # noqa: E402
+import temple  # noqa: E402
+from shapes import box, compact, fbm, graded_axis, grid_faces, merge, normals, smoothstep, tube, with_skirt, write_glb  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DATA = os.path.join(ROOT, 'build', 'unreal', 'journey')
@@ -29,10 +30,7 @@ BEYOND_M = 60000  # how far the land is carried on past the edge of the data, fo
 RIVER_HALF_M = 45.0  # it runs in under the banks
 HOUSE_RADIUS = [4.4, 5.6, 6.2, 5.4, 3.8, 7.2]
 HOUSE_SHARE = [0.24, 0.2, 0.18, 0.14, 0.14, 0.10]
-TEMPLE_HALF = (140.0, 230.0)  # a stand-in: no size is cited yet
-# What stands on the platform, as x0, y0, x1, y1 from its middle: the walls on its rim, and the court around the house.
-TEMPLE_WALLS = ((-140.0, -230.0, -126.0, 230.0), (126.0, -230.0, 140.0, 230.0), (-140.0, 216.0, 140.0, 230.0), (-140.0, -230.0, 140.0, -202.0))
-TEMPLE_COURT = (-62.0, -34.0, 62.0, 34.0)
+TEMPLE_KEEP = (140.0, 230.0)  # nothing is scattered here. The temple is a little larger: `clear_site` takes away the rest, so that every other place stays as it was
 
 
 def slug(stop):
@@ -215,29 +213,15 @@ def roads(country):
         yield name, px, py
 
 
-def box(x0, y0, z0, x1, y1, z1):
-    v = np.array([(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)], float)
-    f = np.array([(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4), (2, 6, 3), (3, 6, 7), (0, 4, 2), (2, 4, 6), (1, 3, 5), (3, 7, 5)])
-    flat = v[f].reshape(-1, 3)  # hard edges
-    return flat, np.arange(len(flat)).reshape(-1, 3)
-
-
 def temple_place(country):
     """The middle of the temple platform, from place.jerusalem-temple, and the height of its top."""
     x, y = country.info['temple']
-    a, b = np.meshgrid(np.linspace(-1, 1, 15) * TEMPLE_HALF[0], np.linspace(-1, 1, 23) * TEMPLE_HALF[1])
+    a, b = np.meshgrid(np.linspace(-1, 1, 15) * temple.HALF[0], np.linspace(-1, 1, 23) * temple.HALF[1])
     return x, y, float(country.on_mesh(x + a, y + b).max()) + 1.0
 
 
 def extras(country):
-    """Stand-ins that only one place needs: Jerusalem's wall and temple mount, and Jericho's palms."""
-    w, l = TEMPLE_HALF
-    parts = [box(-w, -l, -75, w, l, 0)]
-    for x0, y0, x1, y1 in TEMPLE_WALLS:
-        parts.append(box(x0, y0, 0, x1, y1, 11))
-    parts += [box(*TEMPLE_COURT[:2], 0, *TEMPLE_COURT[2:], 9), box(-46, -15, 0, 14, 15, 40), box(14, -25, 0, 26, 25, 45)]  # the court, the house and its porch, facing east
-    v, f = merge(parts)
-    write_glb(os.path.join(OUT, 'temple.glb'), 'temple', [('Ashlar', v, f, normals(v, f))])
+    """What only one place needs: Jerusalem's wall and Jericho's palms."""
     wall = merge([box(-6.5, -1.6, -14, 6.5, 1.6, 9), *(box(x, -1.6, 9, x + 1.2, -0.9, 10.3) for x in (-6, -3.6, -1.2, 1.2, 3.6))])
     write_glb(os.path.join(OUT, 'wall.glb'), 'wall', [('Ashlar', *wall, normals(*wall))])
     tower = box(-5, -5, -16, 5, 5, 15)
@@ -332,9 +316,8 @@ def furnish(country, patch, ground, items, rng):
     r = np.array(HOUSE_RADIUS)[kind]
     fit = (patch.village(x, y) > 0.3) & (country.slope(x, y) < 0.42) & (patch.on_track(x, y) > r + 1.0)
     if stop['place'] == 'place.jerusalem':
-        tx, ty, top = temple_place(country)
-        fit &= (np.abs(x - tx) > TEMPLE_HALF[0] + r) | (np.abs(y - ty) > TEMPLE_HALF[1] + r)
-        items.put('temple', tx, ty, top, 0.0, 1.0)
+        tx, ty, _ = temple_place(country)
+        fit &= (np.abs(x - tx) > TEMPLE_KEEP[0] + r) | (np.abs(y - ty) > TEMPLE_KEEP[1] + r)
         city_wall(patch, height, items)
     homes = np.zeros((0, 3))
     d = 12.0
@@ -355,7 +338,7 @@ def furnish(country, patch, ground, items, rng):
         for part in np.array_split(np.arange(len(x)), len(x) // 5000 + 1):
             ok[part] &= (np.hypot(x[part, None] - homes[:, 0], y[part, None] - homes[:, 1]) - homes[:, 2]).min(1) > margin
         if stop['place'] == 'place.jerusalem':
-            ok &= (np.abs(x - tx) > TEMPLE_HALF[0] + 8) | (np.abs(y - ty) > TEMPLE_HALF[1] + 8)
+            ok &= (np.abs(x - tx) > TEMPLE_KEEP[0] + 8) | (np.abs(y - ty) > TEMPLE_KEEP[1] + 8)
         return ok
 
     def scatter(count, spread, margin, gap):
@@ -409,6 +392,19 @@ def city_wall(patch, height, items):
     z = np.convolve(np.pad(z, 3, mode='wrap'), np.ones(7) / 7, 'valid')
     items.put('wall', x[~gate], y[~gate], z[~gate], along[~gate], 1.0)
     items.put('tower', x[::7], y[::7], z[::7], along[::7], 1.0)
+
+
+def clear_site(country, items):
+    """Takes away what stands where the temple and its outer stairs are."""
+    x, y, _ = temple_place(country)
+    for name, rows in items.items():
+        a, b = (np.abs(np.array([row[k] for row in rows]) - at) for k, at in ((0, x), (1, y)))
+        on = (a < temple.HALF[0] + 9) & (b < temple.HALF[1] + 9)
+        for gate, side in ((temple.WEST_GATES[-1], -1), (temple.AXIS, 1)):
+            east = side * (np.array([row[0] for row in rows]) - x) - temple.HALF[0]
+            on |= (east > 0) & (east < 45) & (np.abs(np.array([row[1] for row in rows]) - y - gate) < 13)
+        items[name] = [row for row, gone in zip(rows, on) if not gone]
+    return items
 
 
 def countryside(country, items, rng):
@@ -515,7 +511,7 @@ def main():
     x, y = home['x'] + 30, home['y'] - 60
     with open(os.path.join(DATA, 'layout.json'), 'w') as f:
         json.dump({'note': 'Metres east and north of Bethlehem and above sea level; [x, y, z, yaw, scale]. Staging, not claims.',
-                   'land': pivots, 'start': [x, y, float(country.on_mesh(x, y)) + 3], 'items': items.done()}, f)
+                   'land': pivots, 'start': [x, y, float(country.on_mesh(x, y)) + 3], 'items': clear_site(country, items.done())}, f)
 
 
 if __name__ == '__main__':

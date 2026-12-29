@@ -151,6 +151,7 @@ public:
 
 private:
 	bool LoadPlaces(const FString& Folder);
+	bool LoadTemple(const FString& Folder);
 	bool LoadMoments(const FString& Folder);
 	/** Opens the level that belongs to where the visitor is. */
 	void OpenLevel(bool bStorybook);

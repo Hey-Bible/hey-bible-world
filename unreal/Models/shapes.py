@@ -90,6 +90,13 @@ def merge(parts):
     return np.concatenate(verts), np.concatenate(faces)
 
 
+def box(x0, y0, z0, x1, y1, z1):
+    v = np.array([(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)], float)
+    f = np.array([(0, 2, 1), (1, 2, 3), (4, 5, 6), (5, 7, 6), (0, 1, 4), (1, 5, 4), (2, 6, 3), (3, 6, 7), (0, 4, 2), (2, 4, 6), (1, 3, 5), (3, 7, 5)])
+    flat = v[f].reshape(-1, 3)  # hard edges
+    return flat, np.arange(len(flat)).reshape(-1, 3)
+
+
 def compact(verts, faces, *extras):
     """Drops vertices no face uses. Extra per-vertex arrays are cut the same way."""
     used, index = np.unique(faces, return_inverse=True)

@@ -16,6 +16,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import journey  # noqa: E402
+import temple  # noqa: E402
 from country import HALF_M, Country, resample  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(HERE), 'Content', 'Explore')
@@ -23,7 +24,7 @@ WADE_M = 1.2  # how deep somebody stands in the Jordan
 ROAD_GAP_M = 20.0
 EYES_M = 1.65
 ROAD_WORTH = 0.25  # to arrive on a road is worth as much as seeing a quarter more of the houses
-MAGIC = b'HBWG0002'
+MAGIC = b'HBWG0003'
 
 
 def walkable(country):
@@ -45,23 +46,7 @@ def blocks(layout):
     turn = [(x, y, math.radians(yaw)) for x, y, _, yaw, _ in layout['items'].get('wall', ())]
     rows += [(x + d * math.cos(a), y + d * math.sin(a), 2.4) for x, y, a in turn for d in (-4.5, -1.5, 1.5, 4.5)]
     rows += [(x, y, 6.0) for x, y, *_ in layout['items'].get('tower', ())]
-    w, l = journey.TEMPLE_HALF
-    for x, y, *_ in layout['items'].get('temple', ()):
-        rim = resample(np.array([(-w, -l), (w, -l), (w, l), (-w, l), (-w, -l)], float) * 0.98, 6.0)
-        rows += [(x + a, y + b, 6.0) for a, b in rim]
     return np.array(rows, float).reshape(-1, 3)
-
-
-def platforms(layout):
-    """The top of the temple platform, to walk on above the land: x0, y0, x1, y1, height."""
-    w, l = journey.TEMPLE_HALF
-    return np.array([(x - w, y - l, x + w, y + l, top) for x, y, top, *_ in layout['items'].get('temple', ())], float).reshape(-1, 5)
-
-
-def buildings(layout):
-    """Boxes nobody can stand in, for somebody who lands on the platform: x0, y0, x1, y1."""
-    return np.array([(x + x0, y + y0, x + x1, y + y1) for x, y, *_ in layout['items'].get('temple', ())
-                     for x0, y0, x1, y1 in (*journey.TEMPLE_WALLS, journey.TEMPLE_COURT)], float).reshape(-1, 4)
 
 
 def clear(x, y, solid, margin):
@@ -112,31 +97,7 @@ def arrival(stop, roads, solid, tops, height, trees):
     return best
 
 
-def temple_arrival(country, solid, height, trees):
-    """On the Mount of Olives, east of the platform: the front of the temple faces that way."""
-    x, y, z = journey.temple_place(country)
-    tops = np.array([[x + a, y + b, z + c] for a, b, c in ((20, 0, 40), (20, 0, 20), (62, 0, 9), (62, -34, 9), (62, 34, 9), (80, 0, 1))])
-    w, l = journey.TEMPLE_HALF
-
-    def walled(px, py):  # the wall around the platform hides its courts from below
-        a, b = np.abs(np.asarray(px) - x), np.abs(np.asarray(py) - y)
-        rim = (a < w) & (b < l) & ~((a < w - 14) & (b < l - 14))
-        return np.where(rim, z + 11, height(px, py))
-    best, worth = None, 0.0
-    for east in np.arange(journey.TEMPLE_HALF[0] + 250, 1500, 25.0):
-        for north in np.arange(-500, 501, 50.0):
-            at = np.array([x + east, y + north])
-            if not clear(*at, solid, 4.0):
-                continue
-            view = seen(at, tops, walled, trees).mean() - math.hypot(east, north) / 8000
-            if view > worth:
-                best, worth = at, view
-    if best is None:
-        raise RuntimeError('The temple cannot be seen from the east')
-    return best.tolist(), [x, y]
-
-
-def write(path, country, ground, patches, solid, tops, boxes, roads):
+def write(path, country, ground, patches, solid, roads):
     with open(path, 'wb') as f:
         f.write(MAGIC)
         f.write(struct.pack('<iiddd', ground.shape[1], ground.shape[0], country.step, country.west, country.north))
@@ -148,9 +109,6 @@ def write(path, country, ground, patches, solid, tops, boxes, roads):
             f.write(heights.astype('<f4').tobytes())
         f.write(struct.pack('<i', len(solid)))
         f.write(solid.astype('<f8').tobytes())
-        for rows in (tops, boxes):
-            f.write(struct.pack('<i', len(rows)))
-            f.write(rows.astype('<f8').tobytes())
         f.write(struct.pack('<i', len(roads)))
         for road in roads:
             f.write(struct.pack('<i', len(road)))
@@ -171,7 +129,7 @@ def main():
     order = [r['id'] for r in country.info['roads']]
     roads = [resample(country.roads[k], ROAD_GAP_M) for k in order]
     os.makedirs(OUT, exist_ok=True)
-    write(os.path.join(OUT, 'ground.bin'), country, walkable(country), patches, solid, platforms(layout), buildings(layout), roads)
+    write(os.path.join(OUT, 'ground.bin'), country, walkable(country), patches, solid, roads)
 
     fine = [country.roads[k] for k in order]
     arrivals = {}
@@ -183,7 +141,7 @@ def main():
             return rows[np.maximum(np.abs(rows[:, 0] - patch.x0), np.abs(rows[:, 1] - patch.y0)) < HALF_M]
         arrivals[stop['place']] = arrival(stop, fine, near(solid), near(houses), height, near(trees))
     x, y, _ = journey.temple_place(country)
-    arrivals['place.jerusalem-temple'] = temple_arrival(country, solid, country.smooth, trees[np.hypot(trees[:, 0] - x, trees[:, 1] - y) < 1800])
+    arrivals['place.jerusalem-temple'] = [x + temple.ARRIVE[0], y + temple.ARRIVE[1]], [x + temple.HOUSE_FRONT, y + temple.AXIS]
     with open(os.path.join(OUT, 'arrivals.json'), 'w') as f:
         json.dump({
             'arrivals': {k: {'at': at, 'to': to} for k, (at, to) in arrivals.items()},
