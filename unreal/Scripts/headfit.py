@@ -14,6 +14,8 @@ A move is (quaternion, shift, scale), and `after(a, b)` is what comes of doing b
 import math
 
 ROOT, CHEST, NECK, MIDDLE, HEAD = 'root', 'spine_05', 'neck_01', 'neck_02', 'head'
+NAPE = (0.0, -6.0, 152.0)  # the back of the neck, in centimetres; a chest is drawn in towards it, so its front moves most
+
 # The part of the standard head, which is the man's, that each kind of hair grows on, in centimetres: x across, y to the front, z up.
 AREAS = {
     'Beards': ((-9, 9), (0, 15), (146.5, 158)),
@@ -118,13 +120,15 @@ def bones(rest, seated, turns, chest_size=1.0):
     turn = {bone: times(back(chest[0]), move[0]) for bone, move in ((NECK, neck), (HEAD, head))}
     turn[MIDDLE] = halfway(turn[NECK], turn[HEAD])
     q, at, _ = rest[CHEST]
-    narrow = q, at, chest_size
-    out, parent, seen = {CHEST: after(undone(rest['spine_04']), narrow)}, rest[CHEST], narrow
-    for bone in (NECK, MIDDLE, HEAD):
-        _, shift, _ = after(undone(parent), rest[bone])
-        at = times(turn[bone], rest[bone][0])
-        out[bone] = times(back(seen[0]), at), tuple(v / seen[2] for v in shift), 1 / seen[2]
-        parent, seen = rest[bone], after(seen, out[bone])
+    narrow = q, tuple(n + chest_size * (a - n) for a, n in zip(at, NAPE)), chest_size
+    out, seen = {CHEST: after(undone(rest['spine_04']), narrow)}, narrow
+    at = rest[NECK][1]  # the foot of the neck stays where it is, whatever the chest does
+    for bone, child in ((NECK, MIDDLE), (MIDDLE, HEAD), (HEAD, None)):
+        q = times(turn[bone], rest[bone][0])
+        out[bone] = after(undone(seen), (q, at, 1.0))
+        seen = q, at, 1.0
+        if child:
+            at = moved(seen, moved(undone(rest[bone]), rest[child][1]))
     wanted, got = moved(head, rest[HEAD][1]), moved(chest, seen[1])
     shift = tuple(c + w - g for c, w, g in zip(chest[1], wanted, got))
     return {ROOT: after((chest[0], shift, chest[2]), rest[ROOT]), **out}

@@ -109,6 +109,9 @@ class HeadTest(unittest.TestCase):
         turns = {'spine_03': about_x(10, (0, 0, 1.3)), 'neck_01': about_x(20, (0, 0, 1.5)), 'head': about_x(35, (0, 0, 1.6))}
         wide, narrow = (from_feet(h.bones(REST, self.seated, turns, size)) for size in (1.0, 0.8))
         self.assertAlmostEqual(narrow['spine_05'][2], 0.8 * wide['spine_05'][2], 9)
+        in_front, behind = ((h.moved(h.undone(REST['spine_05']), (0, y, 150))) for y in (10, -6))
+        moves = [math.dist(h.moved(wide['spine_05'], p), h.moved(narrow['spine_05'], p)) for p in (in_front, behind)]
+        self.assertGreater(moves[0], 5 * moves[1])
         for bone in ('neck_01', 'neck_02', 'head'):
             for a, b in zip((*wide[bone][1], wide[bone][2]), (*narrow[bone][1], narrow[bone][2])):
                 self.assertAlmostEqual(a, b, 6)

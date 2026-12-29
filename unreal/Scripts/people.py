@@ -20,7 +20,7 @@ PEOPLE = {
         'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_L_SlightCurl'},
     },
     'elder': {
-        'preset': 'Lorenzo', 'size': 0.94, 'chest': 0.66, 'skin': {'u': 0.55, 'v': 0.60},
+        'preset': 'Lorenzo', 'size': 0.94, 'chest': 0.7, 'skin': {'u': 0.55, 'v': 0.60},
         'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Unruly', 'Eyelashes': 'Eyelashes_S_Sparse'},
         'hair_colour': {'WhiteAmount': 0.8, 'hairMelanin': 0.5},
     },
