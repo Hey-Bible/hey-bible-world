@@ -1,9 +1,9 @@
 [
   {"t": 1, "do": "measure", "on": true},
   {"t": 6, "do": "measure", "on": false, "name": "standing storybook"},
-  {"t": 6, "do": "click", "x": 0.493, "y": 0.245},
-  {"t": 7, "do": "note", "name": "clicked the name"},
-  {"t": 7, "do": "shot", "name": "a_panel"},
+  {"t": 6.7, "do": "click", "x": 0.493, "y": 0.245},
+  {"t": 7.4, "do": "note", "name": "clicked the name"},
+  {"t": 7.4, "do": "shot", "name": "a_panel"},
   {"t": 7.5, "do": "click", "x": 0.654, "y": 0.0435},
   {"t": 8.2, "do": "shot", "name": "b_list"},
   {"t": 8.5, "do": "click", "x": 0.354, "y": 0.148},

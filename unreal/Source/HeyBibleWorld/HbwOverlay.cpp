@@ -37,7 +37,6 @@ namespace
 	constexpr float PageFill = 0.82f;
 	constexpr float InfoWide = 46;  // the round button that the page folds into
 	constexpr float PageMoveS = 0.28f;
-	constexpr float HelpS = 12;
 	constexpr float ButtonFill = 0.45f;
 	constexpr float AlwaysM = 1200;  // the name of the village you are at shows even from behind a hill
 	constexpr float FarM = 45000;  // names further away than this are not shown
@@ -150,31 +149,34 @@ void SHbwOverlay::Construct(const FArguments& Args)
 		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot()[Labels()]
 		+ SOverlay::Slot()[Veil()]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap, EdgeGap, EdgeGap, EdgeGap + InfoWide + 12)[Help()]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap)[Page()]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(EdgeGap)[Bar()]
 	];
 }
 
-/** The keys of the moment. It fades after a while, and comes back with another way to move or when the mouse rests on the (i). */
-TSharedRef<SWidget> SHbwOverlay::Help()
+/** The keys, at the foot of the page, where they stay while the text above them scrolls. The way you move now is marked. */
+TSharedRef<SWidget> SHbwOverlay::Controls()
 {
-	const TSharedRef<SWidget> Line = SNew(STextBlock).Font(Font("Regular", 12)).ColorAndOpacity(Ink).Text_Lambda([this]
+	const TSharedRef<SVerticalBox> Rows = SNew(SVerticalBox);
+	const auto Add = [this, &Rows](EHbwMode Mode, const FText& Name, const FText& Keys)
 	{
-		switch (Explorer.IsValid() ? Explorer->Visit.Mode : EHbwMode::Walk)
-		{
-		case EHbwMode::Fly:
-			return LOCTEXT("HelpFly", "Drag to look  ·  W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  F to land  ·  I to read about this place");
-		case EHbwMode::Road:
-			return LOCTEXT("HelpRoad", "Following the road  ·  Mouse wheel for speed  ·  Drag to look around  ·  W to leave the road  ·  F to land");
-		default:
-			return LOCTEXT("HelpWalk", "Drag to look  ·  W A S D or arrows to walk  ·  Shift to run  ·  F to fly  ·  I to read about this place");
-		}
-	});
-	const TSharedRef<SWidget> Holder = SNew(SBox)[Sheet(BarFill, 14, FMargin(16, 8), Line)];
-	Holder->SetVisibility(TAttribute<EVisibility>::CreateLambda([this] { return HelpLeft > 0 && Open <= 0 ? EVisibility::HitTestInvisible : EVisibility::Hidden; }));
-	HelpLine = Holder;
-	return Holder;
+		Rows->AddSlot().AutoHeight().Padding(0, 3)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(SBox).WidthOverride(130)
+				[
+					SNew(STextBlock).Text(Name).Font(Font("Bold", 13)).ColorAndOpacity_Lambda([this, Mode] { return FSlateColor(Explorer.IsValid() && Explorer->Visit.Mode == Mode ? Clay : Ink); })
+				]
+			]
+			+ SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[Words(Keys, "Regular", 13, Ink)]
+		];
+	};
+	Add(EHbwMode::Walk, LOCTEXT("KeysWalkName", "Walking"), LOCTEXT("KeysWalk", "W A S D or arrows to walk  ·  Shift to run  ·  Drag to look  ·  F to fly"));
+	Add(EHbwMode::Fly, LOCTEXT("KeysFlyName", "Flying"), LOCTEXT("KeysFly", "W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  Drag to look  ·  F to land"));
+	Add(EHbwMode::Road, LOCTEXT("KeysRoadName", "On a road"), LOCTEXT("KeysRoad", "Mouse wheel for speed  ·  Drag to look  ·  W to leave the road  ·  F to land"));
+	return SNew(SBorder).BorderImage(Box(PaperDeep.CopyWithNewOpacity(0.6f), 10)).Padding(FMargin(16, 10))[Rows];
 }
 
 TSharedRef<SWidget> SHbwOverlay::Button(const TAttribute<FText>& Text, TFunction<void()> Do, TAttribute<bool> Chosen, float Fill) const
@@ -381,16 +383,6 @@ void SHbwOverlay::ToggleGoList()
 void SHbwOverlay::MovePage(const FGeometry& Geometry, float Seconds)
 {
 	const FHbwVisit& Visit = Explorer->Visit;
-	if (HelpMode != int32(Visit.Mode))
-	{
-		HelpMode = int32(Visit.Mode);
-		HelpLeft = HelpS;
-	}
-	if (Visit.Veil <= 0)
-	{
-		HelpLeft = InfoButton->IsHovered() ? FMath::Max(HelpLeft, 0.6f) : HelpLeft - Seconds;
-	}
-	HelpLine->SetRenderOpacity(FMath::Clamp(HelpLeft / 0.6f, 0.0f, 1.0f));
 	PageSize = FVector2D(BarSheet->GetTickSpaceGeometry().GetLocalSize().X, Geometry.GetLocalSize().Y - 2 * EdgeGap - BarHigh - 12);
 	Open = FMath::Clamp(Open + (Visit.Reading == INDEX_NONE ? -1 : 1) * Seconds / PageMoveS, 0.0f, 1.0f);
 	++Settled;
@@ -403,7 +395,7 @@ void SHbwOverlay::MovePage(const FGeometry& Geometry, float Seconds)
 	{
 		Settled = 0;
 	}
-	PageScroll->SetRenderOpacity(FMath::Clamp((Settled - 2) / 8.0f, 0.0f, 1.0f));
+	PageBody->SetRenderOpacity(FMath::Clamp((Settled - 2) / 8.0f, 0.0f, 1.0f));
 }
 
 /** At the bottom: a round (i), which grows into a page as wide as the bar and up to just under it. */
@@ -444,15 +436,20 @@ TSharedRef<SWidget> SHbwOverlay::Page()
 						SAssignNew(InfoButton, SBox)[RoundButton(LOCTEXT("Info", "i"), OriginalFont(24), [this] { Explorer->ToggleReading(); })]
 					]
 				]
-				+ SOverlay::Slot().Padding(FMargin(32, 26, 12, 22))
+				+ SOverlay::Slot().Padding(FMargin(32, 26, 12, 20))
 				[
-					SAssignNew(PageScroll, SScrollBox).Style(&PlainScroll()).ScrollBarThickness(FVector2D(6, 6)).Visibility(Show(true))
-					+ SScrollBox::Slot().Padding(0, 0, 58, 0)
+					SAssignNew(PageBody, SVerticalBox).Visibility(Show(true))
+					+ SVerticalBox::Slot().FillHeight(1)
 					[
-						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(0.4f).Padding(0, 0, 44, 0)[SAssignNew(PageAbout, SVerticalBox)]
-						+ SHorizontalBox::Slot().FillWidth(0.6f)[SAssignNew(PageClaims, SVerticalBox)]
+						SAssignNew(PageScroll, SScrollBox).Style(&PlainScroll()).ScrollBarThickness(FVector2D(6, 6))
+						+ SScrollBox::Slot().Padding(0, 0, 58, 0)
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(0.4f).Padding(0, 0, 44, 0)[SAssignNew(PageAbout, SVerticalBox)]
+							+ SHorizontalBox::Slot().FillWidth(0.6f)[SAssignNew(PageClaims, SVerticalBox)]
+						]
 					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 20, 0)[Controls()]
 				]
 				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0, 16, 26, 0)
 				[

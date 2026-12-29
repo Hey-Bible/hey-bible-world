@@ -24,7 +24,7 @@ private:
 	TSharedRef<SWidget> Bar();
 	TSharedRef<SWidget> GoList();
 	TSharedRef<SWidget> Page();
-	TSharedRef<SWidget> Help();
+	TSharedRef<SWidget> Controls();
 	void ToggleGoList();
 	void MovePage(const FGeometry& Geometry, float Seconds);
 	TSharedRef<SWidget> Veil() const;
@@ -45,7 +45,8 @@ private:
 	TArray<FLabel> Spots;
 	TSharedPtr<SWidget> BarSheet;
 	TSharedPtr<SWidget> InfoButton;
-	TSharedPtr<SWidget> HelpLine;
+	/** Everything written on the page: the text, and the keys under it. */
+	TSharedPtr<SWidget> PageBody;
 	/** The left column says what the place is, the right one what we know of it. */
 	TSharedPtr<class SVerticalBox> PageAbout;
 	TSharedPtr<class SVerticalBox> PageClaims;
@@ -56,8 +57,5 @@ private:
 	FVector2D PageSize = FVector2D::ZeroVector;
 	/** Frames since the page was open and filled. Its lines find their place in the first few, and are hidden until then. */
 	int32 Settled = 0;
-	/** Seconds for which the line of help still shows, and the mode that it is about. */
-	float HelpLeft = 0;
-	int32 HelpMode = INDEX_NONE;
 	bool bGoListOpen = false;
 };
