@@ -1,6 +1,6 @@
 # Faces for Mary and the shepherds
 
-2026-12-28 · [pull request 39](https://github.com/Hey-Bible/hey-bible-world/pull/39) · card: CARD
+2026-12-28 · [pull request 39](https://github.com/Hey-Bible/hey-bible-world/pull/39) · card: [New faces for Mary and the shepherds](https://automate.it.com/app/hey-bible-world/task/c84b725b-4ab2-4e5c-9b6c-7636e8e5adb0)
 
 ## Asked
 
@@ -23,11 +23,12 @@ All of it is staging. The Bible does not describe any of these faces, and does n
 - **Mary's head cloth fell over her eyes.** It had done so before, but nobody had looked from close by. It is cut wider now.
 - **The editor crashed** after showing about twenty of Epic's people at once.
 - **The old man's grey beard turned dark from far away.** At a distance Unreal swaps single hairs for cheaper ones, and those have their own color. Every head now keeps its single hairs.
+- **Then the hair flew.** Those single hairs come with physics, and in the films they stretched into long streaks whenever a head moved. Joseph turned the physics off.
 - **The awe is gone from the shepherds' faces.** The old faces could open their mouths and raise their brows at the angel. The new ones cannot, until somebody signs in at Epic.
 
 ## Cost
 
-Nothing beyond the session, which ran about an hour and a quarter.
+Nothing beyond the session, which ran about an hour and twenty minutes.
 
 ## Next
 

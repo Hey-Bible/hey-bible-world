@@ -103,7 +103,12 @@ def put_hair(head, piece, bone, material):
         group = groups[i]
         group.set_editor_property('lod_bias', -7.0)
         groups[i] = group
-    put(part, groom_groups_desc=groups)
+    # No hair physics: hair that hangs on a bone is left behind when the head moves, and stretches into long streaks.
+    physics = part.get_editor_property('simulation_settings')
+    solver = physics.get_editor_property('solver_settings')
+    solver.set_editor_property('enable_simulation', False)
+    put(physics, override_settings=True, solver_settings=solver)
+    put(part, groom_groups_desc=groups, simulation_settings=physics)
     put(part, cast_shadow=False)  # by lamplight a beard's shadow falls on itself, and turns it into a black smudge
     rule = unreal.AttachmentRule.KEEP_RELATIVE
     if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):
