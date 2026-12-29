@@ -31,7 +31,3 @@ Bobby said yes to this face, and to MetaHuman faces for Mary and the three sheph
 ## Cost
 
 Nothing beyond the session, which ran about 45 minutes.
-
-## Next
-
-Mary and the three shepherds. The baby keeps the old face, because MetaHuman has no babies.

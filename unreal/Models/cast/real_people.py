@@ -29,6 +29,7 @@ NECK = ('spine_03', 'neck_01', 'head')  # the bones that a MetaHuman head follow
 # 'face': 'metahuman' leaves the head to Unreal: see unreal/Scripts/heads.py. Without it the MakeHuman head is worn.
 LOOKS = {
     'shepherd-elder': {
+        'face': 'metahuman',
         'macro': {'age': 0.80, 'muscle': 0.50, 'weight': 0.48, 'height': 0.50}, 'mix': (0.72, 0.14, 0.14),
         'skin': ('old_caucasian_male/old_lightskinned_male_diffuse.png', (0.74, 0.60, 0.49)),
         'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.62, 0.60, 0.57), 1.0, 1.9), 'brow': (0.55, 0.53, 0.50),
@@ -38,6 +39,7 @@ LOOKS = {
         'lift': (0.36, 0.20, -0.33, (-0.25, 0.45, 0.85), (-0.1, 0.9, -0.35)), 'late': 0.10,  # where his left hand goes against the light: forward, aside, up from the eyes; its fingers and its palm
     },
     'shepherd-adult': {
+        'face': 'metahuman',
         'macro': {'age': 0.56, 'muscle': 0.62, 'weight': 0.45, 'height': 0.56}, 'mix': (0.66, 0.20, 0.14),
         'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.66, 0.51, 0.40)),
         'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.14, 0.10, 0.08), 1.0, 1.0), 'brow': (0.10, 0.07, 0.06),
@@ -46,17 +48,19 @@ LOOKS = {
         'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)), 'late': 0.0,
     },
     'shepherd-youth': {
+        'face': 'metahuman',
         'macro': {'age': 0.275, 'muscle': 0.48, 'weight': 0.42, 'height': 0.50}, 'mix': (0.68, 0.18, 0.14),
         'skin': ('young_caucasian_male/young_lightskinned_male_diffuse.png', (0.70, 0.55, 0.43)),
         'hair': ('short02', 'short02_diffuse.png', (0.17, 0.12, 0.09)), 'brow': (0.10, 0.07, 0.06),
-        'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13,
+        'tunic': (0.60, 0.54, 0.43), 'trim': (0.34, 0.24, 0.17), 'hem': 0.13, 'slender': True,
         'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)), 'late': 0.05,
     },
     'mary': {
+        'face': 'metahuman',
         'macro': {'gender': 0.0, 'age': 0.34, 'muscle': 0.42, 'weight': 0.46, 'height': 0.50, 'cupsize': 0.42}, 'mix': (0.66, 0.18, 0.16),
         'skin': ('young_caucasian_female/young_lightskinned_female_diffuse.png', (0.74, 0.58, 0.46)), 'brow': (0.10, 0.07, 0.06),
         'tunic': (0.16, 0.24, 0.36), 'hem': 0.06, 'close': True, 'calm': {'mouth-corner-puller': 0.55, 'eyebrows-left-inner-up': 0.35, 'eyebrows-right-inner-up': 0.35, 'eye-left-slit': 0.25, 'eye-right-slit': 0.25},
-        'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.66, 'veil_cut': {'open_deg': 40, 'full': 1.25, 'hold': 17}, 'cord': None,
+        'veil': (0.74, 0.70, 0.62), 'veil_stripe': None, 'long': 0.66, 'veil_cut': {'open_deg': 66, 'full': 1.0, 'hold': 22}, 'cord': None,
         'stoop': 13, 'nod': 24, 'late': 0.0, 'lift': (0.30, 0.16, -0.12, (-0.55, 0.15, 0.80), (0.0, 1.0, 0.05)),
     },
     'joseph': {
@@ -248,7 +252,12 @@ class Figure:
         bare |= at[:, 2] < self.joint('calf_l').z * (1.0 if self.seated else 0.80)
         for s in 'lr':
             t, far = cloth.along(at, self.joint(f'lowerarm_{s}'), self.joint(f'hand_{s}'))
-            bare |= (far < 0.2) & (t > 0.42) & (np.abs(at[:, 0]) > self.joint('upperarm_l').x)
+            outside = np.abs(at[:, 0]) > self.joint('upperarm_l').x
+            bare |= (far < 0.2) & (t > 0.42) & outside
+            if self.look.get('slender'):  # the whole arm, so that no gap in the cloth shows an arm that is not there
+                bare |= (far < 0.2) & outside
+                t, far = cloth.along(at, self.joint(f'upperarm_{s}'), self.joint(f'lowerarm_{s}'))
+                bare |= (far < 0.2) & (t > 0.1) & outside
         self.bare = bare
 
     # -- the clothes --------------------------------------------------------------------------
@@ -305,7 +314,7 @@ class Figure:
     def _sleeves(self, p):
         """Slender arms slip through loose cloth when they bend far, so there the sleeves follow the arms more closely."""
         out = np.zeros(len(p))
-        if not (self.look.get('close') or self.look.get('clasped')):
+        if not any(self.look.get(k) for k in ('close', 'clasped', 'slender')):
             return out
         for s in 'lr':
             for a, b in (('upperarm', 'lowerarm'), ('lowerarm', 'hand')):

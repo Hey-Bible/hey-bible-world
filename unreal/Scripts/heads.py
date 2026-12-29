@@ -23,7 +23,10 @@ def about(name):
     if not os.path.exists(path) or not library.does_asset_exist(head_path(name)):
         raise RuntimeError(f'{name} has no head yet: run faces.py first, see docs/unreal.md')
     with open(path) as file:
-        return json.load(file)
+        known = json.load(file)
+    if 'spine_04' not in known['bones']:  # heads made before the chest could be narrowed do not have it
+        raise RuntimeError(f'the head of {name} was made by an older faces.py: run faces.py again for {name}, see docs/unreal.md')
+    return known
 
 
 def head_path(name):
@@ -44,8 +47,9 @@ def import_motion(file, target):
     with open(file) as source:
         ours = json.load(source)
     theirs = about(name)
-    rest, seated = theirs['bones'], headfit.seat(theirs, ours)
-    frames = [headfit.bones(rest, seated, turns) for turns in ours['frames']]
+    look = people.PEOPLE[name]
+    rest, seated = theirs['bones'], headfit.seat(theirs, ours, look.get('size', 1.0))
+    frames = [headfit.bones(rest, seated, turns, look.get('chest', 1.0)) for turns in ours['frames']]
     path = drop_motion(name, target)
     factory = unreal.AnimSequenceFactory()
     factory.target_skeleton = unreal.load_asset(head_path(name)).get_editor_property('skeleton')
@@ -83,15 +87,31 @@ def put_heads(folder, stage, heading):
         part.set_position(0.0)
         known = about(name)
         for piece in known['hair']:
-            put_hair(part, piece, known['bones']['head'])
+            put_hair(part, piece, known['bones']['head'], known.get('hair_material'))
 
 
-def put_hair(head, piece, bone):
+def put_hair(head, piece, bone, material):
     (w, x, y, z), shift, scale = headfit.seen_from(bone, piece['scale'], piece['shift'])
     actor = scene.actors.spawn_actor_from_class(unreal.GroomActor, unreal.Vector())
     actor.set_actor_label(f'hair_{os.path.basename(piece["groom"])}')
     part = actor.get_component_by_class(unreal.GroomComponent)
     part.set_groom_asset(unreal.load_asset(piece['groom']))
+    if material:
+        for slot, was in enumerate(part.get_materials()):
+            if was and was.get_name() in ('MI_Hair', 'MI_Facial_Hair'):  # the other slots are for cheaper hair
+                part.set_material(slot, unreal.load_asset(material))
+    # Real strands however far off the head is. The cheaper hair has materials without our colours: a grey beard turns dark.
+    groups = part.get_editor_property('groom_groups_desc')
+    for i in range(len(groups)):
+        group = groups[i]
+        group.set_editor_property('lod_bias', -7.0)
+        groups[i] = group
+    # No hair physics: hair that hangs on a bone is left behind when the head moves, and stretches into long streaks.
+    physics = part.get_editor_property('simulation_settings')
+    solver = physics.get_editor_property('solver_settings')
+    solver.set_editor_property('enable_simulation', False)
+    put(physics, override_settings=True, solver_settings=solver)
+    put(part, groom_groups_desc=groups, simulation_settings=physics)
     put(part, cast_shadow=False)  # by lamplight a beard's shadow falls on itself, and turns it into a black smudge
     rule = unreal.AttachmentRule.KEEP_RELATIVE
     if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):

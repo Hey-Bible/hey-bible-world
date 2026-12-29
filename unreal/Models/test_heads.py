@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import headfit as h  # noqa: E402
 
 STILL = (1.0, 0.0, 0.0, 0.0)
-REST = {'root': (STILL, (0, 0, 0), 1.0), 'spine_05': ((0.8, 0, 0.6, 0), (0, 0.7, 146.7), 1.0), 'neck_01': ((0.6, 0.8, 0, 0), (0, -0.8, 158.7), 1.0),
+REST = {'root': (STILL, (0, 0, 0), 1.0), 'spine_04': ((0.6, 0, 0.8, 0), (0, 4.2, 127), 1.0), 'spine_05': ((0.8, 0, 0.6, 0), (0, 0.7, 146.7), 1.0), 'neck_01': ((0.6, 0.8, 0, 0), (0, -0.8, 158.7), 1.0),
         'neck_02': (STILL, (0, 0.3, 164.1), 1.0), 'head': ((0, 0, 0.6, 0.8), (0, 1.5, 169.7), 1.0)}
 THEIRS = {'eyes': 175.6, 'front': 13.2, 'back': -7.6}
 OURS = {'eyes': 1.72, 'front': -0.151, 'back': 0.043}
@@ -27,7 +27,8 @@ def about_x(degrees, pivot, shift=(0, 0, 0)):
 def from_feet(local):
     """The bones as seen from the actor, worked out from bone to bone as Unreal does."""
     root = local['root']
-    out = {'neck_01': h.after(h.after(root, REST['spine_05']), local['neck_01'])}
+    out = {'spine_05': h.after(h.after(root, REST['spine_04']), local['spine_05'])}
+    out['neck_01'] = h.after(out['spine_05'], local['neck_01'])
     out['neck_02'] = h.after(out['neck_01'], local['neck_02'])
     out['head'] = h.after(out['neck_02'], local['head'])
     return out
@@ -37,20 +38,27 @@ class HairTest(unittest.TestCase):
     def test_finds_the_scale_and_shift_between_two_heads(self):
         standard = [(x, y, z) for x in (-5, 0, 5) for y in (8, 14) for z in (161.5, 166)]
         ours = [(x * 1.02, y * 0.9 + 2, z * 1.1 - 3) for x, y, z in standard]
-        scale, shift = h.fit('Eyebrows', standard, ours)
+        scale, shift = h.fit('Eyebrows', standard, standard, ours)
         for got, wanted in zip((*scale, *shift), (1.02, 0.9, 1.1, 0, 2, -3)):
             self.assertAlmostEqual(got, wanted, 6)
 
     def test_looks_only_at_the_skin_near_the_hair(self):
         near = [(x, y, z) for x in (-5, 5) for y in (8, 14) for z in (161.5, 166)]
-        scale, shift = h.fit('Eyebrows', [*near, (0, 0, 100)], [*near, (50, 50, 50)])
+        scale, shift = h.fit('Eyebrows', [*near, (0, 0, 100)], [*near, (0, 0, 100)], [*near, (50, 50, 50)])
         self.assertEqual([round(v, 9) for v in (*scale, *shift)], [1, 1, 1, 0, 0, 0])
+
+    def test_starts_from_the_head_the_hair_was_combed_on(self):
+        standard = [(x, y, z) for x in (-5, 5) for y in (8, 14) for z in (161.5, 166)]
+        smaller = [(x * 0.9, y * 0.9, z * 0.92) for x, y, z in standard]
+        scale, shift = h.fit('Eyebrows', standard, smaller, standard)
+        for got, wanted in zip((*scale, *shift), (1 / 0.9, 1 / 0.9, 1 / 0.92, 0, 0, 0)):
+            self.assertAlmostEqual(got, wanted, 6)
 
     def test_says_what_is_wrong_with_the_heads(self):
         with self.assertRaisesRegex(ValueError, 'differ'):
-            h.fit('Beards', [(0, 0, 0)], [])
+            h.fit('Beards', [(0, 0, 0)], [(0, 0, 0)], [])
         with self.assertRaisesRegex(ValueError, 'no points where Beards'):
-            h.fit('Beards', [(0, 0, 0)], [(0, 0, 0)])
+            h.fit('Beards', [(0, 0, 0)], [(0, 0, 0)], [(0, 0, 0)])
         with self.assertRaisesRegex(ValueError, 'no scale'):
             h.line([1, 1], [2, 3])
 
@@ -96,6 +104,22 @@ class HeadTest(unittest.TestCase):
         wanted = h.after(h.after(h.on_stage(turns['head']), self.seated), REST['head'])
         for a, b in zip((*got['head'][0], *got['head'][1]), (*wanted[0], *wanted[1])):
             self.assertAlmostEqual(a, b, 6)
+
+    def test_a_narrow_chest_leaves_neck_and_head_as_they_were(self):
+        turns = {'spine_03': about_x(10, (0, 0, 1.3)), 'neck_01': about_x(20, (0, 0, 1.5)), 'head': about_x(35, (0, 0, 1.6))}
+        wide, narrow = (from_feet(h.bones(REST, self.seated, turns, size)) for size in (1.0, 0.8))
+        self.assertAlmostEqual(narrow['spine_05'][2], 0.8 * wide['spine_05'][2], 9)
+        in_front, behind = ((h.moved(h.undone(REST['spine_05']), (0, y, 150))) for y in (10, -6))
+        moves = [math.dist(h.moved(wide['spine_05'], p), h.moved(narrow['spine_05'], p)) for p in (in_front, behind)]
+        self.assertGreater(moves[0], 5 * moves[1])
+        for bone in ('neck_01', 'neck_02', 'head'):
+            for a, b in zip((*wide[bone][1], wide[bone][2]), (*narrow[bone][1], narrow[bone][2])):
+                self.assertAlmostEqual(a, b, 6)
+
+    def test_a_smaller_head_keeps_its_eyes_as_high(self):
+        small = h.seat(THEIRS, OURS, 0.9)
+        self.assertAlmostEqual(small[2], 0.9 * self.seated[2], 9)
+        self.assertAlmostEqual(h.moved(small, (0, 0, THEIRS['eyes']))[2], 172, 6)
 
     def test_hair_hangs_where_it_was_fitted(self):
         fitted = STILL, (0, 0.7, 30), (0.98, 1.04, 0.89)

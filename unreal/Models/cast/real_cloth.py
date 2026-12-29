@@ -6,6 +6,7 @@ import numpy as np
 from mathutils import Vector, kdtree
 
 from . import geometry as g
+from .sleeves import along, in_sleeves
 
 TILE_M = 0.25  # one repeat of the weave
 
@@ -218,13 +219,6 @@ def trunk(figure, hem, ease, flare, folds):
     return oval(level, half, middle, deep, [folds, folds, folds * 0.8, folds * 0.35, 0, 0, 0, 0]), waist
 
 
-def along(p, start, end):
-    """How far each point is along a line, 0 to 1 and on, and its distance from it."""
-    start, line = np.array(start), np.array(end) - np.array(start)
-    t = (p - start) @ line / (line @ line)
-    return t, np.linalg.norm(p - start - np.clip(t, 0, 1.3)[:, None] * line, axis=1)
-
-
 def tunic(name, figure, material, hem=0.16, voxel=0.019, ease=0.035, sleeve=(0.068, 0.080, 0.100), flare=0.31, folds=0.085):
     """A long, wide tunic cut around the figure at rest. Returns it with the height of its belt."""
     bone, k = figure.joint, figure.joint('upperarm_l').z / 1.38  # the youth is smaller, and so are his clothes
@@ -275,7 +269,9 @@ def mantle(name, figure, material, hem=0.34, voxel=0.021):
 def cinch(obj, waist, figure, wide=0.012, folds=17):
     """Adds a shape in which the belt gathers the cloth to the body. Returns how firmly each point is held by it."""
     p = points(obj)
-    trunk = np.hypot(p[:, 0], p[:, 1]) < 0.30
+    forearms = [(figure.joint(f'lowerarm_{s}'), figure.joint(f'hand_{s}')) for s in 'lr']
+    # On a short person the sleeves hang close to the waist. A belt that gathers them pulls them off the arms.
+    trunk = (np.hypot(p[:, 0], p[:, 1]) < 0.30) & ~in_sleeves(p, forearms, figure.joint('upperarm_l').z / 1.38)
     held = np.where(trunk, np.clip(1 - (np.abs(p[:, 2] - waist) - 0.012) / 0.012, 0, 1), 0)
     a, m, d = belt_line(figure, waist, wide)
     angle = np.arctan2((p[:, 1] - m) / d, p[:, 0] / a)

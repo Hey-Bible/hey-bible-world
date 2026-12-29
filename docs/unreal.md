@@ -40,10 +40,13 @@ bun run unreal:scene nativity/shepherds                 # the plan, on the map
 <Blender's own python3> unreal/Models/shepherds.py     # finer ground under the actors, what stands where, the cameras
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- shepherds   # the people, sheep and fire, moving
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- shepherds   # the realistic cast; see below
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # the heads, once; needs MetaHuman Creator Core Data, see below
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/shepherds.py -unattended -AllowCommandletRendering
 ```
 
 This makes `/Game/Shepherds/Realistic` and `/Game/Shepherds/Storybook`, at night. All shots run on one clock, 22 seconds long. The cast is animated once over that clock and saved as Alembic files; each camera films its own part. `render.py` moves whatever `shepherds.py` tagged: the cast, the flicker of the fire, the light of the angel, and the numbers `Glory` and `Host` that the sky shaders read.
+
+Without MetaHuman Creator Core Data, leave out `faces.py` and give `shepherds.py` the word `story`: `-script="unreal/Scripts/shepherds.py story"` builds only the Storybook look.
 
 The realistic people are MakeHuman bodies in simulated wool. They need [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/) (sha256 `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`) installed under `build/tools/blender`, with two asset packs loaded into it. `bun run sources:fetch makehuman-assets` puts them (287 MB) in `sources/cache/makehuman-assets`; the plain `sources:fetch` leaves them out. `BLENDER_USER_RESOURCES` keeps it apart from your own Blender. MPFB is GPL-3 code and stays out of git; its assets are CC0.
 
@@ -51,20 +54,22 @@ The angel is a flat card of light that faces the camera, with a strong lamp in t
 
 ## MetaHuman heads
 
-Realistic people can wear a MetaHuman head, Epic's lifelike faces with real strands of beard. So far Joseph does. Body, clothes and head cloth stay ours. This needs "MetaHuman Creator Core Data": in the Epic launcher, under Options of Unreal 5.9. It needs no sign-in.
+Realistic people can wear a MetaHuman head, Epic's lifelike faces with real strands of beard. Joseph, Mary and the three shepherds do. The baby does not, because MetaHuman has no babies. Body, clothes and head cloth stay ours. This needs "MetaHuman Creator Core Data": in the Epic launcher, under Options of Unreal 5.9. It needs no sign-in.
 
 ```sh
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering
 ```
 
-`people.py` says who has which face and beard. `faces.py` makes `/Game/People/<name>` from it; run it once before the scene script, and again when `people.py` changes. After choosing another preset, delete that folder first. `'face': 'metahuman'` on a look in `cast/real_people.py` takes the old head off and writes how chest, neck and head move to `<name>.head.json`. The scene's `cast` step turns that into an animation, and its `levels` step puts the head on (`heads.py`, with the arithmetic in `headfit.py`).
+`people.py` says who has which face, skin tone and hair, and how much smaller a head must be to fit under its head cloth. `faces.py` makes `/Game/People/<name>` from it; run it once before the scene script, and again when `people.py` changes. After choosing another preset, delete that folder first. `'face': 'metahuman'` on a look in `cast/real_people.py` takes the old head off and writes how chest, neck and head move to `<name>.head.json`. The scene's `cast` step turns that into an animation, and its `levels` step puts the head on (`heads.py`, with the arithmetic in `headfit.py`).
 
 What we ran into:
 
 - Without a sign-in at Epic the skin has 1K pictures and the face has no expressions: the full skin and the face rig come from Epic's servers.
 - The skin pictures live only in the editor's memory, so `faces.py` draws them on a canvas to save them. The canvas needs a gamma of 1, or brown skin turns pale.
 - Hair that is bound to a head is missing or misplaced on the Mac. Unbound hair works, so `headfit.py` stretches it to the head and it hangs on the head bone.
+- An editor that has shown about twenty of Epic's people runs out of room on the graphics chip and crashes. Name one or two people to `faces.py` at a time, and restart after comparing faces.
 - A beard's own shadow is a black smudge in lamplight, so hair casts none.
+- From a distance Unreal swaps the strands for cheaper hair with its own materials, and a grey beard turns dark. `heads.py` gives each piece an `lod_bias` that keeps the strands, and turns off their physics: with it, they stretch into long streaks when the head moves.
 
 ## Build the birth of Jesus
 
@@ -77,7 +82,7 @@ bun run unreal:scene nativity/birth
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/stable.py              # the rock with its cave, the house, the shelter, the manger, the lamp
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- birth
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- birth
-UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # Joseph's head, once; needs MetaHuman Creator Core Data, see above
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # the heads, once; needs MetaHuman Creator Core Data, see above
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/birth.py -unattended -AllowCommandletRendering
 ```
 

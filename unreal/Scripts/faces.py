@@ -43,7 +43,9 @@ def dressed(name, look):
         raise RuntimeError(f'{path} cannot be edited')
     if 'skin' in look:
         settings = character.skin_settings
-        settings.skin.set_editor_properties(look['skin'])
+        skin = settings.skin
+        skin.set_editor_properties(look['skin'])
+        settings.skin = skin
         system.commit_skin_settings(character, settings)
     return system, character
 
@@ -97,6 +99,23 @@ def kept_material(live, path, folder, kept):
     return copy
 
 
+def hair_material(look, folder):
+    """Epic's hair in another colour, or None where theirs is right."""
+    if 'hair_colour' not in look:
+        return None
+    path = fresh(f'{folder}/M_Hair')
+    copy = unreal.AssetToolsHelpers.get_asset_tools().create_asset('M_Hair', folder, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    editing.set_material_instance_parent(copy, unreal.load_asset(people.HAIR))
+    known = {str(name) for name in editing.get_scalar_parameter_names(copy)}
+    if set(look['hair_colour']) - known:
+        raise RuntimeError(f'the hair material has no {set(look["hair_colour"]) - known}')
+    for name, value in look['hair_colour'].items():
+        editing.set_material_instance_scalar_parameter_value(copy, name, value)
+    editing.update_material_instance(copy)
+    library.save_loaded_asset(copy)
+    return path
+
+
 def saved_head(character, folder):
     wanted = unreal.MetaHumanGeometryExportParams()
     wanted.set_editor_properties({'project_path': folder, 'head_skeletal_mesh': True, 'body_skeletal_mesh': False, 'full_body_skeletal_mesh': False, 'overwrite_existing_assets': True})
@@ -121,7 +140,7 @@ def bones_at_rest(head):
     actor = actors.spawn_actor_from_object(head, unreal.Vector())
     try:
         rest = {}
-        for bone in ('root', 'spine_05', 'neck_01', 'neck_02', 'head', 'FACIAL_L_Eye'):
+        for bone in ('root', 'spine_04', 'spine_05', 'neck_01', 'neck_02', 'head', 'FACIAL_L_Eye'):
             at = actor.skeletal_mesh_component.get_socket_transform(bone, unreal.RelativeTransformSpace.RTS_COMPONENT)
             q, shift = at.rotation, at.translation
             rest[bone] = (q.w, q.x, q.y, q.z), (shift.x, shift.y, shift.z), 1.0
@@ -140,12 +159,14 @@ def measured(head, look):
 
 def fit_hair(ours, pieces):
     """What to place on the head, and with which scale and shift."""
-    standard = points(unreal.load_asset(people.COMBED_ON))
+    standard = points(unreal.load_asset(people.STANDARD_HEAD))
     fitted = []
     for kind, piece in pieces.items():
-        if not library.does_asset_exist(people.groom(kind, piece)):
+        binding = unreal.load_asset(people.binding(kind, piece))
+        if not binding or not library.does_asset_exist(people.groom(kind, piece)):
             raise RuntimeError(f'There is no {kind} called {piece}')
-        scale, shift = headfit.fit(kind, standard, ours)
+        combed_on = points(binding.get_editor_property('source_skeletal_mesh'))
+        scale, shift = headfit.fit(kind, standard, combed_on, ours)
         fitted.append({'groom': people.groom(kind, piece), 'scale': scale, 'shift': shift})
     return fitted
 
@@ -164,7 +185,7 @@ def make(name, look):
             slots[index].material_interface = kept_material(live, f'{folder}/M_{index}', folder, kept)
         head.set_editor_property('materials', slots)
         library.save_loaded_asset(head)
-        about = measured(head, look)
+        about = {**measured(head, look), 'hair_material': hair_material(look, folder)}
         os.makedirs(people.ABOUT, exist_ok=True)
         with open(os.path.join(people.ABOUT, f'{name}.json'), 'w') as file:
             json.dump(about, file, indent=1)
