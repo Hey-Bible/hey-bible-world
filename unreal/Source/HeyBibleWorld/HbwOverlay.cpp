@@ -1,0 +1,358 @@
+#include "HbwOverlay.h"
+
+#include "Brushes/SlateRoundedBoxBrush.h"
+#include "Engine/GameViewportClient.h"
+#include "Engine/World.h"
+#include "Framework/Application/SlateApplication.h"
+#include "GameFramework/PlayerController.h"
+#include "HbwExplorer.h"
+#include "Kismet/GameplayStatics.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SConstraintCanvas.h"
+#include "Widgets/Layout/SScrollBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
+#include "Widgets/Text/STextBlock.h"
+
+#define LOCTEXT_NAMESPACE "Hbw"
+
+namespace
+{
+	const FLinearColor Paper(FColor(0xF8, 0xF0, 0xDF));
+	const FLinearColor PaperDeep(FColor(0xEA, 0xDB, 0xBE));
+	const FLinearColor Ink(FColor(0x33, 0x24, 0x1F));
+	const FLinearColor InkSoft(FColor(0x6B, 0x57, 0x4A));
+	const FLinearColor Clay(FColor(0xA3, 0x5C, 0x3C));
+	constexpr float FarM = 45000;  // names further away than this are not shown
+
+	FSlateFontInfo Font(const char* Weight, int32 Size)
+	{
+		return FCoreStyle::GetDefaultFontStyle(Weight, Size);
+	}
+
+	const FSlateBrush* Box(const FLinearColor& Colour, float Round)
+	{
+		// Brushes must outlive the widgets that draw them.
+		static TMap<TPair<uint32, int32>, TUniquePtr<FSlateRoundedBoxBrush>> Made;
+		TUniquePtr<FSlateRoundedBoxBrush>& Brush = Made.FindOrAdd({Colour.ToFColor(true).ToPackedARGB(), int32(Round)});
+		if (!Brush)
+		{
+			Brush = MakeUnique<FSlateRoundedBoxBrush>(Colour, Round);
+		}
+		return Brush.Get();
+	}
+
+	const FButtonStyle& BareButton()
+	{
+		static const FButtonStyle Style = FButtonStyle()
+			.SetNormal(FSlateNoResource()).SetHovered(FSlateNoResource()).SetPressed(FSlateNoResource()).SetDisabled(FSlateNoResource())
+			.SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0, 1, 0, -1));
+		return Style;
+	}
+
+	TSharedRef<STextBlock> Words(const FText& Text, const char* Weight, int32 Size, const FLinearColor& Colour)
+	{
+		return SNew(STextBlock).Text(Text).Font(Font(Weight, Size)).ColorAndOpacity(Colour).AutoWrapText(true).LineHeightPercentage(1.08f);
+	}
+
+	struct FSure
+	{
+		FText Words;
+		FLinearColor Colour;
+	};
+
+	/** The four levels of docs/validation.md, in words for a visitor. */
+	FSure HowSure(const FString& Confidence)
+	{
+		if (Confidence == TEXT("high"))
+		{
+			return {LOCTEXT("High", "Well supported"), FLinearColor(FColor(0x4F, 0x7A, 0x4A))};
+		}
+		if (Confidence == TEXT("medium"))
+		{
+			return {LOCTEXT("Medium", "Most scholars think so"), FLinearColor(FColor(0x9A, 0x74, 0x1E))};
+		}
+		if (Confidence == TEXT("low"))
+		{
+			return {LOCTEXT("Low", "One source, or a tradition"), FLinearColor(FColor(0xA8, 0x5A, 0x2A))};
+		}
+		return {LOCTEXT("Disputed", "Scholars disagree"), FLinearColor(FColor(0x9B, 0x3B, 0x45))};
+	}
+}
+
+void SHbwOverlay::Construct(const FArguments& Args)
+{
+	Explorer = Args._Explorer;
+	Player = Args._Player;
+	SetVisibility(EVisibility::SelfHitTestInvisible);
+	if (!Explorer->bLoaded)
+	{
+		ChildSlot.HAlign(HAlign_Center).VAlign(VAlign_Center)
+		[
+			SNew(SBorder).BorderImage(Box(Paper, 12)).Padding(28)
+			[
+				Words(LOCTEXT("NoData", "The data of the places is missing. See \"Build the app\" in docs/unreal.md."), "Regular", 16, Ink)
+			]
+		];
+		return;
+	}
+	Spots.SetNum(Explorer->Places.Num());
+	ChildSlot
+	[
+		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
+		+ SOverlay::Slot()[Labels()]
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(24)[Buttons()]
+		+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Fill).Padding(24)[Panel()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(24)
+		[
+			SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(0.86f), 14)).Padding(FMargin(16, 8)).Visibility(EVisibility::HitTestInvisible)
+			[
+				SNew(STextBlock).Font(Font("Regular", 12)).ColorAndOpacity(Ink).Text_Lambda([this]
+				{
+					switch (Explorer.IsValid() ? Explorer->Visit.Mode : EHbwMode::Walk)
+					{
+					case EHbwMode::Fly:
+						return LOCTEXT("HelpFly", "Drag to look  ·  W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  F to land  ·  Click a name to read about it");
+					case EHbwMode::Road:
+						return LOCTEXT("HelpRoad", "Following the road  ·  Mouse wheel for speed  ·  Drag to look around  ·  W to leave the road  ·  F to land");
+					default:
+						return LOCTEXT("HelpWalk", "Drag to look  ·  W A S D or arrows to walk  ·  Shift to run  ·  F to fly  ·  Click a name to read about it");
+					}
+				})
+			]
+		]
+	];
+}
+
+TSharedRef<SWidget> SHbwOverlay::Button(const TAttribute<FText>& Text, TFunction<void()> Do, TAttribute<bool> Chosen) const
+{
+	return SNew(SButton).ButtonStyle(&BareButton()).ContentPadding(0).IsFocusable(false).Cursor(EMouseCursor::Hand)
+		.OnClicked_Lambda([Do]
+		{
+			Do();
+			return FReply::Handled();
+		})
+		[
+			SNew(SBorder).Padding(FMargin(14, 8)).BorderImage_Lambda([Chosen] { return Box(Chosen.Get() ? Clay : PaperDeep, 10); })
+			[
+				SNew(STextBlock).Text(Text).Font(Font("Bold", 13)).ColorAndOpacity_Lambda([Chosen] { return FSlateColor(Chosen.Get() ? Paper : Ink); })
+			]
+		];
+}
+
+FText SHbwOverlay::Where() const
+{
+	double Metres = 0;
+	const int32 Near = Explorer.IsValid() ? Explorer->Nearest(Metres) : INDEX_NONE;
+	if (Near == INDEX_NONE)
+	{
+		return FText::GetEmpty();
+	}
+	const FText Name = FText::FromString(Explorer->Places[Near].Name);
+	if (Metres < 900)
+	{
+		return Name;
+	}
+	FNumberFormattingOptions Digits;
+	Digits.MaximumFractionalDigits = Metres < 9500 ? 1 : 0;
+	return FText::Format(LOCTEXT("Away", "{0} km from {1}"), FText::AsNumber(Metres / 1000, &Digits), Name);
+}
+
+TSharedRef<SWidget> SHbwOverlay::Buttons()
+{
+	const auto Gap = FMargin(0, 0, 8, 0);
+	const auto Mode = [this](EHbwMode Wanted) { return TAttribute<bool>::CreateLambda([this, Wanted] { return Explorer.IsValid() && Explorer->Visit.Mode == Wanted; }); };
+	const TSharedRef<SHorizontalBox> RoadRow = SNew(SHorizontalBox);
+	for (int32 K = 0; K < Explorer->Roads.Num(); ++K)
+	{
+		RoadRow->AddSlot().AutoWidth().Padding(Gap)
+		[
+			Button(FText::Format(LOCTEXT("Road", "{0}, {1} km"), FText::FromString(Explorer->Roads[K].Name), FText::AsNumber(FMath::RoundToInt(Explorer->Roads[K].Km))),
+				[this, K] { Explorer->FollowRoad(K); },
+				TAttribute<bool>::CreateLambda([this, K] { return Explorer.IsValid() && Explorer->Visit.Mode == EHbwMode::Road && Explorer->Visit.Road == K; }))
+		];
+	}
+	return SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(0.92f), 16)).Padding(18)
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[SNew(STextBlock).Text(this, &SHbwOverlay::Where).Font(Font("Bold", 24)).ColorAndOpacity(Ink)]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 0)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)[Button(LOCTEXT("Walk", "Walk"), [this] { Explorer->SetMode(EHbwMode::Walk); }, Mode(EHbwMode::Walk))]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)[Button(LOCTEXT("Fly", "Fly"), [this] { Explorer->SetMode(EHbwMode::Fly); }, Mode(EHbwMode::Fly))]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(Gap)
+			[
+				Button(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->IsStorybook() ? LOCTEXT("ToReal", "Realistic look") : LOCTEXT("ToStory", "Storybook look"); }),
+					[this] { Explorer->SwitchLook(); })
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				Button(LOCTEXT("Go", "Go to a place"), [this] { bGoListOpen = !bGoListOpen; }, TAttribute<bool>::CreateLambda([this] { return bGoListOpen; }))
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)[RoadRow]
+		+ SVerticalBox::Slot().AutoHeight()[GoList()]
+	];
+}
+
+TSharedRef<SWidget> SHbwOverlay::GoList()
+{
+	const TSharedRef<SVerticalBox> List = SNew(SVerticalBox).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; });
+	for (int32 K = 0; K < Explorer->Places.Num(); ++K)
+	{
+		List->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0, 8, 0, 0)
+		[
+			Button(FText::FromString(Explorer->Places[K].Name), [this, K]
+			{
+				Explorer->GoTo(K);
+				bGoListOpen = false;
+			})
+		];
+	}
+	return List;
+}
+
+TSharedRef<SWidget> SHbwOverlay::Labels()
+{
+	const TSharedRef<SConstraintCanvas> Canvas = SNew(SConstraintCanvas).Visibility(EVisibility::SelfHitTestInvisible);
+	for (int32 K = 0; K < Explorer->Places.Num(); ++K)
+	{
+		Canvas->AddSlot()
+			.Anchors(FAnchors(0, 0)).Alignment(FVector2D(0.5, 1)).AutoSize(true)
+			.Offset_Lambda([this, K] { return FMargin(Spots[K].At.X, Spots[K].At.Y, 0, 0); })
+			[
+				SNew(SBox).Visibility_Lambda([this, K] { return Spots[K].bShown ? EVisibility::SelfHitTestInvisible : EVisibility::Hidden; })
+				[
+					Button(FText::FromString(Explorer->Places[K].Name), [this, K] { Explorer->Visit.Reading = K; },
+						TAttribute<bool>::CreateLambda([this, K] { return Explorer.IsValid() && Explorer->Visit.Reading == K; }))
+				]
+			];
+	}
+	return Canvas;
+}
+
+void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float Seconds)
+{
+	SCompoundWidget::Tick(Geometry, Now, Seconds);
+	if (!Explorer.IsValid() || !Player.IsValid() || !Explorer->bLoaded)
+	{
+		return;
+	}
+	FVector2D Screen;
+	Player->GetWorld()->GetGameViewport()->GetViewportSize(Screen);
+	TArray<FSlateRect> Taken;
+	TArray<int32> Order;
+	for (int32 K = 0; K < Spots.Num(); ++K)
+	{
+		Order.Add(K);
+	}
+	Order.Sort([this](int32 A, int32 B) { return FVector2D::DistSquared(Explorer->Places[A].At, Explorer->Visit.At) < FVector2D::DistSquared(Explorer->Places[B].At, Explorer->Visit.At); });
+	for (const int32 K : Order)
+	{
+		const FHbwPlace& Place = Explorer->Places[K];
+		const double Away = FVector2D::Distance(Place.At, Explorer->Visit.At);
+		const double Up = Explorer->Ground.HeightAt(Place.At.X, Place.At.Y) + 14 + Away * 0.015;
+		FVector2D Point;
+		FLabel& Spot = Spots[K];
+		Spot.bShown = Away < FarM && Screen.X > 0 && UGameplayStatics::ProjectWorldToScreen(Player.Get(), FVector(Place.At.X, -Place.At.Y, Up) * 100, Point);
+		if (!Spot.bShown)
+		{
+			continue;
+		}
+		Spot.At = Point / Screen * Geometry.GetLocalSize();
+		// Of two names in the same spot, the nearer place keeps its name.
+		const float Half = 22 + 5.0f * Place.Name.Len();
+		const FSlateRect Room(Spot.At.X - Half, Spot.At.Y - 40, Spot.At.X + Half, Spot.At.Y);
+		Spot.bShown = !Taken.ContainsByPredicate([&Room](const FSlateRect& Other) { return FSlateRect::DoRectanglesIntersect(Room, Other); });
+		if (Spot.bShown)
+		{
+			Taken.Add(Room);
+		}
+	}
+	if (Shown != Explorer->Visit.Reading)
+	{
+		FillPanel();
+	}
+}
+
+TSharedRef<SWidget> SHbwOverlay::Panel()
+{
+	return SNew(SBox).WidthOverride(470).Visibility_Lambda([this] { return Shown == INDEX_NONE ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })
+	[
+		SNew(SVerticalBox)
+		+ SVerticalBox::Slot().FillHeight(1).VAlign(VAlign_Top)
+		[
+			SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(0.96f), 16)).Padding(FMargin(22, 18, 10, 18))
+			[
+				SAssignNew(PanelScroll, SScrollBox).ScrollBarThickness(FVector2D(6, 6))
+				+ SScrollBox::Slot().Padding(0, 0, 14, 0)[SAssignNew(PanelBody, SVerticalBox)]
+			]
+		]
+	];
+}
+
+TSharedRef<SWidget> SHbwOverlay::Position(const FHbwPosition& Position, bool bOther) const
+{
+	const FSure Sure = HowSure(Position.Confidence);
+	const TSharedRef<SVerticalBox> Lines = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight()[Words(FText::FromString(Position.Claim), bOther ? "Regular" : "Bold", 13, Ink)]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Left).Padding(0, 6, 0, 2)
+		[
+			SNew(SBorder).BorderImage(Box(Sure.Colour, 8)).Padding(FMargin(9, 3))[SNew(STextBlock).Text(Sure.Words).Font(Font("Bold", 10)).ColorAndOpacity(Paper)]
+		];
+	for (const FString& Source : Position.Sources)
+	{
+		Lines->AddSlot().AutoHeight().Padding(0, 3, 0, 0)[Words(FText::FromString(Source), "Regular", 11, InkSoft)];
+	}
+	return Lines;
+}
+
+void SHbwOverlay::FillPanel()
+{
+	Shown = Explorer->Visit.Reading;
+	PanelBody->ClearChildren();
+	PanelScroll->ScrollToStart();
+	if (Shown == INDEX_NONE)
+	{
+		return;
+	}
+	const FHbwPlace& Place = Explorer->Places[Shown];
+	const auto Add = [this](float Above, const TSharedRef<SWidget>& Widget) { PanelBody->AddSlot().AutoHeight().Padding(0, Above, 0, 0)[Widget]; };
+	Add(0, SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1)[Words(FText::FromString(Place.Name), "Bold", 24, Ink)]
+		+ SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("Close", "Close"), [this] { Explorer->Visit.Reading = INDEX_NONE; })]);
+	Add(2, Words(FText::FromString(Place.Original), "Regular", 17, Clay));
+	Add(10, Words(FText::FromString(Place.Summary), "Regular", 13, Ink));
+	const int32 Index = Shown;
+	Add(12, SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("GoThere", "Go there"), [this, Index] { Explorer->GoTo(Index); })]);
+	if (Place.Events.Num() > 0)
+	{
+		Add(18, Words(LOCTEXT("Events", "What happened here"), "Bold", 16, Clay));
+		for (const FHbwEvent& Event : Place.Events)
+		{
+			Add(6, Words(FText::Format(LOCTEXT("Event", "{0} ({1})"), FText::FromString(Event.Name), FText::FromString(Event.Passages)), "Regular", 13, Ink));
+		}
+	}
+	Add(18, Words(LOCTEXT("Claims", "What we know, and how sure we are"), "Bold", 16, Clay));
+	for (const FHbwClaim& Claim : Place.Claims)
+	{
+		Add(12, Position(Claim, false));
+		for (const FHbwPosition& Other : Claim.Others)
+		{
+			Add(8, SNew(SBorder).BorderImage(Box(PaperDeep, 10)).Padding(12)
+			[
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight()[Words(LOCTEXT("Other", "Another view"), "Bold", 11, Clay)]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 3, 0, 0)[Position(Other, true)]
+			]);
+		}
+	}
+	Add(18, Words(LOCTEXT("Staging", "What we made up"), "Bold", 16, Clay));
+	Add(6, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
+}
+
+#undef LOCTEXT_NAMESPACE
