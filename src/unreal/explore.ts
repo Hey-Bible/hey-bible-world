@@ -62,7 +62,8 @@ export function placeCard(place: Entity, at: { x: number; y: number }, events: E
   return {
     id: place.id,
     name: place.name,
-    original: names[0]?.text ?? '',
+    // The Hebrew text of Jerusalem holds an invisible joiner (U+034F), which fonts draw as a box.
+    original: (names[0]?.text ?? '').replaceAll('\u034f', ''),
     x: at.x,
     y: at.y,
     summary: ((place.summary as string | undefined) ?? '').trim(),

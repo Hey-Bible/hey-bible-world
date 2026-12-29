@@ -7,7 +7,9 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
 #include "HbwExplorer.h"
+#include "HeyBibleWorld.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/Paths.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Layout/SBorder.h"
@@ -34,6 +36,19 @@ namespace
 	FSlateFontInfo Font(const char* Weight, int32 Size)
 	{
 		return FCoreStyle::GetDefaultFontStyle(Weight, Size);
+	}
+
+	/** Unreal's own fonts have no Hebrew letters. Times on the Mac has them with their vowels, and ancient Greek with its accents. */
+	FSlateFontInfo OriginalFont(int32 Size)
+	{
+		static const FString Times = TEXT("/System/Library/Fonts/Supplemental/Times New Roman.ttf");
+		static const bool bThere = FPaths::FileExists(Times);
+		if (!bThere)
+		{
+			UE_LOG(LogHbw, Warning, TEXT("%s is missing, so Hebrew names cannot be drawn."), *Times);
+			return Font("Regular", Size);
+		}
+		return FSlateFontInfo(Times, Size);
 	}
 
 	const FSlateBrush* Box(const FLinearColor& Colour, float Round)
@@ -273,7 +288,7 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 	{
 		const FHbwPlace& Place = Explorer->Places[K];
 		const double Away = FVector2D::Distance(Place.At, Explorer->Visit.At);
-		const double Up = Explorer->Ground.HeightAt(Place.At.X, Place.At.Y) + 14 + Away * 0.015;
+		const double Up = Explorer->Ground.HeightAt(Place.At.X, Place.At.Y) + 14 + FMath::Min(Away * 0.07, 60.0) + Away * 0.015;  // above the houses, and above the temple
 		FVector2D Point;
 		FLabel& Spot = Spots[K];
 		Spot.bShown = Away < FarM && Screen.X > 0 && UGameplayStatics::ProjectWorldToScreen(Player.Get(), FVector(Place.At.X, -Place.At.Y, Up) * 100, Point);
@@ -296,10 +311,13 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 			Taken.Add(Room);
 		}
 	}
+	++Settled;
 	if (Shown != Explorer->Visit.Reading)
 	{
+		Settled = 0;
 		FillPanel();
 	}
+	PanelScroll->SetRenderOpacity(Settled > 2 ? 1.0f : 0.0f);
 }
 
 TSharedRef<SWidget> SHbwOverlay::Panel()
@@ -348,7 +366,8 @@ void SHbwOverlay::FillPanel()
 	Add(0, SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1)[Words(FText::FromString(Place.Name), "Bold", 24, Ink)]
 		+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top)[Button(LOCTEXT("Close", "Close"), [this] { Explorer->Visit.Reading = INDEX_NONE; })]);
-	Add(2, Words(FText::FromString(Place.Original), "Regular", 17, Clay));
+	// Hebrew runs from the right, but the name still belongs under the title.
+	Add(4, SNew(SBox).HAlign(HAlign_Left)[SNew(STextBlock).Text(FText::FromString(Place.Original)).Font(OriginalFont(22)).ColorAndOpacity(Clay)]);
 	Add(10, Words(FText::FromString(Place.Summary), "Regular", 13, Ink));
 	const int32 Index = Shown;
 	Add(12, SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Button(LOCTEXT("GoThere", "Go there"), [this, Index] { Explorer->GoTo(Index); })]);

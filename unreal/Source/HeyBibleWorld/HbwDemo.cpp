@@ -160,13 +160,18 @@ void UHbwDemo::Do(const FJsonObject& What)
 		Visit.Tilt = What.GetNumberField(TEXT("tilt"));
 		return;
 	}
-	if (Kind == TEXT("go"))
+	if (Kind == TEXT("go") || Kind == TEXT("read"))
 	{
 		const FString Id = What.GetStringField(TEXT("place"));
 		const int32 Index = Explorer->Places.IndexOfByPredicate([&Id](const FHbwPlace& Place) { return Place.Id == Id; });
 		if (Index == INDEX_NONE)
 		{
 			Note(FString::Printf(TEXT("no place %s"), *Id));
+			return;
+		}
+		if (Kind == TEXT("read"))
+		{
+			Visit.Reading = Index;
 			return;
 		}
 		Explorer->GoTo(Index);

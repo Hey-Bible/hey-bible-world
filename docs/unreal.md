@@ -2,6 +2,12 @@
 
 Unreal Engine 5.9 draws the world. Nothing in the project is made by hand: scripts build it from the data in this repository, so `unreal/Content` is not in git.
 
+The project holds a small C++ module, the app. Compile it once, and again after a change in `unreal/Source`, or the editor and the commands below refuse to start. It needs Xcode (27.2 works with Unreal 5.9.0 on macOS 27.2) and takes about 20 seconds.
+
+```sh
+"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUBT.sh" HeyBibleWorldEditor Mac Development -Project="$PWD/unreal/HeyBibleWorld.uproject" -NoHotReload
+```
+
 ## Build Bethlehem
 
 Needs Unreal 5.9, Blender 5.3 and about 2 GB of space.
@@ -29,6 +35,33 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 ```
 
 This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journey/Map` (both roads on bare land, seen from high up). They hold 104 by 178 km of land, 41 million triangles, eleven villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
+
+## Build the app
+
+The app lets you walk, fly or follow a road over the land, change the look, and read what we know of a place. Build the land from Nazareth to Bethlehem first.
+
+```sh
+bun run unreal:explore                                  # the text about each place, from data/
+<Blender's own python3> unreal/Models/explore.py        # the ground to walk on, what blocks the way, where you arrive
+
+"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/unreal/HeyBibleWorld.uproject" -platform=Mac -clientconfig=Development -build -cook -stage -pak -map=/Game/Journey/Storybook+/Game/Journey/Realistic -unattended -nop4
+```
+
+This takes two minutes and makes `unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app` (2.2 GB). Take the app from there: the copy that `-archive` makes lacks its libraries and data, and does not start. After a change in the code or the text only, `-skipcook` saves time.
+
+How it is put together, in `unreal/Source/HeyBibleWorld`:
+
+- `HbwExplorer` holds the places and where the visitor is. It outlives a level, so the look changes on the spot.
+- `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses, walls and the temple block the way; trees do not.
+- `HbwOverlay` draws the names, the buttons and the panel. The words for how sure we are stand for the four levels in [validation.md](validation.md).
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+
+```sh
+cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
+/tmp/HeyBibleWorld.app/Contents/MacOS/HeyBibleWorld -HbwDemo=<folder>/demo.json   # pictures and notes.txt go to the same folder; add -UseFixedTimeStep -FPS=30 for a film
+```
+
+The app draws 1080 lines in the storybook look and 600 in the realistic look, and scales the picture up. It may use no network and no files of yours. It is signed for this Mac only: another Mac refuses to open it.
 
 ## Build the shepherds' field
 
@@ -142,6 +175,7 @@ On the journey:
 | Jerusalem's wall and temple | Staging: plain stand-ins. We have no cited sizes yet |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
+| In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, a slope of the Mount of Olives |
 
 In the birth scene, the `choices` in its plan say the same: the house over the cave, the wooden shelter, the animals, the lamp, the clothes and the place itself are ours. The cave of a house and the stone manger rest on claims of `event.birth-of-jesus`.
 
@@ -159,6 +193,7 @@ SRTM measured the land in 2000, with the modern town on it. Heights in the villa
 
 - A sky light with real-time capture comes out far too bright (5.9.0, M6). The scenes capture the sky once instead.
 - Hardware ray tracing is off.
+- Unreal keeps shadows of things that have changed: people who walked on, or land whose fine form had not been read yet. `r.Shadow.Virtual.Cache=0` in `DefaultEngine.ini` draws every shadow new.
 - Lumen (bounced light) kept capturing the plants and houses again, which stalled the realistic look for about ten frames in every forty. `r.LumenScene.SurfaceCache.CardCaptureRefreshFraction=0` in `DefaultEngine.ini` stops that. Turn it back on if something in a scene ever changes its colour while it runs.
 
 ## Speed

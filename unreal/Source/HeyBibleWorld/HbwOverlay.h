@@ -42,5 +42,7 @@ private:
 	TSharedPtr<class SVerticalBox> PanelBody;
 	TSharedPtr<class SScrollBox> PanelScroll;
 	int32 Shown = INDEX_NONE;
+	/** Frames since the panel was filled. Its lines find their place in the first few, and are hidden until then. */
+	int32 Settled = 0;
 	bool bGoListOpen = false;
 };

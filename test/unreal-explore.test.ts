@@ -39,6 +39,11 @@ describe('placeCard', () => {
     expect(card).toMatchObject({ id: 'place.nain', name: 'Nain', original: 'Ναΐν', x: 10, y: -20, summary: 'A village.' });
   });
 
+  it('leaves out the invisible joiner that fonts draw as a box', () => {
+    const jerusalem = { ...NAIN, names_original: [{ text: 'לַ\u034fִם' }] } as unknown as Entity;
+    expect(placeCard(jerusalem, { x: 0, y: 0 }, [], TITLES).original).toBe('לִַם');
+  });
+
   it('says how sure each view is, by the rules of the validator', () => {
     expect(card.claims.map((c) => c.confidence)).toEqual(['disputed', 'high']);
     expect(card.claims[0]!.others).toEqual([{ claim: 'It stood below.', confidence: 'low', sources: ['An atlas'] }]);
