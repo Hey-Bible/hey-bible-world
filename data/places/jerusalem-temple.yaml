@@ -104,6 +104,10 @@ claims:
       - type: source
         source: josephus-antiquities
         section: "15.11.5"
+        quote: "the fourth front of the temple, which was southward, had indeed itself gates in its middle, as also it had the royal cloisters, with three walks"
+      - type: source
+        source: josephus-antiquities
+        section: "15.11.5"
         quote: "the number of all the pillars [in that court] was a hundred and sixty-two. Their chapiters were made with sculptures after the Corinthian order"
       - type: source
         source: josephus-antiquities
@@ -192,9 +196,13 @@ claims:
         section: "Temple"
         quote: "To the east of the Court of Israel, and separated from it by a flight of 15 steps and by the ornate Great Gate, made of Corinthian bronze, was the Court of the Women."
   - id: inner-court
-    claim: The inner court, with the altar and the house, was 187 cubits long and 135 cubits wide
+    claim: The whole court inside the bronze gate was 187 cubits long from east to west and 135 cubits wide
     basis: single-source
     evidence:
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 2.6"
+        quote: "The court of Israel was one hundred and thirty-five cubits long, and eleven broad ; and likewise the court of the priests was one hundred and thirty-five cubits long, and eleven broad."
       - type: source
         source: mishnah-middot-barclay
         section: "Measurements 2.6"

@@ -4,6 +4,7 @@
 #include "GameFramework/Pawn.h"
 #include "HbwTraveller.generated.h"
 
+class ADirectionalLight;
 class UCameraComponent;
 class UHbwExplorer;
 struct FKey;
@@ -27,6 +28,8 @@ private:
 	void FollowRoad(double Seconds);
 	void StayNear();
 	void Place();
+	/** Near the temple it is morning, so that the sun stands before its golden front. */
+	void TurnSun();
 	void FitPicture();
 	/** Forward and to the right, from the keys held down. */
 	FVector2D Steps() const;
@@ -38,6 +41,11 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UHbwExplorer> Explorer;
+
+	/** The sun of this level and where the level put it, by day. */
+	TWeakObjectPtr<ADirectionalLight> Sun;
+	FRotator Afternoon = FRotator::ZeroRotator;
+	double Morning = 0;
 
 	FVector2D Mouse = FVector2D::ZeroVector;
 	bool bDragging = false;

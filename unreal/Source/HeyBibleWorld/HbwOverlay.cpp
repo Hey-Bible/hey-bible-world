@@ -593,9 +593,15 @@ void SHbwOverlay::FillPage()
 	else
 	{
 		About(8, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
-		if (Place.Id == TEXT("place.jerusalem") || Place.Id == TEXT("place.jerusalem-temple"))
+		if (Place.Id == TEXT("place.jerusalem"))
 		{
-			About(8, Words(LOCTEXT("StagingTemple", "The temple and the city wall are plain stand-ins. We have no cited sizes for them yet."), "Regular", 13, Ink));
+			About(8, Words(LOCTEXT("StagingCity", "The city wall is a plain stand-in. We have no cited line for it yet."), "Regular", 13, Ink));
+		}
+		if (Place.Id == TEXT("place.jerusalem-temple"))
+		{
+			About(8, Words(LOCTEXT("StagingTemple", "The sizes of the temple come from the sources below. Where they disagree we built the first view and list the others."), "Regular", 13, Ink));
+			About(8, Words(LOCTEXT("StagingTempleOurs", "Ours are the spot of the courts on the platform, the thickness of the walls, the carving, the colours of the stone, the stairs outside and the pattern of the curtain."), "Regular", 13, Ink));
+			About(8, Words(LOCTEXT("StagingTempleTime", "Herod's builders were still at work when Jesus was born. We show it finished, in the morning, and without people. The fortress Antonia is not built yet."), "Regular", 13, Ink));
 		}
 	}
 

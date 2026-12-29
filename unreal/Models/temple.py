@@ -686,7 +686,7 @@ def main():
     floor = type('Floor', (), {'h': h, 'gap': FLOOR_GAP})
     moments.write_floor(os.path.join(moments.OUT, 'temple.floor'), floor, free_room(b.solids, b.rounds), FLOOR_GAP)
     with open(os.path.join(moments.OUT, 'temple.json'), 'w') as f:
-        json.dump({'floor': 'temple.floor', 'at': [x, y, top]}, f)
+        json.dump({'floor': 'temple.floor', 'at': [x, y, top], 'half': HALF}, f)
     print(f'{sum(len(v) for v in b.items.values())} columns, {len(b.solids)} walls')
 
 

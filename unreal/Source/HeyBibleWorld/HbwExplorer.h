@@ -143,6 +143,9 @@ public:
 	int32 Nearest(double& OutMetres) const;
 
 	FHbwGround Ground;
+	/** The middle of the platform of the temple, and half its size. Metres east and north. */
+	FVector2D TempleAt = FVector2D::ZeroVector;
+	FVector2D TempleHalf = FVector2D::ZeroVector;
 	TArray<FHbwPlace> Places;
 	TArray<FHbwMoment> Moments;
 	TArray<FHbwRoad> Roads;

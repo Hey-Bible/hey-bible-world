@@ -102,6 +102,8 @@ bool UHbwExplorer::LoadTemple(const FString& Folder)
 		return false;
 	}
 	const TArray<TSharedPtr<FJsonValue>>& At = Temple->GetArrayField(TEXT("at"));
+	TempleAt = FVector2D(At[0]->AsNumber(), At[1]->AsNumber());
+	TempleHalf = ReadPoint(*Temple, TEXT("half"));
 	return Ground.LoadTemple(Folder / Temple->GetStringField(TEXT("floor")), FVector(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()));
 }
 
@@ -375,6 +377,12 @@ void UHbwExplorer::OpenLevel(bool bStorybook)
 
 int32 UHbwExplorer::Nearest(double& OutMetres) const
 {
+	const FVector2D Off = Visit.At - TempleAt;
+	if (FMath::Abs(Off.X) < TempleHalf.X && FMath::Abs(Off.Y) < TempleHalf.Y)  // the point of the city lies near a corner of the temple
+	{
+		OutMetres = 0;
+		return Places.IndexOfByPredicate([](const FHbwPlace& Place) { return Place.Id == TEXT("place.jerusalem-temple"); });
+	}
 	int32 Best = INDEX_NONE;
 	OutMetres = TNumericLimits<double>::Max();
 	for (int32 K = 0; K < Places.Num(); ++K)
