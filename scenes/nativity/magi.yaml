@@ -23,6 +23,9 @@ staging:
       reason: >-
         Matthew 2:11 says house and Luke 2:7 says manger, and no text joins the two. The same house lets
         one place carry both scenes. No source says that the family stayed there.
+    - id: wooden-shelter
+      choice: The wooden shelter from the scene of the birth still stands at the entrance of the cave
+      reason: No source mentions one. It is ours, and it shows that this is the same place.
     - id: some-months-later
       choice: Jesus is about one year old and sits on Mary's lap
       reason: >-
@@ -36,6 +39,14 @@ staging:
       reason: >-
         The text does not describe them. This is how the earliest Christian pictures dress them, and it fits
         men from Persia. The colours and the cut are ours. Crowns come much later.
+    - id: marys-clothes
+      choice: Mary wears blue with a pale veil, as in the scene of the birth
+      reason: >-
+        The text does not describe her. Blue for Mary comes from Christian art. The clothing is a simple
+        stand-in and has not been checked against archaeology yet.
+    - id: seat
+      choice: In the realistic look Mary sits on a plain wooden bench
+      reason: The text does not mention one. It lets her hold the child on her lap.
     - id: kneeling
       choice: They kneel and bow their heads
       reason: Matthew says that they fell down and worshiped him. How they did it is ours.
@@ -52,8 +63,11 @@ staging:
       choice: One plastered room with a beam ceiling, a stone bench, jars, a mat and lamps in the walls
       reason: No source describes the house. The room is simple and mostly empty, as we think small village houses were.
     - id: lamplight
-      choice: Three oil lamps, stronger than real ones, and a night brighter than a real one
-      reason: In true light the room and the hillside would be almost black.
+      choice: Four oil lamps, three in the walls and one hanging from a beam, stronger than real ones, and a night brighter than a real one
+      reason: The text does not mention lamps. In true light the room and the hillside would be almost black.
+    - id: village-lamps
+      choice: Lamps burn in a few other houses of the village
+      reason: The text does not mention them. They show that people live here.
     - id: ages
       choice: The wise men are an old man, a man of middle age and a younger one
       reason: The text does not say. It tells the three apart, and it is also an old custom in Christian art.
@@ -95,7 +109,7 @@ cast:
       - { id: magus3, look: magus-young, pose: bringing-gift, gift: myrrh, from: [3.17, 3.7], via: [-0.1, 5.0], at: [-0.55, 8.85], facing_deg: 249 }
 
 props:
-  - id: house
+  - id: house # magi.py builds the house, its room and the terrace at fixed places, so it stays at [0, 0]
     kind: house-with-room
     placements:
       - { at: [0, 0] }

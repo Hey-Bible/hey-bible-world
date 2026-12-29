@@ -43,11 +43,18 @@ class Terrace(birth.Hillside):
         return np.where(built, base + FLOOR_M, ground)
 
 
+def check_house(placements):
+    """The floor, the terrace and the lamps have fixed places, so the house cannot be moved in the plan."""
+    if placements != [{'at': [0, 0]}]:
+        raise SystemExit(f'The house-with-room must have one placement, at [0, 0] and with nothing else set, not {placements}. Its room and terrace are fixed in magi.py.')
+
+
 def layout(field, journey):
     stage, rng = field.stage, np.random.default_rng(8)
     base = float(field.height(stage.x0, stage.y0))
     items, put = birth.surroundings(field, journey)
     props = {p['kind']: p['placements'] for p in stage.scene['props']}
+    check_house(props['house-with-room'])
     floor = base + FLOOR_M
     put('stable_rock', 0, 0, base)
     put('magi_house', *HOUSE_AT, floor)

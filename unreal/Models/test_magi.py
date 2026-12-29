@@ -95,6 +95,12 @@ class PlaceTest(unittest.TestCase):
         door, room, yard = (float(Flat().standing(*at)) for at in ((0.0, 5.0), (-2.0, 8.0), (0.0, -9.0)))
         self.assertEqual((door, room, yard), (700 + magi.FLOOR_M, 700 + magi.FLOOR_M, 700))
 
+    def test_a_house_that_was_moved_in_the_plan_is_refused(self):
+        magi.check_house([{'at': [0, 0]}])
+        for moved in ([{'at': [1, 0]}], [{'at': [0, 0], 'facing_deg': 90}], [{'at': [0, 0]}, {'at': [9, 0]}]):
+            with self.assertRaises(SystemExit):
+                magi.check_house(moved)
+
     def test_the_lamps_stand_in_the_walls_of_the_room(self):
         left, front, right, back = magi.ROOM
         for x, y, _, (dx, dy) in magi.NICHES:
