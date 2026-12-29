@@ -30,6 +30,10 @@ The film is 49 seconds long.
 
 The people do not notice the visitor, their faces do not move, and there is no sound.
 
+## Decided
+
+Bobby said yes to the scenes in the app on 2026-12-29, as they are.
+
 ## Cost
 
 Nothing extra, and no new account. The session ran for about one hour.
