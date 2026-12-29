@@ -21,20 +21,21 @@ Joseph asked what should come after [the wise men](2026-12-28-the-wise-men.md). 
 
 Each page also says what is made up: the houses, walls, trees, fields and the line of the road between two places.
 
-The film of the app is SECONDS seconds long.
+The film of the app is 55 seconds long.
 
 ## Went wrong
 
 - **The first app did not start.** Unreal has a step that puts a finished app in a folder, and on this Mac it leaves out the libraries. The app from one step earlier is complete.
-- **Large grey steps lay over the road.** The films were taken from higher up and never showed them. It was the old-shadow problem from the wise men again: the land first loads in a coarse form, and Unreal kept the shadow of that form. Every shadow is drawn new now. That made the realistic look slower, so the app draws it with fewer lines and scales the picture up.
+- **Large grey steps lay over the road.** The films were taken from higher up and never showed them. It was the old-shadow problem from the wise men again: the land first loads in a coarse form, and Unreal kept the shadow of that form. Every shadow is drawn new now. That made both looks slower, so the app draws fewer lines and scales the picture up. It now runs at about 60 pictures a second.
 - **Jerusalem greeted the visitor with a bare slope,** and at Nain a tree stood in front of the village. The app now looks for the spot from which most houses can be seen.
+- **The Hebrew names were question marks.** Unreal's own letters do not include Hebrew. The app now uses a font that comes with the Mac.
 - **Names showed through mountains,** and after a change of look every name was drawn twice.
 
 Trees do not block the way yet, nobody lives in the villages, there is no sound, and the temple is still a plain stand-in.
 
 ## Cost
 
-Nothing extra, and no new account. The session ran for about SESSION.
+Nothing extra, and no new account. The session ran for about one hour.
 
 ## Next
 

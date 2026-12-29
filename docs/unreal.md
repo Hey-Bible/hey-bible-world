@@ -61,7 +61,7 @@ cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app &&
 /tmp/HeyBibleWorld.app/Contents/MacOS/HeyBibleWorld -HbwDemo=<folder>/demo.json   # pictures and notes.txt go to the same folder; add -UseFixedTimeStep -FPS=30 for a film
 ```
 
-The app draws 1080 lines in the storybook look and 600 in the realistic look, and scales the picture up. It may use no network and no files of yours. It is signed for this Mac only: another Mac refuses to open it.
+The app draws 720 lines in the storybook look and 600 in the realistic look, and scales the picture up. On the Mini (M6, 1920 x 1080) the usual frame is then 16.7 ms in both, 60 a second. It may use no network and no files of yours. It is signed for this Mac only: another Mac refuses to open it.
 
 ## Build the shepherds' field
 

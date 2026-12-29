@@ -1,7 +1,7 @@
 [
   {"t": 1, "do": "measure", "on": true},
   {"t": 6, "do": "measure", "on": false, "name": "standing storybook"},
-  {"t": 6, "do": "click", "x": 0.5, "y": 0.293},
+  {"t": 6, "do": "click", "x": 0.493, "y": 0.245},
   {"t": 7, "do": "note", "name": "clicked the name"},
   {"t": 7, "do": "shot", "name": "a_panel"},
   {"t": 7.5, "do": "click", "x": 0.198, "y": 0.102},

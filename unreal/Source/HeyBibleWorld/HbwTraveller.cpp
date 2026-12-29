@@ -237,7 +237,7 @@ void AHbwTraveller::FitPicture()
 		return;
 	}
 	Picture = Now;
-	const double Lines = Explorer->IsStorybook() ? 1080 : 600;
+	const double Lines = Explorer->IsStorybook() ? 720 : 600;
 	static IConsoleVariable* Percentage = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage"));
 	Percentage->Set(float(FMath::Clamp(100 * Lines / Now.Y, 25.0, 100.0)), ECVF_SetByGameSetting);
 }
