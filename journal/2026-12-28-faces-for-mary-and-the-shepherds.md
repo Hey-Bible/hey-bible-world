@@ -27,6 +27,10 @@ All of it is staging. The Bible does not describe any of these faces, and does n
 - **The boy's arms were not connected to his body.** Bobby saw it on the first card: "The faces are good, but the boy's arms aren't connected correctly." It was an old fault that Joseph had missed. The boy is short, so his sleeves hang at the height of his belt, and the belt gathered them in with the waist and pulled them off his arms. Mary's sleeves were caught too. The belt now leaves sleeves alone.
 - **The awe is gone from the shepherds' faces.** The old faces could open their mouths and raise their brows at the angel. The new ones cannot, until somebody signs in at Epic.
 
+## Decided
+
+Bobby turned down the first version because of the boy's arms, and said yes to the four faces once they were fixed.
+
 ## Cost
 
 Nothing beyond two sessions, about an hour and twenty minutes for the faces and half an hour for the arms.
