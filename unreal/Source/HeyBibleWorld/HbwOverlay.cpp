@@ -506,17 +506,20 @@ TSharedRef<SWidget> SHbwOverlay::Position(const FHbwPosition& Position, bool bOt
 /** Stop, play again and leave. The first two fold the page when there is something to see. */
 TSharedRef<SWidget> SHbwOverlay::SceneButtons()
 {
-	const auto Stopped = [this]
+	const auto Stopped = [this] { return !Explorer.IsValid() || Explorer->Visit.bPlaying ? LOCTEXT("Stop", "Stop") : LOCTEXT("GoOn", "Go on"); };
+	const auto Running = [this]  // at the end there is nothing to stop, and "Play again" is next to it
 	{
 		const FHbwMoment* Now = Explorer.IsValid() ? Explorer->Playing() : nullptr;
-		return !Now || Explorer->Visit.bPlaying || Explorer->Visit.Clock >= Now->LongS() ? LOCTEXT("Stop", "Stop") : LOCTEXT("GoOn", "Go on");
+		return Now && Explorer->Visit.Clock < Now->LongS() ? EVisibility::Visible : EVisibility::Collapsed;
 	};
 	const TSharedRef<SWrapBox> Row = SNew(SWrapBox).UseAllottedSize(true).InnerSlotPadding(FVector2D(8, 8));
-	Row->AddSlot()[Button(TAttribute<FText>::CreateLambda(Stopped), [this]
+	const TSharedRef<SWidget> Toggle = Button(TAttribute<FText>::CreateLambda(Stopped), [this]
 	{
 		Explorer->TogglePlay();
 		Explorer->Visit.Reading = Explorer->Visit.bPlaying ? INDEX_NONE : Explorer->Visit.Reading;
-	})];
+	});
+	Toggle->SetVisibility(TAttribute<EVisibility>::CreateLambda(Running));
+	Row->AddSlot()[Toggle];
 	Row->AddSlot()[Button(LOCTEXT("Again", "Play again"), [this] { Explorer->PlayAgain(); })];
 	Row->AddSlot()[Button(LOCTEXT("Leave", "Back to the day"), [this] { Explorer->LeaveMoment(); })];
 	return Row;

@@ -23,6 +23,7 @@ OUT = os.path.join(os.path.dirname(HERE), 'Content', 'Explore')
 MAGIC = b'HBWF0001'
 CELL_M = 0.1  # of the map of what blocks the way
 FREE_M = 0.6  # free room is measured up to here; a body is narrower
+BODY_M = 0.25  # half as wide as a visitor in a scene: SlimM in HbwTraveller.cpp
 KNEE_M, HEAD_M = 0.40, 1.70  # only what stands between these heights above the floor stops somebody
 STEP_M = 0.6  # a step up or down between two points of the floor, 0.25 m apart, that nobody takes
 
@@ -133,6 +134,38 @@ def free_room(floor, points, round_things):
     return room
 
 
+def metres_to(there):
+    """How far it is from every cell to the nearest one that is `there`."""
+    squares = np.where(there, 0.0, np.inf)
+    for _ in range(2):  # first along the columns, then along the rows
+        nearest = squares.copy()
+        for k in range(1, len(squares)):
+            nearest[k:] = np.minimum(nearest[k:], squares[:-k] + k * k)
+            nearest[:-k] = np.minimum(nearest[:-k], squares[k:] + k * k)
+        squares = nearest.T
+    return np.sqrt(squares) * CELL_M
+
+
+def lead_out(room, half, at):
+    """The same room, but where nobody can walk to it shrinks below zero on the way in. The inside of a rock is hollow to
+    `free_room`, and somebody who lands there would be shut in: the app pushes along the slope of this map, so out again.
+    People walk in from where the visitor arrives, `at`, and from the edge of the stage."""
+    wide = room > BODY_M - CELL_M  # a gap may be a cell wider than the map says
+    found = np.zeros_like(wide)
+    found[[0, -1]], found[:, [0, -1]] = wide[[0, -1]], wide[:, [0, -1]]
+    found[tuple(round((v + half) / CELL_M) for v in (at[1], at[0]))] = True
+    count = 0
+    while count != found.sum():
+        count = found.sum()
+        more = found.copy()
+        more[1:] |= found[:-1]
+        more[:-1] |= found[1:]
+        more[:, 1:] |= found[:, :-1]
+        more[:, :-1] |= found[:, 1:]
+        found |= more & wide
+    return np.where(found, room, np.minimum(room, BODY_M - metres_to(found)))
+
+
 def write_floor(path, floor, room):
     with open(path, 'wb') as f:
         f.write(MAGIC + struct.pack('<idid', len(floor.h), floor.gap, len(room), CELL_M))
@@ -150,16 +183,16 @@ def main():
         with open(os.path.join(stage.folder, 'shots.json')) as f:
             cues, frames = one_clock(json.load(f))
         floor = Floor(stage.folder)
-        room = free_room(floor, solid_dots(stage, layout, about['solid'], models), circles(stage.scene))
-        write_floor(os.path.join(OUT, f'{name}.floor'), floor, room)
         at, to = about['at'], about['to']
+        room = lead_out(free_room(floor, solid_dots(stage, layout, about['solid'], models), circles(stage.scene)), floor.half, at)
+        write_floor(os.path.join(OUT, f'{name}.floor'), floor, room)
         cell = tuple(round((v + floor.half) / CELL_M) for v in (at[1], at[0]))
         if room[cell] < FREE_M - CELL_M:
             raise RuntimeError(f'Something stands where the visitor of {name} arrives, {room[cell]:.1f} m away')
         out[stage.scene['id']] = {
             'level': name.capitalize(), 'floor': f'{name}.floor', 'stage': layout['stage'], 'heading': stage.heading, 'fps': FPS, 'frames': frames, 'cues': cues,
             'arrive': [float(v) for v in stage.to_map(*at)], 'face': (stage.heading + math.degrees(math.atan2(to[0] - at[0], to[1] - at[1]))) % 360, 'up': about['up']}
-        print(f'{name}: {frames / FPS:.1f} s, {(room == 0).sum() * CELL_M ** 2:.0f} square metres in the way')
+        print(f'{name}: {frames / FPS:.1f} s, {(room <= 0).sum() * CELL_M ** 2:.0f} square metres in the way')
     with open(os.path.join(OUT, 'stages.json'), 'w') as f:
         json.dump({'format': 1, 'stages': out}, f)
 

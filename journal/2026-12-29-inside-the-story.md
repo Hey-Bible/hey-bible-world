@@ -25,7 +25,7 @@ The film is 49 seconds long.
 
 - **The people were heavy to draw,** as Joseph had warned. The room of the wise men ran at 22 pictures a second in the realistic look. Nearly all of that time went into shadows: every lamp drew the whole room again from six sides. Now the two strongest lamps throw shadows, and those are a little coarser. The pictures look the same, and the scenes run at 38 to 43 pictures a second in the realistic look and 49 to 54 in the storybook look. The land by day runs at about 60.
 - **The lamps of Bethlehem were large diamonds from near by.** They were made to be seen from the shepherds' field. They now shrink as the visitor comes closer.
-- **Two sentences described a camera.** "Seen from inside the cave" makes sense in a film and not to somebody who stands there. They are gone.
+- **Four sentences described a camera.** "Seen from inside the cave" makes sense in a film and not to somebody who stands there. They are gone.
 - **The app grew** from 2.2 to 8.7 GB, because the people are saved as a new shape for every picture.
 
 The people do not notice the visitor, their faces do not move, and there is no sound.

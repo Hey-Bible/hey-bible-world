@@ -56,6 +56,41 @@ class MomentsTest(unittest.TestCase):
         self.assertEqual(self.room_at(room, -0.1, 1), 0)
         self.assertEqual(self.room_at(room, 3, 1), moments.FREE_M)
 
+    def pushed(self, room, right, ahead):
+        """Where the app moves a visitor who lands here, by the steps of FHbwGround::PushOutOfScene, in one second."""
+        def read(x, y):
+            c, r = (min(max((v + 5) / moments.CELL_M, 0), len(room) - 1.001) for v in (x, y))
+            i, j = int(r), int(c)
+            return (room[i, j] * (1 - c + j) + room[i, j + 1] * (c - j)) * (1 - r + i) + (room[i + 1, j] * (1 - c + j) + room[i + 1, j + 1] * (c - j)) * (r - i)
+        gap = moments.CELL_M
+        for _ in range(60 * 4):
+            short = moments.BODY_M - read(right, ahead)
+            slope = np.array([read(right + gap, ahead) - read(right - gap, ahead), read(right, ahead + gap) - read(right, ahead - gap)])
+            if short <= 0 or not slope.any():
+                break
+            right, ahead = np.array([right, ahead]) + slope / np.linalg.norm(slope) * short
+        return right, ahead, read(right, ahead)
+
+    def test_nobody_is_shut_in_a_rock(self):
+        line = np.arange(-2, 2.01, 0.05)
+        shell = np.array([[*p, 1.0] for v in line for p in ((v, -2), (v, 2), (-2, v), (2, v))])
+        hollow = moments.free_room(flat(), shell, [])
+        self.assertEqual(self.room_at(hollow, 0.5, 0.9), moments.FREE_M)
+        room = moments.lead_out(hollow, 5.0, (0, -4))
+        for right, ahead in ((0.5, 0.9), (-1.2, 0.3), (1.7, -1.7), (0.1, -0.4)):
+            x, y, free = self.pushed(room, right, ahead)
+            self.assertGreater(max(abs(x), abs(y)), 2)
+            self.assertGreaterEqual(free, moments.BODY_M - 0.01)
+        self.assertEqual(self.room_at(room, 0, -4), moments.FREE_M)
+
+    def test_a_room_with_a_door_stays_open(self):
+        line = np.arange(-2, 2.01, 0.05)
+        walls = np.array([[*p, 1.0] for v in line for p in ((v, -2), (v, 2), (-2, v), (2, v)) if p[1] != -2 or abs(v) > 0.4])
+        hollow = moments.free_room(flat(), walls, [])
+        room = moments.lead_out(hollow, 5.0, (0, -4))
+        self.assertEqual(self.room_at(room, 0.5, 0.9), moments.FREE_M)
+        np.testing.assert_array_equal(room[hollow > moments.BODY_M], hollow[hollow > moments.BODY_M])
+
     def test_people_who_come_later_and_the_baby_are_not_in_the_way(self):
         scene = {'cast': [{'members': [{'at': [1, 2]}, {'at': [3, 3], 'from': [9, 9]}, {'at': [0, 0], 'pose': 'in-manger'}]}],
                  'props': [{'kind': 'ox', 'placements': [{'at': [4, 4], 'scale': 0.5}]}, {'kind': 'straw', 'placements': [{'at': [0, 1]}]}]}

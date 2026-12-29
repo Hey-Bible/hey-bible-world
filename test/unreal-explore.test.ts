@@ -70,7 +70,10 @@ describe('momentCard', () => {
     name: 'A son lives',
     summary: 'At the gate\n  of the village.\n',
     verses: ['Luke 7:12', 'Luke 7:14-15'],
-    staging: { choices: [{ id: 'gate', choice: 'A wooden\n gate', reason: 'Luke names a gate and not\n what it was made of (place.gate#wood).' }] },
+    staging: {
+      viewpoint: { basis: 'staging-choice', reason: 'Luke does not say\n which gate (place.nain#gate).' },
+      choices: [{ id: 'gate', choice: 'A wooden\n gate', reason: 'Luke names a gate and not\n what it was made of (place.gate#wood).' }],
+    },
     shots: [{ action: 'They carry him out.', verses: ['Luke 7:12'] }, { verses: ['Luke 7:14'] }],
   } as unknown as SceneSpec;
   const card = momentCard(scene, { ...NAIN, id: 'event.a-son-lives' } as Entity, 'place.nain', TITLES);
@@ -85,6 +88,15 @@ describe('momentCard', () => {
   });
 
   it('lists everything that the plan made up, with the reason', () => {
-    expect(card.madeUp).toEqual([{ choice: 'A wooden gate', reason: 'Luke names a gate and not what it was made of.' }]);
+    expect(card.madeUp).toEqual([
+      { choice: 'The spot where the scene stands', reason: 'Luke does not say which gate.' },
+      { choice: 'A wooden gate', reason: 'Luke names a gate and not what it was made of.' },
+    ]);
+  });
+
+  it('does not call the spot made up when a claim gives it', () => {
+    const viewpoint = { ...scene.staging.viewpoint, basis: 'located-claim' as const, claim: 'place.nain#location' };
+    const located = momentCard({ ...scene, staging: { ...scene.staging, viewpoint } }, { ...NAIN, id: 'event.a-son-lives' } as Entity, 'place.nain', TITLES);
+    expect(located.madeUp.map((m) => m.choice)).toEqual(['A wooden gate']);
   });
 });

@@ -84,6 +84,11 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 /** A plan points to its evidence by id, as in "(person.shepherds#number)". A visitor cannot follow that. */
 const forVisitors = (text: string) => oneLine(text).replace(/ ?\([a-z]+\.[a-z0-9-]+#[a-z0-9-]+\)/g, '');
 
+/** Where the scene stands on the map, unless a claim in the data gives the spot. */
+function spotChoice({ basis, reason }: SceneSpec['staging']['viewpoint']): MomentCard['madeUp'] {
+  return basis === 'staging-choice' ? [{ choice: 'The spot where the scene stands', reason: forVisitors(reason) }] : [];
+}
+
 export function momentCard(scene: SceneSpec, event: Entity, place: string, titles: Map<string, string>): MomentCard {
   return {
     id: scene.id,
@@ -93,7 +98,10 @@ export function momentCard(scene: SceneSpec, event: Entity, place: string, title
     summary: oneLine(scene.summary ?? ''),
     seen: scene.shots.flatMap((shot) => (shot.action ? [{ action: oneLine(shot.action), passages: shot.verses.join('; ') }] : [])),
     claims: claimCards(event, titles),
-    madeUp: scene.staging.choices.map(({ choice, reason }) => ({ choice: forVisitors(choice), reason: forVisitors(reason) })),
+    madeUp: [
+      ...spotChoice(scene.staging.viewpoint),
+      ...scene.staging.choices.map(({ choice, reason }) => ({ choice: forVisitors(choice), reason: forVisitors(reason) })),
+    ],
   };
 }
 

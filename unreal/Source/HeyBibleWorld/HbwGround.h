@@ -54,7 +54,7 @@ private:
 		TArray<float> Heights;
 		int32 RoomCount = 0;
 		double RoomGap = 0;
-		/** Metres to the nearest thing in the way. */
+		/** Metres to the nearest thing in the way. Below zero deep inside something that nobody can walk out of. */
 		TArray<float> Room;
 
 		FVector2D OnStage(const FVector2D& At) const;

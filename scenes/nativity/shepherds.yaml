@@ -22,12 +22,12 @@ staging:
   choices:
     - id: three-shepherds
       choice: Three shepherds
-      reason: Luke does not say how many there were (person.shepherds#number). Three read clearly in one frame.
+      reason: Luke does not say how many there were (person.shepherds#number). Three are easy to tell apart.
     - id: ages-and-clothes
       choice: An older man, a younger man and a youth, in plain wool tunics and head coverings
       reason: The text does not describe them. The clothing is a simple stand-in and has not been checked against archaeology yet.
     - id: campfire
-      choice: A small campfire in the opening shot
+      choice: A small campfire before the angel comes
       reason: The text does not mention one. It gives a night watch a light source before the glory appears.
     - id: flock-size
       choice: Eight sheep

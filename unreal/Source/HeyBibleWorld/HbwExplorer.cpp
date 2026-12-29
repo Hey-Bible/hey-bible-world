@@ -222,6 +222,10 @@ void UHbwExplorer::GoTo(int32 Index)
 bool UHbwExplorer::EndMoment()
 {
 	const bool bWas = Visit.Moment != INDEX_NONE;
+	if (bWas)
+	{
+		Visit.Reading = INDEX_NONE;  // the page of a scene has buttons that only work in it
+	}
 	Visit.Moment = INDEX_NONE;
 	Visit.bPlaying = false;
 	Ground.ClearFloor();
@@ -251,7 +255,12 @@ void UHbwExplorer::EnterMoment(int32 Index)
 
 void UHbwExplorer::LeaveMoment()
 {
-	const FString Home = Moments[Visit.Moment].AtPlace;
+	const FHbwMoment* Moment = Playing();
+	if (!Moment)
+	{
+		return;
+	}
+	const FString Home = Moment->AtPlace;
 	const int32 Index = Places.IndexOfByPredicate([&Home](const FHbwPlace& Place) { return Place.Id == Home; });
 	GoTo(FMath::Max(Index, 0));
 }
