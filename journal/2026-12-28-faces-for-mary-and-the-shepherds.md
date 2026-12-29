@@ -1,6 +1,6 @@
 # Faces for Mary and the shepherds
 
-2026-12-28 · [pull request 39](https://github.com/Hey-Bible/hey-bible-world/pull/39) · card: [New faces for Mary and the shepherds](https://automate.it.com/app/hey-bible-world/task/c84b725b-4ab2-4e5c-9b6c-7636e8e5adb0)
+2026-12-28 · [pull request 39](https://github.com/Hey-Bible/hey-bible-world/pull/39) · cards: [New faces for Mary and the shepherds](https://automate.it.com/app/hey-bible-world/task/c84b725b-4ab2-4e5c-9b6c-7636e8e5adb0), [The boy's arms are fixed](https://automate.it.com/app/hey-bible-world/task/62b307bc-58c0-426c-aa54-91769627d159)
 
 ## Asked
 
@@ -24,11 +24,12 @@ All of it is staging. The Bible does not describe any of these faces, and does n
 - **The editor crashed** after showing about twenty of Epic's people at once.
 - **The old man's grey beard turned dark from far away.** At a distance Unreal swaps single hairs for cheaper ones, and those have their own color. Every head now keeps its single hairs.
 - **Then the hair flew.** Those single hairs come with physics, and in the films they stretched into long streaks whenever a head moved. Joseph turned the physics off.
+- **The boy's arms were not connected to his body.** Bobby saw it on the first card: "The faces are good, but the boy's arms aren't connected correctly." It was an old fault that Joseph had missed. The boy is short, so his sleeves hang at the height of his belt, and the belt gathered them in with the waist and pulled them off his arms. Mary's sleeves were caught too. The belt now leaves sleeves alone.
 - **The awe is gone from the shepherds' faces.** The old faces could open their mouths and raise their brows at the angel. The new ones cannot, until somebody signs in at Epic.
 
 ## Cost
 
-Nothing beyond the session, which ran about an hour and twenty minutes.
+Nothing beyond two sessions, about an hour and twenty minutes for the faces and half an hour for the arms.
 
 ## Next
 
