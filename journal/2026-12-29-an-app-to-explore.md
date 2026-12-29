@@ -1,6 +1,6 @@
 # An app to explore the land
 
-2026-12-29 · [pull request 41](https://github.com/Hey-Bible/hey-bible-world/pull/41) · cards: [what comes next](https://automate.it.com/app/hey-bible-world/task/5be46bb9-98e2-430a-9fc8-fa86068ae5a8), [the app](https://automate.it.com/app/hey-bible-world/task/13c4e80f-a612-47ea-88c0-3dfa05cdc34a), [the calmer frame](https://automate.it.com/app/hey-bible-world/task/ca0c9af5-f47c-419b-a7fd-5d4ae2f9e6a5), [the page at the bottom](https://automate.it.com/app/hey-bible-world/task/19bc0c9c-7bf9-46e5-9073-a834e77d4f34)
+2026-12-29 · [pull request 41](https://github.com/Hey-Bible/hey-bible-world/pull/41) · cards: [what comes next](https://automate.it.com/app/hey-bible-world/task/5be46bb9-98e2-430a-9fc8-fa86068ae5a8), [the app](https://automate.it.com/app/hey-bible-world/task/13c4e80f-a612-47ea-88c0-3dfa05cdc34a), [the calmer frame](https://automate.it.com/app/hey-bible-world/task/ca0c9af5-f47c-419b-a7fd-5d4ae2f9e6a5), [the page at the bottom](https://automate.it.com/app/hey-bible-world/task/19bc0c9c-7bf9-46e5-9073-a834e77d4f34), [the keys on the page](https://automate.it.com/app/hey-bible-world/task/cda1cec8-5fcc-479a-b01f-3c361d5a9d05)
 
 ## Asked
 
@@ -41,9 +41,11 @@ Bobby loved the app and asked for a calmer frame. The buttons stood out too much
 
 Bobby loved the row of buttons, but the page at the right was still awkward. Bobby asked for a page at the bottom, as wide as the row, that opens almost up to it and folds into a small round (i). Joseph built that. Going to a place, or opening the list of places, folds the page too, so that it never hides what was asked for.
 
+"Much better", Bobby said, and asked for one last thing: the line with the keys should move into the page too. The keys for walking, flying and following a road now stand at its foot. While the page is folded, only the row of buttons and the (i) frame the land.
+
 ## Cost
 
-Nothing extra, and no new account. The first session ran for about one hour, the two changes of the frame for about half an hour each.
+Nothing extra, and no new account. The first session ran for about one hour, the three changes of the frame for about an hour and a half together.
 
 ## Next
 
