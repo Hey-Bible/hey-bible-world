@@ -5,7 +5,8 @@
 With no steps it does all of them. `real` or `story` does the materials and levels of one look only.
 
 Run the scripts of the journey first: the land, houses, trees and daytime materials are theirs. Then
-unreal/Models/shepherds.py and cast_story.py (and cast_real.py). Makes /Game/Shepherds/Realistic and
+unreal/Models/shepherds.py and cast_story.py (and cast_real.py). The realistic look also needs faces.py, which needs
+"MetaHuman Creator Core Data"; `story` builds the storybook look without it. Makes /Game/Shepherds/Realistic and
 /Game/Shepherds/Storybook. render.py moves what is tagged here: see play_scene there.
 """
 import importlib

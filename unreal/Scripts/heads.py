@@ -23,7 +23,10 @@ def about(name):
     if not os.path.exists(path) or not library.does_asset_exist(head_path(name)):
         raise RuntimeError(f'{name} has no head yet: run faces.py first, see docs/unreal.md')
     with open(path) as file:
-        return json.load(file)
+        known = json.load(file)
+    if 'spine_04' not in known['bones']:  # heads made before the chest could be narrowed do not have it
+        raise RuntimeError(f'the head of {name} was made by an older faces.py: run faces.py again for {name}, see docs/unreal.md')
+    return known
 
 
 def head_path(name):

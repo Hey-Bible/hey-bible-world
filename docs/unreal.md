@@ -40,10 +40,13 @@ bun run unreal:scene nativity/shepherds                 # the plan, on the map
 <Blender's own python3> unreal/Models/shepherds.py     # finer ground under the actors, what stands where, the cameras
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- shepherds   # the people, sheep and fire, moving
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- shepherds   # the realistic cast; see below
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # the heads, once; needs MetaHuman Creator Core Data, see below
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/shepherds.py -unattended -AllowCommandletRendering
 ```
 
 This makes `/Game/Shepherds/Realistic` and `/Game/Shepherds/Storybook`, at night. All shots run on one clock, 22 seconds long. The cast is animated once over that clock and saved as Alembic files; each camera films its own part. `render.py` moves whatever `shepherds.py` tagged: the cast, the flicker of the fire, the light of the angel, and the numbers `Glory` and `Host` that the sky shaders read.
+
+Without MetaHuman Creator Core Data, leave out `faces.py` and give `shepherds.py` the word `story`: `-script="unreal/Scripts/shepherds.py story"` builds only the Storybook look.
 
 The realistic people are MakeHuman bodies in simulated wool. They need [MPFB 2.0.18](https://extensions.blender.org/add-ons/mpfb/) (sha256 `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`) installed under `build/tools/blender`, with two asset packs loaded into it. `bun run sources:fetch makehuman-assets` puts them (287 MB) in `sources/cache/makehuman-assets`; the plain `sources:fetch` leaves them out. `BLENDER_USER_RESOURCES` keeps it apart from your own Blender. MPFB is GPL-3 code and stays out of git; its assets are CC0.
 
