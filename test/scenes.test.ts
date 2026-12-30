@@ -287,7 +287,18 @@ describe('the scene of Simeon and Anna', () => {
   });
 
   it('never leaves the child without arms', async () => {
-    expect(await after((s) => (member(s, 'simeon').pose = 'standing'))).toContain('jesus is in-arms, so someone must be carrying-child and someone taking-child');
+    expect(await after((s) => (member(s, 'simeon').pose = 'standing'))).toContain(
+      'mary is carrying-child, joseph is carrying-birds, jesus is in-arms, anna is giving-thanks, so someone must be carrying-child and someone taking-child',
+    );
+  });
+
+  it('needs both people of the hand-over for every pose that is built around it', async () => {
+    for (const pose of ['giving-thanks', 'carrying-birds', 'carrying-child', 'taking-child', 'in-arms']) {
+      const errors = await after((s) => {
+        for (const c of s.cast) for (const m of c.members) m.pose = m.id === 'anna' ? pose : 'standing';
+      });
+      expect(errors).toContain(`anna is ${pose}, so someone must be carrying-child and someone taking-child`);
+    }
   });
 
   it('needs to know where somebody who joins later waits', async () => {

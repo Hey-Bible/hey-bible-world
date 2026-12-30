@@ -167,6 +167,8 @@ const contains = (outer: Passage, inner: Passage) =>
 
 /** How far a viewpoint may be from the claim it says it rests on. */
 const MAX_VIEWPOINT_KM = 0.1;
+/** The poses of the people who are built around the child's way from one person to another. */
+const HANDOVER_POSES = new Set(['carrying-child', 'taking-child', 'in-arms', 'carrying-birds', 'giving-thanks']);
 
 /**
  * Checks that every `verses` entry parses and falls inside one of the `allowed` passages. Whether the
@@ -271,9 +273,10 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   needsCue('arrival', members.filter((m) => m.from && !m.joins), 'walk in');
   needsCue('joining', members.filter((m) => m.joins), 'join later');
   needsCue('giving', members.filter((m) => m.pose === 'taking-child'), 'take the child');
-  const held = members.filter((m) => m.pose === 'in-arms');
-  if (held.length > 0 && !['carrying-child', 'taking-child'].every((pose) => members.some((m) => m.pose === pose))) {
-    say(`${held.map((m) => m.id).join(', ')} is in-arms, so someone must be carrying-child and someone taking-child`);
+  // Everybody in one of these poses is built around the hand-over (unreal/Models/cast/handover.py), so it needs both its people.
+  const handover = members.filter((m) => HANDOVER_POSES.has(m.pose));
+  if (handover.length > 0 && !['carrying-child', 'taking-child'].every((pose) => handover.some((m) => m.pose === pose))) {
+    say(`${handover.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be carrying-child and someone taking-child`);
   }
 
   duplicates(ids, 'cast or prop');

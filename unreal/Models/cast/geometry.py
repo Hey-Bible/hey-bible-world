@@ -55,7 +55,8 @@ def _rings_to_mesh(rings, cap_start=True, cap_end=True):
 
 
 def lathe(profile, segments=40, depth=1.0, folds=0, fold_depth=0.0):
-    """Revolves (radius, z) pairs, listed bottom to top. `depth` squashes y; folds ripple the hem."""
+    """Revolves (radius, z) pairs, listed bottom to top. `depth` squashes y; folds ripple the hem. A rippled hem is
+    closed with triangles around a point in its middle, because `fans` can only cut faces that bulge outward."""
     low, high = profile[0][1], profile[-1][1]
     rings = []
     for r, z in profile:
@@ -66,7 +67,11 @@ def lathe(profile, segments=40, depth=1.0, folds=0, fold_depth=0.0):
             rr = r * (1 + fold_depth * fade * fade * math.cos(folds * a))
             ring.append((rr * math.cos(a), rr * depth * math.sin(a), z))
         rings.append(ring)
-    return _rings_to_mesh(rings)
+    verts, faces = _rings_to_mesh(rings, cap_start=not folds)
+    if folds:
+        faces += [((i + 1) % segments, i, len(verts)) for i in range(segments)]
+        verts.append((0.0, 0.0, low))
+    return verts, faces
 
 
 def ellipsoid(center, radii, segments=24, rings=14, bump=None):
@@ -507,8 +512,9 @@ def band(inner, outer):
 
 
 def fans(faces):
-    """Cuts faces with more than four corners into triangles, always in the same way. Such faces close the ends of tubes, so they
-    bulge outward all round. Left whole, the Alembic writer cuts them anew in every frame as the tube bends."""
+    """Cuts faces with more than four corners into triangles, always in the same way. Such faces have to
+    bulge outward all round, as the ends of tubes do; `lathe` closes a rippled hem itself. Left whole, the Alembic writer
+    cuts them anew in every frame as the tube bends."""
     cut = []
     for face in faces:
         if len(face) <= 4:
