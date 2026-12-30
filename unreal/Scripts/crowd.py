@@ -27,6 +27,7 @@ GAME = '/Game/Crowd'
 SETTINGS = 1  # raise this when the import below changes, so unchanged files are imported again
 DYED = {'robe': 1, 'robe-fold': 1, 'tunic': 1, 'wrap': 2, 'mantle': 2, 'veil': 2}  # which of a person's two dyes a part takes
 UNDYED = ('veil_elder', 'veil_merchant')  # their mantles have the second dye, and their head cloths stay as they are
+LIGHTER = {'dyed': (1.25, 1.25, 1.25), 'skin': (1.2, 1.42, 1.5)}  # the weave under a dye is grey, and skin made for close-ups is dark and red in the sun
 FOLD = 0.72  # how much darker a drawn fold is than its robe
 
 assets = unreal.EditorAssetLibrary
@@ -174,7 +175,8 @@ def real_materials():
         colour = part['colour']
         found = {pin: pictures[part[use]] for pin, use in (('Colour', 'colour'), ('Normal', 'normal')) if isinstance(part.get(use), str)}
         dye = 0 if slot in UNDYED else DYED.get(slot.split('_')[0], 0)
-        tint = (1, 1, 1) if isinstance(colour, str) else night.srgb(colour)
+        lighter = LIGHTER['dyed'] if dye else LIGHTER.get(part.get('kind'), (1, 1, 1))
+        tint = lighter if isinstance(colour, str) else tuple(a * b for a, b in zip(lighter, night.srgb(colour)))
         return hair if part.get('alpha') else solid, {'Tint': tint}, {'Rough': part['rough'], 'Dye': dye}, found
     for name in names:
         dress('real', name, slots_of('real', name), make)

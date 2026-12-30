@@ -48,6 +48,7 @@ WALKS = [
     ('south', 0.52, PAIR, ('merchant', 'matron')), ('south', 0.71, ((0, 0),), ('woman',)), ('south', 0.88, PAIR, ('man', 'man')),
     ('east', 0.06, PAIR, ('woman', 'man')), ('east', 0.36, ((0, 0),), ('youth',)), ('east', 0.55, PAIR, ('merchant', 'elder')), ('east', 0.80, ((0, 0),), ('matron',)),
     ('east', 0.18, ROW, ('man', 'youth', 'merchant')), ('east', 0.46, PAIR, ('elder', 'woman')), ('east', 0.68, PAIR, ('woman', 'matron')), ('east', 0.92, PAIR, ('man', 'elder')),
+    ('east', 0.01, ((0, 0),), ('merchant',)), ('east', 0.12, PAIR, ('matron', 'youth')), ('east', 0.27, PAIR, ('man', 'man')), ('east', 0.41, ((0, 0),), ('woman',)), ('east', 0.61, ROW, ('elder', 'man', 'youth')), ('east', 0.74, ((0, 0),), ('man',)), ('east', 0.86, ((0, 0),), ('woman',)),
     ('south', 0.35, PAIR, ('woman', 'man')), ('south', 0.46, ((0, 0),), ('elder',)), ('south', 0.60, ROW, ('man', 'merchant', 'youth')), ('south', 0.80, PAIR, ('elder', 'youth')),
     ('west', 0.12, PAIR, ('elder', 'elder')), ('west', 0.40, ROW, ('youth', 'man', 'woman')), ('west', 0.73, PAIR, ('man', 'woman')),
     ('royal', 0.08, PAIR, ('merchant', 'man')), ('royal', 0.22, ((0, 0),), ('elder',)), ('royal', 0.41, PAIR, ('merchant', 'merchant')), ('royal', 0.66, PAIR, ('man', 'youth')), ('royal', 0.87, ((0, 0),), ('man',)),
@@ -63,12 +64,13 @@ CIRCLES = [
     (-62.0, -128.0, 0.85, ('man', 'man', 'elder')), (-76.0, -84.0, 0.80, ('merchant', 'elder')), (-30.0, -48.0, 0.80, ('matron', 'man')), (120.0, -30.0, 0.85, ('man', 'woman', 'youth')),
     (104.0, 20.0, 0.85, ('elder', 'merchant', 'man')), (96.0, 62.0, 0.80, ('woman', 'man')), (-40.0, 140.0, 0.85, ('man', 'merchant', 'elder')), (60.0, 128.0, 0.80, ('matron', 'woman')),
     (-70.0, -209.5, 0.80, ('merchant', 'man')), (22.0, -209.5, 0.85, ('merchant', 'elder', 'man')), (92.0, -209.5, 0.80, ('elder', 'man')),
+    (98.0, -88.0, 0.85, ('woman', 'matron', 'youth')), (80.0, -76.0, 0.80, ('merchant', 'man')), (72.0, -112.0, 0.85, ('man', 'elder', 'woman')), (70.0, -88.0, 0.80, ('man', 'youth')),
     (30.0, 40.0, 0.80, ('woman', 'matron')), (22.0, 57.0, 0.80, ('elder', 'man')),
 ]
 # A teacher, and those who stand around him in half a ring: where he is, which way he looks, and who listens.
 TEACHERS = [
-    (62.0, -186.5, 0.0, ('man', 'youth', 'merchant', 'man', 'elder', 'youth')), (-46.0, -186.5, 0.0, ('youth', 'man', 'elder', 'man', 'merchant')),
-    (130.5, -100.0, 270.0, ('woman', 'man', 'youth', 'man', 'matron', 'elder')),
+    (62.0, -170.0, 60.0, ('man', 'youth', 'merchant', 'man', 'elder', 'youth')), (-46.0, -170.0, 60.0, ('youth', 'man', 'elder', 'man', 'merchant')),
+    (87.0, -90.0, 100.0, ('woman', 'man', 'youth', 'man', 'matron', 'elder')),
 ]
 # People at prayer, turned to the house of God: where, and who.
 PRAYERS = [
@@ -78,7 +80,7 @@ PRAYERS = [
 # Wool as sheep give it, and what madder, weld, walnut and woad make of it. For each: the realistic look, and the storybook one.
 DYES = {
     'cream': ('#D9CCB4', '#ECE3D3'), 'sand': ('#B79E7A', '#E0CBA6'), 'brown': ('#6E523B', '#8A5540'), 'dark': ('#463A33', '#574133'), 'grey': ('#8B857C', '#A79C8C'),
-    'rust': ('#96573B', '#AC6F52'), 'wheat': ('#B39150', '#D1B161'), 'olive': ('#6E6A48', '#7A7B5D'), 'blue': ('#4A5C78', '#4E6F9C'), 'pale': ('#93A3AE', '#A3C4DC'), 'rose': ('#9C6A5C', '#C4795F'),
+    'rust': ('#8C5F4C', '#AC6F52'), 'wheat': ('#AB9466', '#D1B161'), 'olive': ('#6E6A48', '#7A7B5D'), 'blue': ('#4A5C78', '#4E6F9C'), 'pale': ('#93A3AE', '#A3C4DC'), 'rose': ('#9C6A5C', '#C4795F'),
 }
 ROBES = {'elder': ('cream', 'grey', 'sand', 'pale'), 'man': ('sand', 'brown', 'rust', 'olive', 'grey'), 'merchant': ('rust', 'blue', 'wheat', 'brown'),
          'woman': ('rose', 'pale', 'olive', 'rust', 'blue'), 'matron': ('grey', 'brown', 'blue', 'dark'), 'youth': ('sand', 'cream', 'wheat', 'olive')}
