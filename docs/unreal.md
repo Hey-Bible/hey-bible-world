@@ -39,14 +39,14 @@ This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journ
 
 ## Build the app
 
-The app lets you walk, fly or follow a road over the land, change the look, read what we know of a place, and stand inside the three scenes of the Nativity while they play. Build the land from Nazareth to Bethlehem and the three scenes first.
+The app lets you walk, fly or follow a road over the land, change the look, read what we know of a place, and stand inside the four scenes of the Nativity while they play. Build the land from Nazareth to Bethlehem and the four scenes first.
 
 ```sh
 bun run unreal:explore                                  # the text about each place and scene, from data/ and scenes/
 <Blender's own python3> unreal/Models/explore.py        # the ground to walk on, what blocks the way, where you arrive
-<Blender's own python3> unreal/Models/moments.py        # the same for the three scenes, and their clocks
+<Blender's own python3> unreal/Models/moments.py        # the same for the four scenes, and their clocks
 
-"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/unreal/HeyBibleWorld.uproject" -platform=Mac -clientconfig=Development -build -cook -stage -pak -map=/Game/Journey/Storybook+/Game/Journey/Realistic+/Game/Shepherds/Storybook+/Game/Shepherds/Realistic+/Game/Birth/Storybook+/Game/Birth/Realistic+/Game/Magi/Storybook+/Game/Magi/Realistic -unattended -nop4
+"/Users/Shared/Epic Games/UE_5.9/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/unreal/HeyBibleWorld.uproject" -platform=Mac -clientconfig=Development -build -cook -stage -pak -map=/Game/Journey/Storybook+/Game/Journey/Realistic+/Game/Shepherds/Storybook+/Game/Shepherds/Realistic+/Game/Birth/Storybook+/Game/Birth/Realistic+/Game/Magi/Storybook+/Game/Magi/Realistic+/Game/Presentation/Storybook+/Game/Presentation/Realistic -unattended -nop4
 ```
 
 This takes about four minutes and makes `unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app` (8.7 GB; 2.2 GB without the scenes, whose people are saved as a shape for every frame). Take the app from there: the copy that `-archive` makes lacks its libraries and data, and does not start. After a change in the code or the text only, `-skipcook` saves time.
@@ -57,7 +57,7 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 - `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses and walls block the way; trees do not. The temple has a floor file of its own (`temple.floor`), like the scenes, so its steps, gates and columns are exact to 25 cm. Near the temple the sun moves to the east, because the golden front looks that way. Under the roofs of its covered walks the realistic picture gets brighter, as eyes do.
 - `HbwStage` plays a scene around the visitor. It moves what the scene scripts tagged, as `render.py` does for the films, and holds the last picture. The scenes are at the same place on the map as the land, so going in and out only changes the level. To keep them fast, only the two strongest lamps throw shadows, and shadows are coarser than in the films.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys. The bar and the round (i) that opens the page stand in one row at the top, and the page and the list of places open under it. The words for how sure we are stand for the four levels in [validation.md](validation.md).
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
@@ -180,11 +180,31 @@ This makes `/Game/Magi/Realistic` and `/Game/Magi/Storybook`. The house is the o
 
 The child has a MakeHuman face, because MetaHuman has no children. The clothes are cut for grown people, so he is built 2.2 times as large and made small again when he is recorded (`SmallChild` in `cast/real_magi.py`).
 
+## Build Simeon and Anna in the temple
+
+Build the land with the temple and the shepherds' field first: this scene stands in the temple of the journey, and its people wear materials made from those of the field. The plan is [`scenes/nativity/presentation.yaml`](../scenes/nativity/presentation.yaml). Whenever `shepherds.py materials` runs again, run `presentation.py materials levels` again after it, and after a change to the temple run `presentation.py levels`.
+
+```sh
+bun run unreal:scene nativity/presentation
+
+<Blender's own python3> unreal/Models/presentation.py   # what stands near the court, its floor, the cameras
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- presentation
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- presentation
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/faces.py simeon anna" -unattended -AllowCommandletRendering   # their heads, once
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/presentation.py -unattended -AllowCommandletRendering
+```
+
+This makes `/Game/Presentation/Realistic` and `/Game/Presentation/Storybook`. It is the only scene by day. The land and the temple are those of the journey, with only the houses and trees near Jerusalem, and the sun stands where the app puts it near the temple.
+
+The child passes from Mary to Simeon while the `giving` cue runs from 0 to 1. `Handover` in `cast/handover.py` says where he is at every moment, and both casts read it: the child follows it, and the arms of both reach for him. Who has `joins: true` in the plan is there from the start and comes up while the `joining` cue runs, as Anna does.
+
+Here people walk in clothes down to their feet. In coarse wool a skirt stuck above the knee after the last step, so these people take shorter steps in smoother cloth (`STRIDE_M` and `GRIP` in `cast/real_temple.py`).
+
 ## Render
 
 `unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`, `journey_shots.json` or the plan of a scene (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
 
-`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json`, `birth_film.json` and `magi_film.json` are the lists for the night scenes). It needs ffmpeg and Swift.
+`python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json`, `birth_film.json`, `magi_film.json` and `presentation_film.json` are the lists for the scenes). It needs ffmpeg and Swift.
 
 Only one Unreal process may have the project open at a time.
 

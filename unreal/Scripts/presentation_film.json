@@ -1,0 +1,10 @@
+[
+  { "look": "Storybook", "shot": "into_the_court", "title": "They bring him to the temple", "line": "Luke 2:22-27. Storybook look" },
+  { "look": "Storybook", "shot": "in_his_arms", "title": "Simeon takes him in his arms", "line": "Luke 2:28. Where they stood is our choice" },
+  { "look": "Storybook", "shot": "my_eyes_have_seen", "title": "“My eyes have seen your salvation”", "line": "Luke 2:30" },
+  { "look": "Storybook", "shot": "anna_gives_thanks", "title": "Anna gives thanks to God", "line": "Luke 2:36-38" },
+  { "look": "Realistic", "shot": "into_the_court", "title": "They bring him to the temple", "line": "Luke 2:22-27. Realistic look" },
+  { "look": "Realistic", "shot": "in_his_arms", "title": "Simeon takes him in his arms", "line": "Luke 2:28. Where they stood is our choice" },
+  { "look": "Realistic", "shot": "my_eyes_have_seen", "title": "“My eyes have seen your salvation”", "line": "Luke 2:30" },
+  { "look": "Realistic", "shot": "anna_gives_thanks", "title": "Anna gives thanks to God", "line": "Luke 2:36-38" }
+]
