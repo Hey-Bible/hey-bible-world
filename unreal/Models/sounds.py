@@ -105,8 +105,10 @@ def loop(sounds):
     return np.concatenate([start, whole[long:-long]])
 
 
-def mixed_up(sound, rng, part_s=(0.13, 0.26), fade_s=0.02, near=9):
-    """Speech without words: cut where it is quiet, about every syllable, and put together in another order."""
+def mixed_up(sound, rng, part_s=(0.10, 0.20), fade_s=0.02, near=30):
+    """Speech without words: cut where it is quiet, shorter than most syllables, and put together in another order.
+
+    A part moves up to `near` places, so what stood in one word ends up seconds apart."""
     fine = RATE // 100
     quiet = np.sqrt((sound[:len(sound) // fine * fine].reshape(-1, fine) ** 2).mean(1))
     cuts, low, high = [0], *(int(s * 100) for s in part_s)
