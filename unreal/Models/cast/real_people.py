@@ -12,7 +12,7 @@ from mathutils import Matrix, Quaternion, Vector
 from . import geometry as g
 from . import real_cloth as cloth
 from . import real_textures as paint
-from .real_bake import Take, keep_outside
+from .real_bake import Take, tidy
 from .real_rig import Skeleton
 from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
 
@@ -627,6 +627,7 @@ class Figure:
         self.belt_key.value = 1
         self.belt_key.keyframe_insert('value', frame=40)
         takes = [Take(obj) for obj in (*self.worn, *self.unseen)]
+        guides = {obj.name: Take(cloth.guide(obj)) for obj in self.worn if 'Cloth' in obj.modifiers}
         stage = bpy.context.scene
         stage.frame_start, stage.frame_end = 1, PRE + total
         print(f'[cast] {self.name}: ' + ', '.join(f'{o.name} {len(o.data.vertices)}' for o in self.worn), flush=True)
@@ -638,11 +639,10 @@ class Figure:
             if frame <= PRE:
                 continue
             graph = bpy.context.evaluated_depsgraph_get()
-            for take in takes:
+            for take in (*takes, *guides.values()):
                 take.grab(graph)
         by_object = {take.obj.name: take for take in takes}
-        for outer, inner, *room in self.layers:
-            keep_outside(by_object[outer.name], by_object[inner.name], *room)
+        tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers])
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:

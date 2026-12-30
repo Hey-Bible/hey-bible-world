@@ -284,7 +284,7 @@ class Figure:
         stride, pace = self.walk.step(m)
         beat = math.tau * stride + self.phase
         facing = turn(self.walk.turned(m), bearing((x, y), self.light_at), m.awe * (0.6 if self.seated else 0.92))
-        self.root.location = (x, y, self.ground(x, y) - 0.015 + 0.028 * pace * abs(math.sin(beat)))
+        self.root.location = (x, y, self.ground(x, y) - 0.015 + 0.028 * pace * math.sin(beat) ** 2)  # soft at every footfall, or his clothes jerk
         self.root.scale = (self.height if self.walk.seen(m) else HIDDEN,) * 3
         self.root.rotation_euler = (0, 0, -math.radians(facing + 5 * pace * math.sin(beat)))
         breath = math.sin(m.time * 1.7 + self.phase)

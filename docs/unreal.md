@@ -200,6 +200,8 @@ The child passes from Mary to Simeon while the `giving` cue runs from 0 to 1. `H
 
 Here people walk in clothes down to their feet. In coarse wool a skirt stuck above the knee after the last step, so these people take shorter steps in smoother cloth (`STRIDE_M` and `GRIP` in `cast/real_temple.py`).
 
+Simulated cloth never comes to rest: left alone, it shakes on people who stand still. `cast/steady.py` evens it out after the simulation. It works on how far each point is from the same garment carried by the bones alone (`guide` in `cast/real_cloth.py`), so arms and legs keep their movement. Only then are the layers of clothes laid over each other, and softly, because a lift that is worked out frame by frame makes points jump. `test_steady.py` tests this. The scenes at Bethlehem were recorded before it and still shake.
+
 ## Render
 
 `unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`, `journey_shots.json` or the plan of a scene (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.

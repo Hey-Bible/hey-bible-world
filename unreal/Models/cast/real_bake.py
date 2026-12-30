@@ -8,6 +8,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from . import steady
 from .sleeves import sunk_in
 
 
@@ -43,16 +44,17 @@ class Take:
         return loops, sizes, slots, uv, [m.name for m in mesh.materials]
 
 
-def keep_outside(outer, inner, gap, reach, upright=False):
-    """Lifts the outer cloth off the inner one wherever they come too close or cross, at every frame. `upright` leaves
-    out the places where the inner cloth has turned over, as it does in the folds at a belt: there it faces inwards,
-    and would pull the outer one in."""
+def lifts(outer, inner, gap, reach, upright=False):
+    """How far each point of the outer cloth has to go to lie on the inner one, at every frame. `upright` leaves out
+    the places where the inner cloth has turned over, as it does in the folds at a belt: there it faces inwards. No
+    lift goes inwards, seen from the outer cloth: at an armpit that would pull a hole into it."""
     loops, sizes = inner.shape[0], inner.shape[1]
     ends = np.cumsum(sizes)
     faces = [loops[end - size:end].tolist() for end, size in zip(ends, sizes)]
-    for frame, (at, under) in enumerate(zip(outer.frames, inner.frames)):
+    pairs, out = steady.edges(*outer.shape[:2]), []
+    for at, under in zip(outer.frames, inner.frames):
         tree = BVHTree.FromPolygons(under.tolist(), faces)
-        lifted, middle = at.copy(), under.mean(0)
+        lift, middle = np.zeros_like(at), under.mean(0)
         for i, p in enumerate(at):
             spot, normal, _, _ = tree.find_nearest(p, reach)
             if spot is None:
@@ -61,8 +63,20 @@ def keep_outside(outer, inner, gap, reach, upright=False):
                 continue
             off = Vector(p) - spot
             if sunk_in(off.dot(normal), off.length, gap):
-                lifted[i] = np.array(spot + normal * gap)
-        outer.frames[frame] = lifted
+                lift[i] = np.array(spot + normal * gap) - p
+        lift[(lift * steady.outward(at, *outer.shape[:2])).sum(1) < 0] = 0
+        out.append(steady.in_patches(lift, pairs))
+    return np.array(out)
+
+
+def tidy(takes, guides, layers):
+    """Makes the clothes hang calmly, and then lays them over each other from the inside out. `takes` and `guides` go
+    by name; a guide is the same garment, carried by the bones alone."""
+    for name, guide in guides.items():
+        takes[name].frames = list(steady.steadied(np.array(takes[name].frames), np.array(guide.frames)))
+    for outer, inner, *room in layers:
+        up = steady.eased(lifts(takes[outer], takes[inner], *room))
+        takes[outer].frames = [at + lift for at, lift in zip(takes[outer].frames, up)]
 
 
 def write_points(path, frames):
