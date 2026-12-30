@@ -218,7 +218,7 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 A scene saves its people as a new shape for every frame, which is too heavy for a crowd. Here each recording is a short loop: one stride, or eight seconds of standing, talking or praying. It is saved as one mesh and one picture, where a row holds how far each point is from its rest shape in one frame (`cast/looped.py`). The material reads the picture and moves the points (`shaders/crowd_moves.hlsl`). All copies share mesh and picture, and each gets its own moment in the loop, its own size and two dyes for its clothes.
 
-`ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow: a foot on the ground does not slide.
+`ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow. In the realistic look a foot on the ground does not slide. The storybook people take no steps: their feet are fixed to the body (`Figure` in `cast/story.py`), as in the scenes, so they glide.
 
 Whoever walks sets one foot nearly before the other (`APART` in `cast/real_crowd.py`). Women's hands hang a little further out than men's, or their skirts catch on them.
 
