@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import presentation  # noqa: E402
 import temple  # noqa: E402
 from cast import timeline  # noqa: E402
-from cast.handover import Handover, lying  # noqa: E402
+from cast.handover import Handover, Meeting, lying  # noqa: E402
 
 MARY = {'id': 'mary', 'pose': 'carrying-child', 'from': [-1, -1.5], 'at': [-0.5, 4.6], 'facing_deg': 125}
 SIMEON = {'id': 'simeon', 'pose': 'taking-child', 'from': [2.7, 8.4], 'at': [0.5, 4.6], 'facing_deg': 235}
@@ -59,6 +59,46 @@ class HandoverTest(unittest.TestCase):
         for crown in (0, 35, 125, 325):
             a = lying(crown)
             np.testing.assert_allclose((-np.cos(a), -np.sin(a)), (np.sin(np.radians(crown)), np.cos(np.radians(crown))), atol=1e-9)
+
+
+
+class MeetingTest(unittest.TestCase):
+    """The storybook hand-over: hands hold the child, and never each other."""
+
+    def setUp(self):
+        self.hold = Meeting([MARY, SIMEON], 0.29, 0.955)
+
+    def on_stage(self, m, giver):
+        """Where the two hands of one of them are on the stage."""
+        walk = self.hold.giver if giver else self.hold.taker
+        (x, y), a = walk.at(m), np.radians(walk.turned(m))
+        return [np.array((x + r * np.cos(a) + f * np.sin(a), y - r * np.sin(a) + f * np.cos(a), up)) for (r, f, up), _ in self.hold.hands(m, giver).values()]
+
+    def test_somebody_holds_him_all_the_time(self):
+        for f in GIVE:
+            m = ALL[f]
+            child = self.hold.child(m)
+            middle = np.array((child.x, child.y, child.up))
+            held = [giver for giver, free in ((True, self.hold.gives(m)), (False, 1 - self.hold.takes(m)))
+                    if free < 0.05 and max(np.linalg.norm(h - middle) for h in self.on_stage(m, giver)) < 0.27]
+            self.assertTrue(held, f'nobody holds him at frame {f}')
+
+    def test_for_a_moment_both_hold_him(self):
+        both = [m for m in (ALL[f] for f in GIVE) if self.hold.gives(m) == 0 and self.hold.takes(m) == 1 and abs(self.hold.child(m).over - 0.5) < 0.01]
+        self.assertGreater(len(both), 0.5 * timeline.FPS)
+        for m in both:
+            hers, his = self.on_stage(m, True), self.on_stage(m, False)
+            self.assertGreater(min(np.linalg.norm(a - b) for a in hers for b in his), 0.09, 'a hand lies in another hand')
+
+    def test_nobody_reaches_further_than_an_arm(self):
+        for f in GIVE:
+            for giver in (True, False):
+                for (right, ahead, _), _ in self.hold.hands(ALL[f], giver).values():
+                    self.assertLess(np.hypot(right, ahead), 0.61)
+
+    def test_hands_and_child_move_gently(self):
+        at = np.array([[*self.on_stage(ALL[f], True), *self.on_stage(ALL[f], False)] for f in GIVE])
+        self.assertLess(np.linalg.norm(np.diff(at, axis=0), axis=2).max() * timeline.FPS, 0.9)
 
 
 class JoinTest(unittest.TestCase):

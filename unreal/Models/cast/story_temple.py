@@ -3,8 +3,8 @@ import math
 
 from . import geometry as g
 from . import story
-from .handover import Handover, lying
-from .timeline import lerp
+from .handover import Meeting, lying
+from .timeline import Moment, lerp, turn
 
 story.LOOKS.update({
     'simeon': {
@@ -24,15 +24,8 @@ def both(elbow, hand, angle, tip=0):
     return {side: ((s * elbow[0], *elbow[1:]), (s * hand[0], *hand[1:]), angle, s * tip) for side, s in (('east', 1), ('west', -1))}
 
 
-def cradle(side):
-    """Arms around a child whose crown is on that side of the holder: 1 is right."""
-    head, feet = ('east', 'west') if side > 0 else ('west', 'east')
-    return {head: ((side * 0.35, 0.16, 0.95), (-side * 0.03, 0.35, 0.90), 90, -side * 60), feet: ((-side * 0.32, 0.12, 0.92), (-side * 0.13, 0.37, 0.895), 90, side * 40)}
-
-
 HANGING = both((0.29, 0.03, 0.92), (0.27, 0.14, 0.74), 190)
 FOLDED = both((0.28, 0.10, 0.92), (0.07, 0.27, 0.96), 70, -35)
-REACHING = both((0.27, 0.24, 0.93), (0.13, 0.52, 0.93), 90)
 HOLDING = both((0.29, 0.12, 0.90), (0.165, 0.36, 0.90), 70)
 LIFTED = both((0.35, 0.12, 1.02), (0.31, 0.27, 1.33), 12, 14)
 
@@ -42,8 +35,6 @@ def shapes(*arms):
 
 
 story.POSES.update({
-    'carrying-child': shapes(cradle(-1), REACHING, FOLDED),
-    'taking-child': shapes(HANGING, REACHING, cradle(1)),
     'carrying-birds': shapes(HOLDING, HOLDING),
     'giving-thanks': shapes(FOLDED, LIFTED),
 })
@@ -51,23 +42,62 @@ story.POSES.update({
 
 class Person(story.Figure):
     def __init__(self, kit, member, stage):
+        self.hold = Meeting(stage.figures(), AHEAD_M, UP_M)
         super().__init__(kit, member, stage.focus())
-        self.hold = Handover(stage.figures(), AHEAD_M, UP_M)
 
 
-class Giver(Person):
+class Handing(Person):
+    """One of the two who hold the child. Their arms have a shape for every step of the way, so that the hands stay with him."""
+
+    STEPS = 36
+    BOW_DEG = 7  # how far a figure who has arrived leans ahead
+    GIVES = True
+
+    def free(self, m):
+        """0 while the hands are with the child, 1 while they are not."""
+        raise NotImplementedError
+
+    def arms(self, member):
+        size, bow = story.LOOKS[member['look']]['height'], math.radians(self.BOW_DEG)
+        out = {'east': [], 'west': []}
+        for k in range(self.STEPS + 1):
+            m = Moment('', 0.0, 0.0, 0.0, 0.0, arrival=1.0, arrived=True, giving=k / self.STEPS)
+            free = self.free(m)
+            for (side, name), (at, fingers) in zip(((1, 'east'), (-1, 'west')), self.hold.hands(m, self.GIVES).values()):
+                x, y, z = (v / size for v in at)
+                hand = (x, y * math.cos(bow) - z * math.sin(bow), y * math.sin(bow) + z * math.cos(bow))
+                shoulder = (side * 0.135, 0.0, 1.135)
+                elbow = lerp(shoulder, hand, 0.5)
+                elbow = (elbow[0] + side * 0.13, elbow[1] - 0.03, min(elbow[2] - 0.09, hand[2] + 0.02))
+                yaw = math.degrees(math.atan2(-fingers[0], fingers[1]))
+                if out[name]:  # the short way round from the shape before
+                    yaw = turn(self.last[name], yaw, 1)
+                held, (elbow_free, hand_free, *tips) = (elbow, hand, 105, side * 180, yaw), self.FREE[name]
+                self.last = {**getattr(self, 'last', {}), name: yaw}
+                tips = (*tips, 0, 0)[:3]
+                out[name].append((lerp(elbow, elbow_free, free), lerp(hand, hand_free, free), *lerp(held[2:], tips, free)))
+        return out
+
     def reach(self, m):
-        gone = self.hold.gives(m)
-        return self.hold.reaching(m) * (1 - gone), gone
+        at = m.giving * self.STEPS
+        return tuple(max(0.0, 1 - abs(at - k)) for k in range(1, self.STEPS + 1))
+
+
+class Giver(Handing):
+    FREE = FOLDED
+
+    def free(self, m):
+        return self.hold.gives(m)
 
     def look_up(self, m):
         return 12 * self.hold.gives(m)  # from the child in her arms to the man who holds him
 
 
-class Taker(Person):
-    def reach(self, m):
-        out = self.hold.reaching(m)
-        return out, self.hold.takes(m) * (1 - out)
+class Taker(Handing):
+    FREE, GIVES = HANGING, False
+
+    def free(self, m):
+        return 1 - self.hold.takes(m)
 
     def look_up(self, m):
         return lerp(-8 * self.hold.takes(m), 36, m.praise)
@@ -145,7 +175,7 @@ class Carried(story.Newborn):
 
     def __init__(self, kit, member, stage):
         super().__init__(kit, member, 0.0)
-        self.hold, self.ground = Handover(stage.figures(), AHEAD_M, UP_M), kit.ground
+        self.hold, self.ground = Meeting(stage.figures(), AHEAD_M, UP_M), kit.ground
         self.root.scale = (self.SIZE,) * 3
         self.lie.location = (-0.05, 0, 0)
 

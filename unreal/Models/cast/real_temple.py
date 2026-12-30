@@ -81,11 +81,11 @@ class Person(Figure):
         return (chest + Vector((side * 0.075, -0.26 - 0.012 * side, -0.31 + 0.005 * breath)), Vector((side * 0.75, 0.55, -0.4)),
                 Vector((-side, -0.35, -0.08)), Vector((0, 0.9, 0.5)), 18)
 
-    @staticmethod
-    def open_hands(side, chest, breath):
-        """Ready to take something: also while he walks, so that his mantle settles around his arms and not in their way."""
-        return (chest + Vector((side * 0.15, -0.33, -0.29 + 0.005 * breath)), Vector((side * 0.75, 0.45, -0.5)),
-                Vector((-side * 0.25, -1, 0.05)), Vector((-side * 0.2, 0, 1)), 14)
+    def hanging(self, s, side, breath, swing):
+        """Loose at his side, far enough out that his mantle hangs behind his hands, and swinging as he walks."""
+        swing *= side
+        return (self.bones.head(f'upperarm_{s}') + Vector((side * 0.17, -0.09 + 0.004 * breath + 0.10 * swing, -0.49 + 0.03 * abs(swing))), Vector((side * 0.7, 0.7, -0.2)),
+                Vector((side * 0.02, -0.28, -1)), Vector((-side, 0.25, 0)), 14)
 
     def around_child(self, m, side):
         """The arm at his head lies under him along his back. The other hand is under his legs."""
@@ -123,7 +123,9 @@ class Taker(Person):
         return {'spine_01': 3 * out, 'spine_02': 3 * out - 4 * m.praise, 'spine_03': -5 * m.praise, 'neck_01': 5 * has - 20 * m.praise, 'head': 6 * has - 24 * m.praise}
 
     def grip(self, m, s, side, chest, breath, swing):
-        return between(self.open_hands(side, chest, breath), self.around_child(m, side), self.hold.takes(m))
+        t = self.hold.takes(m)
+        wrist, *others = between(self.hanging(s, side, breath, swing), self.around_child(m, side), t)
+        return wrist + Vector((side * 0.10, -0.10, 0)) * math.sin(math.pi * t), *others  # out and round, or he takes his mantle along
 
 
 class Thankful(Person):

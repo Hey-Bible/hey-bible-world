@@ -89,7 +89,8 @@ LOOKS = {
 SEATED_ARMS = {side: [((s * 0.29, 0.12, 0.45), (s * 0.150, 0.33, 0.46), 80)] * 2 for side, s in (("east", 1), ("west", -1))}
 
 # Elbow position, hand position and hand angle for each arm, at rest and when the light comes. The
-# angle tips the fingers forward from straight up, in degrees; a second one tips them to the +x side. "east" is the +x side, which is the
+# angle tips the fingers forward from straight up, in degrees; a second one tips them to the +x side, and a third turns
+# them to the left. "east" is the +x side, which is the
 # figure's right hand.
 FIST = None
 POSES = {
@@ -113,7 +114,7 @@ POSES = {
 
 class Figure:
     def __init__(self, kit, member, light_at):
-        look, pose = LOOKS[member["look"]], POSES[member["pose"]]
+        look, pose = LOOKS[member["look"]], self.arms(member)
         x, y = member["at"]
         self.member, self.light_at, self.walk, self.ground = member, light_at, Walk(member), kit.ground
         self.nod = look.get("nod", 9)
@@ -177,7 +178,7 @@ class Figure:
             sleeve = kit.mesh(f"{name}-sleeve-{side}", shapes[0], look["robe"], self.body)
             arm = kit.mesh(f"{name}-arm-{side}", arms[0], "skin", self.body)
             self.blends += [[kit.blend(sleeve, wide), kit.blend(arm, bare)] for wide, bare in zip(shapes[1:], arms[1:])]
-            angles = [(-(tips[0] or 0), tips[1] if len(tips) > 1 else 0, 0) for _, _, *tips in pose[side]]
+            angles = [(-(tips[0] or 0), *(*tips[1:], 0, 0)[:2]) for _, _, *tips in pose[side]]
             shape = g.fist() if pose[side][0][2] is FIST else g.hand(sign)
             hand = kit.mesh(f"{name}-hand-{side}", shape, "skin", self.body)
             self.hands.append((hand, [at for _, at, *_ in pose[side]], angles))
@@ -265,6 +266,10 @@ class Figure:
     @staticmethod
     def _cheek(side):
         return g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, side * 0.094, -0.03, -0.004), (0.03, 0.012, 0.024), 18, 10)
+
+    def arms(self, member):
+        """The shapes of the arms, as in POSES."""
+        return POSES[member["pose"]]
 
     def reach(self, m):
         """How far the arms are in each of their shapes after the first."""

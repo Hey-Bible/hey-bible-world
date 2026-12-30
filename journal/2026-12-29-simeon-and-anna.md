@@ -24,8 +24,9 @@ The film is 56 seconds long and shows the scene in both looks. With all five peo
 ## Went wrong
 
 - **Clothes stopped moving** 23 seconds in, because the cloth was only worked out for the length of the older scenes. A scene that is too long now stops the build with a message.
-- **Clothes caught on people.** Simeon's mantle tore at his own hands, so he now walks up with his hands already open. The long skirts stayed stuck above the knee after the last step, so the steps are shorter and the cloth is smoother.
+- **Clothes caught on people.** The long skirts stayed stuck above the knee after the last step, so the steps are shorter and the cloth is smoother.
 - **Holes in Joseph's mantle.** The step that keeps one layer of clothes outside the next took points beside a sharp fold for points that had sunk in, and pulled them inwards. The first repair was a wrong guess and changed nothing. The second corrected the rule. The older scenes were made before this repair and keep their clothes as they are.
+- **The first hand-over looked wrong.** Bobby saw two faults. In the storybook look the four hands held each other under the child, and he went over from elbow to elbow. Now the hands follow the child: Mary holds him out on her palms, for a moment both of them hold him, and then Simeon draws him in. In the realistic look Simeon walked up with his arms already out, because his mantle had torn at his hands when they hung down. Now they hang at his sides until the hand-over begins, and move out around the edge of the mantle.
 
 Luke does not say where in the temple this happened. We chose the Court of the Women, because Mary and Anna could both be there, and the page says so. Luke does not say which of the two kinds of birds they brought, so the doves are a choice as well. So are the clothes, the faces and where everyone stands. Nobody speaks, and the faces do not move yet. The court is empty apart from these five, though on a real day it would have been full of people.
 
