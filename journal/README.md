@@ -26,7 +26,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-29 | [An app to explore the land](2026-12-29-an-app-to-explore.md) |
 | 2026-12-29 | [Inside the Christmas story](2026-12-29-inside-the-story.md) |
 | 2026-12-29 | [Herod's temple](2026-12-29-the-temple.md) |
-| 2026-12-29 | [One row at the bottom](2026-12-29-one-row-at-the-bottom.md) |
+| 2026-12-29 | [One row for the app](2026-12-29-one-row-for-the-app.md) |
 
 ## Writing an entry
 

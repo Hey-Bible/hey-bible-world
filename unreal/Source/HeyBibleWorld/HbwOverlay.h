@@ -48,7 +48,7 @@ private:
 	TWeakObjectPtr<APlayerController> Player;
 	TArray<FLabel> Spots;
 	/** The bar and the round (i) beside it. */
-	TSharedPtr<SWidget> BottomRow;
+	TSharedPtr<SWidget> TopRow;
 	/** Everything written on the page: the text, and the keys under it. */
 	TSharedPtr<SWidget> PageBody;
 	/** The left column says what the place is, the right one what we know of it. */

@@ -37,7 +37,7 @@ namespace
 	constexpr float PageFill = 0.82f;
 	constexpr float InfoWide = BarHigh;  // the round button that the page folds into
 	constexpr float RowGap = 10;  // between the bar and the round button
-	constexpr float AboveRow = 12;  // between the row and what opens over it
+	constexpr float UnderRow = 12;  // between the row and what opens under it
 	constexpr float LabelHigh = 40;
 	constexpr float PageMoveS = 0.28f;
 	constexpr float ButtonFill = 0.45f;
@@ -165,8 +165,8 @@ void SHbwOverlay::Construct(const FArguments& Args)
 		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot()[Labels()]
 		+ SOverlay::Slot()[Veil()]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap)[Page()]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap)[Bar()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(EdgeGap)[Page()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(EdgeGap)[Bar()]
 	];
 }
 
@@ -241,7 +241,7 @@ FText SHbwOverlay::Where() const
 	return FText::Format(LOCTEXT("Away", "{0} km from {1}"), FText::AsNumber(Metres / 1000, &Digits), Name);
 }
 
-/** One row in the middle of the bottom edge: the bar and the round (i). Above it the list of places, while that is open. */
+/** One row in the middle of the top edge: the bar and the round (i). Under it the list of places, while that is open. */
 TSharedRef<SWidget> SHbwOverlay::Bar()
 {
 	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
@@ -262,7 +262,7 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 	[
 		SNew(SBox).WidthOverride(270)
 		[
-			SNew(STextBlock).Text(this, &SHbwOverlay::Where).Font(Font("Bold", 15)).ColorAndOpacity(Ink).OverflowPolicy(ETextOverflowPolicy::Ellipsis).Justification(ETextJustify::Center)
+			SNew(STextBlock).Text(this, &SHbwOverlay::Where).Font(Font("Bold", 15)).ColorAndOpacity(Ink).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
 		]
 	];
 	Add(LOCTEXT("Walk", "Walk"), [this] { Explorer->SetMode(EHbwMode::Walk); }, [this] { return Explorer->Visit.Mode == EHbwMode::Walk; }, 12);
@@ -280,21 +280,21 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 		[this] { Explorer->SwitchLook(); }, Never);
 	Add(LOCTEXT("Quit", "Quit"), [] { FPlatformMisc::RequestExit(false); }, Never);
 	return SNew(SVerticalBox)
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, AboveRow)
-		[
-			SNew(SBox).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
-			[
-				Sheet(BarFill, 16, FMargin(12), GoList())
-			]
-		]
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
-			SAssignNew(BottomRow, SHorizontalBox)
+			SAssignNew(TopRow, SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth()
 			[
 				SNew(SBox).HeightOverride(BarHigh)[Sheet(BarFill, 16, FMargin(10, 0), Row)]
 			]
 			+ SHorizontalBox::Slot().AutoWidth().Padding(RowGap, 0, 0, 0)[Info()]
+		]
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, UnderRow, 0, 0)
+		[
+			SNew(SBox).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+			[
+				Sheet(BarFill, 16, FMargin(12), GoList())
+			]
 		];
 }
 
@@ -401,7 +401,7 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 	FVector2D Screen;
 	Player->GetWorld()->GetGameViewport()->GetViewportSize(Screen);
 	const FVector2D Size = Geometry.GetLocalSize();
-	const double RowTop = Size.Y - EdgeGap - BarHigh, RowHalf = BottomRow->GetTickSpaceGeometry().GetLocalSize().X / 2;
+	const double RowHalf = TopRow->GetTickSpaceGeometry().GetLocalSize().X / 2;
 	TArray<FSlateRect> Taken;
 	TArray<int32> Order;
 	for (int32 K = 0; K < Spots.Num(); ++K)
@@ -428,12 +428,9 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 			continue;
 		}
 		Spot.At = Point / Screen * Size;
-		Spot.At.Y = FMath::Max(Spot.At.Y, double(EdgeGap + LabelHigh));  // whole, not cut by the top edge
 		const float Half = 22 + 5.0f * Place.Name.Len();
-		if (Spot.At.Y < Size.Y && FMath::Abs(Spot.At.X - Size.X / 2) < RowHalf + Half)
-		{
-			Spot.At.Y = FMath::Min(Spot.At.Y, RowTop - 8);  // over the bar, not behind it
-		}
+		const bool bUnderRow = FMath::Abs(Spot.At.X - Size.X / 2) < RowHalf + Half;  // else only the edge of the screen is in the way
+		Spot.At.Y = FMath::Max(Spot.At.Y, double(EdgeGap + LabelHigh + (bUnderRow ? BarHigh + 8 : 0)));
 		if (Open > 0 && FMath::Abs(Spot.At.X - Size.X / 2) < PageSize.X / 2 + 60)
 		{
 			Spot.bShown = false;  // it would shine through the page as a smudge
@@ -462,7 +459,7 @@ void SHbwOverlay::ToggleGoList()
 void SHbwOverlay::MovePage(const FGeometry& Geometry, float Seconds)
 {
 	const FHbwVisit& Visit = Explorer->Visit;
-	PageSize = FVector2D(BottomRow->GetTickSpaceGeometry().GetLocalSize().X, Geometry.GetLocalSize().Y - 2 * EdgeGap - BarHigh - AboveRow);
+	PageSize = FVector2D(TopRow->GetTickSpaceGeometry().GetLocalSize().X, Geometry.GetLocalSize().Y - 2 * EdgeGap - BarHigh - UnderRow);
 	Open = FMath::Clamp(Open + (Visit.Reading == INDEX_NONE ? -1 : 1) * Seconds / PageMoveS, 0.0f, 1.0f);
 	++Settled;
 	if (Shown != Visit.Reading)
@@ -477,17 +474,17 @@ void SHbwOverlay::MovePage(const FGeometry& Geometry, float Seconds)
 	PageBody->SetRenderOpacity(FMath::Clamp((Settled - 2) / 8.0f, 0.0f, 1.0f));
 }
 
-/** The page grows out of the round (i), until it is as wide as the row and stands between the row and the top edge. */
+/** The page grows out of the round (i), until it is as wide as the row and stands between the row and the bottom edge. */
 TSharedRef<SWidget> SHbwOverlay::Page()
 {
 	const auto Between = [this](double Small, double Large) { return float(FMath::Lerp(Small, Large, double(FMath::SmoothStep(0.0f, 1.0f, Open)))); };
 	const auto Round = [Between] { return Between(InfoWide / 2, 16); };
 	const auto Written = TAttribute<EVisibility>::CreateLambda([this] { return Open >= 1 ? EVisibility::SelfHitTestInvisible : EVisibility::Hidden; });
 	// As wide as the row, so that the page keeps to the right, over the (i), while it grows.
-	return SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Bottom)
+	return SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Top)
 		.Visibility_Lambda([this] { return Open > 0 ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 		.WidthOverride_Lambda([this] { return FOptionalSize(PageSize.X); })
-		.Padding_Lambda([Between] { return FMargin(0, 0, 0, Between(0, BarHigh + AboveRow)); })
+		.Padding_Lambda([Between] { return FMargin(0, Between(0, BarHigh + UnderRow), 0, 0); })
 	[
 		SNew(SBox)
 			.WidthOverride_Lambda([this, Between] { return FOptionalSize(Between(InfoWide, PageSize.X)); })
