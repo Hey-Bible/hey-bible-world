@@ -35,7 +35,10 @@ namespace
 	constexpr float BarHigh = 54;
 	constexpr float BarFill = 0.5f;  // how much of the land the paper hides; the page hides more, because people read in it
 	constexpr float PageFill = 0.82f;
-	constexpr float InfoWide = 46;  // the round button that the page folds into
+	constexpr float InfoWide = BarHigh;  // the round button that the page folds into
+	constexpr float RowGap = 10;  // between the bar and the round button
+	constexpr float UnderRow = 12;  // between the row and what opens under it
+	constexpr float LabelHigh = 40;
 	constexpr float PageMoveS = 0.28f;
 	constexpr float ButtonFill = 0.45f;
 	constexpr float AlwaysM = 1200;  // the name of the village you are at shows even from behind a hill
@@ -91,6 +94,19 @@ namespace
 		[
 			SNew(SBorder).BorderImage(Box(Paper.CopyWithNewOpacity(Fill), Round)).Padding(Padding).VAlign(VAlign_Center)[Content]
 		];
+	}
+
+	TSharedRef<SWidget> RoundButton(const TSharedRef<SWidget>& Sign, TFunction<void()> Do)
+	{
+		return SNew(SButton).ButtonStyle(&BareButton()).ContentPadding(0).IsFocusable(false).Cursor(EMouseCursor::Hand).HAlign(HAlign_Center).VAlign(VAlign_Center)
+			.OnClicked_Lambda([Do]
+			{
+				Do();
+				return FReply::Handled();
+			})
+			[
+				Sign
+			];
 	}
 
 	/** Without the shadows at its ends, which look like a scroll bar lying across the page. */
@@ -149,7 +165,7 @@ void SHbwOverlay::Construct(const FArguments& Args)
 		SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
 		+ SOverlay::Slot()[Labels()]
 		+ SOverlay::Slot()[Veil()]
-		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(EdgeGap)[Page()]
+		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(EdgeGap)[Page()]
 		+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(EdgeGap)[Bar()]
 	];
 }
@@ -225,7 +241,7 @@ FText SHbwOverlay::Where() const
 	return FText::Format(LOCTEXT("Away", "{0} km from {1}"), FText::AsNumber(Metres / 1000, &Digits), Name);
 }
 
-/** One row in the middle of the top edge, and under it the list of places while it is open. */
+/** One row in the middle of the top edge: the bar and the round (i). Under it the list of places, while that is open. */
 TSharedRef<SWidget> SHbwOverlay::Bar()
 {
 	const TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
@@ -246,7 +262,7 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 	[
 		SNew(SBox).WidthOverride(270)
 		[
-			SNew(STextBlock).Text(this, &SHbwOverlay::Where).Font(Font("Bold", 15)).ColorAndOpacity(Ink).OverflowPolicy(ETextOverflowPolicy::Ellipsis).Justification(ETextJustify::Center)
+			SNew(STextBlock).Text(this, &SHbwOverlay::Where).Font(Font("Bold", 15)).ColorAndOpacity(Ink).OverflowPolicy(ETextOverflowPolicy::Ellipsis)
 		]
 	];
 	Add(LOCTEXT("Walk", "Walk"), [this] { Explorer->SetMode(EHbwMode::Walk); }, [this] { return Explorer->Visit.Mode == EHbwMode::Walk; }, 12);
@@ -266,15 +282,47 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
 		[
-			SNew(SBox).HeightOverride(BarHigh)[(BarSheet = Sheet(BarFill, 16, FMargin(10, 0), Row)).ToSharedRef()]
+			SAssignNew(TopRow, SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				SNew(SBox).HeightOverride(BarHigh)[Sheet(BarFill, 16, FMargin(10, 0), Row)]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(RowGap, 0, 0, 0)[Info()]
 		]
-		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 12, 0, 0)
+		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, UnderRow, 0, 0)
 		[
 			SNew(SBox).Visibility_Lambda([this] { return bGoListOpen ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
 			[
 				Sheet(BarFill, 16, FMargin(12), GoList())
 			]
 		];
+}
+
+/** The round (i) beside the bar. It opens the page and folds it again, and is marked while the page is open. */
+TSharedRef<SWidget> SHbwOverlay::Info()
+{
+	const auto IsOpen = [this] { return Explorer.IsValid() && Explorer->Visit.Reading != INDEX_NONE; };
+	const TSharedRef<SWidget> Letter = SNew(STextBlock).Text(LOCTEXT("Info", "i")).Font(OriginalFont(24)).ColorAndOpacity_Lambda([IsOpen] { return FSlateColor(IsOpen() ? Paper : Ink); });
+	const TSharedRef<SWidget> Press = RoundButton(Letter, [this]
+	{
+		bGoListOpen = false;
+		Explorer->ToggleReading();
+	});
+	const TWeakPtr<SWidget> Self = Press;
+	return SNew(SBox).WidthOverride(InfoWide).HeightOverride(InfoWide)
+	[
+		SNew(SBackgroundBlur).BlurStrength(14).Padding(0).CornerRadius(FVector4(InfoWide / 2, InfoWide / 2, InfoWide / 2, InfoWide / 2))
+		[
+			SNew(SBorder).Padding(0).BorderImage_Lambda([IsOpen, Self]
+			{
+				const TSharedPtr<SWidget> Here = Self.Pin();
+				return Box(IsOpen() ? Clay : Paper.CopyWithNewOpacity(Here && Here->IsHovered() ? 0.95f : PageFill), InfoWide / 2);
+			})
+			[
+				Press
+			]
+		]
+	];
 }
 
 TSharedRef<SWidget> SHbwOverlay::GoList()
@@ -352,6 +400,8 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 	Explorer->Visit.Veil = FMath::Max(0.0, Explorer->Visit.Veil - FMath::Min(Seconds, 0.1f));  // a hitch does not count
 	FVector2D Screen;
 	Player->GetWorld()->GetGameViewport()->GetViewportSize(Screen);
+	const FVector2D Size = Geometry.GetLocalSize();
+	const double RowHalf = TopRow->GetTickSpaceGeometry().GetLocalSize().X / 2;
 	TArray<FSlateRect> Taken;
 	TArray<int32> Order;
 	for (int32 K = 0; K < Spots.Num(); ++K)
@@ -377,16 +427,17 @@ void SHbwOverlay::Tick(const FGeometry& Geometry, const double Now, const float 
 			Spot.bShown = false;  // it lies behind a hill
 			continue;
 		}
-		Spot.At = Point / Screen * Geometry.GetLocalSize();
-		Spot.At.Y = FMath::Max(Spot.At.Y, EdgeGap + BarHigh + 48.0);  // under the bar, not behind it
-		if (Open > 0 && FMath::Abs(Spot.At.X - Geometry.GetLocalSize().X / 2) < PageSize.X / 2 + 60)
+		Spot.At = Point / Screen * Size;
+		const float Half = 22 + 5.0f * Place.Name.Len();
+		const bool bUnderRow = FMath::Abs(Spot.At.X - Size.X / 2) < RowHalf + Half;  // else only the edge of the screen is in the way
+		Spot.At.Y = FMath::Max(Spot.At.Y, double(EdgeGap + LabelHigh + (bUnderRow ? BarHigh + 8 : 0)));
+		if (Open > 0 && FMath::Abs(Spot.At.X - Size.X / 2) < PageSize.X / 2 + 60)
 		{
 			Spot.bShown = false;  // it would shine through the page as a smudge
 			continue;
 		}
 		// Of two names in the same spot, the nearer place keeps its name.
-		const float Half = 22 + 5.0f * Place.Name.Len();
-		const FSlateRect Room(Spot.At.X - Half, Spot.At.Y - 40, Spot.At.X + Half, Spot.At.Y);
+		const FSlateRect Room(Spot.At.X - Half, Spot.At.Y - LabelHigh, Spot.At.X + Half, Spot.At.Y);
 		Spot.bShown = !Taken.ContainsByPredicate([&Room](const FSlateRect& Other) { return FSlateRect::DoRectanglesIntersect(Room, Other); });
 		if (Spot.bShown)
 		{
@@ -408,7 +459,7 @@ void SHbwOverlay::ToggleGoList()
 void SHbwOverlay::MovePage(const FGeometry& Geometry, float Seconds)
 {
 	const FHbwVisit& Visit = Explorer->Visit;
-	PageSize = FVector2D(BarSheet->GetTickSpaceGeometry().GetLocalSize().X, Geometry.GetLocalSize().Y - 2 * EdgeGap - BarHigh - 12);
+	PageSize = FVector2D(TopRow->GetTickSpaceGeometry().GetLocalSize().X, Geometry.GetLocalSize().Y - 2 * EdgeGap - BarHigh - UnderRow);
 	Open = FMath::Clamp(Open + (Visit.Reading == INDEX_NONE ? -1 : 1) * Seconds / PageMoveS, 0.0f, 1.0f);
 	++Settled;
 	if (Shown != Visit.Reading)
@@ -423,64 +474,51 @@ void SHbwOverlay::MovePage(const FGeometry& Geometry, float Seconds)
 	PageBody->SetRenderOpacity(FMath::Clamp((Settled - 2) / 8.0f, 0.0f, 1.0f));
 }
 
-/** At the bottom: a round (i), which grows into a page as wide as the bar and up to just under it. */
+/** The page grows out of the round (i), until it is as wide as the row and stands between the row and the bottom edge. */
 TSharedRef<SWidget> SHbwOverlay::Page()
 {
 	const auto Between = [this](double Small, double Large) { return float(FMath::Lerp(Small, Large, double(FMath::SmoothStep(0.0f, 1.0f, Open)))); };
 	const auto Round = [Between] { return Between(InfoWide / 2, 16); };
-	const auto Show = [this](bool bPage) { return TAttribute<EVisibility>::CreateLambda([this, bPage] { return (bPage ? Open >= 1 : Open <= 0) ? EVisibility::SelfHitTestInvisible : EVisibility::Hidden; }); };
-	const auto RoundButton = [](const FText& Text, const FSlateFontInfo& Letter, TFunction<void()> Do)
-	{
-		return SNew(SButton).ButtonStyle(&BareButton()).ContentPadding(0).IsFocusable(false).Cursor(EMouseCursor::Hand).HAlign(HAlign_Center).VAlign(VAlign_Center)
-			.OnClicked_Lambda([Do]
-			{
-				Do();
-				return FReply::Handled();
-			})
-			[
-				SNew(STextBlock).Text(Text).Font(Letter).ColorAndOpacity(Ink)
-			];
-	};
-	return SNew(SBox)
-		.WidthOverride_Lambda([this, Between] { return FOptionalSize(Between(InfoWide, PageSize.X)); })
-		.HeightOverride_Lambda([this, Between] { return FOptionalSize(Between(InfoWide, PageSize.Y)); })
+	const auto Written = TAttribute<EVisibility>::CreateLambda([this] { return Open >= 1 ? EVisibility::SelfHitTestInvisible : EVisibility::Hidden; });
+	// As wide as the row, so that the page keeps to the right, over the (i), while it grows.
+	return SNew(SBox).HAlign(HAlign_Right).VAlign(VAlign_Top)
+		.Visibility_Lambda([this] { return Open > 0 ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed; })
+		.WidthOverride_Lambda([this] { return FOptionalSize(PageSize.X); })
+		.Padding_Lambda([Between] { return FMargin(0, Between(0, BarHigh + UnderRow), 0, 0); })
 	[
-		SNew(SBackgroundBlur).BlurStrength(14).Padding(0).CornerRadius_Lambda([Round] { return FVector4(Round(), Round(), Round(), Round()); })
+		SNew(SBox)
+			.WidthOverride_Lambda([this, Between] { return FOptionalSize(Between(InfoWide, PageSize.X)); })
+			.HeightOverride_Lambda([this, Between] { return FOptionalSize(Between(InfoWide, PageSize.Y)); })
 		[
-			SNew(SBorder).Padding(0).BorderImage_Lambda([this, Round]
-			{
-				const bool bHover = Open <= 0 && InfoButton && InfoButton->IsHovered();
-				return Box(Paper.CopyWithNewOpacity(bHover ? 0.95f : PageFill), Round());
-			})
+			SNew(SBackgroundBlur).BlurStrength(14).Padding(0).CornerRadius_Lambda([Round] { return FVector4(Round(), Round(), Round(), Round()); })
 			[
-				SNew(SOverlay)
-				+ SOverlay::Slot()
+				SNew(SBorder).Padding(0).BorderImage_Lambda([Round] { return Box(Paper.CopyWithNewOpacity(PageFill), Round()); })
 				[
-					SNew(SBox).Visibility(Show(false))
+					SNew(SOverlay)
+					+ SOverlay::Slot().Padding(FMargin(32, 26, 12, 20))
 					[
-						SAssignNew(InfoButton, SBox)[RoundButton(LOCTEXT("Info", "i"), OriginalFont(24), [this] { Explorer->ToggleReading(); })]
-					]
-				]
-				+ SOverlay::Slot().Padding(FMargin(32, 26, 12, 20))
-				[
-					SAssignNew(PageBody, SVerticalBox).Visibility(Show(true))
-					+ SVerticalBox::Slot().FillHeight(1)
-					[
-						SAssignNew(PageScroll, SScrollBox).Style(&PlainScroll()).ScrollBarThickness(FVector2D(6, 6))
-						+ SScrollBox::Slot().Padding(0, 0, 58, 0)
+						SAssignNew(PageBody, SVerticalBox).Visibility(Written)
+						+ SVerticalBox::Slot().FillHeight(1)
 						[
-							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().FillWidth(0.4f).Padding(0, 0, 44, 0)[SAssignNew(PageAbout, SVerticalBox)]
-							+ SHorizontalBox::Slot().FillWidth(0.6f)[SAssignNew(PageClaims, SVerticalBox)]
+							SAssignNew(PageScroll, SScrollBox).Style(&PlainScroll()).ScrollBarThickness(FVector2D(6, 6))
+							+ SScrollBox::Slot().Padding(0, 0, 58, 0)
+							[
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot().FillWidth(0.4f).Padding(0, 0, 44, 0)[SAssignNew(PageAbout, SVerticalBox)]
+								+ SHorizontalBox::Slot().FillWidth(0.6f)[SAssignNew(PageClaims, SVerticalBox)]
+							]
 						]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 20, 0)[Controls()]
 					]
-					+ SVerticalBox::Slot().AutoHeight().Padding(0, 14, 20, 0)[Controls()]
-				]
-				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0, 16, 26, 0)
-				[
-					SNew(SBox).WidthOverride(36).HeightOverride(36).Visibility(Show(true))
+					+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0, 16, 26, 0)
 					[
-						SNew(SBorder).Padding(0).BorderImage(Box(PaperDeep, 18))[RoundButton(LOCTEXT("Fold", "\u00D7"), Font("Bold", 18), [this] { Explorer->Visit.Reading = INDEX_NONE; })]
+						SNew(SBox).WidthOverride(36).HeightOverride(36).Visibility(Written)
+						[
+							SNew(SBorder).Padding(0).BorderImage(Box(PaperDeep, 18))
+							[
+								RoundButton(SNew(STextBlock).Text(LOCTEXT("Fold", "\u00D7")).Font(Font("Bold", 18)).ColorAndOpacity(Ink), [this] { Explorer->Visit.Reading = INDEX_NONE; })
+							]
+						]
 					]
 				]
 			]
