@@ -78,7 +78,7 @@ void AHbwCrowd::BeginPlay()
 		Names.Add(Entry.Key);
 	}
 	Tell();
-	UE_LOG(LogHbw, Display, TEXT("The crowd of %s has %d members, with %d recordings."), *Place, Explorer->Ground.Crowds[Place].Num(), Bodies.Num());
+	UE_LOG(LogHbw, Display, TEXT("The crowd of %s has %d members, with %d recordings."), *Place, Explorer->Ground.Crowds[Place].Standing.Num() + Explorer->Ground.Crowds[Place].Walking.Num(), Bodies.Num());
 }
 
 void AHbwCrowd::EndPlay(const EEndPlayReason::Type Why)
@@ -212,14 +212,16 @@ void AHbwCrowd::Tick(float Seconds)
 /** Says where everybody is, so that the visitor walks around them. */
 void AHbwCrowd::Tell()
 {
-	TArray<FVector>& Circles = Explorer->Ground.Crowds.FindOrAdd(Place);
-	Circles.Reset();
+	FHbwGround::FCrowd& Crowd = Explorer->Ground.Crowds.FindOrAdd(Place);
+	Crowd.Standing.Reset();
+	Crowd.Walking.Reset();
 	for (const FString& Name : Names)
 	{
 		const FTroop& Troop = Troops[Name];
-		for (const FTransform& At : Troop.Places)
+		for (int32 K = 0; K < Troop.Places.Num(); ++K)
 		{
-			Circles.Emplace(At.GetLocation().X / 100, -At.GetLocation().Y / 100, Troop.Wide);
+			const FVector At = Troop.Places[K].GetLocation() / 100;
+			(K < Troop.Walkers.Num() ? Crowd.Walking : Crowd.Standing).Emplace(At.X, -At.Y, Troop.Wide);
 		}
 	}
 }

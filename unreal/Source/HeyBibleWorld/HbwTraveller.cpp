@@ -195,7 +195,7 @@ void AHbwTraveller::Walk(double Seconds)
 	// Also while standing still: somebody who lands on a house must not stay in it. A zero step then goes once.
 	for (int32 K = 0; K < (Step.IsZero() ? 1 : Parts); ++K)
 	{
-		Visit.At = Explorer->Ground.KeepInside(Explorer->Ground.PushOut(Visit.At + (Front * Step.X + Side * Step.Y) * Metres / Parts, bScene ? SlimM : BodyM));
+		Visit.At = Explorer->Ground.KeepInside(Explorer->Ground.PushOut(Visit.At, Visit.At + (Front * Step.X + Side * Step.Y) * Metres / Parts, bScene ? SlimM : BodyM));
 	}
 	const double Wanted = Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + EyesM;
 	// Down from the air in about a second; on the ground, soft over every step.

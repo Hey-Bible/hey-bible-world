@@ -69,10 +69,10 @@ def import_cast(look):
 
 # ---- What they are made of ----
 
-def moving(g):
-    """The nodes that move a point, shared by all the materials. Returns where the surface faces."""
+def moving(g, look):
+    """The nodes that move a point, the same in both looks. Returns where the surface faces."""
     space = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
-    first = unreal.load_asset(f'{GAME}/Story/T_man_walk')
+    first = unreal.load_asset(f'{GAME}/{look}/T_man_walk')
     picture = g.node('TextureObjectParameter', parameter_name='Moves', texture=first, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     code = g.code('crowd_moves', F3, {
         'Moves': picture, 'Number': g.node('TextureCoordinate', coordinate_index=1), 'Now': g.node('Time'),
@@ -105,7 +105,7 @@ def real_parent(name, **properties):
     kind = unreal.MaterialSamplerType
     colour = g.node('TextureSampleParameter2D', parameter_name='Colour', texture=unreal.load_asset('/Engine/EngineResources/WhiteSquareTexture'), sampler_type=kind.SAMPLERTYPE_COLOR)
     bumps = g.node('TextureSampleParameter2D', parameter_name='Normal', texture=unreal.load_asset('/Engine/EngineMaterials/DefaultNormal'), sampler_type=kind.SAMPLERTYPE_NORMAL)
-    inputs = {'Facing': moving(g), 'WP': g.node('WorldPosition'), 'UV': g.node('TextureCoordinate', coordinate_index=0), 'Side': g.node('TwoSidedSign'), 'Bump': bumps}
+    inputs = {'Facing': moving(g, 'Real'), 'WP': g.node('WorldPosition'), 'UV': g.node('TextureCoordinate', coordinate_index=0), 'Side': g.node('TwoSidedSign'), 'Bump': bumps}
     g.out(g.code('crowd_weave', F3, inputs), Property.MP_NORMAL)
     tint = g.node('Multiply')
     g.link(colour, tint, 'A', 'RGB')
@@ -121,7 +121,7 @@ def real_parent(name, **properties):
 
 def story_parent():
     g = Graph('M_Story_Crowd', f'{GAME}/Materials', two_sided=True, tangent_space_normal=False)
-    facing = moving(g)
+    facing = moving(g, 'Story')
     colour = dyed(g, g.node('VectorParameter', parameter_name='Colour'))
     looks.toon_surface(g, colour, unreal.load_asset(f'{looks.FOLDER}/TP_Story'), facing)
     return g.material

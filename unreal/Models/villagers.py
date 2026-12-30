@@ -64,7 +64,8 @@ DONKEYS = [(12.2, 9.6, 250.0), (-31.0, -80.5, 60.0), (100.0, -72.0, 200.0), (-88
 FLOCK, FLOCK_WIDE, SHEEP = (-98.0, 15.0), (9.0, 6.0), 18
 SHEPHERDS = [(-90.0, 20.5, 'youth_listen'), (-91.3, 21.3, 'elder_talk')]
 SITTERS, DOOR_JARS = ('elder_sit', 'matron_sit', 'man_sit'), 22
-SITTERS_APART_M = 13.0
+SITTERS_APART_M = 9.0
+SUN_DEG, IN_SUN_DEG = 238, 75  # where the late sun stands in the app, and how far a wall may turn from it: in the shade nobody sees who sits there
 SEAT_OUT_M = 0.34  # from the wall to the middle of who sits before it
 
 
@@ -246,7 +247,7 @@ def doors(village, rng, rounds, out, put):
     places = sorted(p for p in places if p[0] > 1.6 and all(math.dist(p[1:3], other) > 1.0 for other in taken))
     sat, jars = [], 0
     for far, x, y, looks in places:
-        if far < 16 and all(math.dist((x, y), other) > SITTERS_APART_M for other in sat):
+        if far < 16 and abs((looks - SUN_DEG + 180) % 360 - 180) < IN_SUN_DEG and all(math.dist((x, y), other) > SITTERS_APART_M for other in sat):
             put(SITTERS[len(sat) % len(SITTERS)], x, y, looks)
             sat.append((x, y))
         elif jars < DOOR_JARS:

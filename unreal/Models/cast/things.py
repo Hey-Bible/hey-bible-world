@@ -54,8 +54,8 @@ def realistic(what, folder, material):
     from . import real_textures as paint
 
     looks = {
-        'clay': lambda: paint.grain(folder, 'clay', (0.60, 0.40, 0.27), 72, 0.9, 'clay', 34, 40, 0.7),
-        'stone': lambda: paint.grain(folder, 'well_stone', (0.60, 0.54, 0.44), 73, 0.95, 'stone', 38, 34, 3.0),
+        'clay': lambda: paint.grain(folder, 'clay', (0.60, 0.42, 0.30), 72, 0.9, 'clay', 5, 26, 0.25),
+        'stone': lambda: paint.grain(folder, 'well_stone', (0.60, 0.54, 0.44), 73, 0.95, 'stone', 38, 34, 1.6),
         'water': lambda: {'colour': [0.06, 0.08, 0.08], 'rough': 0.08, 'kind': 'water'},
     }
     out, ready = [], {}

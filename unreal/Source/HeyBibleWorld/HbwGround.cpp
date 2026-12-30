@@ -233,7 +233,7 @@ bool FHbwGround::IsClear(const FVector& From, const FVector& To) const
 	return true;
 }
 
-FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
+FVector2D FHbwGround::PushOut(const FVector2D& From, FVector2D At, double Radius) const
 {
 	TArray<FVector, TInlineAllocator<16>> Near;
 	for (int32 I = -1; I <= 1; ++I)
@@ -248,13 +248,22 @@ FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
 		At = Floor.PushOut(At, Radius);
 		Near.RemoveAll([this](const FVector& Circle) { return FVector2D::Distance(FVector2D(Circle), FVector2D(Floor.Stage)) < SceneM; });
 	}
-	for (const TPair<FString, TArray<FVector>>& Crowd : Crowds)
+	for (const TPair<FString, FCrowd>& Crowd : Crowds)
 	{
-		for (const FVector& Circle : Crowd.Value)
+		for (const FVector& Circle : Crowd.Value.Standing)
 		{
 			if (FVector2D::Distance(FVector2D(Circle), At) < Circle.Z + 2)
 			{
 				Near.Add(Circle);
+			}
+		}
+		for (const FVector& Circle : Crowd.Value.Walking)
+		{
+			const double Gap = FVector2D::Distance(FVector2D(Circle), From);
+			if (Gap < Circle.Z + 2)
+			{
+				// Only the visitor's own step stops at a walker. Whoever walks into the visitor must not push the view along, so nobody keeps more room than there was.
+				Near.Emplace(Circle.X, Circle.Y, FMath::Min(Circle.Z, Gap - Radius));
 			}
 		}
 	}
