@@ -23,7 +23,7 @@ Bobby asked for three changes to [the frame of the app](2026-12-29-an-app-to-exp
 
 ## Decided
 
-Bobby loved the row, but wanted it at the top, and the name of the place in the bar aligned to the left. The pictures show that version.
+Bobby loved the row, but wanted it at the top, and the name of the place in the bar aligned to the left. The pictures show that version. Bobby said yes to it on 2026-12-29.
 
 ## Cost
 
