@@ -646,7 +646,7 @@ class Figure:
                 take.grab(graph)
         by_object = {take.obj.name: take for take in takes}
         tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers], self.room)
-        self._check_calm([by_object[name] for name in guides])
+        self._check_calm([(by_object[name], guide) for name, guide in guides.items()])
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:
@@ -654,10 +654,11 @@ class Figure:
         return takes
 
     def _check_calm(self, garments):
-        """Stops when clothes twitch on somebody who stands still."""
-        for take in garments:
-            unrest = steady.unrest(np.array(take.frames))
+        """Stops when clothes twitch on somebody who stands still. Measured in the size that the scene shows."""
+        for take, guide in garments:
+            unrest = steady.unrest(np.array(take.frames) / self.GROWN, np.array(guide.frames) / self.GROWN)
             if unrest is None:
+                print(f'[cast] {self.name}: {take.obj.name} is not checked for shaking, as its wearer never stands still', flush=True)
                 continue
             print(f'[cast] {self.name}: {take.obj.name} shakes {unrest * 1000:.3f} mm a frame at rest', flush=True)
             if unrest > CALM_M:

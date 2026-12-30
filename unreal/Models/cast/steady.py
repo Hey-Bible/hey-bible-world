@@ -10,7 +10,7 @@ QUICK, SLOW = 3.0, 12.0  # frames over which cloth is evened out where the body 
 MOVING_M = 0.006  # what the body moves in a frame when it counts as moving
 HOLD = 4  # frames that a lift begins early and stays on
 MORE = 2.5  # how much an evened lift may be made stronger again
-STILL_M = 0.0008  # a garment that moves less than this in a frame hangs on somebody who stands still
+STILL_M = 0.0008  # somebody stands still when the bones carry a garment less than this in a frame
 
 
 def evened(a, width):
@@ -39,12 +39,12 @@ def steadied(cloth, bones):
     return bones + moving * evened(off, QUICK) + (1 - moving) * evened(off, SLOW)
 
 
-
-def unrest(cloth):
+def unrest(cloth, bones):
     """How far, in metres, the points of a garment turn off their path from frame to frame, on average, while its wearer
-    stands still. Cloth that hangs calmly comes close to zero. None when the wearer never stands still."""
+    stands still. Cloth that hangs calmly comes close to zero. None when the wearer never stands still. `bones` is the same
+    cloth, carried by the bones alone: it tells who stands still, as cloth that shakes all over would seem to walk."""
     step = np.diff(cloth, axis=0)
-    still = np.median(np.linalg.norm(step, axis=2), axis=1) < STILL_M
+    still = np.median(np.linalg.norm(np.diff(bones, axis=0), axis=2), axis=1) < STILL_M
     both = still[1:] & still[:-1]
     if not both.any():
         return None
