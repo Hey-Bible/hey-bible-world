@@ -75,4 +75,6 @@ private:
 	FVector Middle = FVector::ZeroVector;
 	/** They stand on the land itself, and not on a floor whose height the file gives. */
 	bool bOnLand = false;
+	/** What CrowdSeconds was when this level opened. */
+	double Began = 0;
 };
