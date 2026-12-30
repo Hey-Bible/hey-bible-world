@@ -22,7 +22,7 @@ def digest(file):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def import_models(folder, target):
+def import_models(folder, target, nanite=True):
     """Imports every .glb of a folder. A model that has not changed since the last time is skipped."""
     pipeline = unreal.InterchangeGenericAssetsPipeline()
     pipeline.material_pipeline.set_editor_property('import_materials', False)
@@ -34,13 +34,14 @@ def import_models(folder, target):
     pipeline.set_editor_property('use_source_name_for_asset', True)
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
     for name in sorted(f[:-4] for f in os.listdir(folder) if f.endswith('.glb')):
+        plain = name in EXACT or not nanite
         path, file = f'{target}/{name}', os.path.join(folder, f'{name}.glb')
-        stamp = f'{digest(file)} {MESH_SETTINGS}' + (' without nanite' if name in EXACT else '')
+        stamp = f'{digest(file)} {MESH_SETTINGS}' + (' without nanite' if plain else '')
         if assets.does_asset_exist(path):
             if assets.get_metadata_tag(unreal.load_asset(path), 'SourceStamp') == stamp:
                 continue
             assets.delete_asset(path)
-        pipeline.mesh_pipeline.set_editor_property('build_nanite', name not in EXACT)
+        pipeline.mesh_pipeline.set_editor_property('build_nanite', not plain)
         source = unreal.InterchangeManager.create_source_data(file)
         options = unreal.ImportAssetParameters(is_automated=True, replace_existing=True, override_pipelines=[unreal.SoftObjectPath(pipeline.get_path_name())])
         if not manager.import_asset(target, source, options):

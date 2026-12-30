@@ -1,0 +1,113 @@
+"""Tests for the crowd in the temple: that nobody walks into anything, and that a recording goes round. Run them like test_models.py."""
+import os
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import crowd  # noqa: E402
+import temple  # noqa: E402
+from cast import looped  # noqa: E402
+from cast.crowd import PEOPLE  # noqa: E402
+
+
+def built():
+    """The temple on flat land, as crowd.Floor would read it."""
+    def flat(x, y):
+        return np.full(np.broadcast(x, y).shape, -5.0)
+    b = temple.everything(flat)
+    line = np.linspace(-temple.FLOOR_HALF, temple.FLOOR_HALF, round(2 * temple.FLOOR_HALF / temple.FLOOR_GAP) + 1)
+    floor = object.__new__(crowd.Floor)
+    floor.h, floor.gap = temple.heights(*np.meshgrid(line, line), flat), temple.FLOOR_GAP
+    floor.room, floor.cell = temple.free_room(b.solids, b.rounds), temple.FLOOR_GAP
+    return floor
+
+
+class CrowdTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.floor = built()
+        cls.rounds, cls.people = crowd.people(cls.floor)
+        cls.lines = {(p['round'], p['aside']): crowd.beside(np.array(cls.rounds[p['round']]['points']), p['aside']) for p in cls.people if 'round' in p}
+        cls.stands = np.array([p['at'] for p in cls.people if 'at' in p])
+
+    def test_everybody_has_a_recording(self):
+        for p in self.people:
+            who, clip = p['model'].split('_')
+            self.assertIn(clip, PEOPLE[who])
+
+    def test_nobody_walks_into_a_wall_or_over_a_step(self):
+        for (k, aside), line in self.lines.items():
+            name = self.rounds[k]['name']
+            self.assertGreater(self.floor.free(*line.T).min(), crowd.BODY_M, f'{name}, {aside}')
+            self.assertLess(np.ptp(self.floor.height(*line.T)), 0.01, f'{name}, {aside}')
+
+    def test_nobody_stands_in_a_wall(self):
+        for p, free in zip([p for p in self.people if 'at' in p], self.floor.free(*self.stands[:, :2].T)):
+            self.assertGreater(free, crowd.BODY_M, p)
+
+    def test_who_walks_does_not_meet_who_stands(self):
+        for (k, aside), line in self.lines.items():
+            far = np.linalg.norm(line[:, None] - self.stands[None, :, :2], axis=2)
+            near = np.unravel_index(far.argmin(), far.shape)
+            self.assertGreater(far.min(), 2 * crowd.BODY_M, f'{self.rounds[k]["name"]}, {aside}, at {self.stands[near[1]]}')
+
+    def test_who_stands_has_room(self):
+        far = np.linalg.norm(self.stands[:, None] - self.stands[None], axis=2) + 9 * np.eye(len(self.stands))
+        self.assertGreater(far.min(), 2 * crowd.BODY_M)
+
+    def test_rounds_do_not_cross(self):
+        for (k, a), one in self.lines.items():
+            for (j, b), other in self.lines.items():
+                if j > k:
+                    self.assertGreater(np.linalg.norm(one[:, None] - other[None], axis=2).min(), 2 * crowd.BODY_M, (self.rounds[k]['name'], self.rounds[j]['name']))
+
+    def test_groups_on_a_round_keep_apart(self):
+        for k, way in enumerate(self.rounds):
+            along = sorted(p['along'] % way['long'] for p in self.people if p.get('round') == k and p['aside'] == min((q['aside'] for q in self.people if q.get('round') == k), key=abs))
+            if len(along) > 1:
+                self.assertGreater(np.diff([*along, along[0] + way['long']]).min(), 1.5, way['name'])
+
+    def test_they_go_round_on_the_right(self):
+        for way in self.rounds:
+            x, y = np.array(way['points']).T
+            self.assertGreater((x * np.roll(y, -1) - np.roll(x, -1) * y).sum(), 0, way['name'])  # against the clock, seen from above
+
+
+class LoopTest(unittest.TestCase):
+    def test_a_loop_closes(self):
+        t = np.arange(150)
+        drifting = np.stack([np.sin(t * 2 * np.pi / 40) + 0.004 * t], -1)[..., None]
+        loop = looped.closed(drifting, 80, 40)
+        self.assertEqual(len(loop), 80)
+        steps = np.abs(np.diff(np.concatenate([loop, loop[:1]]), axis=0))
+        self.assertLess(steps.max(), 0.18)
+
+    def test_too_short_a_recording_is_refused(self):
+        with self.assertRaises(ValueError):
+            looped.closed(np.zeros((50, 1, 3)), 40, 20)
+
+    def test_the_picture_holds_every_point(self):
+        rng = np.random.default_rng(1)
+        at = rng.normal(size=(3, looped.WIDE + 5, 3)).astype(np.float32)
+        faces = rng.integers(0, at.shape[1], (4000, 3))
+        rest, picture = looped.picture(at, faces)
+        self.assertEqual(picture.shape, (3 * 2 * 2, looped.WIDE, 3))
+        x, y = looped.numbers(at.shape[1])[-1].astype(int)
+        self.assertTrue(np.allclose(rest[-1] + picture[2 * 4 + y, x], at[2, -1], atol=1e-5))
+        self.assertAlmostEqual(np.linalg.norm(picture[2 * 4 + 2, 0]), 1, places=4)
+
+    def test_the_picture_is_written_in_full(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'a.exr')
+            looped.write_exr(path, np.zeros((4, 8, 3), np.float32))
+            with open(path, 'rb') as f:
+                raw = f.read()
+            self.assertEqual(raw[:4], b'\x76\x2f\x31\x01')
+            self.assertEqual(int.from_bytes(raw[-(8 + 48):-(4 + 48)], 'little'), 3)
+
+
+if __name__ == '__main__':
+    unittest.main()

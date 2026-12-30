@@ -4,6 +4,7 @@
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "HbwCrowd.h"
 #include "HbwExplorer.h"
 #include "HbwOverlay.h"
 #include "HbwStage.h"
@@ -26,6 +27,10 @@ void AHbwGameMode::StartPlay()
 	if (Explorer->Playing())
 	{
 		GetWorld()->SpawnActor<AHbwStage>();
+	}
+	else
+	{
+		GetWorld()->SpawnActor<AHbwCrowd>();
 	}
 	GAreScreenMessagesEnabled = false;  // the engine writes its notes for developers across the picture; the log has them too
 	Player->SetShowMouseCursor(true);
