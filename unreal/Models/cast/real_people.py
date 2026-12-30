@@ -46,7 +46,7 @@ LOOKS = {
         'macro': {'age': 0.56, 'muscle': 0.62, 'weight': 0.45, 'height': 0.56}, 'mix': (0.66, 0.20, 0.14),
         'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.66, 0.51, 0.40)),
         'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.14, 0.10, 0.08), 1.0, 1.0), 'brow': (0.10, 0.07, 0.06),
-        'tunic': (0.43, 0.26, 0.17), 'hem': 0.20,
+        'tunic': (0.43, 0.26, 0.17), 'hem': 0.20, 'slender': True,
         'veil': (0.66, 0.60, 0.49), 'veil_stripe': ((0.42, 0.28, 0.19), [(0.20, 0.23), (0.27, 0.28), (0.70, 0.73), (0.77, 0.78)]), 'long': 0.46, 'cord': (0.22, 0.13, 0.08),
         'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)), 'late': 0.0,
     },
