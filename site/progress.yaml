@@ -19,14 +19,14 @@ parts:
   - name: World
     goal: An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem.
     status: in-progress
-    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. At Bethlehem you can stand inside the three scenes while they play. In Jerusalem you can walk through Herod's temple. The land comes from NASA heights. The houses, trees and fields are staging. It runs only on the project's own Mac so far.
+    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. You can walk through Herod's temple in Jerusalem, and stand inside four scenes while they play. The land comes from NASA heights. The houses, trees and fields are staging. It runs only on the project's own Mac so far.
     entry: 2026-12-29-the-temple
 
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
     status: in-progress
-    note: Three scenes are filmed in a storybook look and a realistic look, the shepherds' field, the birth, and the wise men at the house. In the realistic look the grown-ups have lifelike faces, but the faces do not move yet.
-    entry: 2026-12-28-the-wise-men
+    note: Four scenes are filmed in a storybook look and a realistic look, the shepherds' field, the birth, Simeon and Anna in the temple, and the wise men at the house. In the realistic look the grown-ups have lifelike faces, but the faces do not move yet.
+    entry: 2026-12-29-simeon-and-anna
 
   - name: Maps
     goal: A journey map generated from the same data.
