@@ -15,6 +15,7 @@
 
 namespace
 {
+	constexpr double Whole = 3;  // how much louder everything is than sounds.py says: a quiet street is then about -30 dB
 	constexpr double Silent = 0.002;  // below this a voice is stopped, and starts again when the visitor comes back
 	constexpr double SoftS = 0.35;  // in which a loudness follows the visitor
 	constexpr double ComesS = 1.5;  // in which all sound comes up or goes
@@ -218,7 +219,7 @@ void AHbwSound::Play(FSource& Source, double Seconds)
 	}
 	if (bPlays)
 	{
-		Source.Voice->SetVolumeMultiplier(float(Source.Volume));
+		Source.Voice->SetVolumeMultiplier(float(Source.Volume * Whole));
 		return;
 	}
 	const bool bLoop = Source.Pause.X <= 0;
@@ -228,7 +229,7 @@ void AHbwSound::Play(FSource& Source, double Seconds)
 	}
 	USoundBase* Sound = Source.Sounds[FMath::RandRange(0, Source.Sounds.Num() - 1)];
 	Source.Voice->SetSound(Sound);
-	Source.Voice->SetVolumeMultiplier(float(Source.Volume));
+	Source.Voice->SetVolumeMultiplier(float(Source.Volume * Whole));
 	const USoundWave* Wave = Cast<USoundWave>(Sound);
 	const double Long = Wave ? Wave->Duration : 0;
 	Source.Voice->Play(bLoop ? float(FMath::FRandRange(0.0, Long * 0.9)) : 0.0f);  // or groups that share a sound would say the same at once
@@ -265,5 +266,5 @@ void AHbwSound::Step(const FVector& At, double Loud)
 		return;
 	}
 	LastStep = (LastStep + FMath::RandRange(1, FMath::Max(1, Steps.Num() - 1))) % Steps.Num();  // never the same one twice in a row
-	UGameplayStatics::PlaySoundAtLocation(this, Steps[LastStep], Placed(At), FRotator::ZeroRotator, float(Loud * Master * FMath::FRandRange(0.8, 1.1)), FMath::FRandRange(0.94f, 1.06f), 0, FromASpot);
+	UGameplayStatics::PlaySoundAtLocation(this, Steps[LastStep], Placed(At), FRotator::ZeroRotator, float(Loud * Master * Whole * FMath::FRandRange(0.8, 1.1)), FMath::FRandRange(0.94f, 1.06f), 0, FromASpot);
 }

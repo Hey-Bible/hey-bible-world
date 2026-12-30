@@ -71,7 +71,7 @@ bool UHbwDemo::Step(float Seconds)
 	{
 		return true;
 	}
-	Now += Seconds;
+	Now += World->GetDeltaSeconds();  // the level's own time, so that a run for the pictures and one for the sound agree
 	const double Real = FPlatformTime::Seconds();
 	if (bMeasuring && LastReal > 0)
 	{
@@ -226,18 +226,20 @@ void UHbwDemo::Do(const FJsonObject& What)
 	if (Kind == TEXT("film"))
 	{
 		const bool bOn = What.GetBoolField(TEXT("on"));
+		Note(FString::Printf(TEXT("film %s at %.3f s of the level"), bOn ? TEXT("on") : TEXT("off"), GetGameInstance()->GetWorld()->GetTimeSeconds()));
 		if (!FParse::Param(FCommandLine::Get(), TEXT("HbwRecord")))
 		{
 			bFilming = bOn;
 			return;
 		}
 		// A film is drawn slower than it plays, and sound cannot wait for it. So the same script runs again, in real time, for the sound.
+		// The engine only writes to Saved/BouncedWavFiles.
 		if (bOn)
 		{
 			UAudioMixerBlueprintLibrary::StartRecordingOutput(GetGameInstance()->GetWorld(), 0);
 			return;
 		}
-		UAudioMixerBlueprintLibrary::StopRecordingOutput(GetGameInstance()->GetWorld(), EAudioRecordingExportType::WavFile, FString::Printf(TEXT("%03d"), Frame++), FPaths::ConvertRelativePathToFull(Folder / TEXT("sound")));
+		UAudioMixerBlueprintLibrary::StopRecordingOutput(GetGameInstance()->GetWorld(), EAudioRecordingExportType::WavFile, FString::Printf(TEXT("%03d"), Frame++), FPaths::GetBaseFilename(Folder));
 		return;
 	}
 	if (Kind == TEXT("measure"))

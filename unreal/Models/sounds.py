@@ -116,6 +116,9 @@ def mixed_up(sound, rng, part_s=(0.10, 0.20), fade_s=0.02, near=30):
         cuts.append(cuts[-1] + low + int(quiet[cuts[-1] + low:cuts[-1] + high].argmin()))
     fade, parts = int(fade_s * RATE), [(a * fine, b * fine) for a, b in zip(cuts, cuts[1:])]
     order = np.argsort(np.arange(len(parts)) + rng.uniform(0, near, len(parts)))
+    for k in range(len(order) - 2):
+        if order[k + 1] == order[k] + 1:  # still beside each other: they could make a word
+            order[k + 1], order[k + 2] = order[k + 2], order[k + 1]
     out, end = np.zeros(sum(b - a for a, b in parts) + fade), 0
     up = np.linspace(0, 1, fade)
     for k in order:

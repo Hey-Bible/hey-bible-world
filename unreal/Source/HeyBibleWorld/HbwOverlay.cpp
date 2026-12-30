@@ -191,6 +191,7 @@ TSharedRef<SWidget> SHbwOverlay::Controls()
 	Add(EHbwMode::Walk, LOCTEXT("KeysWalkName", "Walking"), LOCTEXT("KeysWalk", "W A S D or arrows to walk  ·  Shift to run  ·  Drag to look  ·  F to fly"));
 	Add(EHbwMode::Fly, LOCTEXT("KeysFlyName", "Flying"), LOCTEXT("KeysFly", "W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  Drag to look  ·  F to land"));
 	Add(EHbwMode::Road, LOCTEXT("KeysRoadName", "On a road"), LOCTEXT("KeysRoad", "Mouse wheel for speed  ·  Drag to look  ·  W to leave the road  ·  F to land"));
+	Rows->AddSlot().AutoHeight().Padding(0, 3)[KeyRow(LOCTEXT("KeysSoundName", "Sound"), FSlateColor(Ink), LOCTEXT("KeysSound", "M to turn it off or on"))];
 	if (Explorer->Playing())
 	{
 		Rows->AddSlot().AutoHeight().Padding(0, 3)[KeyRow(LOCTEXT("KeysSceneName", "The scene"), FSlateColor(Ink), LOCTEXT("KeysScene", "P to stop it or let it go on  ·  R to play it again"))];
@@ -634,6 +635,7 @@ void SHbwOverlay::FillPage()
 	else
 	{
 		About(8, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
+		About(8, Words(LOCTEXT("StagingPeople", "The people are ours too, and so is every sound. What they say is only noise, because nobody wrote down such talk."), "Regular", 13, Ink));
 		if (Place.Id == TEXT("place.jerusalem"))
 		{
 			About(8, Words(LOCTEXT("StagingCity", "The city wall is a plain stand-in. We have no cited line for it yet."), "Regular", 13, Ink));
