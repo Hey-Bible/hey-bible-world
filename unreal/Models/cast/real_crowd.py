@@ -58,7 +58,9 @@ class Passer(Person):
         member = {'id': who, 'look': who, 'pose': 'standing', 'at': (0.0, 0.0), 'facing_deg': 180.0}
         look = {'stoop': 4, 'nod': 8, **LOOKS[who]}
         Figure.__init__(self, member, (0.0, -5.0), lambda x, y: 0.0, look, folder)
-        self.ASIDE_M = 0.17 if 'mantle' in look else 0.12  # a mantle has to hang behind his hands
+        self.ASIDE_M = 0.13 if 'mantle' in look else 0.12 if look.get('close') else 0.08  # a mantle hangs behind his hands, and her skirt must not catch on them
+        if walks:
+            self.APART = 0.55 if look.get('close') else 0.42  # who walks sets one foot nearly before the other
         self.walk = OnTheSpot(STRIDE_M, walks)
 
     def _sandals(self, leather):
@@ -78,7 +80,8 @@ class Passer(Person):
 
     def grip(self, m, s, side, chest, breath, swing):
         if self.clip == 'walk':
-            return self.hanging(s, side, 0.0, swing)
+            wrist, _, *hand = self.hanging(s, side, 0.0, 1.3 * swing)
+            return wrist, Vector((side * 0.35, 0.9, -0.2)), *hand
         if self.clip == 'pray':
             return (chest + Vector((side * 0.31, -0.27, 0.02 + 0.006 * breath)), Vector((side * 0.8, 0.2, -0.8)), Vector((side * 0.22, -0.30, 1)),
                     Vector((-side * 0.25, -0.8, 0.35)), 12)

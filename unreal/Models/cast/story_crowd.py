@@ -30,12 +30,23 @@ def telling(up, out):
 ARMS = {'walk': shapes(HANGING, *SWINGING), 'listen': shapes(FOLDED, FOLDED), 'talk': shapes(telling(0, 0), telling(0.10, 0.03), telling(-0.05, 0.05)), 'pray': shapes(LIFTED, LIFTED)}
 
 
+def tuck(band):
+    """Draws the back of a headband in, away from the head cloth over it. With few faces the two would cross."""
+    for v in band.vertices:
+        behind = min(1.0, max(0.0, (0.03 - v.co.y) / 0.08))
+        v.co.x *= 1 - 0.07 * behind
+        v.co.y *= 1 - 0.07 * behind
+
+
 class Passer(story.Figure):
     def __init__(self, kit, who, clip):
         self.clip = clip
         super().__init__(kit, {'id': who, 'look': f'crowd-{who}', 'at': (0.0, 0.0), 'facing_deg': 180.0}, (0.0, -5.0))
         self.walk = OnTheSpot(STRIDE_M, clip == 'walk')
         self.phase = 0.0
+        band = bpy.data.objects.get(f'{who}-band')
+        if band:
+            tuck(band.data)
 
     def arms(self, member):
         return ARMS[self.clip]

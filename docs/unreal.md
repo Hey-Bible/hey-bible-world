@@ -94,7 +94,7 @@ The app draws 720 lines in the storybook look and 600 in the realistic look, and
 | Birth | 18.4 ms (54 a second) | 26.5 ms (38 a second) |
 | Wise men | 20.3 ms (49 a second) | 26.3 ms (38 a second) |
 
-In the courts of the temple the usual frame is 16.7 ms in both looks, and one in twenty takes 33 ms.
+In the courts of the temple, with 194 people, the usual frame on 2026-12-30 is 18 ms (55 a second) in the storybook look and 23 ms (43 a second) in the realistic look. Without people it was 16.7 ms in both.
 
 The ink of the storybook look is drawn before the frames are smoothed over time. Drawn after it, every line crawls while you stand still. Two different surfaces must not lie in one plane, or the picture flickers between them: Nanite rounds to 1 cm, so keep them 6 cm apart (`SKIN` in `temple.py`; `test_temple.py` checks it).
 
@@ -219,6 +219,8 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 A scene saves its people as a new shape for every frame, which is too heavy for a crowd. Here each recording is a short loop: one stride, or eight seconds of standing, talking or praying. It is saved as one mesh and one picture, where a row holds how far each point is from its rest shape in one frame (`cast/looped.py`). The material reads the picture and moves the points (`shaders/crowd_moves.hlsl`). All copies share mesh and picture, and each gets its own moment in the loop, its own size and two dyes for its clothes.
 
 `ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow: a foot on the ground does not slide.
+
+Whoever walks sets one foot nearly before the other (`APART` in `cast/real_crowd.py`). Women's hands hang a little further out than men's, or their skirts catch on them.
 
 The realistic people wear heads from MakeHuman, not from MetaHuman: those are too heavy for so many.
 
