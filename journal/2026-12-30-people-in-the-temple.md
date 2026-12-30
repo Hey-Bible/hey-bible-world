@@ -31,6 +31,10 @@ The film on the card is 46 seconds long and shows ten shots, four in the storybo
 
 The court is very wide, so it still looks open from far away. Who the people are, how many there are, where they stand, their clothes and what they do is staging. Their faces do not move, they are plainer than the lifelike faces in the scenes, and people of one kind share a face. Nobody makes a sound. The scene with Simeon and Anna still plays without other people, and its family still wears sandals.
 
+## Decided
+
+Bobby said yes to the people in the temple on 2026-12-30, and to people in Bethlehem as the next step.
+
 ## Cost
 
 Nothing extra, and no new account.
