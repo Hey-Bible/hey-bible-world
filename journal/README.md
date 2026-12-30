@@ -29,7 +29,10 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-29 | [One row for the app](2026-12-29-one-row-for-the-app.md) |
 | 2026-12-29 | [Simeon and Anna in the temple](2026-12-29-simeon-and-anna.md) |
 | 2026-12-30 | [Calm clothes in the Christmas scenes](2026-12-30-calm-clothes.md) |
+<<<<<<< HEAD
 | 2026-12-30 | [People in the temple](2026-12-30-people-in-the-temple.md) |
+=======
+>>>>>>> origin/main
 
 ## Writing an entry
 
