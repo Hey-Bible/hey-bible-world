@@ -66,4 +66,6 @@ private:
 	TArray<FString> Names;
 	TArray<FRound> Rounds;
 	FVector Middle = FVector::ZeroVector;
+	/** What CrowdSeconds was when this level opened. */
+	double Began = 0;
 };

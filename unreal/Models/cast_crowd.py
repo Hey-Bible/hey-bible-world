@@ -4,8 +4,8 @@
         --python unreal/Models/cast_crowd.py -- <real | story> [elder_walk ...]
 
 Without names it makes everybody. Every name is made on its own, so several can run at the same time. The realistic people
-need the MPFB add-on, as in cast_real.py. Writes <name>.glb and <name>.exr to build/unreal/crowd/<look>, with the length of
-each loop in <name>.json and, for the realistic look, what everything is made of in <name>.materials.json.
+need the MPFB add-on, as in cast_real.py. Writes <name>.glb and <name>.exr to build/unreal/crowd/<look>, with the
+number of frames and rows in <name>.json and, for the realistic look, what everything is made of in <name>.materials.json.
 """
 import json
 import os
@@ -118,7 +118,7 @@ def write(folder, name, parts, clip):
         glb.append((material, rest[points] * (1, -1, 1), index.reshape(-1, 3)[:, ::-1], facing[points] * (1, -1, 1), rows[:, 1:] * (1, -1) + (0, 1), number[points]))
     write_glb(os.path.join(folder, f'{name}.glb'), name, glb)
     with open(os.path.join(folder, f'{name}.json'), 'w') as f:
-        json.dump({'frames': len(at), 'rows': looped.rows_for(len(rest)), 'seconds': clip.frames / FPS, 'high': float(np.abs(at).max())}, f)
+        json.dump({'frames': len(at), 'rows': looped.rows_for(len(rest))}, f)
     print(f'[crowd] {name}: {len(rest)} points, {len(faces)} triangles, {len(at)} frames, off by {np.abs(np.diff(at, axis=0)).max():.3f} m at most from one to the next, '
           f'{np.abs(at[0] - at[-1]).max():.3f} m where it closes', flush=True)
 

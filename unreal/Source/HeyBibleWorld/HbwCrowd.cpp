@@ -39,6 +39,7 @@ void AHbwCrowd::BeginPlay()
 {
 	Super::BeginPlay();
 	Explorer = GetGameInstance()->GetSubsystem<UHbwExplorer>();
+	Began = Explorer->CrowdSeconds;
 	if (!Load(FPaths::ProjectContentDir() / TEXT("Explore/crowd.json")))
 	{
 		SetActorTickEnabled(false);
@@ -85,6 +86,7 @@ void AHbwCrowd::EndPlay(const EEndPlayReason::Type Why)
 {
 	if (Explorer)
 	{
+		Explorer->CrowdSeconds = Began + GetWorld()->GetTimeSeconds();
 		Explorer->Ground.People.Reset();
 	}
 	Super::EndPlay(Why);
@@ -142,7 +144,7 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 		Walker.Size = Size;
 		Rate = Rounds[Walker.Round].Speed / (Recording.GetNumberField(TEXT("stride")) * Size);  // or their feet would slide
 		Troop.Walkers.Add(Walker);
-		Troop.Places.Add(PlaceOf(Walker, 0));
+		Troop.Places.Add(PlaceOf(Walker, Began));
 	}
 	else
 	{
@@ -183,7 +185,7 @@ void AHbwCrowd::Tick(float Seconds)
 	{
 		return;
 	}
-	const double Now = GetWorld()->GetTimeSeconds();
+	const double Now = Began + GetWorld()->GetTimeSeconds();
 	for (int32 K = 0; K < Bodies.Num(); ++K)
 	{
 		FTroop& Troop = Troops[Names[K]];
