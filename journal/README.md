@@ -30,6 +30,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-29 | [Simeon and Anna in the temple](2026-12-29-simeon-and-anna.md) |
 | 2026-12-30 | [Calm clothes in the Christmas scenes](2026-12-30-calm-clothes.md) |
 | 2026-12-30 | [People in the temple](2026-12-30-people-in-the-temple.md) |
+| 2026-12-30 | [People in Bethlehem](2026-12-30-people-in-bethlehem.md) |
 
 ## Writing an entry
 

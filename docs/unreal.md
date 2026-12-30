@@ -96,6 +96,8 @@ The app draws 720 lines in the storybook look and 600 in the realistic look, and
 
 In the courts of the temple, with 194 people, the usual frame on 2026-12-30 is 18 ms (55 a second) in the storybook look and 23 ms (43 a second) in the realistic look. Without people it was 16.7 ms in both.
 
+In Bethlehem, with 157 people, animals and things, it is 17 ms (58 a second or more) in the storybook look. In the realistic look it is 23 ms on arrival (43 a second) and 27 ms at the well (37 a second), where most of them are in sight.
+
 The ink of the storybook look is drawn before the frames are smoothed over time. Drawn after it, every line crawls while you stand still. Two different surfaces must not lie in one plane, or the picture flickers between them: Nanite rounds to 1 cm, so keep them 6 cm apart (`SKIN` in `temple.py`; `test_temple.py` checks it).
 
 Almost all of the extra time in the scenes goes into shadows. With a shadow for every lamp, the wise men took 44 ms in the realistic look.
