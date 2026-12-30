@@ -234,7 +234,7 @@ bool FHbwGround::IsClear(const FVector& From, const FVector& To) const
 	return true;
 }
 
-FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
+FVector2D FHbwGround::PushOut(const FVector2D& From, FVector2D At, double Radius) const
 {
 	TArray<FVector, TInlineAllocator<16>> Near;
 	for (int32 I = -1; I <= 1; ++I)
@@ -253,7 +253,8 @@ FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
 	{
 		if (FVector2D::Distance(Person, At) < 2)
 		{
-			Near.Emplace(Person, PersonM);
+			// Only the visitor's own step stops at a person. Whoever walks into the visitor must not push the view along, so nobody keeps more room than there was.
+			Near.Emplace(Person, FMath::Min(PersonM, FVector2D::Distance(Person, From) - Radius));
 		}
 	}
 	for (int32 Pass = 0; Pass < 3; ++Pass)  // between two houses, one push can lead into the other

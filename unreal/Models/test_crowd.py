@@ -64,11 +64,19 @@ class CrowdTest(unittest.TestCase):
                 if j > k:
                     self.assertGreater(np.linalg.norm(one[:, None] - other[None], axis=2).min(), 2 * crowd.BODY_M, (self.rounds[k]['name'], self.rounds[j]['name']))
 
-    def test_groups_on_a_round_keep_apart(self):
+    def test_who_walks_on_one_round_keeps_apart(self):
         for k, way in enumerate(self.rounds):
-            along = sorted(p['along'] % way['long'] for p in self.people if p.get('round') == k and p['aside'] == min((q['aside'] for q in self.people if q.get('round') == k), key=abs))
-            if len(along) > 1:
-                self.assertGreater(np.diff([*along, along[0] + way['long']]).min(), 1.5, way['name'])
+            walkers, count = [p for p in self.people if p.get('round') == k], len(way['points'])
+            at = []
+            for p in walkers:  # at every moment of the round, a point further each time
+                on = p['along'] / way['long'] * count + np.arange(count)
+                first, part = np.floor(on).astype(int), (on % 1)[:, None]
+                line = self.lines[k, p['aside']]
+                at.append(line[first % count] * (1 - part) + line[(first + 1) % count] * part)
+            for a, one in enumerate(at):
+                for b in range(a):
+                    far = np.linalg.norm(one - at[b], axis=1).min()
+                    self.assertGreater(far, 2 * crowd.BODY_M, f'{way["name"]}: {walkers[b]} and {walkers[a]}')
 
     def test_they_go_round_on_the_right(self):
         for way in self.rounds:

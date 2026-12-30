@@ -11,7 +11,7 @@
 - **194 people in the courts,** in both looks. 85 walk, alone or in twos and threes, and 109 stand and talk, listen to a teacher or pray.
 - **Six kinds of people:** an old man, a man, a merchant, a woman, an older woman and a boy. Wool in eleven natural colors keeps them from looking alike.
 - **They go round the way the Mishnah says:** in on the right and round the court against the clock. They are barefoot, and nobody carries a staff or a purse. These are two new claims on the page about the temple, each with the exact words of its source. Another Claude model checked both against those words, because Grok, the usual checker, was not on the Mac.
-- **They are solid.** A visitor cannot walk through anybody, and nobody walks into a wall, a step or somebody else. A test checks the last part.
+- **They are solid.** A visitor cannot walk through anybody. Whoever walks into a visitor who stands still goes through, so that the view does not slide along. Nobody walks into a wall, a step or somebody else. A test checks the last part.
 
 ![A visitor's view on arrival: groups of people talk in the wide court before the temple, in the realistic look](media/2026-12-30-people-on-arrival.jpg)
 
