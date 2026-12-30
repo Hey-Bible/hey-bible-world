@@ -40,6 +40,8 @@ def fewer(take, frame, share):
     """The same thing with fewer faces: its triangles, which corner has which picture coordinate and material, and its
     points at every frame. They ride on the triangles of the full mesh."""
     loops, sizes, slots, uv, names = take.shape
+    if names[0].startswith('mantle_'):  # with fewer faces the edge of its woven band would be torn
+        slots, names = np.zeros_like(slots), names[:1]
     ends = np.cumsum(sizes)
     faces = [loops[e - n:e].tolist() for e, n in zip(ends, sizes)]
     mesh = bpy.data.meshes.new('fewer')
