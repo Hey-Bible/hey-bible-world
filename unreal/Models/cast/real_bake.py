@@ -8,6 +8,8 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from .sleeves import sunk_in
+
 
 class Take:
     """One object: its faces once, and its points at every frame."""
@@ -57,8 +59,8 @@ def keep_outside(outer, inner, gap, reach, upright=False):
                 continue
             if upright and (spot.x - middle[0]) * normal.x + (spot.y - middle[1]) * normal.y < 0:
                 continue
-            near = (Vector(p) - spot).dot(normal)
-            if near < gap:
+            off = Vector(p) - spot
+            if sunk_in(off.dot(normal), off.length, gap):
                 lifted[i] = np.array(spot + normal * gap)
         outer.frames[frame] = lifted
 
