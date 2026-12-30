@@ -1,6 +1,6 @@
 # Simeon and Anna in the temple
 
-2026-12-29 · [pull request 45](https://github.com/Hey-Bible/hey-bible-world/pull/45) · card: [what to build next](https://automate.it.com/app/hey-bible-world/task/e674351d-7397-49dc-a467-cf830735372b)
+2026-12-29 · [pull request 45](https://github.com/Hey-Bible/hey-bible-world/pull/45) · cards: [what to build next](https://automate.it.com/app/hey-bible-world/task/e674351d-7397-49dc-a467-cf830735372b), [the scene](https://automate.it.com/app/hey-bible-world/task/03908898-2f83-460b-976e-27fed3468739)
 
 ## Asked
 
