@@ -56,8 +56,9 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 - `HbwExplorer` holds the places and where the visitor is. It outlives a level, so the look changes on the spot.
 - `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses and walls block the way; trees do not. The temple has a floor file of its own (`temple.floor`), like the scenes, so its steps, gates and columns are exact to 25 cm. Near the temple the sun moves to the east, because the golden front looks that way. Under the roofs of its covered walks the realistic picture gets brighter, as eyes do.
 - `HbwStage` plays a scene around the visitor. It moves what the scene scripts tagged, as `render.py` does for the films, and holds the last picture. The scenes are at the same place on the map as the land, so going in and out only changes the level. To keep them fast, only the two strongest lamps throw shadows, and shadows are coarser than in the films.
+- `HbwCrowd` sets down the people in the courts of the temple and walks them round. The visitor steps around them. Whoever walks goes through a visitor who stands still, because pushing would carry the view along. They are not there while a scene plays.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys. The bar and the round (i) that opens the page stand in one row at the top, and the page and the list of places open under it. The words for how sure we are stand for the four levels in [validation.md](validation.md).
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple, and `crowd_check.json` and `crowd_film.json` for the people in it. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
@@ -93,7 +94,7 @@ The app draws 720 lines in the storybook look and 600 in the realistic look, and
 | Birth | 18.4 ms (54 a second) | 26.5 ms (38 a second) |
 | Wise men | 20.3 ms (49 a second) | 26.3 ms (38 a second) |
 
-In the courts of the temple the usual frame is 16.7 ms in both looks, and one in twenty takes 33 ms.
+In the courts of the temple, with 194 people, the usual frame on 2026-12-30 is 18 ms (55 a second) in the storybook look and 23 ms (43 a second) in the realistic look. Without people it was 16.7 ms in both.
 
 The ink of the storybook look is drawn before the frames are smoothed over time. Drawn after it, every line crawls while you stand still. Two different surfaces must not lie in one plane, or the picture flickers between them: Nanite rounds to 1 cm, so keep them 6 cm apart (`SKIN` in `temple.py`; `test_temple.py` checks it).
 
@@ -204,6 +205,25 @@ Simulated cloth never comes to rest: left alone, it shakes on people who stand s
 
 Every frame of an Alembic file must have the same triangles. If they change, Unreal takes each frame for a new mesh: people move in steps of a thirtieth of a second, and they smear in the app because their motion is unknown. Bending sleeves in the storybook look did this, as Blender cuts a face along its shorter side unless told otherwise. `cast_story.py` now cuts them the same way every time, reads each file back, and stops if a triangle has changed. After writing a cast again, run the `levels` step as well as `cast`: a new file can list its materials in another order, and the level gives them out by number.
 
+## Build the people in the temple
+
+Build Bethlehem and the land with the temple first. Then record the people, import them and say where they are:
+
+```sh
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_crowd.py -- story
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_crowd.py -- real   # a minute or two for each of 20; several can run at the same time
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/crowd.py -unattended -AllowCommandletRendering
+<Blender's own python3> unreal/Models/crowd.py        # who stands and walks where, after temple.py
+```
+
+A scene saves its people as a new shape for every frame, which is too heavy for a crowd. Here each recording is a short loop: one stride, or eight seconds of standing, talking or praying. It is saved as one mesh and one picture, where a row holds how far each point is from its rest shape in one frame (`cast/looped.py`). The material reads the picture and moves the points (`shaders/crowd_moves.hlsl`). All copies share mesh and picture, and each gets its own moment in the loop, its own size and two dyes for its clothes.
+
+`ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow. In the realistic look a foot on the ground does not slide. The storybook people take no steps: their feet are fixed to the body (`Figure` in `cast/story.py`), as in the scenes, so they glide.
+
+Whoever walks sets one foot nearly before the other (`APART` in `cast/real_crowd.py`). Women's hands hang a little further out than men's, or their skirts catch on them.
+
+The realistic people wear heads from MakeHuman, not from MetaHuman: those are too heavy for so many.
+
 ## Render
 
 `unreal/Scripts/render.py <look> <shot> [still|video|draft]` renders a shot from `shots.json`, `journey_shots.json` or the plan of a scene (re-run the model builder of its scene after editing them). Run it inside an open editor. Pictures go to `build/unreal/renders/<look>/<shot>-<mode>/`. Each render draws 300 frames before the first one it keeps, because the land only loads while it is being drawn. With fewer, roads and far land are missing.
@@ -236,7 +256,8 @@ On the journey:
 | Sychar | Built as a village. Shechem beside it is left empty, because it was probably destroyed in 128 BC |
 | Jerusalem's city wall | Staging: a plain stand-in. We have no cited line yet |
 | The temple | The sizes are claims of `place.jerusalem-temple`. Where the sources disagree, the first position is built and the others are listed on its page |
-| In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished and empty. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
+| In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
+| The people in the temple | Staging: who they are, how many, where they stand, their clothes and what they do. That they go round against the clock and without shoes, staff or purse rests on claims of `place.jerusalem-temple`. That only Israel passes the stone barrier does too, but nothing in the picture tells who is from where |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
 | In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, the outer court with the front of the house in sight |

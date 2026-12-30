@@ -167,13 +167,13 @@ def toon(name, file, profile, masks=False):
     toon_surface(g, g.code(file, F3, common_inputs(g, masks)), profile)
 
 
-def toon_surface(g, code, profile):
-    """Finishes a storybook material whose colour comes from the node `code`."""
+def toon_surface(g, code, profile, facing=None):
+    """Finishes a storybook material whose colour comes from the node `code`. `facing` is where the surface looks, if the mesh does not say."""
     bsdf = g.node('SubstrateToonBSDF')
     g.link(code, bsdf, 'BaseColor')
     g.link(g.node('Constant', r=1.0), bsdf, 'Roughness')
     g.link(g.node('Constant', r=0.0), bsdf, 'Specular')
-    g.link(g.node('VertexNormalWS'), bsdf, 'Normal')
+    g.link(facing or g.node('VertexNormalWS'), bsdf, 'Normal')
     g.link(g.node('SubstrateToonProfileParameter', toon_profile=profile, parameter_name='Profile'), bsdf, 'ToonProfile')
     g.out(bsdf, Property.MP_FRONT_MATERIAL)
     g.done()

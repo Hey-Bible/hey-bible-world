@@ -11,6 +11,7 @@ namespace
 	const ANSICHAR FloorMagic[] = "HBWF0001";
 	constexpr double SceneM = 17.0;  // the scenes take away the houses of the village that are nearer than this
 	constexpr double BucketM = 16.0;  // wider than the widest house and a person together
+	constexpr double PersonM = 0.3;  // half as wide as somebody who is not part of a scene
 
 	template <typename T>
 	void ReadMany(FArchive& From, TArray<T>& Into, int64 Count)
@@ -233,7 +234,7 @@ bool FHbwGround::IsClear(const FVector& From, const FVector& To) const
 	return true;
 }
 
-FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
+FVector2D FHbwGround::PushOut(const FVector2D& From, FVector2D At, double Radius) const
 {
 	TArray<FVector, TInlineAllocator<16>> Near;
 	for (int32 I = -1; I <= 1; ++I)
@@ -247,6 +248,14 @@ FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
 	{
 		At = Floor.PushOut(At, Radius);
 		Near.RemoveAll([this](const FVector& Circle) { return FVector2D::Distance(FVector2D(Circle), FVector2D(Floor.Stage)) < SceneM; });
+	}
+	for (const FVector2D& Person : People)
+	{
+		if (FVector2D::Distance(Person, At) < 2)
+		{
+			// Only the visitor's own step stops at a person. Whoever walks into the visitor must not push the view along, so nobody keeps more room than there was.
+			Near.Emplace(Person, FMath::Min(PersonM, FVector2D::Distance(Person, From) - Radius));
+		}
 	}
 	for (int32 Pass = 0; Pass < 3; ++Pass)  // between two houses, one push can lead into the other
 	{

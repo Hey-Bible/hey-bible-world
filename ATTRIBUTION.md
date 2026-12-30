@@ -54,15 +54,15 @@ Human body, skin, hair and beard models from the MakeHuman Community (makehumanc
 - Used for: The people in the realistic look of the Unreal scenes. Staging only: they are evidence for nothing, and no source says what anyone looked like.
 - Notes: Used through MPFB 2, a Blender add-on under GPL-3. The add-on is a tool that each builder installs; none of its code is in this repository.
 
-## Mishnah, tractate Middot (in Joseph Barclay, The Talmud, 1878)
+## Mishnah, tractates Middot and Berakhot (in Joseph Barclay, The Talmud, 1878)
 
 Joseph Barclay, The Talmud (London: John Murray, 1878; public domain), via the Internet Archive.
 
 - Publisher: John Murray, London; scanned by the University of Toronto for the Internet Archive
 - Source: <https://archive.org/details/thetalmud00barcuoft>
 - License: Public domain
-- Used for: The measurements of the temple as the rabbis remembered them.
-- Notes: Outside Scripture. Written down in the second century, after the temple was destroyed. Barclay calls the tractate Measurements. The text is a machine reading of the scan, with some misread letters. Sections give chapter and paragraph.
+- Used for: The measurements of the temple, and how people were to behave there, as the rabbis remembered them.
+- Notes: Outside Scripture. Written down in the second century, after the temple was destroyed. Barclay calls the tractates Measurements and Blessings. The text is a machine reading of the scan, with some misread letters. Sections give chapter and paragraph.
 
 ## Bible Geocoding Data
 

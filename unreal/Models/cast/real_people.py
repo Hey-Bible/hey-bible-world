@@ -149,6 +149,7 @@ class Figure:
 
     STRIDE_M, GRIP = STRIDE_M, 1.0  # the length of two steps, and how much the clothes cling, where 1 is coarse wool
     BOW, NOD = 16, 18  # how far somebody who walked in bends over and looks down to what he came for, in degrees
+    APART = 0.78  # how far from the middle he sets his feet, where 1 is right under his hips
     GROWN = 1  # a child is dressed this much larger than life, because the clothes are cut for grown people
 
     def __init__(self, member, light_at, floor, look, folder):
@@ -547,7 +548,7 @@ class Figure:
             if self.look.get('close'):  # she sits with her knees together
                 x, y = side * 0.075, (-0.33 if side > 0 else -0.37)
         else:
-            x, y = ankle.x * 0.78, ankle.y + (-0.10 if side > 0 else 0.03)
+            x, y = ankle.x * self.APART, ankle.y + (-0.10 if side > 0 else 0.03)
         swing = max(0.0, (phase - 0.6) / 0.4)
         ahead = lerp(0.5, -0.5, phase / 0.6) if phase < 0.6 else lerp(-0.5, 0.5, smoothstep(swing))
         y, lift = lerp(y, ankle.y - ahead * 0.6 * self.walk.stride, pace), 0.085 * math.sin(math.pi * swing) * pace

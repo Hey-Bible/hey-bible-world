@@ -157,6 +157,8 @@ public:
 	TArray<FHbwMoment> Moments;
 	TArray<FHbwRoad> Roads;
 	FHbwVisit Visit;
+	/** How long the crowd has walked, in seconds. A level's own clock starts again when the look changes. */
+	double CrowdSeconds = 0;
 	bool bLoaded = false;
 
 private:

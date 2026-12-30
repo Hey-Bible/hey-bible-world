@@ -332,15 +332,15 @@ sources:
         bytes: 3047445
 
   - id: mishnah-middot-barclay
-    title: "Mishnah, tractate Middot (in Joseph Barclay, The Talmud, 1878)"
+    title: "Mishnah, tractates Middot and Berakhot (in Joseph Barclay, The Talmud, 1878)"
     publisher: "John Murray, London; scanned by the University of Toronto for the Internet Archive"
     url: "https://archive.org/details/thetalmud00barcuoft"
     status: imported
     license: public-domain
     license_verified: "Published in 1878 by an author who died in 1881; the Internet Archive marks the scan NOT_IN_COPYRIGHT; checked 2026-12-29"
     attribution: "Joseph Barclay, The Talmud (London: John Murray, 1878; public domain), via the Internet Archive."
-    used_for: "The measurements of the temple as the rabbis remembered them."
-    notes: "Outside Scripture. Written down in the second century, after the temple was destroyed. Barclay calls the tractate Measurements. The text is a machine reading of the scan, with some misread letters. Sections give chapter and paragraph."
+    used_for: "The measurements of the temple, and how people were to behave there, as the rabbis remembered them."
+    notes: "Outside Scripture. Written down in the second century, after the temple was destroyed. Barclay calls the tractates Measurements and Blessings. The text is a machine reading of the scan, with some misread letters. Sections give chapter and paragraph."
     files:
       - name: barclay-talmud.txt
         url: "https://archive.org/download/thetalmud00barcuoft/thetalmud00barcuoft_djvu.txt"

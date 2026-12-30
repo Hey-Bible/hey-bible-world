@@ -161,6 +161,22 @@ claims:
             source: mishnah-middot-barclay
             section: "Measurements 2.3"
             quote: "wall, ten hand-breadths high"
+  - id: visitors-go-round-on-the-right
+    claim: People came into the outer court on the right-hand side, went round it, and left on the left. Mourners went the other way
+    basis: single-source
+    evidence:
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 2.2"
+        quote: "All who entered the Mountain of the House entered on the right-hand side, and went round, and passed out on the left"
+  - id: no-shoes-no-staff
+    claim: Nobody was to come up to the temple with a staff, shoes or a purse, or with dust on their feet
+    basis: single-source
+    evidence:
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Blessings 9.5"
+        quote: "with his staff, shoes, or purse, nor with dust on his feet"
   - id: court-of-the-women
     claim: >-
       The Court of the Women was 135 cubits square, with an open chamber of forty cubits in each corner. Fifteen rounded steps

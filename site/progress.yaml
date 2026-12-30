@@ -19,8 +19,8 @@ parts:
   - name: World
     goal: An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem.
     status: in-progress
-    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. You can walk through Herod's temple in Jerusalem, and stand inside four scenes while they play. The land comes from NASA heights. The houses, trees and fields are staging. It runs only on the project's own Mac so far.
-    entry: 2026-12-29-the-temple
+    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. You can walk through Herod's temple in Jerusalem among the people in its courts, and stand inside four scenes while they play. The land comes from NASA heights. The houses, trees, fields and people are staging. It runs only on the project's own Mac so far.
+    entry: 2026-12-30-people-in-the-temple
 
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
