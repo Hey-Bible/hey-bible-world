@@ -19,6 +19,8 @@ Joseph proposed to put the first people into [the temple](2026-12-29-the-temple.
 
 ![Anna gives thanks beside Simeon, in the realistic look](media/2026-12-29-anna-gives-thanks.jpg)
 
+The film is 56 seconds long and shows the scene in both looks. With all five people in view, the app draws 60 pictures a second in the storybook look and about 53 in the realistic look.
+
 ## Went wrong
 
 - **Clothes stopped moving** 23 seconds in, because the cloth was only worked out for the length of the older scenes. A scene that is too long now stops the build with a message.
