@@ -212,7 +212,7 @@ On the journey:
 | Sychar | Built as a village. Shechem beside it is left empty, because it was probably destroyed in 128 BC |
 | Jerusalem's city wall | Staging: a plain stand-in. We have no cited line yet |
 | The temple | The sizes are claims of `place.jerusalem-temple`. Where the sources disagree, the first position is built and the others are listed on its page |
-| In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished and empty. The fortress Antonia is not built |
+| In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished and empty. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
 | In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, the outer court with the front of the house in sight |

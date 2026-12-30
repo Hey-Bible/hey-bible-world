@@ -20,6 +20,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import moments  # noqa: E402
 from shapes import box, merge, normals, tube, write_glb  # noqa: E402
 
 C = 0.4445  # a cubit of 17.5 inches (T, "Weights and Measures")
@@ -52,7 +53,7 @@ COLUMN = 25 * C  # high (J W 5.5.2)
 AISLES = (9.1, 13.7, 9.1)  # of the royal portico: 30, 45 and 30 feet (J A 15.11.5)
 ROYAL_LOW, ROYAL_HIGH = 15.2, 30.5  # 50 feet, and double in the middle (J A 15.11.5)
 ROYAL_COLUMN = 12.2  # almost 40 feet (T)
-ROYAL_ROW = 40  # columns in each of the four rows: 162 in all (J A 15.11.5)
+ROYAL_ROW = 40  # columns in each of the four rows, so 160. Josephus counts 162 (J A 15.11.5) and does not say where the other two stood
 ROYAL_IN = -HALF[1] + sum(AISLES) + 5.1  # its open side
 
 GATES_X = (-84.0, -55.0, -26.0)  # three on each side of the inner court (J A 15.11.5), and one for the women (J W 5.5.2)
@@ -66,6 +67,8 @@ ARRIVE = (105.0, -95.0)  # where the app puts a visitor: in the outer court, wit
 
 FLOOR_HALF, FLOOR_GAP = 270.0, 0.25
 FREE_M = 1.5  # free room is measured up to here
+BODY_M = 0.45  # half as wide as a visitor: BodyM in HbwTraveller.cpp
+DROP_M = 0.6  # from the side of an outer stair to the land, that nobody takes
 SKIN = 0.06  # how far one surface lies before another. Nanite rounds to 1 cm, and in one plane the two would flicker
 STAIR = (STEP, 0.32)  # the outer stairs: high and deep. Ours
 
@@ -190,6 +193,8 @@ def porticoes(b):
     b.merlons((-w, -l, w, l), high, 'Ashlar', 3.2, (1.5, 0.6, 1.2))
     for x in rows(-w + 4, w - 4, 6.1):  # flat pillars on the outside of the rim, to break up the long wall. Ours
         for y in (-l - 0.35, l):
+            if y == l and abs(x - NORTH_GATE) < 5:
+                continue
             b.box('Ashlar', x - 0.75, y, -3.0, x + 0.75, y + 0.35, high)
     for y in rows(-l + 4, l - 4, 6.1):
         if min(abs(y - g) for g in (*WEST_GATES, AXIS)) < 5:
@@ -269,6 +274,20 @@ def platform(b, ground):
     for x, y, way in ((-w, WEST_GATES[-1], -1), (w, AXIS, 1)):
         for k in range(stair_length(ground, x, y, way)):
             b.box('Marble', x + way * k * STAIR[1], y - 4.5, -DEEP_M / 2, x + way * (k + 1) * STAIR[1], y + 4.5, -(k + 1) * STAIR[0])
+        stair_sides(b, ground, x, y, way)
+
+
+def stair_sides(b, ground, x, y, way):
+    """Nobody walks on or off an outer stair at its side, where the land lies more than DROP_M lower."""
+    k = np.arange(stair_length(ground, x, y, way))
+    for side in (y - 4.5, y + 4.5):
+        beside = side + math.copysign(FLOOR_GAP, side - y)
+        land = ground(x + way * (k + 0.5) * STAIR[1], np.full(len(k), beside))
+        high = np.flatnonzero(-(k + 1) * STAIR[0] - land > DROP_M)
+        for run in np.split(high, np.flatnonzero(np.diff(high) > 1) + 1):
+            if len(run):
+                ends = sorted((x + way * run[0] * STAIR[1], x + way * (run[-1] + 1) * STAIR[1]))
+                b.solids.append((ends[0], side - 0.15, ends[1], side + 0.15))
 
 
 def stair_length(ground, x, y, way):
@@ -657,6 +676,11 @@ def free_room(solids, rounds, half=FLOOR_HALF, gap=FLOOR_GAP):
     return room
 
 
+def free_to_walk(b):
+    """The free room for the app: whoever lands inside a wall is led out of it."""
+    return moments.lead_out(free_room(b.solids, b.rounds), FLOOR_HALF, ARRIVE, FLOOR_GAP, BODY_M)
+
+
 def everything(ground):
     b = Build()
     platform(b, ground)
@@ -668,7 +692,6 @@ def everything(ground):
 
 def main():
     import journey  # it needs this module too
-    import moments
     country = journey.Country(journey.DATA)
     x, y, top = journey.temple_place(country)
     patch = next(p for p in journey.patches(country) if p.stop['place'] == 'place.jerusalem')
@@ -690,8 +713,9 @@ def main():
 
     line = np.linspace(-FLOOR_HALF, FLOOR_HALF, round(2 * FLOOR_HALF / FLOOR_GAP) + 1)
     h = heights(*np.meshgrid(line, line), ground)
+    os.makedirs(moments.OUT, exist_ok=True)
     floor = type('Floor', (), {'h': h, 'gap': FLOOR_GAP})
-    moments.write_floor(os.path.join(moments.OUT, 'temple.floor'), floor, free_room(b.solids, b.rounds), FLOOR_GAP)
+    moments.write_floor(os.path.join(moments.OUT, 'temple.floor'), floor, free_to_walk(b), FLOOR_GAP)
     with open(os.path.join(moments.OUT, 'temple.json'), 'w') as f:
         json.dump({'floor': 'temple.floor', 'at': [x, y, top], 'half': HALF, 'porticoes': [PORTICO, ROYAL_IN + HALF[1]]}, f)
     print(f'{sum(len(v) for v in b.items.values())} columns, {len(b.solids)} walls')

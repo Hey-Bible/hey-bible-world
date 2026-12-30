@@ -7,9 +7,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import temple  # noqa: E402
-from temple import AXIS, C, HALF  # noqa: E402
-
-BODY_M = 0.45  # as in HbwTraveller.cpp
+from temple import AXIS, BODY_M, C, HALF  # noqa: E402
 
 
 def hill(x, y):
@@ -21,7 +19,7 @@ class TempleTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.built = temple.everything(hill)
-        cls.room = temple.free_room(cls.built.solids, cls.built.rounds)
+        cls.room = temple.free_to_walk(cls.built)
 
     def room_at(self, x, y):
         i, j = (np.round((np.asarray(v, float) + temple.FLOOR_HALF) / temple.FLOOR_GAP).astype(int) for v in (y, x))
@@ -42,8 +40,19 @@ class TempleTest(unittest.TestCase):
         low, high = self.bounds('temple_house')
         self.assertAlmostEqual((high[1] - low[1]) / C, 100, delta=4)  # with the cornice
 
-    def test_the_royal_portico_has_162_columns_with_the_two_at_its_ends(self):
-        self.assertAlmostEqual(4 * temple.ROYAL_ROW, 162, delta=2)
+    def test_the_royal_portico_has_four_rows_of_forty_columns(self):
+        """Josephus counts 162. Where the other two stood he does not say, so they are not built."""
+        columns = np.array(self.built.items['temple_column_royal'])
+        self.assertEqual(np.unique(columns[:, 1], return_counts=True)[1].tolist(), [40] * 4)
+
+    def test_no_pillar_stands_before_an_outer_gate(self):
+        w, l = HALF
+        gates = [(temple.NORTH_GATE, l + 0.2, 0, 2.5), (w + 0.2, AXIS, 1, 3.5), *((-w - 0.2, y, 1, 3.5) for y in temple.WEST_GATES)]
+        for x, y, along, half in gates:
+            for d in np.linspace(-half, half, 21):
+                point = (x + d * (along == 0), y + d * (along == 1), 3.0)
+                hit = [slot for slot, a, b in self.built.boxes if slot == 'Ashlar' and all(low < p < high for low, p, high in zip(a, point, b))]
+                self.assertEqual(hit, [], point)
 
     def test_people_climb_from_the_outer_court_to_the_house(self):
         x = [(temple.EAST + 40), (temple.WOMEN + temple.EAST) / 2, temple.ISRAEL_X + 1, temple.ALTAR - 1, temple.HOUSE_FRONT]
@@ -67,6 +76,21 @@ class TempleTest(unittest.TestCase):
         self.assertAlmostEqual(h[0], 0, delta=0.2)
         self.assertAlmostEqual(h[-1], -20)
         self.assertLess(np.abs(np.diff(h)).max(), 0.25)
+
+    def test_nobody_steps_off_the_side_of_an_outer_stair_where_it_is_high(self):
+        x = np.arange(HALF[0] + 0.25, HALF[0] + 60, 0.25)
+        for side in (-1, 1):
+            on, off = (np.full(len(x), AXIS + side * d) for d in (4.25, 4.75))
+            high = self.height(x, on) - self.height(x, off) > temple.DROP_M + temple.STEP
+            self.assertGreater(high.sum(), 80)
+            self.assertLess(self.room_at(x, np.full(len(x), AXIS + side * 4.5))[high].max(), 0)
+
+    def test_nobody_is_shut_in_a_wall(self):
+        """Where solids touch, the plain map of free room is hollow. The slope of this one leads out from everywhere."""
+        shut = self.room < BODY_M - temple.FLOOR_GAP
+        inner = self.room[1:-1, 1:-1]
+        best = np.max([self.room[2:, 1:-1], self.room[:-2, 1:-1], self.room[1:-1, 2:], self.room[1:-1, :-2]], axis=0)
+        self.assertGreater((best - inner)[shut[1:-1, 1:-1]].min(), 0)
 
     def test_no_two_surfaces_share_a_plane(self):
         """Else the picture flickers between them. Where a third box covers both, it does not matter."""

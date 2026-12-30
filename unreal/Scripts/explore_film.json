@@ -29,7 +29,7 @@
   {"t": 52, "do": "film", "on": false},
   {"t": 52.1, "do": "go", "place": "place.jerusalem-temple"},
   {"t": 54.4, "do": "film", "on": true},
-  {"t": 54.5, "do": "turn", "heading": 235, "tilt": 1, "over": 4.5},
+  {"t": 54.5, "do": "turn", "heading": 312, "tilt": 6, "over": 4.5},
   {"t": 59, "do": "film", "on": false},
   {"t": 59.1, "do": "go", "place": "place.bethlehem-judah"},
   {"t": 61.4, "do": "film", "on": true},

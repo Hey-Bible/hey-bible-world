@@ -191,7 +191,7 @@ void AHbwTraveller::Walk(double Seconds)
 	const bool bRun = Held(EKeys::LeftShift) || Held(EKeys::RightShift), bScene = Explorer->Playing() != nullptr;
 	const double Metres = (bScene ? (bRun ? SceneRunMps : SceneWalkMps) : (bRun ? RunMps : WalkMps)) * Visit.Haste * Seconds;
 	const FVector2D Front = Ahead(Visit.Heading), Side(Front.Y, -Front.X);
-	const int32 Parts = FMath::Max(1, FMath::CeilToInt32(Metres / (bScene ? 0.1 : 1.0)));  // never step over a wall
+	const int32 Parts = FMath::Max(1, FMath::CeilToInt32(Metres / (bScene ? 0.1 : 0.25)));  // well under a body, or a fast visitor comes out behind a thin wall
 	// Also while standing still: somebody who lands on a house must not stay in it. A zero step then goes once.
 	for (int32 K = 0; K < (Step.IsZero() ? 1 : Parts); ++K)
 	{
