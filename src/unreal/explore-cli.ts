@@ -10,9 +10,10 @@ import type { Stop } from './journey.js';
 
 const root = process.cwd();
 const TEMPLE = 'place.jerusalem-temple';
-/** The scenes that play in the app, in the order of the story. All three are at Bethlehem. */
-const MOMENTS = ['nativity/birth', 'nativity/shepherds', 'nativity/magi'];
-const MOMENTS_AT = 'place.bethlehem-judah';
+/** The scenes that play in the app, in the order of the story. */
+const MOMENTS = ['nativity/birth', 'nativity/shepherds', 'nativity/presentation', 'nativity/magi'];
+/** The app has no page for the fields, so that scene is found at the village beside them. */
+const SHOWN_AT: Record<string, string> = { 'place.shepherds-fields': 'place.bethlehem-judah' };
 
 async function readJourney(path: string): Promise<{ stops: (Stop & { x: number; y: number })[]; temple: [number, number] }> {
   const text = await ifExists(readFile(path, 'utf8'));
@@ -42,7 +43,9 @@ async function main(): Promise<void> {
     const scene = scenes.find((s) => s.id === id);
     const event = scene && entities.get(scene.event);
     if (!event) throw new Error(`No scene "${id}" in scenes/, or its event is not in data/events/.`);
-    return momentCard(scene, event, MOMENTS_AT, titles);
+    const place = SHOWN_AT[scene.place] ?? scene.place;
+    if (!spots.some((s) => s.id === place)) throw new Error(`The scene "${id}" is at ${place}, which is not a place in the app.`);
+    return momentCard(scene, event, place, titles);
   });
 
   const out = join(root, 'unreal', 'Content', 'Explore');

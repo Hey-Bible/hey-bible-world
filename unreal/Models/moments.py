@@ -1,11 +1,12 @@
-"""What the app needs to play the scenes of the Nativity around a visitor: the clock, the floor and what blocks the way.
+"""What the app needs to play the scenes around a visitor: the clock, the floor and what blocks the way.
 
     <Blender's own python3> unreal/Models/moments.py
 
-Needs numpy only. Run it after the model builders of the three scenes. Reads their layout.json, shots.json, floor.npz and
+Needs numpy only. Run it after the model builders of the scenes. Reads their layout.json, shots.json, floor.npz and
 models from build/unreal, and writes stages.json and one <scene>.floor each to unreal/Content/Explore. unreal/Source reads
 them, so the order in `write_floor` must match FHbwGround::LoadFloor.
 """
+import glob
 import json
 import math
 import os
@@ -33,6 +34,7 @@ SCENES = {
     'birth': {'at': (-0.9, -6.4), 'to': (0.1, 1.0), 'up': 0, 'solid': ('stable_rock', 'stable_house', 'shelter', 'manger')},
     'shepherds': {'at': (0.3, -7.6), 'to': (-0.7, 2.0), 'up': 3, 'solid': ()},
     'magi': {'at': (-3.5, 2.3), 'to': (1.6, 4.4), 'up': 6, 'solid': ('stable_rock', 'magi_house', 'shelter', 'room_things')},
+    'presentation': {'at': (2.3, 0.2), 'to': (0.2, 4.6), 'up': 6, 'solid': ()},  # the app knows the walls of the temple itself
 }
 WIDTHS = {'campfire': 0.55, 'sheep': 0.45, 'donkey': 0.7, 'ox': 0.8, 'olive-tree': 0.35, 'rock': 0.5}  # as circles
 
@@ -102,7 +104,7 @@ def at_height(floor, right, ahead):
 
 def circles(scene):
     """Who and what stands still on the stage. Somebody who walks in (`from`) is left out: the way is free until he comes."""
-    rows = [(*m['at'], 0.3) for c in scene['cast'] for m in c.get('members', []) if 'from' not in m and m.get('pose') not in ('on-lap', 'in-manger')]
+    rows = [(*m['at'], 0.3) for c in scene['cast'] for m in c.get('members', []) if 'from' not in m and m.get('pose') not in ('on-lap', 'in-manger', 'in-arms')]
     return rows + [(*q['at'], WIDTHS[p['kind']] * q.get('scale', 1)) for p in scene['props'] if p['kind'] in WIDTHS for q in p['placements']]
 
 
@@ -180,7 +182,7 @@ def write_floor(path, floor, room, cell=CELL_M):
 
 def main():
     out = {}
-    models = {f[:-4]: os.path.join(BUILD, name, 'models', f) for name in SCENES for f in os.listdir(os.path.join(BUILD, name, 'models')) if f.endswith('.glb')}
+    models = {os.path.basename(f)[:-4]: f for name in SCENES for f in glob.glob(os.path.join(BUILD, name, 'models', '*.glb'))}
     for name, about in SCENES.items():
         stage = Stage(name)
         with open(os.path.join(stage.folder, 'layout.json')) as f:

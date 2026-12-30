@@ -1,8 +1,8 @@
 """Animates the storybook people and animals of a scene, and writes them as Alembic files.
 
-    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi>
+    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi | presentation>
 
-Reads what shepherds.py, birth.py or magi.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
+Reads what shepherds.py, birth.py, magi.py or presentation.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
 """
 import os
 import sys
@@ -12,7 +12,7 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from cast import story, story_magi  # noqa: E402
+from cast import story, story_magi, story_temple  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
@@ -71,7 +71,7 @@ def export(folder, name, roots, total):
 def main():
     words = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if len(words) != 1:
-        raise SystemExit('Say which scene: -- shepherds, -- birth or -- magi.')
+        raise SystemExit('Say which scene: -- shepherds, -- birth, -- magi or -- presentation.')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage = Stage(words[0])
     scene, folder = stage.scene, os.path.join(stage.folder, 'story')
@@ -93,6 +93,8 @@ def main():
             return story.Newborn(kit, member, MANGER_TOP_M)
         if member['pose'] in story_magi.POSES:
             return story_magi.POSES[member['pose']](kit, member)
+        if member['pose'] in story_temple.POSES:
+            return story_temple.POSES[member['pose']](kit, member, stage)
         return story.Figure(kit, member, stage.focus())
 
     files = {'people': cast_of(person, *stage.figures())}

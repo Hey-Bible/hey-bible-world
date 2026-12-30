@@ -24,6 +24,7 @@ export interface FigureMember {
   at: Point;
   from?: Point;
   via?: Point;
+  joins?: true;
   gift?: 'gold' | 'frankincense' | 'myrrh';
   facing_deg: number;
 }
@@ -60,7 +61,7 @@ export interface Shot {
   action?: string;
   shows: string[];
   camera: { from: CameraState; to?: CameraState };
-  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue };
+  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue };
 }
 
 export interface SceneSpec {
@@ -263,8 +264,17 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   const duplicates = (list: string[], what: string) => {
     for (const id of new Set(list.filter((v, i) => list.indexOf(v) !== i))) say(`duplicate ${what} id "${id}"`);
   };
-  const walkers = spec.cast.flatMap((c) => (c.depict === 'figures' ? c.members.filter((m) => m.from).map((m) => m.id) : []));
-  if (walkers.length > 0 && !spec.shots.some((s) => s.cues.arrival)) say(`${walkers.join(', ')} walk in, but no shot has an arrival cue`);
+  const members = spec.cast.flatMap((c) => (c.depict === 'figures' ? c.members : []));
+  const needsCue = (cue: keyof Shot['cues'], who: FigureMember[], what: string) => {
+    if (who.length > 0 && !spec.shots.some((s) => s.cues[cue])) say(`${who.map((m) => m.id).join(', ')} ${what}, but no shot has ${cue === 'arrival' ? 'an' : 'a'} ${cue} cue`);
+  };
+  needsCue('arrival', members.filter((m) => m.from && !m.joins), 'walk in');
+  needsCue('joining', members.filter((m) => m.joins), 'join later');
+  needsCue('giving', members.filter((m) => m.pose === 'taking-child'), 'take the child');
+  const held = members.filter((m) => m.pose === 'in-arms');
+  if (held.length > 0 && !['carrying-child', 'taking-child'].every((pose) => members.some((m) => m.pose === pose))) {
+    say(`${held.map((m) => m.id).join(', ')} is in-arms, so someone must be carrying-child and someone taking-child`);
+  }
 
   duplicates(ids, 'cast or prop');
   duplicates(spec.shots.map((s) => s.id), 'shot');

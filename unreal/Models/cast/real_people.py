@@ -144,6 +144,7 @@ class Figure:
     """One person, built and clothed at the origin, facing -y, and set on the mark when recorded. Who walks in
     does it on the spot first; the recording moves the steps over the ground."""
 
+    BOW, NOD = 16, 18  # how far somebody who walked in bends over and looks down to what he came for, in degrees
     GROWN = 1  # a child is dressed this much larger than life, because the clothes are cut for grown people
 
     def __init__(self, member, light_at, floor, look, folder):
@@ -510,11 +511,11 @@ class Figure:
         shares = {'pelvis': 0.0 if self.seated else 0.22, 'spine_01': 0.14, 'spine_02': 0.16, 'spine_03': 0.16, 'neck_01': 0.12, 'head': 0.20}
         stoop = self.look.get('stoop') or {'elder': 12, 'younger': 3, 'youth': 16}.get(self.name, 4)
         if self.walk.long:
-            stoop = lerp(16, 7, pace)  # he bows a little to what he came for
+            stoop = lerp(self.BOW, 7, pace)  # he bows a little to what he came for
         lean = lerp(stoop, -9, awe) + 0.6 * breath
         down = self.look.get('nod') or {'elder': 4, 'younger': 7, 'youth': -4}.get(self.name, 0)
         if self.walk.long:
-            down = lerp(18, 2, pace)
+            down = lerp(self.NOD, 2, pace)
         nod = lerp(down + 1.5 * sway, -8, awe)
         glance = (1 - awe) * math.radians(9) * math.sin(0.6 * m.time + self.phase)
         facing = 0.0

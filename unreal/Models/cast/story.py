@@ -46,8 +46,9 @@ class Kit:
         return self.link(bpy.data.objects.new(name, source.data), parent)
 
     def blend(self, obj, mesh):
-        """Adds a second shape for the same topology. Returns a function that blends to it."""
-        obj.shape_key_add(name='rest')
+        """Adds another shape for the same topology. Returns a function that blends to it."""
+        if not obj.data.shape_keys:
+            obj.shape_key_add(name='rest')
         key = obj.shape_key_add(name='other')
         key.data.foreach_set('co', [c for p in mesh[0] for c in p])
         self.moving.append(key)
@@ -164,7 +165,7 @@ class Figure:
         collar = [(-0.062, 0.128, chest + 0.03, 0.013), (-0.03, 0.158, chest - 0.045, 0.013), (0.0, 0.17, chest - 0.09, 0.012), (0.03, 0.158, chest - 0.045, 0.013), (0.062, 0.128, chest + 0.03, 0.013)]
         kit.mesh(name + "-collar", g.tube(collar, 8), look["fold"], self.body)
 
-        self.blends = []
+        self.blends = []  # for every shape of the arms after the first, what blends to it
         self.hands = []
         for side, sign in (("east", 1), ("west", -1)):
             shoulder = (sign * 0.135, 0.0, 1.135 + drop)
@@ -174,13 +175,12 @@ class Figure:
                 shapes.append(g.tube([(*shoulder, 0.088), (*lerp(shoulder, elbow, 0.55), 0.078), (*elbow, 0.066), (*lerp(elbow, hand, 0.68), 0.098)], 20))
                 arms.append(g.tube([(*lerp(elbow, hand, 0.3), 0.04), (*lerp(elbow, hand, 0.66), 0.036), (*wrist, 0.031), (*lerp(elbow, hand, 0.98), 0.03)], 14))
             sleeve = kit.mesh(f"{name}-sleeve-{side}", shapes[0], look["robe"], self.body)
-            self.blends.append(kit.blend(sleeve, shapes[1]))
             arm = kit.mesh(f"{name}-arm-{side}", arms[0], "skin", self.body)
-            self.blends.append(kit.blend(arm, arms[1]))
+            self.blends += [[kit.blend(sleeve, wide), kit.blend(arm, bare)] for wide, bare in zip(shapes[1:], arms[1:])]
             angles = [(-(tips[0] or 0), tips[1] if len(tips) > 1 else 0, 0) for _, _, *tips in pose[side]]
             shape = g.fist() if pose[side][0][2] is FIST else g.hand(sign)
             hand = kit.mesh(f"{name}-hand-{side}", shape, "skin", self.body)
-            self.hands.append((hand, pose[side][0][1], pose[side][1][1], angles))
+            self.hands.append((hand, [at for _, at, *_ in pose[side]], angles))
         if pose.get("staff"):
             staff = [(0.41, 0.33, -0.02, 0.017), (0.385, 0.33, 0.7, 0.018), (0.375, 0.335, 1.5, 0.019), (0.375, 0.36, 1.72, 0.019),
                      (0.375, 0.46, 1.8, 0.018), (0.375, 0.54, 1.71, 0.017), (0.375, 0.52, 1.62, 0.015)]
@@ -266,6 +266,14 @@ class Figure:
     def _cheek(side):
         return g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, side * 0.094, -0.03, -0.004), (0.03, 0.012, 0.024), 18, 10)
 
+    def reach(self, m):
+        """How far the arms are in each of their shapes after the first."""
+        return (m.awe,)
+
+    def look_up(self, m):
+        """How many degrees they lift their face above where it rests."""
+        return 0.0
+
     def update(self, m):
         x, y = self.walk.at(m)
         stride, pace = self.walk.step(m)
@@ -276,19 +284,22 @@ class Figure:
         self.root.rotation_euler = (0, 0, -math.radians(facing + 5 * pace * math.sin(beat)))
         breath = math.sin(m.time * 1.7 + self.phase)
         # He leans away from the light, rocks from foot to foot as he walks, and bows a little to what he came for.
-        bow = 7 * m.arrival * (1 - pace) if self.walk.long else 0
+        bow = 7 * self.walk.come(m) * (1 - pace) if self.walk.long else 0
         self.body.rotation_euler = (math.radians(9 * m.awe - 4 * pace - bow), math.radians(3.5 * pace * math.sin(beat)), 0)
         self.body.scale = (1, 1, 1 + 0.004 * breath)
         rest = turn(0, bearing((x, y), self.light_at) - facing, m.awe)
         calm = 1 - m.awe
         self.neck.rotation_euler = (
-            math.radians(-self.nod * calm + 4 * m.awe + 1.2 * breath), 0, -math.radians(rest + 7 * calm * math.sin(m.time * 0.6 + self.phase)),
+            math.radians(-self.nod * calm + 4 * m.awe + 1.2 * breath + self.look_up(m)), 0, -math.radians(rest + 7 * calm * math.sin(m.time * 0.6 + self.phase)),
         )
-        for blend in self.blends:
-            blend(m.awe)
-        for hand, start, end, angles in self.hands:
-            hand.location = lerp(start, end, m.awe)
-            hand.rotation_euler = [math.radians(a) for a in lerp(*angles, m.awe)]
+        shares = self.reach(m)
+        for k, blends in enumerate(self.blends):
+            for blend in blends:
+                blend(shares[k % len(shares)])
+        shares = (1 - sum(shares), *shares)
+        for hand, places, angles in self.hands:
+            hand.location = [sum(share * at[k] for share, at in zip(shares, places)) for k in range(3)]
+            hand.rotation_euler = [math.radians(sum(share * tips[k] for share, tips in zip(shares, angles))) for k in range(3)]
         startled = m.awe > 0.35
         for obj in self.calm:
             obj.scale = (HIDDEN if startled else 1.0,) * 3
@@ -306,7 +317,7 @@ class Newborn:
         name = member["id"]
         self.root = kit.empty(name, (x, y, kit.ground(x, y) + top))
         self.root.rotation_euler = (0, 0, -math.radians(member["facing_deg"] - 180))
-        lie = kit.empty(name + "-lie", (0.04, 0, 0.07), self.root)
+        lie = self.lie = kit.empty(name + "-lie", (0.04, 0, 0.07), self.root)
         lie.rotation_euler = (math.radians(20), math.radians(11), 0)  # turned a little to those who look at him
         path = [(-0.13, 0, 0.0, 0.062), (-0.07, 0, 0.0, 0.084), (0.04, 0, 0.0, 0.088), (0.16, 0, 0.0, 0.072), (0.26, 0, 0.004, 0.05), (0.31, 0, 0.006, 0.03)]
         kit.mesh(name + "-cloth", g.tube(path, 24), "cream", lie)

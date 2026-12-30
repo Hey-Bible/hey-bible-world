@@ -1,0 +1,151 @@
+id: nativity/presentation
+name: Simeon and Anna in the temple
+event: event.presentation-in-the-temple
+verses: ["Luke 2:22-38"]
+place: place.jerusalem-temple
+time_of_day: day
+summary: >-
+  Forty days after the birth, Mary and Joseph bring Jesus to the temple in Jerusalem, with two birds as
+  their offering. Simeon takes the child in his arms and blesses God. Anna, a prophetess of great age,
+  comes up and gives thanks.
+
+staging:
+  viewpoint:
+    lat: 31.778133
+    lon: 35.235752
+    heading_deg: 270
+    basis: staging-choice
+    reason: >-
+      Luke says that they were in the temple, but not where. We chose the Court of the Women, because
+      Mary and Anna could both be there. The spot in it is ours.
+  choices:
+    - id: morning
+      choice: It is morning
+      reason: Luke does not give an hour. In the morning the sun stands behind those who come in from the east.
+    - id: empty-courts
+      choice: Nobody else is in the courts
+      reason: The real courts were busy places. We left other people out, so that the five in the story are easy to see.
+    - id: finished-temple
+      choice: The temple stands finished
+      reason: Luke does not describe it. Work on it had begun some years before and went on for decades, so parts of it may still have been a building site.
+    - id: simeons-age
+      choice: Simeon is an old man with a white beard
+      reason: Luke does not give his age. He had been told that he would see the Messiah before he died, and he speaks as one who is now ready to go.
+    - id: annas-age
+      choice: Anna is a very old woman who still walks without help
+      reason: Luke calls her very old. His Greek can mean that she was eighty-four, or that she had been a widow for eighty-four years. We do not show a number.
+    - id: anna-from-the-side
+      choice: Anna stands in prayer at the north side of the court, and walks over from there
+      reason: Luke says that she was always in the temple and that she came up at that hour. Where she came from is ours.
+    - id: clothes
+      choice: Simeon wears undyed wool with a pale mantle, and Anna a dark dress with a grey veil
+      reason: The text does not describe them. The clothing is a simple stand-in and has not been checked against archaeology yet.
+    - id: marys-clothes
+      choice: Mary wears blue with a pale veil, and Joseph the same clothes as before
+      reason: The text does not describe them. Blue for Mary comes from Christian art. It lets a visitor know them again from the scene of the birth.
+    - id: swaddled
+      choice: Jesus is still wrapped in cloths, and sleeps
+      reason: Luke mentions the cloths at the birth, not here. A child of forty days fits in two arms.
+    - id: two-doves
+      choice: The birds are two grey-brown doves in an open wicker basket that Joseph carries
+      reason: Luke quotes the law, which allows turtledoves or young pigeons, and does not say which they brought or how.
+    - id: taking-the-child
+      choice: Mary lays the child in Simeon's arms
+      reason: Luke says only that he took him in his arms.
+    - id: lifted-hands
+      choice: Simeon looks up as he blesses God, and Anna lifts her open hands
+      reason: Luke gives his words and says that she gave thanks. How they stood is ours. Lifted hands are an old way to pray in the Bible.
+    - id: moments-left-out
+      choice: The offering itself, and Simeon's words to Mary, are not shown
+      reason: The scene is short. It ends when Anna gives thanks.
+
+positions:
+  - claim: event.presentation-in-the-temple#after-purification
+    position: default
+    effect: Jesus is a baby of about forty days, in his mother's arms.
+  - claim: event.presentation-in-the-temple#offering
+    position: default
+    effect: Joseph carries two doves, and there is no lamb.
+  - claim: event.presentation-in-the-temple#simeon
+    position: default
+    effect: Simeon holds the child in his arms.
+  - claim: event.presentation-in-the-temple#anna
+    position: default
+    effect: Anna comes up while Simeon still holds the child.
+  - claim: person.simeon#age
+    position: default
+    effect: Simeon is old.
+  - claim: place.jerusalem-temple#court-of-the-women
+    position: default
+    effect: They stand before the fifteen rounded steps, in a square court with an open chamber in each corner.
+  - claim: place.jerusalem-temple#bronze-gate
+    position: default
+    effect: The great bronze gate stands behind them.
+
+cast:
+  - entity: person.mary
+    depict: figures
+    members:
+      - { id: mary, look: mary, pose: carrying-child, from: [-0.95, -1.5], at: [-0.5, 4.6], facing_deg: 125 }
+  - entity: person.joseph
+    depict: figures
+    members:
+      - { id: joseph, look: joseph, pose: carrying-birds, from: [-1.95, -1.7], at: [-1.5, 5.0], facing_deg: 112 }
+  - entity: person.jesus
+    depict: figures
+    members:
+      - { id: jesus, look: newborn, pose: in-arms, at: [0.26, 4.43], facing_deg: 180 }
+  - entity: person.simeon
+    depict: figures
+    members:
+      - { id: simeon, look: simeon, pose: taking-child, from: [2.7, 8.4], at: [0.5, 4.6], facing_deg: 235 }
+  - entity: person.anna
+    depict: figures
+    members:
+      - { id: anna, look: anna, pose: giving-thanks, joins: true, from: [5.2, 6.4], at: [1.6, 5.05], facing_deg: 242 }
+
+props: []
+
+shots:
+  - id: into-the-court
+    verses: ["Luke 2:22-27"]
+    action: Mary and Joseph bring the child into the temple, with two birds. Old Simeon comes to meet them.
+    seconds: 7
+    key_frame_at: 3
+    shows: [mary, joseph, simeon]
+    camera:
+      from: { at: [1.9, -5.6, 1.9], look_at: [0.2, 8, 4.6], lens_mm: 20 }
+      to: { at: [1.6, -3.4, 1.8], look_at: [0.1, 8, 3.9], lens_mm: 20 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0, 1] }
+  - id: in-his-arms
+    verses: ["Luke 2:28"]
+    action: Mary lays the child in Simeon's arms.
+    seconds: 6
+    key_frame_at: 3.2
+    shows: [mary, joseph, jesus, simeon]
+    camera:
+      from: { at: [0.35, 1.3, 1.75], look_at: [-0.15, 4.6, 1.3], lens_mm: 30 }
+      to: { at: [0.2, 1.6, 1.7], look_at: [-0.05, 4.6, 1.3], lens_mm: 30 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], giving: [0, 1] }
+  - id: my-eyes-have-seen
+    verses: ["Luke 2:28-32"]
+    action: Simeon looks up and blesses God. He has seen the one he was waiting for.
+    seconds: 6
+    key_frame_at: 4.2
+    shows: [simeon, jesus]
+    camera:
+      from: { at: [-0.35, 2.3, 1.45], look_at: [0.3, 4.6, 1.4], lens_mm: 42 }
+      to: { at: [-0.3, 2.6, 1.4], look_at: [0.32, 4.6, 1.42], lens_mm: 42 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], giving: [1, 1], praise: [0, 1] }
+  - id: anna-gives-thanks
+    verses: ["Luke 2:36-38"]
+    action: Anna comes up at that very hour, and gives thanks to God.
+    seconds: 9
+    key_frame_at: 8.2
+    shows: [mary, joseph, jesus, simeon, anna]
+    camera:
+      from: { at: [-1.6, 0.4, 1.8], look_at: [1.1, 5.2, 1.5], lens_mm: 26 }
+      to: { at: [-1.2, 0.7, 1.75], look_at: [0.55, 5.0, 1.6], lens_mm: 26 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], giving: [1, 1], praise: [1, 0], joining: [0, 1], thanks: [0, 1] }
+
+render: { width: 1920, height: 1080, fps: 30 }

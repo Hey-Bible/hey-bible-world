@@ -1,0 +1,144 @@
+"""The storybook people of the presentation in the temple: who carries the child, who takes him, the birds, and Anna."""
+import math
+
+from . import geometry as g
+from . import story
+from .handover import Handover, lying
+from .timeline import lerp
+
+story.LOOKS.update({
+    'simeon': {
+        'robe': 'cream-deep', 'fold': 'wheat-deep', 'under': 'cream', 'sash': 'terracotta', 'cloth': 'white', 'band': 'blue',
+        'hair': 'grey-hair', 'beard': 1.7, 'height': 0.99, 'nod': 14,
+    },
+    'anna': {
+        'robe': 'sage-deep', 'fold': 'ink', 'under': 'cream', 'sash': 'stone', 'cloth': 'paper-shade', 'band': None,
+        'hair': 'grey-hair', 'beard': None, 'height': 0.89, 'nod': 14, 'brow': 0.006,
+    },
+})
+AHEAD_M, UP_M = 0.29, 0.955  # where the child lies before the body
+
+
+def both(elbow, hand, angle, tip=0):
+    """The same for both arms, given for the right one."""
+    return {side: ((s * elbow[0], *elbow[1:]), (s * hand[0], *hand[1:]), angle, s * tip) for side, s in (('east', 1), ('west', -1))}
+
+
+def cradle(side):
+    """Arms around a child whose crown is on that side of the holder: 1 is right."""
+    head, feet = ('east', 'west') if side > 0 else ('west', 'east')
+    return {head: ((side * 0.35, 0.16, 0.95), (-side * 0.03, 0.35, 0.90), 90, -side * 60), feet: ((-side * 0.32, 0.12, 0.92), (-side * 0.13, 0.37, 0.895), 90, side * 40)}
+
+
+HANGING = both((0.29, 0.03, 0.92), (0.27, 0.14, 0.74), 190)
+FOLDED = both((0.28, 0.10, 0.92), (0.07, 0.27, 0.96), 70, -35)
+REACHING = both((0.27, 0.24, 0.93), (0.13, 0.52, 0.93), 90)
+HOLDING = both((0.29, 0.12, 0.90), (0.165, 0.36, 0.90), 70)
+LIFTED = both((0.35, 0.12, 1.02), (0.31, 0.27, 1.33), 12, 14)
+
+
+def shapes(*arms):
+    return {side: [a[side] for a in arms] for side in ('east', 'west')}
+
+
+story.POSES.update({
+    'carrying-child': shapes(cradle(-1), REACHING, FOLDED),
+    'taking-child': shapes(HANGING, REACHING, cradle(1)),
+    'carrying-birds': shapes(HOLDING, HOLDING),
+    'giving-thanks': shapes(FOLDED, LIFTED),
+})
+
+
+class Person(story.Figure):
+    def __init__(self, kit, member, stage):
+        super().__init__(kit, member, stage.focus())
+        self.hold = Handover(stage.figures(), AHEAD_M, UP_M)
+
+
+class Giver(Person):
+    def reach(self, m):
+        gone = self.hold.gives(m)
+        return self.hold.reaching(m) * (1 - gone), gone
+
+    def look_up(self, m):
+        return 12 * self.hold.gives(m)  # from the child in her arms to the man who holds him
+
+
+class Taker(Person):
+    def reach(self, m):
+        out = self.hold.reaching(m)
+        return out, self.hold.takes(m) * (1 - out)
+
+    def look_up(self, m):
+        return lerp(-8 * self.hold.takes(m), 36, m.praise)
+
+
+class Thankful(Person):
+    def reach(self, m):
+        return (m.thanks,)
+
+    def look_up(self, m):
+        return 28 * m.thanks
+
+
+class WithBirds(Person):
+    """Joseph, with a basket and two doves in it."""
+
+    def __init__(self, kit, member, stage):
+        super().__init__(kit, member, stage)
+        name = member['id']
+        basket = kit.empty(name + '-basket', (0, 0.36, 0.84), self.body)
+        kit.mesh(name + '-wicker', g.lathe([(0.115, 0.0), (0.150, 0.05), (0.160, 0.10), (0.150, 0.105), (0.02, 0.06)], 36, 0.85), 'wheat-deep', basket)
+        for k, up in enumerate((0.035, 0.070)):
+            r = 0.143 + 0.012 * k
+            kit.mesh(f'{name}-weave{k}', g.tube([(r * math.cos(a), 0.85 * r * math.sin(a), up, 0.007) for a in (math.tau * i / 24 for i in range(25))], 8, 2), 'brown', basket)
+        handle = [(0.155 * math.cos(a), 0, 0.09 + 0.17 * math.sin(a), 0.009) for a in (math.pi * i / 10 for i in range(11))]
+        kit.mesh(name + '-handle', g.tube(handle, 8, 2), 'brown', basket)
+        self.doves = [self._dove(kit, f'{name}-dove{k}', side, basket) for k, side in enumerate((-1, 1))]
+
+    @staticmethod
+    def _dove(kit, name, side, basket):
+        body = kit.empty(name, (side * 0.068, 0.0, 0.125), basket)
+        body.rotation_euler = (0, 0, math.radians(-side * 16))
+        kit.mesh(name + '-body', g.ellipsoid((0, 0, 0), (0.052, 0.082, 0.050), 22, 14), 'paper-shade', body)
+        kit.mesh(name + '-tail', g.tube([(0, -0.06, 0.005, 0.030), (0, -0.13, 0.022, 0.026), (0, -0.155, 0.026, 0.010)], 12), 'stone', body)
+        for s in (-1, 1):
+            kit.mesh(f'{name}-wing{s}', g.ellipsoid((s * 0.040, -0.022, 0.012), (0.020, 0.072, 0.036), 18, 12), 'stone', body)
+        neck = kit.empty(name + '-neck', (0, 0.058, 0.030), body)
+        kit.mesh(name + '-throat', g.tube([(0, -0.012, -0.020, 0.034), (0, 0.010, 0.028, 0.024)], 14), 'paper-shade', neck)
+        kit.mesh(name + '-head', g.ellipsoid((0, 0.018, 0.050), (0.028, 0.032, 0.028), 18, 12), 'paper-shade', neck)
+        kit.mesh(name + '-beak', g.tube([(0, 0.044, 0.048, 0.007), (0, 0.066, 0.042, 0.002)], 10), 'terracotta-deep', neck)
+        for s in (-1, 1):
+            kit.mesh(f'{name}-eye{s}', g.ellipsoid((s * 0.025, 0.028, 0.056), (0.004, 0.006, 0.006), 10, 8), 'ink', neck)
+        return neck, side
+
+    def reach(self, m):
+        return (0.0,)
+
+    def update(self, m):
+        super().update(m)
+        for neck, side in self.doves:
+            glance = math.sin(m.time * 1.3 + 2 * side) + 0.6 * math.sin(m.time * 2.9 + side)
+            neck.rotation_euler = (math.radians(4 * math.sin(m.time * 2.1 + side)), 0, math.radians(24 * glance))
+
+
+class Carried(story.Newborn):
+    """Jesus at forty days, still in swaddling cloths, in somebody's arms."""
+
+    SIZE = 0.92  # the newborn of the manger was drawn large, to be seen from afar
+
+    def __init__(self, kit, member, stage):
+        super().__init__(kit, member, 0.0)
+        self.hold, self.ground = Handover(stage.figures(), AHEAD_M, UP_M), kit.ground
+        self.root.scale = (self.SIZE,) * 3
+        self.lie.location = (-0.05, 0, 0)
+
+    def update(self, m):
+        super().update(m)
+        child = self.hold.child(m)
+        self.root.location = (child.x, child.y, self.ground(child.x, child.y) + child.up)
+        self.root.rotation_euler = (0, 0, lying(child.crown_deg))
+        self.lie.rotation_euler = (math.radians(lerp(-14, 14, child.over)), math.radians(14), 0)
+
+
+POSES = {'carrying-child': Giver, 'taking-child': Taker, 'giving-thanks': Thankful, 'carrying-birds': WithBirds, 'in-arms': Carried}
