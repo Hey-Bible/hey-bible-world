@@ -104,6 +104,7 @@ bool AHbwCrowd::Load(const FString& Path)
 	const TArray<double> At = ReadNumbers(*Root, TEXT("at"));
 	Middle = FVector(At[0], At[1], At[2]);
 	bOnLand = Root->GetBoolField(TEXT("on_land"));
+	Strikes = ReadNumbers(*Root, TEXT("strikes"));
 	for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("rounds")))
 	{
 		const FJsonObject& From = *Value->AsObject();
@@ -145,6 +146,8 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 		Walker.Aside = Person.GetNumberField(TEXT("aside"));
 		Walker.Size = Size;
 		Rate = Rounds[Walker.Round].Speed / (Recording.GetNumberField(TEXT("stride")) * Size);  // or their feet would slide
+		Walker.Phase = Person.GetNumberField(TEXT("phase"));
+		Walker.Rate = Rate;
 		Troop.Walkers.Add(Walker);
 		Troop.Places.Add(PlaceOf(Walker, Began));
 	}
@@ -205,10 +208,22 @@ void AHbwCrowd::Tick(float Seconds)
 		for (int32 W = 0; W < Troop.Walkers.Num(); ++W)
 		{
 			Troop.Places[W] = PlaceOf(Troop.Walkers[W], Now);
+			const FVector At = Troop.Places[W].GetLocation() / 100 * FVector(1, -1, 1);
+			if (FVector::DistSquared(At, FVector(Explorer->Visit.At, Explorer->Visit.Up)) < FMath::Square(UHbwExplorer::HearStepsM) && Steps(Troop.Walkers[W], Seconds))
+			{
+				Explorer->Footfalls.Add(At);
+			}
 		}
 		Bodies[K]->BatchUpdateInstancesTransforms(0, Troop.Places, Troop.Before, true, true, false);
 	}
 	Tell();
+}
+
+bool AHbwCrowd::Steps(const FWalker& Walker, double Seconds) const
+{
+	// The material plays the loop by the level's own clock: see crowd_moves.hlsl.
+	const double Now = GetWorld()->GetTimeSeconds() * Walker.Rate + Walker.Phase, Before = Now - Seconds * Walker.Rate;
+	return Strikes.ContainsByPredicate([Now, Before](double Strike) { return FMath::FloorToDouble(Now - Strike) > FMath::FloorToDouble(Before - Strike); });
 }
 
 /** Says where everybody is, so that the visitor walks around them. */

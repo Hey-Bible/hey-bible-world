@@ -137,6 +137,10 @@ void AHbwTraveller::PressKeys()
 	{
 		Explorer->ToggleReading();
 	}
+	if (Pressed(EKeys::M))
+	{
+		Explorer->bQuiet = !Explorer->bQuiet;
+	}
 	if (Pressed(EKeys::Escape))
 	{
 		Visit.Reading = INDEX_NONE;

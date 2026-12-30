@@ -3,9 +3,10 @@ import math
 
 import bpy
 import numpy as np
+from mathutils import Euler, Vector
 
 from . import story, things
-from .crowd import BEASTS, CLIPS, STRIDE_M, THINGS, WALKS, OnTheSpot, plan
+from .crowd import BEASTS, CLIPS, STRIDE_M, STRIKES, THINGS, WALKS, OnTheSpot, plan, step_of
 from .real_bake import Take
 from .story_temple import FOLDED, HANGING, LIFTED, SWINGING, shapes
 from .timeline import moment
@@ -43,6 +44,8 @@ def sitting():
 
 ARMS = {'carry': shapes(*bearing_jar()), 'sit': sitting(), 'walk': shapes(HANGING, *SWINGING), 'listen': shapes(FOLDED, FOLDED), 'talk': shapes(telling(0, 0), telling(0.10, 0.03), telling(-0.05, 0.05)), 'pray': shapes(LIFTED, LIFTED)}
 
+STANCE, LIFT_M, UNDER_M, TOES_UP = 0.5, 0.028, 0.06, 8  # of the stride a foot stands; how high it goes; where its middle is under them; degrees
+
 
 def tuck(band):
     """Draws the back of a headband in, away from the head cloth over it. With few faces the two would cross."""
@@ -58,18 +61,39 @@ class Passer(story.Figure):
         super().__init__(kit, {'id': who, 'look': f'crowd-{who}', 'pose': 'seated' if clip == 'sit' else 'standing', 'at': (0.0, 0.0), 'facing_deg': 180.0}, (0.0, -5.0))
         self.walk = OnTheSpot(STRIDE_M, clip in WALKS)
         self.phase = 0.0
+        self.feet = []
+        if clip in WALKS:
+            self.feet = [self.free_foot(who, side) for side in (-1, 1)]
         if clip == 'carry':
             things.in_storybook(kit, 'jar', self.body, (0.275, -0.02, 1.175))
         band = bpy.data.objects.get(f'{who}-band')
         if band:
             tuck(band.data)
 
+    @staticmethod
+    def free_foot(who, side):
+        """Takes a foot off the body, which rocks, so that it can stand still on the ground."""
+        foot = bpy.data.objects[f'{who}-foot{side}']
+        foot.parent = None
+        points = np.array([v.co for v in foot.data.vertices])
+        return foot, Vector((points.min(0) + points.max(0)) / 2)
+
+    def update(self, m):
+        super().update(m)
+        stride = self.walk.step(m)[0]
+        for (foot, middle), strike in zip(self.feet, STRIKES):  # the left foot first
+            ahead, lift = step_of((stride - strike) % 1, STANCE, STANCE * STRIDE_M)
+            turn = Euler((math.radians(TOES_UP * lift), 0, math.pi))
+            foot.rotation_euler, foot.scale = turn, (self.height,) * 3
+            to = Vector((-middle.x * self.height, -(UNDER_M * self.height + ahead), middle.z * self.height + LIFT_M * lift))
+            foot.location = to - turn.to_matrix() @ (middle * self.height)
+
     def arms(self, member):
         return ARMS[self.clip]
 
     def reach(self, m):
         if self.clip in WALKS:
-            s = math.sin(math.tau * self.walk.step(m)[0])
+            s = math.cos(math.tau * self.walk.step(m)[0])  # each arm goes with the foot of the other side
             return max(0.0, s), max(0.0, -s)
         if self.clip == 'talk':
             beat = 0.5 + 0.5 * math.sin(math.tau * m.time / 2)

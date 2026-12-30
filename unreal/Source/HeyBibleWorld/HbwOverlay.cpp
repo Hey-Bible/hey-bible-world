@@ -278,6 +278,8 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 	];
 	Add(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->IsStorybook() ? LOCTEXT("ToReal", "Realistic look") : LOCTEXT("ToStory", "Storybook look"); }),
 		[this] { Explorer->SwitchLook(); }, Never);
+	Add(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->bQuiet ? LOCTEXT("SoundOn", "Sound on") : LOCTEXT("SoundOff", "Sound off"); }),
+		[this] { Explorer->bQuiet = !Explorer->bQuiet; }, Never);
 	Add(LOCTEXT("Quit", "Quit"), [] { FPlatformMisc::RequestExit(false); }, Never);
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -640,7 +642,7 @@ void SHbwOverlay::FillPage()
 		{
 			About(8, Words(LOCTEXT("StagingTemple", "The sizes of the temple come from the sources on this page. Where they disagree, we built the first view and list the others."), "Regular", 13, Ink));
 			About(8, Words(LOCTEXT("StagingTempleOurs", "Ours are the spot of the courts on the platform, the thickness of the walls, the carving, the colours of the stone, the stairs outside and the pattern of the curtain."), "Regular", 13, Ink));
-			About(8, Words(LOCTEXT("StagingTempleTime", "Herod's builders were still at work when Jesus was born. We show it finished, in the morning, and without people. The fortress Antonia is not built yet."), "Regular", 13, Ink));
+			About(8, Words(LOCTEXT("StagingTempleTime", "Herod's builders were still at work when Jesus was born. We show it finished, in the morning. The fortress Antonia is not built yet."), "Regular", 13, Ink));
 		}
 	}
 

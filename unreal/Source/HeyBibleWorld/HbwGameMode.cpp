@@ -7,6 +7,7 @@
 #include "HbwCrowd.h"
 #include "HbwExplorer.h"
 #include "HbwOverlay.h"
+#include "HbwSound.h"
 #include "HbwStage.h"
 #include "HbwTraveller.h"
 
@@ -37,6 +38,7 @@ void AHbwGameMode::StartPlay()
 			Crowd->FinishSpawning(FTransform::Identity);
 		}
 	}
+	GetWorld()->SpawnActor<AHbwSound>();
 	GAreScreenMessagesEnabled = false;  // the engine writes its notes for developers across the picture; the log has them too
 	Player->SetShowMouseCursor(true);
 	FInputModeGameAndUI Input;

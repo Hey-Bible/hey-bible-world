@@ -6,6 +6,6 @@ public class HeyBibleWorld : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine" });
-		PrivateDependencyModuleNames.AddRange(new string[] { "GeometryCache", "InputCore", "Json", "MoviePlayer", "Slate", "SlateCore" });
+		PrivateDependencyModuleNames.AddRange(new string[] { "AudioMixer", "GeometryCache", "InputCore", "Json", "MoviePlayer", "Slate", "SlateCore" });
 	}
 }

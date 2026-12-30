@@ -8,6 +8,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
+#include "AudioMixerBlueprintLibrary.h"
 #include "HbwExplorer.h"
 #include "HeyBibleWorld.h"
 #include "InputKeyEventArgs.h"
@@ -224,7 +225,19 @@ void UHbwDemo::Do(const FJsonObject& What)
 	}
 	if (Kind == TEXT("film"))
 	{
-		bFilming = What.GetBoolField(TEXT("on"));
+		const bool bOn = What.GetBoolField(TEXT("on"));
+		if (!FParse::Param(FCommandLine::Get(), TEXT("HbwRecord")))
+		{
+			bFilming = bOn;
+			return;
+		}
+		// A film is drawn slower than it plays, and sound cannot wait for it. So the same script runs again, in real time, for the sound.
+		if (bOn)
+		{
+			UAudioMixerBlueprintLibrary::StartRecordingOutput(GetGameInstance()->GetWorld(), 0);
+			return;
+		}
+		UAudioMixerBlueprintLibrary::StopRecordingOutput(GetGameInstance()->GetWorld(), EAudioRecordingExportType::WavFile, FString::Printf(TEXT("%03d"), Frame++), FPaths::ConvertRelativePathToFull(Folder / TEXT("sound")));
 		return;
 	}
 	if (Kind == TEXT("measure"))

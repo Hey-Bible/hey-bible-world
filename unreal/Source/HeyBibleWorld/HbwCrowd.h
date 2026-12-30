@@ -43,6 +43,9 @@ private:
 		double Along = 0;
 		double Aside = 0;
 		double Size = 1;
+		/** Where in its loop the recording starts, and how many times a second it goes round. */
+		double Phase = 0;
+		double Rate = 1;
 	};
 
 	/** All copies of one recording. The first ones walk, if it is a walk. */
@@ -61,6 +64,8 @@ private:
 	FVector OnGround(const FVector2D& Spot, double Up) const;
 	FTransform PlaceOf(const FWalker& Walker, double Now) const;
 	void Tell();
+	/** Whether a foot came down since the last frame. */
+	bool Steps(const FWalker& Walker, double Seconds) const;
 
 	UPROPERTY()
 	TArray<TObjectPtr<UInstancedStaticMeshComponent>> Bodies;
@@ -77,4 +82,6 @@ private:
 	bool bOnLand = false;
 	/** What CrowdSeconds was when this level opened. */
 	double Began = 0;
+	/** Where in the loop of a walk a foot comes down. */
+	TArray<double> Strikes;
 };
