@@ -1,12 +1,14 @@
 """The realistic people of a crowd: MakeHuman bodies with heads of their own, in light wool that is dyed later."""
 import math
 
+import numpy as np
 from mathutils import Vector
 
 from .crowd import CLIPS, STRIDE_M, OnTheSpot, plan
 from .real_people import Figure
 from .real_temple import Person
 
+SOLE_M = 0.014
 ROBE, WRAP = (0.80, 0.77, 0.72), (0.84, 0.81, 0.76)
 MAN = {'slender': True, 'late': 0.0, 'lift': (0.36, 0.20, -0.33, (-0.25, 0.45, 0.85), (-0.1, 0.9, -0.35)), 'tunic': ROBE, 'veil_stripe': None}
 WOMAN = {**MAN, 'close': True, 'hem': 0.06, 'long': 0.66, 'veil': WRAP, 'cord': None, 'veil_cut': {'open_deg': 66, 'full': 1.0, 'hold': 22}}
@@ -61,6 +63,11 @@ class Passer(Person):
 
     def _sandals(self, leather):
         """Nobody goes up to the temple in shoes (Mishnah, Berakhot 9.5)."""
+
+    def mark(self, m):
+        """The bones leave room for soles, and there are none."""
+        spin, shift = super().mark(m)
+        return spin, shift - np.array((0, 0, SOLE_M), np.float32)
 
     def tilts(self, m):
         if self.clip == 'pray':
