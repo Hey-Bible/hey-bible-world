@@ -33,6 +33,10 @@ The film is 56 seconds long and shows the scene in both looks. With all five peo
 
 Luke does not say where in the temple this happened. We chose the Court of the Women, because Mary and Anna could both be there, and the page says so. Luke does not say which of the two kinds of birds they brought, so the doves are a choice as well. So are the clothes, the faces and where everyone stands. Nobody speaks, and the faces do not move yet. The court is empty apart from these five, though on a real day it would have been full of people.
 
+## Decided
+
+Bobby asked for the repairs named above: the hand-over, the arms of Simeon and Anna, and the clothes. Then Bobby said yes to the scene on 2026-12-30.
+
 ## Cost
 
 Nothing extra, and no new account.
