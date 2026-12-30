@@ -1,6 +1,6 @@
 # People in the temple
 
-2026-12-30 · [pull request 47](https://github.com/Hey-Bible/hey-bible-world/pull/47) · [card](CARD)
+2026-12-30 · [pull request 47](https://github.com/Hey-Bible/hey-bible-world/pull/47) · [card](https://automate.it.com/app/hey-bible-world/task/c3ca2fd2-54bb-492f-9256-18578be0bc28)
 
 ## Asked
 
@@ -10,7 +10,7 @@
 
 - **194 people in the courts,** in both looks. 85 walk, alone or in twos and threes, and 109 stand and talk, listen to a teacher or pray.
 - **Six kinds of people:** an old man, a man, a merchant, a woman, an older woman and a boy. Wool in eleven natural colors keeps them from looking alike.
-- **They go round the way the Mishnah says:** in on the right and round the court against the clock. They are barefoot, and nobody carries a staff or a purse. These are two new claims on the page about the temple, each with the exact words of its source. A second AI model checked both.
+- **They go round the way the Mishnah says:** in on the right and round the court against the clock. They are barefoot, and nobody carries a staff or a purse. These are two new claims on the page about the temple, each with the exact words of its source. Another Claude model checked both against those words, because Grok, the usual checker, was not on the Mac.
 - **They are solid.** A visitor cannot walk through anybody, and nobody walks into a wall, a step or somebody else. A test checks the last part.
 
 ![A visitor's view on arrival: groups of people talk in the wide court before the temple, in the realistic look](media/2026-12-30-people-on-arrival.jpg)
@@ -19,7 +19,7 @@
 
 ![The same teacher and his listeners in the storybook look](media/2026-12-30-teacher-storybook.jpg)
 
-The film on the card shows ten shots, four in the storybook look and six in the realistic one. With all these people the app draws 55 pictures a second in the storybook look and 43 in the realistic look, close to what the scenes at Bethlehem run at.
+The film on the card is 46 seconds long and shows ten shots, four in the storybook look and six in the realistic one. With all these people the app draws 55 pictures a second in the storybook look and 43 in the realistic look, close to what the scenes at Bethlehem run at.
 
 ## Went wrong
 
