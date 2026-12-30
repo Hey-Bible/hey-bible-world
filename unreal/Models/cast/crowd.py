@@ -27,21 +27,29 @@ def stride_frames(stride_m):
 STRIDE_M = 0.9  # two steps
 WALK = Clip(stride_frames(STRIDE_M), stride_frames(STRIDE_M), 2 * stride_frames(STRIDE_M), 1)
 STILL = Clip(8 * FPS, FPS, FPS // 2, 3)
-CLIPS = {'walk': WALK, 'listen': STILL, 'talk': STILL, 'pray': STILL}
+THING = Clip(3, 0, 0, 3)  # a thing that never moves: one frame
+CLIPS = {'walk': WALK, 'carry': WALK, 'listen': STILL, 'talk': STILL, 'pray': STILL, 'sit': STILL,
+         'graze': STILL, 'stand': STILL, 'lie': STILL, 'still': THING}
+WALKS = ('walk', 'carry')  # to carry is to walk with a water jar
 
 # Who can be seen doing what. `real` and `story` name their looks in real_crowd.py and story_crowd.py.
 PEOPLE = {
-    'elder': ('walk', 'listen', 'talk', 'pray'),
-    'man': ('walk', 'listen', 'talk', 'pray'),
+    'elder': ('walk', 'listen', 'talk', 'pray', 'sit'),
+    'man': ('walk', 'listen', 'talk', 'pray', 'sit'),
     'merchant': ('walk', 'listen', 'talk'),
-    'woman': ('walk', 'listen', 'talk', 'pray'),
-    'matron': ('walk', 'listen', 'talk'),
+    'woman': ('walk', 'listen', 'talk', 'pray', 'carry'),
+    'matron': ('walk', 'listen', 'talk', 'carry', 'sit'),
     'youth': ('walk', 'listen'),
 }
+# What else is in a village: animals, and what people carry and gather around. A model and what it does, as for people.
+BEASTS = {'sheep': ('graze', 'stand', 'lie'), 'donkey': ('stand',)}
+THINGS = {'jar': ('still',), 'well': ('still',)}
+# How far around each of them nobody else can be, in metres.
+WIDE = {**dict.fromkeys(PEOPLE, 0.3), 'sheep': 0.4, 'donkey': 0.6, 'jar': 0.15, 'well': 1.2}
 
 
 def recordings():
-    return [f'{who}_{clip}' for who, clips in PEOPLE.items() for clip in clips]
+    return [f'{who}_{clip}' for who, clips in (PEOPLE | BEASTS | THINGS).items() for clip in clips]
 
 
 class OnTheSpot:

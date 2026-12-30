@@ -40,7 +40,7 @@ void AHbwCrowd::BeginPlay()
 	Super::BeginPlay();
 	Explorer = GetGameInstance()->GetSubsystem<UHbwExplorer>();
 	Began = Explorer->CrowdSeconds;
-	if (!Load(FPaths::ProjectContentDir() / TEXT("Explore/crowd.json")))
+	if (!Load(FPaths::ProjectContentDir() / TEXT("Explore") / FString::Printf(TEXT("crowd_%s.json"), *Place)))
 	{
 		SetActorTickEnabled(false);
 		return;
@@ -79,7 +79,7 @@ void AHbwCrowd::BeginPlay()
 		Names.Add(Entry.Key);
 	}
 	Tell();
-	UE_LOG(LogHbw, Display, TEXT("The temple has %d people, with %d recordings."), Explorer->Ground.People.Num(), Bodies.Num());
+	UE_LOG(LogHbw, Display, TEXT("The crowd of %s has %d members, with %d recordings."), *Place, Explorer->Ground.Crowds[Place].Standing.Num() + Explorer->Ground.Crowds[Place].Walking.Num(), Bodies.Num());
 }
 
 void AHbwCrowd::EndPlay(const EEndPlayReason::Type Why)
@@ -87,7 +87,7 @@ void AHbwCrowd::EndPlay(const EEndPlayReason::Type Why)
 	if (Explorer)
 	{
 		Explorer->CrowdSeconds = Began + GetWorld()->GetTimeSeconds();
-		Explorer->Ground.People.Reset();
+		Explorer->Ground.Crowds.Remove(Place);
 	}
 	Super::EndPlay(Why);
 }
@@ -98,11 +98,12 @@ bool AHbwCrowd::Load(const FString& Path)
 	TSharedPtr<FJsonObject> Root;
 	if (!FFileHelper::LoadFileToString(Text, *Path) || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Root))
 	{
-		UE_LOG(LogHbw, Error, TEXT("Cannot read %s. Run unreal/Models/crowd.py."), *Path);
+		UE_LOG(LogHbw, Error, TEXT("Cannot read %s. Run unreal/Models/crowd.py and villagers.py."), *Path);
 		return false;
 	}
 	const TArray<double> At = ReadNumbers(*Root, TEXT("at"));
 	Middle = FVector(At[0], At[1], At[2]);
+	bOnLand = Root->GetBoolField(TEXT("on_land"));
 	for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("rounds")))
 	{
 		const FJsonObject& From = *Value->AsObject();
@@ -133,6 +134,7 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 	const FString Model = Person.GetStringField(TEXT("model"));
 	const FJsonObject& Recording = *Root.GetObjectField(TEXT("models"))->GetObjectField(Model);
 	FTroop& Troop = Troops.FindOrAdd(Model);
+	Troop.Wide = Recording.GetNumberField(TEXT("wide"));
 	const double Size = Person.GetNumberField(TEXT("size"));
 	double Rate = 1 / Recording.GetNumberField(TEXT("seconds"));
 	if (Person.HasField(TEXT("round")))
@@ -149,7 +151,7 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 	else
 	{
 		const TArray<double> At = ReadNumbers(Person, TEXT("at"));
-		Troop.Places.Add(Placed(Middle + FVector(At[0], At[1], At[2]), Person.GetNumberField(TEXT("looks")), Size));
+		Troop.Places.Add(Placed(OnGround(FVector2D(At[0], At[1]), At[2]), Person.GetNumberField(TEXT("looks")), Size));
 	}
 	Troop.Numbers.Append({float(Person.GetNumberField(TEXT("phase"))), float(Rate)});
 	for (const TCHAR* Part : {TEXT("robe"), TEXT("wrap")})
@@ -160,6 +162,12 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 			Troop.Numbers.Add(float(Channel));
 		}
 	}
+}
+
+FVector AHbwCrowd::OnGround(const FVector2D& Spot, double Up) const
+{
+	const FVector At = Middle + FVector(Spot, Up);
+	return bOnLand ? FVector(At.X, At.Y, Explorer->Ground.HeightAt(At.X, At.Y) + Up) : At;
 }
 
 FTransform AHbwCrowd::PlaceOf(const FWalker& Walker, double Now) const
@@ -175,7 +183,7 @@ FTransform AHbwCrowd::PlaceOf(const FWalker& Walker, double Now) const
 	const double Along = Walker.Along + Round.Speed * Now;
 	const FVector2D Way = (At(Along + 0.8) - At(Along - 0.8)).GetSafeNormal();  // over more than a point, so that they turn softly
 	const FVector2D Spot = At(Along) + FVector2D(-Way.Y, Way.X) * Walker.Aside;
-	return Placed(Middle + FVector(Spot, Round.Up), FMath::RadiansToDegrees(FMath::Atan2(Way.X, Way.Y)), Walker.Size);
+	return Placed(OnGround(Spot, Round.Up), FMath::RadiansToDegrees(FMath::Atan2(Way.X, Way.Y)), Walker.Size);
 }
 
 void AHbwCrowd::Tick(float Seconds)
@@ -206,13 +214,16 @@ void AHbwCrowd::Tick(float Seconds)
 /** Says where everybody is, so that the visitor walks around them. */
 void AHbwCrowd::Tell()
 {
-	TArray<FVector2D>& People = Explorer->Ground.People;
-	People.Reset();
+	FHbwGround::FCrowd& Crowd = Explorer->Ground.Crowds.FindOrAdd(Place);
+	Crowd.Standing.Reset();
+	Crowd.Walking.Reset();
 	for (const FString& Name : Names)
 	{
-		for (const FTransform& Place : Troops[Name].Places)
+		const FTroop& Troop = Troops[Name];
+		for (int32 K = 0; K < Troop.Places.Num(); ++K)
 		{
-			People.Emplace(Place.GetLocation().X / 100, -Place.GetLocation().Y / 100);
+			const FVector At = Troop.Places[K].GetLocation() / 100;
+			(K < Troop.Walkers.Num() ? Crowd.Walking : Crowd.Standing).Emplace(At.X, -At.Y, Troop.Wide);
 		}
 	}
 }

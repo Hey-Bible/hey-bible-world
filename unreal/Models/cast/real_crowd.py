@@ -1,11 +1,19 @@
 """The realistic people of a crowd: MakeHuman bodies with heads of their own, in light wool that is dyed later."""
 import math
 
+import bpy
 import numpy as np
 from mathutils import Vector
 
-from .crowd import CLIPS, STRIDE_M, OnTheSpot, plan
+from . import geometry as g
+from . import real_cloth as cloth
+from . import real_textures as paint
+from . import things
+from .crowd import BEASTS, CLIPS, STRIDE_M, THINGS, WALKS, OnTheSpot, plan
+from .real_beasts import Herd
+from .real_bake import Take
 from .real_people import Figure
+from .real_sheep import Flock
 from .real_temple import Person
 
 SOLE_M = 0.014
@@ -54,14 +62,33 @@ class Passer(Person):
     BOW, NOD = 5, 8
 
     def __init__(self, who, clip, folder):
-        self.clip, walks = clip, clip == 'walk'
-        member = {'id': who, 'look': who, 'pose': 'standing', 'at': (0.0, 0.0), 'facing_deg': 180.0}
+        self.clip, walks = clip, clip in WALKS
+        member = {'id': who, 'look': who, 'pose': 'seated' if clip == 'sit' else 'standing', 'at': (0.0, 0.0), 'facing_deg': 180.0}
         look = {'stoop': 4, 'nod': 8, **LOOKS[who]}
         Figure.__init__(self, member, (0.0, -5.0), lambda x, y: 0.0, look, folder)
         self.ASIDE_M = 0.13 if 'mantle' in look else 0.12 if look.get('close') else 0.08  # a mantle hangs behind his hands, and her skirt must not catch on them
         if walks:
             self.APART = 0.55 if look.get('close') else 0.42  # who walks sets one foot nearly before the other
         self.walk = OnTheSpot(STRIDE_M, walks)
+        if clip == 'carry':
+            self._jar()
+
+    def _jar(self):
+        """A water jar on the right shoulder, as Rebekah carried hers (Genesis 24:15)."""
+        shoulder = self.joint('upperarm_r')
+        for obj in things.realistic('jar', self.folder, self.material):
+            p = cloth.points(obj) + np.array((shoulder.x - 0.045, shoulder.y - 0.015, shoulder.z + 0.055))
+            obj.data.vertices.foreach_set('co', p.ravel())
+            cloth.group(obj, 'spine_03', np.ones(len(p)))
+            self._bones(obj)
+            self.worn.append(obj)
+
+    def _log(self):
+        """A block of stone to sit on, beside a door."""
+        stone = self.material('seat', paint.grain(self.folder, 'seat', (0.56, 0.50, 0.41), 71, 0.95, 'stone', 14, 11, 5.0))
+        block = cloth.melt(f'{self.name}-seat', [g.box((0.72, 0.36, 0.33), (0, 0.10, -0.03))], 0.03, 3, stone)
+        cloth.flat_uv(block, 0.8)
+        self.worn.append(block)
 
     def _sandals(self, leather):
         """Nobody goes up to the temple in shoes (Mishnah, Berakhot 9.5)."""
@@ -79,7 +106,13 @@ class Passer(Person):
         return {}
 
     def grip(self, m, s, side, chest, breath, swing):
-        if self.clip == 'walk':
+        if self.clip == 'sit':
+            knee = self.bones.head(f'calf_{s}')
+            return knee + Vector((-side * 0.01, 0.09, 0.12)), Vector((side * 0.6, 0.6, -0.4)), Vector((-side * 0.12, -1, -0.45)), Vector((0, -0.4, -1)), 14
+        if self.clip == 'carry' and side < 0:
+            shoulder = self.bones.head(f'upperarm_{s}')
+            return shoulder + Vector((-0.17, -0.13, 0.17)), Vector((-0.8, -0.35, -0.6)), Vector((0.25, 0.1, 1)), Vector((1, 0.55, 0)), 16
+        if self.clip in WALKS:
             wrist, _, *hand = self.hanging(s, side, 0.0, 1.3 * swing)
             return wrist, Vector((side * 0.35, 0.9, -0.2)), *hand
         if self.clip == 'pray':
@@ -96,5 +129,20 @@ class Passer(Person):
 def takes(who, clip, folder):
     """The recording of one person doing one thing, and what it is made of."""
     scene, total = plan(CLIPS[clip])
+    if who in THINGS:
+        materials = {}
+
+        def material(name, spec):
+            materials[name] = spec
+            return bpy.data.materials.new(name)
+        found = [Take(obj) for obj in things.realistic(who, folder, material)]
+        for _ in range(total):
+            for take in found:
+                take.grab(bpy.context.evaluated_depsgraph_get())
+        return found, materials
+    if who in BEASTS:
+        prop = {'kind': who, 'placements': [{'at': (0.0, 0.0), 'facing_deg': 180.0, 'pose': {'graze': 'grazing', 'lie': 'lying'}.get(clip, 'standing')}]}
+        actor = Flock(prop, (0.0, -5.0), lambda x, y: 0.0, folder) if who == 'sheep' else Herd([prop], (0.0, -5.0), lambda x, y: 0.0, folder)
+        return actor.record(scene, total), actor.materials
     actor = Passer(who, clip, folder)
     return actor.record(scene, total), actor.materials

@@ -52,6 +52,12 @@ claims:
         source: tyndale-open-bible-dictionary
         section: Bethlehem
         quote: "When Jesus was born there, Bethlehem was only a village"
+  - id: well-by-the-gate
+    claim: Bethlehem had a well by its gate, and David longed for a drink of its water
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "2 Samuel 23:15-16" }
+      - { type: scripture, ref: "1 Chronicles 11:17-18" }
   - id: church-of-the-nativity
     claim: The Church of the Nativity, first built under Constantine, stands over the cave that tradition identifies as the place of Jesus' birth
     basis: tradition

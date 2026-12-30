@@ -21,14 +21,20 @@ public:
 	/** Whether the land leaves a straight line between two points free. */
 	bool IsClear(const FVector& From, const FVector& To) const;
 
-	/** Moves the end of a step out of the houses, walls and temple buildings it is in, and off people. Somebody already nearer than that only comes no nearer. */
+	/** Moves the end of a step out of the houses, walls and temple buildings it is in, and off people. A walker who is already nearer than that only comes no nearer. */
 	FVector2D PushOut(const FVector2D& From, FVector2D At, double Radius) const;
 
 	/** Keeps a point on the measured land. */
 	FVector2D KeepInside(FVector2D At) const;
 
-	/** Where people stand and walk who are not part of a scene. The visitor walks around them, but they do not push one who stands still. */
-	TArray<FVector2D> People;
+	/** People, animals and things that are not part of a scene: x, y and how far around it nobody else can be. */
+	struct FCrowd
+	{
+		TArray<FVector> Standing;
+		/** The visitor walks around these too, but they do not push one who stands still. */
+		TArray<FVector> Walking;
+	};
+	TMap<FString, FCrowd> Crowds;
 
 	/** One point every 20 m along each road, from Nazareth to Bethlehem. */
 	TArray<TArray<FVector2D>> Roads;

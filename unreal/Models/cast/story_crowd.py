@@ -4,8 +4,8 @@ import math
 import bpy
 import numpy as np
 
-from . import story
-from .crowd import CLIPS, STRIDE_M, OnTheSpot, plan
+from . import story, things
+from .crowd import BEASTS, CLIPS, STRIDE_M, THINGS, WALKS, OnTheSpot, plan
 from .real_bake import Take
 from .story_temple import FOLDED, HANGING, LIFTED, SWINGING, shapes
 from .timeline import moment
@@ -27,7 +27,21 @@ def telling(up, out):
     return {'west': FOLDED['west'], 'east': ((0.31, 0.12, 0.96), (0.25 + out, 0.36, 1.04 + up), 45 - 120 * up, 30, 0)}
 
 
-ARMS = {'walk': shapes(HANGING, *SWINGING), 'listen': shapes(FOLDED, FOLDED), 'talk': shapes(telling(0, 0), telling(0.10, 0.03), telling(-0.05, 0.05)), 'pray': shapes(LIFTED, LIFTED)}
+def bearing_jar():
+    """The right arm goes up to the jar on her shoulder, and the left one swings."""
+    held = (0.36, 0.09, 1.10), (0.345, 0.14, 1.30), 12, 0, 0
+    return [{**arms, 'east': held} for arms in (HANGING, *SWINGING)]
+
+
+KNEES = {'east': ((0.28, 0.14, 0.95), (0.15, 0.40, 0.95), 80), 'west': ((-0.28, 0.14, 0.95), (-0.15, 0.40, 0.95), 80)}
+SAT_M = 0.49  # how much lower the arms of somebody are who sits
+
+
+def sitting():
+    return {'seated': True} | shapes(*[{side: ((*elbow[:2], elbow[2] - SAT_M), (*hand[:2], hand[2] - SAT_M), *rest) for side, (elbow, hand, *rest) in KNEES.items()}] * 2)
+
+
+ARMS = {'carry': shapes(*bearing_jar()), 'sit': sitting(), 'walk': shapes(HANGING, *SWINGING), 'listen': shapes(FOLDED, FOLDED), 'talk': shapes(telling(0, 0), telling(0.10, 0.03), telling(-0.05, 0.05)), 'pray': shapes(LIFTED, LIFTED)}
 
 
 def tuck(band):
@@ -41,9 +55,11 @@ def tuck(band):
 class Passer(story.Figure):
     def __init__(self, kit, who, clip):
         self.clip = clip
-        super().__init__(kit, {'id': who, 'look': f'crowd-{who}', 'at': (0.0, 0.0), 'facing_deg': 180.0}, (0.0, -5.0))
-        self.walk = OnTheSpot(STRIDE_M, clip == 'walk')
+        super().__init__(kit, {'id': who, 'look': f'crowd-{who}', 'pose': 'seated' if clip == 'sit' else 'standing', 'at': (0.0, 0.0), 'facing_deg': 180.0}, (0.0, -5.0))
+        self.walk = OnTheSpot(STRIDE_M, clip in WALKS)
         self.phase = 0.0
+        if clip == 'carry':
+            things.in_storybook(kit, 'jar', self.body, (0.275, -0.02, 1.175))
         band = bpy.data.objects.get(f'{who}-band')
         if band:
             tuck(band.data)
@@ -52,7 +68,7 @@ class Passer(story.Figure):
         return ARMS[self.clip]
 
     def reach(self, m):
-        if self.clip == 'walk':
+        if self.clip in WALKS:
             s = math.sin(math.tau * self.walk.step(m)[0])
             return max(0.0, s), max(0.0, -s)
         if self.clip == 'talk':
@@ -65,10 +81,30 @@ class Passer(story.Figure):
         return {'pray': 26, 'talk': 4}.get(self.clip, 0)
 
 
+class Still:
+    """A thing that stands at the origin."""
+
+    def __init__(self, kit, what):
+        things.in_storybook(kit, what, kit.empty(what), (0, 0, 0))
+
+    def update(self, m):
+        pass
+
+
+def actor_for(who, clip):
+    kit = story.Kit(lambda x, y: 0.0)
+    if who in THINGS:
+        return Still(kit, who)
+    if who not in BEASTS:
+        return Passer(kit, who, clip)
+    prop = {'id': who, 'kind': who, 'placements': [{'at': (0.0, 0.0), 'facing_deg': 180.0, 'pose': {'graze': 'grazing', 'lie': 'lying'}.get(clip, 'standing')}]}
+    return story.Flock(kit, prop, (0.0, -5.0)) if who == 'sheep' else story.Beast(kit, prop)
+
+
 def takes(who, clip):
-    """The recording of one person doing one thing."""
+    """The recording of one person, animal or thing doing one thing."""
     scene, total = plan(CLIPS[clip])
-    actor = Passer(story.Kit(lambda x, y: 0.0), who, clip)
+    actor = actor_for(who, clip)
     parts = [Take(o) for o in bpy.data.objects if o.type == 'MESH' and '-strap' not in o.name]  # nobody wears shoes here
     for frame in range(total):
         actor.update(moment(scene, frame))
