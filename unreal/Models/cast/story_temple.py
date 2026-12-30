@@ -19,15 +19,28 @@ story.LOOKS.update({
 AHEAD_M, UP_M = 0.29, 0.955  # where the child lies before the body
 
 
-def both(elbow, hand, angle, tip=0):
+def both(elbow, hand, angle, tip=0, turned=0):
     """The same for both arms, given for the right one."""
-    return {side: ((s * elbow[0], *elbow[1:]), (s * hand[0], *hand[1:]), angle, s * tip) for side, s in (('east', 1), ('west', -1))}
+    return {side: ((s * elbow[0], *elbow[1:]), (s * hand[0], *hand[1:]), angle, s * tip, s * turned) for side, s in (('east', 1), ('west', -1))}
 
 
-HANGING = both((0.29, 0.03, 0.92), (0.27, 0.14, 0.74), 190)
+HANGING = both((0.29, 0.03, 0.92), (0.27, 0.14, 0.74), 190, turned=-65)  # palms to the body
 FOLDED = both((0.28, 0.10, 0.92), (0.07, 0.27, 0.96), 70, -35)
 HOLDING = both((0.29, 0.12, 0.90), (0.165, 0.36, 0.90), 70)
+RISING = both((0.33, 0.16, 0.90), (0.27, 0.50, 0.98), 95)  # on the way up the hands go round in front
 LIFTED = both((0.35, 0.12, 1.02), (0.31, 0.27, 1.33), 12, 14)
+
+
+def swung(ahead):
+    """Hanging arms in the middle of a step: one hand ahead and the other behind, `ahead` is 1 when it is the right one."""
+    out = {}
+    for name, s in (('east', ahead), ('west', -ahead)):
+        elbow, hand, angle, *turned = HANGING[name]
+        out[name] = (elbow[0], elbow[1] + 0.045 * s, elbow[2]), (hand[0], hand[1] + 0.125 * s, hand[2] + 0.02), angle - 22 * s, *turned
+    return out
+
+
+SWINGING = swung(1), swung(-1)
 
 
 def shapes(*arms):
@@ -36,7 +49,7 @@ def shapes(*arms):
 
 story.POSES.update({
     'carrying-birds': shapes(HOLDING, HOLDING),
-    'giving-thanks': shapes(FOLDED, LIFTED),
+    'giving-thanks': shapes(HANGING, RISING, LIFTED, *SWINGING),
 })
 
 
@@ -44,6 +57,13 @@ class Person(story.Figure):
     def __init__(self, kit, member, stage):
         self.hold = Meeting(stage.figures(), AHEAD_M, UP_M)
         super().__init__(kit, member, stage.focus())
+
+
+    def swing(self, m):
+        """How far each of the two shapes in SWINGING is reached, in time with the steps."""
+        stride, pace = self.walk.step(m)
+        s = pace * math.sin(math.tau * stride + self.phase)
+        return max(0.0, s), max(0.0, -s)
 
 
 class Handing(Person):
@@ -99,6 +119,13 @@ class Taker(Handing):
     def free(self, m):
         return 1 - self.hold.takes(m)
 
+    def arms(self, member):
+        out = super().arms(member)
+        return {side: out[side] + [arms[side] for arms in SWINGING] for side in out}
+
+    def reach(self, m):
+        return *super().reach(m), *self.swing(m)
+
     def look_up(self, m):
         return lerp(-8 * self.hold.takes(m), 36, m.praise)
 
@@ -121,7 +148,8 @@ class Thankful(Person):
         kit.mesh(name + '-forehead', g.merge(*(line([(-0.032, z), (0, z + 0.004), (0.032, z)], 0.0022) for z in (0.088, 0.101))), 'skin-deep', self.neck)
 
     def reach(self, m):
-        return (m.thanks,)
+        t = m.thanks
+        return 2 * t * (1 - t), t * t, *self.swing(m)
 
     def look_up(self, m):
         return 28 * m.thanks

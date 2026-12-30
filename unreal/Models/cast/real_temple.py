@@ -47,6 +47,7 @@ class Person(Figure):
 
     BOW, NOD = 8, 22
     STRIDE_M, GRIP = 0.9, 0.1  # short steps and smooth cloth, or a long skirt catches on a knee
+    ASIDE_M = 0.17  # how far from the shoulder a hanging hand is: a mantle has to hang behind it
 
     def __init__(self, member, stage, floor, folder):
         self.hold = Handover(stage.figures(), AHEAD_M, UP_M)
@@ -82,9 +83,9 @@ class Person(Figure):
                 Vector((-side, -0.35, -0.08)), Vector((0, 0.9, 0.5)), 18)
 
     def hanging(self, s, side, breath, swing):
-        """Loose at his side, far enough out that his mantle hangs behind his hands, and swinging as he walks."""
+        """Loose at his side, and swinging in time with the steps."""
         swing *= side
-        return (self.bones.head(f'upperarm_{s}') + Vector((side * 0.17, -0.09 + 0.004 * breath + 0.10 * swing, -0.49 + 0.03 * abs(swing))), Vector((side * 0.7, 0.7, -0.2)),
+        return (self.bones.head(f'upperarm_{s}') + Vector((side * self.ASIDE_M, -0.09 + 0.004 * breath + 0.10 * swing, -0.49 + 0.03 * abs(swing))), Vector((side * 0.7, 0.7, -0.2)),
                 Vector((side * 0.02, -0.28, -1)), Vector((-side, 0.25, 0)), 14)
 
     def around_child(self, m, side):
@@ -129,19 +130,19 @@ class Taker(Person):
 
 
 class Thankful(Person):
-    """Anna: her hands lie in each other, and then she lifts them, open."""
+    """Anna: she comes with her arms at her sides, and then she lifts her open hands."""
 
     BOW, NOD = 13, 12
+    ASIDE_M = 0.12
 
     def tilts(self, m):
         return {'spine_02': 4 - 6 * m.thanks, 'spine_03': 4 - 6 * m.thanks, 'neck_01': -10 * m.thanks, 'head': -14 * m.thanks}
 
     def grip(self, m, s, side, chest, breath, swing):
         lifted = (chest + Vector((side * 0.33, -0.25, 0.05 + 0.006 * breath)), Vector((side * 0.8, 0.2, -0.8)), Vector((side * 0.22, -0.30, 1)), Vector((-side * 0.25, -0.8, 0.35)), 12)
-        rest = self.folded(side, chest, breath)
         t = m.thanks
-        wrist, *others = between(rest, lifted, t)
-        return wrist + Vector((side * 0.06, -0.10, 0)) * math.sin(math.pi * t), *others  # out and round, not through her chest
+        wrist, *others = between(self.hanging(s, side, breath, swing), lifted, t)
+        return wrist + Vector((side * 0.02, -0.17, 0)) * math.sin(math.pi * t), *others  # round in front, not along her side
 
 
 class WithBirds(Person):

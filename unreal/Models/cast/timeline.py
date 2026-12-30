@@ -70,7 +70,7 @@ def moment(scene, frame):
     steps = stroll(t / 0.86) if walk[1] == 1 else t  # who is still under way when the shot ends does not slow down
     return Moment(shot['id'], frame / FPS, cue('glory', 0.12, 0.5), cue('host', 0.05, 0.85), cue('awe', 0.22, 0.6),
                   lerp(*walk, steps), walk[1] > 0, later('worship', part(t, 0.05, 0.80)), later('giving', part(t, 0.02, 0.95)),
-                  later('praise', smoothstep(part(t, 0.05, 0.55))), later('joining', amble(part(t, 0.03, 0.66))), later('thanks', smoothstep(part(t, 0.62, 0.86))))
+                  later('praise', smoothstep(part(t, 0.05, 0.55))), later('joining', amble(part(t, 0.03, 0.66))), later('thanks', smoothstep(part(t, 0.65, 0.89))))
 
 
 def part(t, begin, end):

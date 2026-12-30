@@ -121,7 +121,7 @@ class JoinTest(unittest.TestCase):
     def test_she_lifts_her_hands_once_she_stands(self):
         for m in ALL:
             if m.thanks > 0:
-                self.assertGreater(m.joining, 0.9)
+                self.assertGreater(m.joining, 0.99)
         self.assertEqual(ALL[-1].thanks, 1)
 
 
