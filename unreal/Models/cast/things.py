@@ -56,19 +56,21 @@ def realistic(what, folder, material):
     looks = {
         'clay': lambda: paint.grain(folder, 'clay', (0.60, 0.40, 0.27), 72, 0.9, 'clay', 34, 40, 0.7),
         'stone': lambda: paint.grain(folder, 'well_stone', (0.60, 0.54, 0.44), 73, 0.95, 'stone', 38, 34, 3.0),
-        'trough': lambda: paint.grain(folder, 'well_stone', (0.60, 0.54, 0.44), 73, 0.95, 'stone', 38, 34, 3.0),
         'water': lambda: {'colour': [0.06, 0.08, 0.08], 'rough': 0.08, 'kind': 'water'},
     }
-    out = []
+    out, ready = [], {}
     for part, meshes in THINGS[what]().items():
-        made = material('well_stone' if part in ('stone', 'trough') else part, looks[part]())
-        if part in ('stone', 'trough'):
+        look = 'stone' if part == 'trough' else part  # both of one material: Blender would call a second one well_stone.001
+        if look not in ready:
+            ready[look] = material('well_stone' if look == 'stone' else look, looks[look]())
+        made = ready[look]
+        if look == 'stone':
             obj = cloth.melt(f'{what}-{part}', meshes, 0.022, 2, made)
             p = cloth.points(obj)
             bumps = np.array([math.sin(9 * x + 3 * z) * math.sin(11 * y - 4 * z) + 0.5 * math.sin(31 * x + 17 * z) * math.sin(27 * y + 13 * z) for x, y, z in p])
             obj.data.vertices.foreach_set('co', (p * (1 + 0.006 * bumps[:, None])).ravel())
         else:
             obj = cloth.mesh_object(f'{what}-{part}', g.merge(*meshes), made)
-        cloth.flat_uv(obj, 0.9 if part in ('stone', 'trough') else 0.45)
+        cloth.flat_uv(obj, 0.9 if look == 'stone' else 0.45)
         out.append(obj)
     return out
