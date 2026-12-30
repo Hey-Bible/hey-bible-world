@@ -12,6 +12,7 @@ from mathutils import Matrix, Quaternion, Vector
 from . import geometry as g
 from . import real_cloth as cloth
 from . import real_textures as paint
+from . import steady
 from .real_bake import Take, tidy
 from .real_rig import Skeleton
 from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
@@ -19,6 +20,7 @@ from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
 MPFB = 'bl_ext.user_default.mpfb'
 PRE = 160  # frames in which the clothes settle before the scene starts
 LONGEST = 1800  # frames a scene may have: after them the clothes would stand still
+CALM_M = 0.0002  # clothes may shake this much in a frame on somebody who stands still
 UP = Vector((0, 0, 1))
 AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
         'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
@@ -644,11 +646,22 @@ class Figure:
                 take.grab(graph)
         by_object = {take.obj.name: take for take in takes}
         tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers], self.room)
+        self._check_calm([by_object[name] for name in guides])
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:
             take.frames = [at @ spin.T + shift for at, (spin, shift) in zip(take.frames, marks)]
         return takes
+
+    def _check_calm(self, garments):
+        """Stops when clothes twitch on somebody who stands still."""
+        for take in garments:
+            unrest = steady.unrest(np.array(take.frames))
+            if unrest is None:
+                continue
+            print(f'[cast] {self.name}: {take.obj.name} shakes {unrest * 1000:.3f} mm a frame at rest', flush=True)
+            if unrest > CALM_M:
+                raise ValueError(f'{take.obj.name} shakes {unrest * 1000:.2f} mm a frame at rest, more than {CALM_M * 1000:.2f}')
 
     def _note(self, m):
         """For who carries something: called at every frame, when the pose is set."""
