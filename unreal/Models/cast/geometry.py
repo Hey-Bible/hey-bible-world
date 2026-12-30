@@ -504,3 +504,15 @@ def band(inner, outer):
     n = len(inner)
     verts = [(x, 0.0, z) for x, z in inner] + [(x, 0.0, z) for x, z in outer]
     return verts, [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)]
+
+
+def fans(faces):
+    """Cuts faces with more than four corners into triangles, always in the same way. Such faces close the ends of tubes, so they
+    bulge outward all round. Left whole, the Alembic writer cuts them anew in every frame as the tube bends."""
+    cut = []
+    for face in faces:
+        if len(face) <= 4:
+            cut.append(face)
+            continue
+        cut += [(face[0], face[k], face[k + 1]) for k in range(1, len(face) - 1)]
+    return cut

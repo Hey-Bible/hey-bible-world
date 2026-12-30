@@ -35,7 +35,7 @@ class Kit:
 
     def mesh(self, name, mesh, role, parent=None, smooth=True, normals=None):
         data = bpy.data.meshes.new(name)
-        data.from_pydata(mesh[0], [], mesh[1])
+        data.from_pydata(mesh[0], [], g.fans(mesh[1]))
         data.polygons.foreach_set('use_smooth', [smooth] * len(data.polygons))
         data.materials.append(self.surface(role))
         if normals:
