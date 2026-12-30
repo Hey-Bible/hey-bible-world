@@ -15,7 +15,7 @@
 
 namespace
 {
-	constexpr double Whole = 3;  // how much louder everything is than sounds.py says: a quiet street is then about -30 dB
+	constexpr double Whole = 4.5;  // how much louder everything is than sounds.py says: a group that talks nearby is then about -23 LUFS
 	constexpr double Silent = 0.002;  // below this a voice is stopped, and starts again when the visitor comes back
 	constexpr double SoftS = 0.35;  // in which a loudness follows the visitor
 	constexpr double ComesS = 1.5;  // in which all sound comes up or goes
