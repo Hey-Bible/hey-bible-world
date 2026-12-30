@@ -19,7 +19,7 @@ AHEAD_M, UP_M = 0.315, 1.045  # where the middle of the child lies before the bo
 REACH_M = 0.50  # hands go no further ahead than this for him
 
 LOOKS = {
-    'mary': FAMILY['mary'],
+    'mary': {**FAMILY['mary'], 'hem': 0.09, 'flare': 0.36},
     'joseph': FAMILY['joseph'],
     'simeon': {
         'face': 'metahuman', 'macro': {'age': 0.84, 'muscle': 0.46, 'weight': 0.47, 'height': 0.52}, 'mix': (0.72, 0.12, 0.16),
@@ -46,6 +46,7 @@ class Person(Figure):
     """Somebody whose arms do what the scene asks: `grips` gives wrist, elbow, fingers, palm and curl for each arm."""
 
     BOW, NOD = 8, 22
+    STRIDE_M, GRIP = 0.9, 0.1  # short steps and smooth cloth, or a long skirt catches on a knee
 
     def __init__(self, member, stage, floor, folder):
         self.hold = Handover(stage.figures(), AHEAD_M, UP_M)
@@ -74,15 +75,17 @@ class Person(Figure):
 
     # -- what hands do. Each returns wrist, elbow, fingers, palm and curl -----------------------
 
-    def hanging(self, s, side, breath, swing):
-        wrist = self.bones.head(f'upperarm_{s}') + Vector((side * 0.10, -0.09 + 0.006 * breath + side * 0.13 * swing, -0.49 + 0.03 * abs(swing)))
-        return wrist, Vector((side * 0.7, 0.7, -0.2)), Vector((side * 0.02, -0.28, -1)), Vector((-side, 0.25, 0)), 14
-
     @staticmethod
     def folded(side, chest, breath):
         """One hand in the other before the body."""
         return (chest + Vector((side * 0.075, -0.26 - 0.012 * side, -0.31 + 0.005 * breath)), Vector((side * 0.75, 0.55, -0.4)),
                 Vector((-side, -0.35, -0.08)), Vector((0, 0.9, 0.5)), 18)
+
+    @staticmethod
+    def open_hands(side, chest, breath):
+        """Ready to take something: also while he walks, so that his mantle settles around his arms and not in their way."""
+        return (chest + Vector((side * 0.15, -0.33, -0.29 + 0.005 * breath)), Vector((side * 0.75, 0.45, -0.5)),
+                Vector((-side * 0.25, -1, 0.05)), Vector((-side * 0.2, 0, 1)), 14)
 
     def around_child(self, m, side):
         """The arm at his head lies under him along his back. The other hand is under his legs."""
@@ -120,7 +123,7 @@ class Taker(Person):
         return {'spine_01': 3 * out, 'spine_02': 3 * out - 4 * m.praise, 'spine_03': -5 * m.praise, 'neck_01': 5 * has - 20 * m.praise, 'head': 6 * has - 24 * m.praise}
 
     def grip(self, m, s, side, chest, breath, swing):
-        return between(self.hanging(s, side, breath, swing), self.around_child(m, side), self.hold.takes(m))
+        return between(self.open_hands(side, chest, breath), self.around_child(m, side), self.hold.takes(m))
 
 
 class Thankful(Person):
@@ -163,19 +166,19 @@ class WithBirds(Person):
         """Name, material, look and mesh of its parts, and which dove's head it belongs to. The basket stands on z = 0."""
         wicker = paint.grain(self.folder, 'wicker', (0.42, 0.29, 0.16), 60, 0.85, 'wood', 24, 6, 4.0)
         out = []
-        rods, rim = 26, []
+        rods, rim = 20, []
         for k in range(rods):  # upright rods, and withes woven in and out of them
             a = math.tau * k / rods
             rim.append(g.tube([(0.112 * math.cos(a), 0.096 * math.sin(a), 0.0, 0.0032), (0.146 * math.cos(a), 0.124 * math.sin(a), 0.105, 0.0032)], 6, 2))
-        for row in range(9):
-            up = 0.008 + 0.0115 * row
+        for row in range(7):
+            up = 0.008 + 0.0148 * row
             wide = 0.112 + 0.034 * up / 0.105
             ring = []
-            for i in range(rods * 4 + 1):
-                a = math.tau * i / (rods * 4)
+            for i in range(rods * 3 + 1):
+                a = math.tau * i / (rods * 3)
                 r = wide + 0.0042 * math.cos(rods * a / 2 + math.pi * row)
-                ring.append((r * math.cos(a), 0.85 * r * math.sin(a), up, 0.0058))
-            rim.append(g.tube(ring, 7, 1))
+                ring.append((r * math.cos(a), 0.85 * r * math.sin(a), up, 0.0070))
+            rim.append(g.tube(ring, 6, 1))
         for r, up, thick in ((0.149, 0.110, 0.009),):
             rim.append(g.tube([(r * math.cos(a), 0.85 * r * math.sin(a), up, thick) for a in (math.tau * i / 48 for i in range(49))], 9, 1))
         rim.append(g.lathe([(0.108, 0.002), (0.110, 0.008), (0.002, 0.009)], 40, 0.85))
@@ -184,18 +187,18 @@ class WithBirds(Person):
         out.append(('basket', 'wicker', wicker, g.merge(*rim), None))
         straw = np.random.default_rng(12)
         blades = []
-        for _ in range(130):
+        for _ in range(70):
             a, r, t = straw.uniform(0, math.tau), 0.105 * math.sqrt(straw.random()), straw.uniform(0, math.tau)
             x, y, z, long = r * math.cos(a), 0.85 * r * math.sin(a), 0.045 + 0.016 * straw.random(), 0.030
-            blades.append(g.tube([(x - long * math.cos(t), y - long * math.sin(t), z, 0.0016), (x + long * math.cos(t), y + long * math.sin(t), z + 0.006, 0.0014)], 5, 1))
-        out.append(('straw', 'straw_basket', {'colour': [0.66, 0.54, 0.32], 'rough': 0.8, 'kind': 'cloth'}, g.merge(*blades, g.ellipsoid((0, 0, 0.028), (0.112, 0.094, 0.022), 28, 10)), None))
+            blades.append(g.tube([(x - long * math.cos(t), y - long * math.sin(t), z, 0.0020), (x + long * math.cos(t), y + long * math.sin(t), z + 0.006, 0.0018)], 4, 1))
+        out.append(('straw', 'straw_basket', {'colour': [0.66, 0.54, 0.32], 'rough': 0.8, 'kind': 'cloth'}, g.merge(*blades, g.ellipsoid((0, 0, 0.028), (0.112, 0.094, 0.034), 24, 8)), None))
         for k, side in enumerate((-1, 1)):
             out += self._dove(k, side)
         return out
 
     def _dove(self, k, side):
         """A turtledove, about 27 cm from beak to tail: grey-pink breast, brown scaled wings, a dark tail with a pale edge."""
-        turn, at = math.radians(180 - side * 14), Vector((side * 0.058, 0.012, 0.088))
+        turn, at = math.radians(180 - side * 14), Vector((side * 0.056, 0.012, 0.106))
 
         def placed(mesh):
             spin = np.array(Euler((0, 0, turn)).to_matrix())
@@ -206,18 +209,18 @@ class WithBirds(Person):
             out = []
             for row in range(rows):
                 t = row / (rows - 1)
-                for j in range(5):
-                    u = (j - 2) / 2
+                for j in range(4):
+                    u = (j - 1.5) / 1.5
                     y = 0.030 - reach * t + 0.008 * abs(u)
                     x = s * (0.034 + 0.012 * math.sin(math.pi * min(1, t * 1.2)) - 0.012 * u * u - 0.018 * t)
                     z = 0.014 + lift * u * (1 - 0.6 * t) + 0.012 * t
-                    out.append(g.ellipsoid((x + s * 0.0012 * row, y, z), (0.0035, 0.019 + 0.010 * t, width * (1 - 0.35 * t)), 10, 6))
+                    out.append(g.ellipsoid((x + s * 0.0012 * row, y, z), (0.0035, 0.019 + 0.010 * t, width * (1 - 0.35 * t)), 8, 5))
             return g.merge(*out)
 
         body = g.merge(g.ellipsoid((0, 0.004, 0), (0.042, 0.070, 0.044), 28, 18), g.tube([(0, 0.040, 0.012, 0.031), (0, 0.062, 0.036, 0.024), (0, 0.068, 0.056, 0.019)], 20))
         tail = g.merge(*(g.ellipsoid((0.006 * j, -0.112 + 0.004 * abs(j), 0.010 - 0.001 * abs(j)), (0.0085, 0.048, 0.003), 10, 6) for j in range(-3, 4)))
         edge = g.merge(*(g.ellipsoid((0.006 * j, -0.150 + 0.004 * abs(j), 0.0085 - 0.001 * abs(j)), (0.0075, 0.011, 0.0032), 10, 6) for j in range(-3, 4)))
-        wings = g.merge(*(feathers(9, 0.105, 0.0135, 0.015, s) for s in (-1, 1)))
+        wings = g.merge(*(feathers(7, 0.105, 0.0160, 0.015, s) for s in (-1, 1)))
         quills = g.merge(*(g.ellipsoid((s * (0.026 - 0.004 * j), -0.088 - 0.008 * j, 0.020 + 0.003 * j), (0.0035, 0.036, 0.008), 10, 6) for s in (-1, 1) for j in range(3)))
         head = g.merge(g.ellipsoid((0, 0.074, 0.070), (0.0175, 0.0215, 0.0185), 22, 14), g.ellipsoid((0, 0.066, 0.056), (0.0175, 0.0185, 0.020), 18, 12))
         beak = g.tube([(0, 0.092, 0.068, 0.0042), (0, 0.103, 0.0665, 0.0030), (0, 0.111, 0.063, 0.0010)], 10, 3)

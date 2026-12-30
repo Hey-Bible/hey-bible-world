@@ -108,7 +108,7 @@ class Walk:
     `from` they are there all the time. Who `joins` stands at `from` until the joining cue runs."""
 
     def __init__(self, member):
-        self.end, self.facing = member['at'], member['facing_deg']
+        self.end, self.facing, self.stride = member['at'], member['facing_deg'], STRIDE_M
         self.start, self.joins = member.get('from', self.end), member.get('joins', False)
         corner = member.get('via', self.end)
         self.corner, self.first = corner, math.dist(self.start, corner)
@@ -142,7 +142,7 @@ class Walk:
         """Where in the stride they are, 0 to 1 and on, and how long their steps are: 0 when they stand."""
         gone = self.come(m) * self.long
         left = min(gone, self.long - gone) if self.joins else self.long - gone  # who joins starts from standing still
-        return gone / STRIDE_M, smoothstep(left / 0.7) if self.long else 0.0
+        return gone / self.stride, smoothstep(left / 0.7) if self.long else 0.0
 
 
 def flicker(t):

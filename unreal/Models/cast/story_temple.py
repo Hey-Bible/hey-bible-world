@@ -74,6 +74,22 @@ class Taker(Person):
 
 
 class Thankful(Person):
+    """Anna. White hair shows under her veil, and lines on her face tell her age."""
+
+    def __init__(self, kit, member, stage):
+        super().__init__(kit, member, stage)
+
+        def line(points, radius):
+            return g.tube([(*g.on_ellipsoid(story.HEAD, story.HEAD_R, x, z, 0.0015), radius) for x, z in points], 8, 4)
+
+        name = member['id']
+        for s in (-1, 1):  # parted in the middle
+            locks = [line([(s * (0.004 + 0.012 * k), 0.150 - 0.004 * k), (s * (0.050 + 0.014 * k), 0.126 - 0.006 * k), (s * (0.094 + 0.010 * k), 0.076 - 0.008 * k), (s * (0.118 + 0.004 * k), 0.020)], 0.011) for k in range(3)]
+            kit.mesh(f'{name}-locks{s}', g.merge(*locks), 'white', self.neck)
+            wrinkles = [[(s * 0.100, 0.026), (s * 0.114, 0.034)], [(s * 0.101, 0.014), (s * 0.117, 0.014)], [(s * 0.040, -0.036), (s * 0.052, -0.058), (s * 0.050, -0.078)], [(s * 0.034, -0.010), (s * 0.058, -0.017), (s * 0.080, -0.010)]]
+            kit.mesh(f'{name}-lines{s}', g.merge(*(line(w, 0.0024) for w in wrinkles)), 'skin-deep', self.neck)
+        kit.mesh(name + '-forehead', g.merge(*(line([(-0.032, z), (0, z + 0.004), (0.032, z)], 0.0022) for z in (0.088, 0.101))), 'skin-deep', self.neck)
+
     def reach(self, m):
         return (m.thanks,)
 

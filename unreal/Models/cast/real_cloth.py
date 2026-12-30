@@ -134,7 +134,7 @@ def group(obj, name, values):
         made.add([int(i)], float(min(values[i], 1.0)), 'REPLACE')
 
 
-def hang(obj, pin, frames, rests_on, mass=0.35, stiff=18.0, bend=2.5, gap=0.006, own=False, quality=5):
+def hang(obj, pin, frames, rests_on, mass=0.35, stiff=18.0, bend=2.5, gap=0.006, own=False, quality=5, friction=6.0):
     """Turns the mesh into cloth, held by the group `pin`, that touches only the objects in `rests_on`."""
     touch = bpy.data.collections.new(f'{obj.name}-touch')
     for other in rests_on:
@@ -147,7 +147,7 @@ def hang(obj, pin, frames, rests_on, mass=0.35, stiff=18.0, bend=2.5, gap=0.006,
     s.tension_damping = s.compression_damping = 8.0
     s.bending_damping = 0.6
     s.vertex_group_mass, s.pin_stiffness = pin, 1.0
-    c.use_collision, c.distance_min, c.collision_quality, c.friction = True, gap, 2, 6.0
+    c.use_collision, c.distance_min, c.collision_quality, c.friction = True, gap, 2, friction
     c.collection = touch
     c.use_self_collision, c.self_distance_min = own, 0.006
     soft = obj.modifiers.new('soft', 'SMOOTH')  # wool is thick: it does not crease as sharply as the simulation does
