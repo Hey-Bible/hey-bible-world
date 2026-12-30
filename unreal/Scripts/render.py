@@ -134,6 +134,7 @@ def make_sequence(name, shot, mode):
         # These shots follow each other on one clock, so each keeps its last frame. Only the end of the
         # clock is left out: there the cast starts again from its first frame.
         last = min(last + 1, shot['clock_frames'] - 1)
+        first = max(first, 1)  # on the very first frame the heads do not sit in their head cloths yet
     still = first + round(shot.get('still_at_s', 0) * FPS)
     start, end = (first, last) if mode == 'video' else (still, still + 1)
     sequence.set_playback_start(start)

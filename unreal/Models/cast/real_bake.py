@@ -69,13 +69,16 @@ def lifts(outer, inner, gap, reach, upright=False):
     return np.array(out)
 
 
-def tidy(takes, guides, layers):
+def tidy(takes, guides, layers, room):
     """Makes the clothes hang calmly, and then lays them over each other from the inside out. `takes` and `guides` go
-    by name; a guide is the same garment, carried by the bones alone."""
+    by name; a guide is the same garment, carried by the bones alone. `room` says for a garment how far each point is
+    let out, in metres."""
     for name, guide in guides.items():
         takes[name].frames = list(steady.steadied(np.array(takes[name].frames), np.array(guide.frames)))
-    for outer, inner, *room in layers:
-        up = steady.eased(lifts(takes[outer], takes[inner], *room))
+    for name, out in room.items():
+        takes[name].frames = [at + out[:, None] * steady.outward(at, *takes[name].shape[:2]) for at in takes[name].frames]
+    for outer, inner, *how in layers:
+        up = steady.eased(lifts(takes[outer], takes[inner], *how))
         takes[outer].frames = [at + lift for at, lift in zip(takes[outer].frames, up)]
 
 

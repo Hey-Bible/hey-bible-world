@@ -307,6 +307,13 @@ def cinch(obj, waist, figure, wide=0.012, folds=17):
     return held
 
 
+def at_throat(p, neck):
+    """1 just below the front of the collar, and less all around. The chest that comes with a MetaHuman head is under there."""
+    front = p[(np.abs(p[:, 0]) < 0.02) & (p[:, 1] < neck.y)]
+    edge = front[front[:, 2].argmax()]
+    return np.exp(-0.5 * (((p - (edge - (0, 0, 0.03))) / 0.05) ** 2).sum(1))
+
+
 def belt_line(figure, waist, wide):
     """Half width, middle and half depth of the waist, with some room."""
     ring = rings(figure.points, figure.trunk, [waist])[0]

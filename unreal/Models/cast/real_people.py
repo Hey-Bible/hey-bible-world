@@ -294,6 +294,7 @@ class Figure:
         collar = np.clip(1 - (np.hypot(p[:, 0], p[:, 1] - neck.y) - 0.105) / 0.02, 0, 1) * (p[:, 2] > neck.z - 0.08)
         lap = 0.40 * np.clip((waist - 0.12 - p[:, 2]) / 0.20, 0, 1) if self.seated else 0.0  # keeps his skirt over his knees
         cloth.group(tunic, 'pin', np.maximum.reduce([held, collar, self._cuffs(p) * 0.6, self._sleeves(p), np.zeros(len(p)) + lap]))
+        self.room = {tunic.name: cloth.at_throat(p, neck) * look['throat']} if 'throat' in look else {}
         self.belt_key = tunic.data.shape_keys.key_blocks['belt']
         self._bones(tunic)
         cloth.hang(tunic, 'pin', (1, PRE + LONGEST), [self.core, *self.floor_parts], friction=6.0 * self.GRIP)
@@ -642,7 +643,7 @@ class Figure:
             for take in (*takes, *guides.values()):
                 take.grab(graph)
         by_object = {take.obj.name: take for take in takes}
-        tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers])
+        tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers], self.room)
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:

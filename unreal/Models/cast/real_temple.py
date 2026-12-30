@@ -24,7 +24,7 @@ LOOKS = {
     'simeon': {
         'face': 'metahuman', 'macro': {'age': 0.84, 'muscle': 0.46, 'weight': 0.47, 'height': 0.52}, 'mix': (0.72, 0.12, 0.16),
         'skin': ('old_caucasian_male/old_lightskinned_male_diffuse.png', (0.74, 0.60, 0.49)), 'brow': (0.62, 0.60, 0.57),
-        'tunic': (0.63, 0.57, 0.46), 'hem': 0.10, 'mantle': (0.70, 0.66, 0.57), 'mantle_trim': (0.20, 0.25, 0.36),
+        'tunic': (0.63, 0.57, 0.46), 'hem': 0.10, 'throat': 0.015, 'mantle': (0.70, 0.66, 0.57), 'mantle_trim': (0.20, 0.25, 0.36),
         'veil': (0.77, 0.74, 0.67), 'veil_stripe': None, 'long': 0.54, 'cord': (0.24, 0.20, 0.17), 'late': 0.0,
         'lift': (0.36, 0.20, -0.33, (-0.25, 0.45, 0.85), (-0.1, 0.9, -0.35)),
     },
