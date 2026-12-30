@@ -74,9 +74,14 @@ class Lifts(unittest.TestCase):
         twitching = calm.copy()
         twitching[::7, :4, 0] = 0.01  # a few points jump, now and then
         walking = calm + np.arange(60)[:, None, None] * 0.02
-        self.assertEqual(unrest(calm), 0)
-        self.assertGreater(unrest(twitching), 0.0005)
-        self.assertIsNone(unrest(walking))
+        self.assertEqual(unrest(calm, calm), 0)
+        self.assertGreater(unrest(twitching, calm), 0.0005)
+        self.assertIsNone(unrest(walking, walking))
+
+    def test_unrest_is_seen_when_a_whole_garment_shakes(self):
+        still = np.zeros((60, 20, 3))
+        shaken = still + np.random.default_rng(5).normal(0, 0.002, still.shape)
+        self.assertGreater(unrest(shaken, still), 0.002)
 
 
 if __name__ == '__main__':
