@@ -23,6 +23,15 @@ def turned(mesh, angle, at=(0, 0, 0)):
     return [(x * a - y * b + at[0], x * b + y * a + at[1], z + at[2]) for x, y, z in mesh[0]], mesh[1]
 
 
+def trough():
+    """A hollow block, as one closed mesh. Built of several boxes, it had faces in the same place, and those flicker."""
+    def ring(x, y, z):
+        return [(-x, -y, z), (x, -y, z), (x, y, z), (-x, y, z)]
+    points = ring(0.65, 0.26, -0.10) + ring(0.65, 0.26, 0.34) + ring(0.55, 0.17, 0.34) + ring(0.55, 0.17, 0.06)
+    around = [(low + k, low + (k + 1) % 4, low + 4 + (k + 1) % 4, low + 4 + k) for low in (0, 4, 8) for k in range(4)]
+    return points, [(3, 2, 1, 0), *around, (12, 13, 14, 15)]
+
+
 def well():
     """A ring of rough stones around dark water, with a trough for the animals beside it."""
     rng, stones = np.random.default_rng(5), []
@@ -32,11 +41,9 @@ def well():
             wide = math.tau * middle / count * 0.985
             size = wide, WALL_M * rng.uniform(0.92, 1.08) + (0.05 if course == 2 else 0), high - low - 0.012 + rng.uniform(-0.012, 0.012)
             stones.append(turned(g.moved(g.box(size), (0, middle + rng.uniform(-0.015, 0.015), low)), math.tau * (k + 0.5 * (course % 2)) / count))
-    trough = [g.box(size, base) for size, base in (((1.30, 0.52, 0.16), (0, 0, -0.10)), ((1.30, 0.09, 0.34), (0, -0.215, 0.0)), ((1.30, 0.09, 0.34), (0, 0.215, 0.0)),
-                                                   ((0.10, 0.52, 0.34), (-0.60, 0, 0.0)), ((0.10, 0.52, 0.34), (0.60, 0, 0.0)))]
     aside = 0.35, (1.45, 0.25, 0.0)
     water = [g.lathe([(0.01, 0.10), (middle, 0.12)], 24), turned(g.box((1.12, 0.36, 0.02), (0, 0, 0.24)), *aside)]
-    return {'stone': stones, 'trough': [turned(part, *aside) for part in trough], 'water': water}
+    return {'stone': stones, 'trough': [turned(trough(), *aside)], 'water': water}
 
 
 THINGS = {'jar': jar, 'well': well}

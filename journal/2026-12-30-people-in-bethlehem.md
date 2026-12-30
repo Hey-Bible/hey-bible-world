@@ -27,9 +27,14 @@ The film on the card is 46 seconds long and shows ten shots, four in the storybo
 - **The well came out dark** in the realistic look at first. Its stone was saved under two names, and the app found only one of them.
 - **The clay jars looked like wicker.** Their surface was far too rough.
 - **People sat in deep shade,** where they were almost black. Now only doors in the late sun have somebody beside them.
+- **The trough beside the well flickered** in the storybook look. Bobby saw it in the film. It was made of five boxes with faces in the same place, and the app drew now one and now the other. It is one piece now.
 - **A visitor who flew down onto a group in the temple** would have stood inside somebody. The review of the temple people found this. Whoever stands still now keeps a visitor off, also one who comes from the air.
 
 Who the people are, where they go, their clothes, the animals and the shape of the well are staging. Our village has no gate, so the well stands where the road reaches the first houses. The people have the same plain faces as those in the temple, and nobody makes a sound. In the storybook look they sit on the ground, and in the realistic look on a block of stone.
+
+## Decided
+
+Bobby said yes to the people in Bethlehem on 2026-12-30, and to sound in the app as the next step.
 
 ## Cost
 

@@ -9,9 +9,21 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crowd  # noqa: E402
 import journey  # noqa: E402
 import villagers  # noqa: E402
+from cast import things  # noqa: E402
 from cast.crowd import BEASTS, PEOPLE, THINGS  # noqa: E402
 
 BY_A_WALL = ('sit', 'still')  # these belong at a wall
+
+
+class ThingTest(unittest.TestCase):
+    def test_the_trough_is_one_closed_piece(self):
+        points, faces = things.trough()
+        edges = [(a, b) for face in faces for a, b in zip(face, face[1:] + face[:1])]
+        self.assertEqual(len(edges), len(set(edges)))
+        self.assertEqual({(b, a) for a, b in edges}, set(edges))
+        at = np.array(points)
+        volume = sum(np.dot(at[f[0]], np.cross(at[f[k]], at[f[k + 1]])) / 6 for f in faces for k in (1, 2))
+        self.assertAlmostEqual(volume, 1.30 * 0.52 * 0.44 - 1.10 * 0.34 * 0.28)  # and its faces look outward
 
 
 class LaneTest(unittest.TestCase):
