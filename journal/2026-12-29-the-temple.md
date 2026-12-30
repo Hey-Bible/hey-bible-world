@@ -32,6 +32,10 @@ The film is 39 seconds long. The temple runs at about 60 pictures a second in bo
 
 Some of it is ours, and the page says so: where the courts stand on the platform, how thick the walls are, the carving, the stairs outside and the pattern of the curtain. Herod's builders were still at work when Jesus was born, and we show the temple finished. There are no people in it. The fortress Antonia beside it and the real line of the city wall are still missing.
 
+## Decided
+
+Bobby asked about the flickering first, and to read the full text on the card. Then Bobby said yes to the temple on 2026-12-29, as it is.
+
 ## Cost
 
 Nothing extra, and no new account. The session ran for about one hour.
