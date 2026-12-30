@@ -30,6 +30,10 @@ The film on the card is 53 seconds long and shows ten shots from the three scene
 
 The faces still do not move, and Jesus still has a simpler face than the grown-ups.
 
+## Decided
+
+Bobby said yes to the calm clothes on 2026-12-30, and to people in the temple court as the next step.
+
 ## Cost
 
 Nothing extra, and no new account.
