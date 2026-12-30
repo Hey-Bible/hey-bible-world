@@ -15,7 +15,7 @@ Joseph proposed to put the first people into [the temple](2026-12-29-the-temple.
 
 ![Simeon takes the child from Mary, with Joseph and the doves beside them, in the realistic look](media/2026-12-29-simeon-takes-the-child.jpg)
 
-![Simeon looks up and thanks God, in the storybook look](media/2026-12-29-simeon-gives-thanks-storybook.jpg)
+![For a moment both Mary and Simeon hold the child on their hands, in the storybook look](media/2026-12-29-both-hold-the-child-storybook.jpg)
 
 ![Anna gives thanks beside Simeon, in the realistic look](media/2026-12-29-anna-gives-thanks.jpg)
 
