@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cast.steady import eased, edges, in_patches, outward, steadied  # noqa: E402
+from cast.steady import eased, edges, in_patches, outward, steadied, unrest  # noqa: E402
 
 
 def shaking(a):
@@ -68,6 +68,20 @@ class Lifts(unittest.TestCase):
         for order in (faces, [f[::-1] for f in faces]):
             out = outward(np.array(ring), np.array(order).ravel(), np.full(8, 4))
             np.testing.assert_allclose(out[:, :2], np.array(ring)[:, :2], atol=1e-6)
+
+    def test_unrest_is_seen_on_who_stands_still_and_not_on_who_walks(self):
+        calm = np.zeros((60, 20, 3))
+        twitching = calm.copy()
+        twitching[::7, :4, 0] = 0.01  # a few points jump, now and then
+        walking = calm + np.arange(60)[:, None, None] * 0.02
+        self.assertEqual(unrest(calm, calm), 0)
+        self.assertGreater(unrest(twitching, calm), 0.0005)
+        self.assertIsNone(unrest(walking, walking))
+
+    def test_unrest_is_seen_when_a_whole_garment_shakes(self):
+        still = np.zeros((60, 20, 3))
+        shaken = still + np.random.default_rng(5).normal(0, 0.002, still.shape)
+        self.assertGreater(unrest(shaken, still), 0.002)
 
 
 if __name__ == '__main__':

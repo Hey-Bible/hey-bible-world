@@ -12,6 +12,7 @@ from mathutils import Matrix, Quaternion, Vector
 from . import geometry as g
 from . import real_cloth as cloth
 from . import real_textures as paint
+from . import steady
 from .real_bake import Take, tidy
 from .real_rig import Skeleton
 from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
@@ -19,6 +20,7 @@ from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
 MPFB = 'bl_ext.user_default.mpfb'
 PRE = 160  # frames in which the clothes settle before the scene starts
 LONGEST = 1800  # frames a scene may have: after them the clothes would stand still
+CALM_M = 0.0002  # clothes may shake this much in a frame on somebody who stands still
 UP = Vector((0, 0, 1))
 AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
         'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
@@ -44,7 +46,7 @@ LOOKS = {
         'macro': {'age': 0.56, 'muscle': 0.62, 'weight': 0.45, 'height': 0.56}, 'mix': (0.66, 0.20, 0.14),
         'skin': ('middleage_caucasian_male/middleage_lightskinned_male_diffuse.png', (0.66, 0.51, 0.40)),
         'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.14, 0.10, 0.08), 1.0, 1.0), 'brow': (0.10, 0.07, 0.06),
-        'tunic': (0.43, 0.26, 0.17), 'hem': 0.20,
+        'tunic': (0.43, 0.26, 0.17), 'hem': 0.20, 'slender': True,
         'veil': (0.66, 0.60, 0.49), 'veil_stripe': ((0.42, 0.28, 0.19), [(0.20, 0.23), (0.27, 0.28), (0.70, 0.73), (0.77, 0.78)]), 'long': 0.46, 'cord': (0.22, 0.13, 0.08),
         'lift': (0.21, 0.17, 0.03, (-0.92, 0.0, 0.38), (0.0, 1.0, -0.15)), 'late': 0.0,
     },
@@ -644,11 +646,23 @@ class Figure:
                 take.grab(graph)
         by_object = {take.obj.name: take for take in takes}
         tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers], self.room)
+        self._check_calm([(by_object[name], guide) for name, guide in guides.items()])
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:
             take.frames = [at @ spin.T + shift for at, (spin, shift) in zip(take.frames, marks)]
         return takes
+
+    def _check_calm(self, garments):
+        """Stops when clothes twitch on somebody who stands still. Measured in the size that the scene shows."""
+        for take, guide in garments:
+            unrest = steady.unrest(np.array(take.frames) / self.GROWN, np.array(guide.frames) / self.GROWN)
+            if unrest is None:
+                print(f'[cast] {self.name}: {take.obj.name} is not checked for shaking, as its wearer never stands still', flush=True)
+                continue
+            print(f'[cast] {self.name}: {take.obj.name} shakes {unrest * 1000:.3f} mm a frame at rest', flush=True)
+            if unrest > CALM_M:
+                raise ValueError(f'{take.obj.name} shakes {unrest * 1000:.2f} mm a frame at rest, more than {CALM_M * 1000:.2f}')
 
     def _note(self, m):
         """For who carries something: called at every frame, when the pose is set."""
