@@ -25,6 +25,17 @@ class ThingTest(unittest.TestCase):
         volume = sum(np.dot(at[f[0]], np.cross(at[f[k]], at[f[k + 1]])) / 6 for f in faces for k in (1, 2))
         self.assertAlmostEqual(volume, 1.30 * 0.52 * 0.44 - 1.10 * 0.34 * 0.28)  # and its faces look outward
 
+    def test_nobody_at_the_well_stands_in_the_trough(self):
+        points, _ = things.well()['trough'][0]
+        x, y = np.array(points[:4])[:, :2].T  # its outline on the ground, in the model, which looks along -y
+        a = np.radians(villagers.WELL_LOOKS)
+        corners = villagers.WELL + np.stack([-x * np.cos(a) - y * np.sin(a), x * np.sin(a) - y * np.cos(a)], -1)  # as Placed() in HbwCrowd.cpp turns it
+        share = np.linspace(0, 1, 131)[:, None]
+        outline = np.concatenate([one + share * (other - one) for one, other in zip(corners, np.roll(corners, -1, 0))])
+        for way, model in villagers.AT_WELL:
+            at = villagers.around(villagers.WELL, way, villagers.AT_WELL_M)
+            self.assertGreater(np.linalg.norm(outline - at, axis=1).min(), crowd.BODY_M, (way, model))
+
 
 class LaneTest(unittest.TestCase):
     def test_the_way_goes_around_what_costs_much(self):

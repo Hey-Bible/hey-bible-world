@@ -30,6 +30,7 @@ STEEP = 0.45  # nobody chooses a path that rises more than this
 HALF_M = 1.1  # whoever goes keeps this far to the right of the middle of a lane, and so does whoever comes back
 STAIR = (1.1, 4.0)  # how wide an outside stair is, and how long
 WELL = (9.0, 8.0)  # where the road reaches the first houses: the village has no gate of its own
+WELL_LOOKS = 20
 
 # Lanes that people walk down and back: where they lead, and metres a second.
 LANES = {
@@ -58,7 +59,8 @@ CIRCLES = [
     (12.0, -47.0, 0.85, ('matron', 'woman', 'youth')), (22.0, -85.0, 0.80, ('man', 'man')), (60.0, -84.0, 0.85, ('merchant', 'woman', 'matron')), (84.0, -84.5, 0.80, ('woman', 'matron')),
     (-26.0, -78.0, 0.85, ('elder', 'man', 'man')), (62.0, -94.5, 0.80, ('woman', 'youth')), (108.0, -84.0, 0.80, ('man', 'elder')),
 ]
-AT_WELL = [(200, 'matron_talk'), (168, 'woman_listen'), (232, 'woman_listen'), (290, 'youth_listen'), (120, 'woman_talk')]  # compass direction from the well
+AT_WELL_M = 2.0  # from the middle of the well to who stands there
+AT_WELL = [(200, 'matron_talk'), (168, 'woman_listen'), (232, 'woman_listen'), (310, 'youth_listen'), (120, 'woman_talk')]  # compass direction from the well. Its trough lies to the west
 WELL_JARS = [(184, 1.45), (150, 1.55), (216, 1.50), (252, 1.40), (262, 1.62), (103, 1.50)]
 DONKEYS = [(12.2, 9.6, 250.0), (-31.0, -80.5, 60.0), (100.0, -72.0, 200.0), (-88.0, 27.0, 120.0)]
 FLOCK, FLOCK_WIDE, SHEEP = (-98.0, 15.0), (9.0, 6.0), 18
@@ -218,9 +220,9 @@ def people(village):
 
     def put(model, x, y, looks, up=0.0):
         out.append(dressed(model) | {'at': [round(float(x), 3), round(float(y), 3), up], 'looks': round(float(looks) % 360, 1)})
-    put('well_still', *WELL, 20)
+    put('well_still', *WELL, WELL_LOOKS)
     for way, model in AT_WELL:
-        at = around(WELL, way, 2.0)
+        at = around(WELL, way, AT_WELL_M)
         put(model, *at, crowd.bearing(*at, WELL))
     for way, far in WELL_JARS:
         put('jar_still', *around(WELL, way, far), rng.uniform(0, 360))
