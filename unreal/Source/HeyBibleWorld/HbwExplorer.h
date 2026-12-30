@@ -127,6 +127,10 @@ public:
 	/** Opens the page about the nearest place, or closes the page that is open. */
 	void ToggleReading();
 	bool IsStorybook() const;
+	/** Whether the visitor is on the platform of the temple, or above it. */
+	bool InTemple() const;
+	/** Whether the visitor stands under the roof of one of its covered walks. */
+	bool InPortico() const;
 
 	/** Opens the level of a scene, with the visitor at its edge, and starts it. */
 	void EnterMoment(int32 Moment);
@@ -143,6 +147,12 @@ public:
 	int32 Nearest(double& OutMetres) const;
 
 	FHbwGround Ground;
+	/** The middle of the platform of the temple, and half its size. Metres east and north. */
+	FVector2D TempleAt = FVector2D::ZeroVector;
+	FVector2D TempleHalf = FVector2D::ZeroVector;
+	int32 TemplePlace = INDEX_NONE;
+	/** How deep its covered walks are: on three sides, and in the south. */
+	FVector2D TemplePorticoes = FVector2D::ZeroVector;
 	TArray<FHbwPlace> Places;
 	TArray<FHbwMoment> Moments;
 	TArray<FHbwRoad> Roads;
@@ -151,6 +161,7 @@ public:
 
 private:
 	bool LoadPlaces(const FString& Folder);
+	bool LoadTemple(const FString& Folder);
 	bool LoadMoments(const FString& Folder);
 	/** Opens the level that belongs to where the visitor is. */
 	void OpenLevel(bool bStorybook);

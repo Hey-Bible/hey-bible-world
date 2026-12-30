@@ -11,8 +11,8 @@
   { "look": "Realistic", "shot": "jordan", "title": "Road two: the valley", "line": "Across the Jordan" },
   { "look": "Storybook", "shot": "jericho", "title": "Jericho", "line": "The oasis below the desert" },
   { "look": "Realistic", "shot": "desert_road", "title": "The desert road", "line": "Up from Jericho to Jerusalem" },
-  { "look": "Storybook", "shot": "jerusalem", "title": "Jerusalem", "line": "The wall and temple are simple stand-ins" },
-  { "look": "Realistic", "shot": "jerusalem", "title": "Jerusalem", "line": "The wall and temple are simple stand-ins" },
+  { "look": "Storybook", "shot": "jerusalem", "title": "Jerusalem", "line": "The city wall is a simple stand-in" },
+  { "look": "Realistic", "shot": "jerusalem", "title": "Jerusalem", "line": "The city wall is a simple stand-in" },
   { "look": "Storybook", "shot": "arrival", "title": "Bethlehem", "line": "The end of the road" },
   { "look": "Realistic", "shot": "arrival", "title": "Bethlehem", "line": "The end of the road" }
 ]

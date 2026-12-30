@@ -81,7 +81,7 @@ void UHbwExplorer::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	const FString Folder = FPaths::ProjectContentDir() / TEXT("Explore");
-	bLoaded = LoadPlaces(Folder) && LoadMoments(Folder) && Ground.Load(Folder / TEXT("ground.bin"));
+	bLoaded = LoadPlaces(Folder) && LoadMoments(Folder) && Ground.Load(Folder / TEXT("ground.bin")) && LoadTemple(Folder);
 	if (bLoaded && Ground.Roads.Num() != Roads.Num())
 	{
 		UE_LOG(LogHbw, Error, TEXT("ground.bin and arrivals.json do not belong together. Run unreal/Models/explore.py again."));
@@ -92,6 +92,21 @@ void UHbwExplorer::Initialize(FSubsystemCollectionBase& Collection)
 		GoTo(0);
 		Visit.Veil = LevelVeilS;
 	}
+}
+
+bool UHbwExplorer::LoadTemple(const FString& Folder)
+{
+	const TSharedPtr<FJsonObject> Temple = ReadJson(Folder / TEXT("temple.json"));
+	if (!Temple)
+	{
+		return false;
+	}
+	const TArray<TSharedPtr<FJsonValue>>& At = Temple->GetArrayField(TEXT("at"));
+	TempleAt = FVector2D(At[0]->AsNumber(), At[1]->AsNumber());
+	TempleHalf = ReadPoint(*Temple, TEXT("half"));
+	TemplePorticoes = ReadPoint(*Temple, TEXT("porticoes"));
+	TemplePlace = Places.IndexOfByPredicate([](const FHbwPlace& Place) { return Place.Id == TEXT("place.jerusalem-temple"); });
+	return Ground.LoadTemple(Folder / Temple->GetStringField(TEXT("floor")), FVector(At[0]->AsNumber(), At[1]->AsNumber(), At[2]->AsNumber()));
 }
 
 bool UHbwExplorer::LoadPlaces(const FString& Folder)
@@ -362,8 +377,26 @@ void UHbwExplorer::OpenLevel(bool bStorybook)
 	UGameplayStatics::OpenLevel(GetWorld(), FName(Level), true, Options);
 }
 
+bool UHbwExplorer::InTemple() const
+{
+	const FVector2D Off = Visit.At - TempleAt;
+	return FMath::Abs(Off.X) < TempleHalf.X && FMath::Abs(Off.Y) < TempleHalf.Y;
+}
+
+bool UHbwExplorer::InPortico() const
+{
+	const FVector2D Off = Visit.At - TempleAt;
+	const bool bOpen = FMath::Abs(Off.X) < TempleHalf.X - TemplePorticoes.X && Off.Y < TempleHalf.Y - TemplePorticoes.X && Off.Y > TemplePorticoes.Y - TempleHalf.Y;
+	return Visit.Mode == EHbwMode::Walk && InTemple() && !bOpen;
+}
+
 int32 UHbwExplorer::Nearest(double& OutMetres) const
 {
+	if (InTemple())  // the point of the city lies near a corner of the temple
+	{
+		OutMetres = 0;
+		return TemplePlace;
+	}
 	int32 Best = INDEX_NONE;
 	OutMetres = TNumericLimits<double>::Max();
 	for (int32 K = 0; K < Places.Num(); ++K)

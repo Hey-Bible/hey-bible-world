@@ -1,7 +1,9 @@
 // Pic, Depth, Facing and Light are only here so that the engine makes those buffers available.
 float2 uv = GetDefaultSceneTextureUV(Parameters, 1);
 float2 px = View.BufferSizeAndInvSize.zw * max(1.0, View.ViewSizeAndInvSize.y / 1080.0) * 1.0;
-float3 picture = SceneTextureLookup(GetDefaultSceneTextureUV(Parameters, 14), 14, false).rgb;
+// The ink goes on before the frames are smoothed over time: depth shifts a little with every frame, and lines drawn later would
+// crawl even when nothing moves. The colours here are linear, and the drawing is mixed as it is seen.
+float3 picture = pow(max(SceneTextureLookup(GetDefaultSceneTextureUV(Parameters, 14), 14, false).rgb, 0), 1 / 2.2);
 float here = SceneTextureLookup(uv, 1, false).r;
 float3 n = normalize(SceneTextureLookup(uv, 8, false).rgb + 1e-5);
 float2 steps[4] = { float2(1, 0), float2(0, 1), float2(0.707, 0.707), float2(0.707, -0.707) };
@@ -30,4 +32,4 @@ float2 spot = floor(Parameters.SvPosition.xy / 1.5);
 float grain = frac(sin(dot(spot, float2(12.9898, 78.233))) * 43758.5453) - 0.5;
 // In the dark a brown line would shine, so lines are always darker than what they are drawn on.
 float3 line_colour = min(pow($ink$, 1 / 2.2), picture * 0.42);
-return lerp(picture, line_colour, ink * 0.92) * (1 + grain * 0.018);
+return pow(max(lerp(picture, line_colour, ink * 0.92) * (1 + grain * 0.018), 0), 2.2);

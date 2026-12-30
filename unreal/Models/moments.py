@@ -134,41 +134,46 @@ def free_room(floor, points, round_things):
     return room
 
 
-def metres_to(there):
+def metres_to(there, cell=CELL_M):
     """How far it is from every cell to the nearest one that is `there`."""
-    squares = np.where(there, 0.0, np.inf)
-    for _ in range(2):  # first along the columns, then along the rows
-        nearest = squares.copy()
-        for k in range(1, len(squares)):
-            nearest[k:] = np.minimum(nearest[k:], squares[:-k] + k * k)
-            nearest[:-k] = np.minimum(nearest[:-k], squares[k:] + k * k)
-        squares = nearest.T
-    return np.sqrt(squares) * CELL_M
+    rows = np.arange(len(there))[:, None]
+    before = np.maximum.accumulate(np.where(there, rows, -np.inf))
+    after = np.minimum.accumulate(np.where(there, rows, np.inf)[::-1])[::-1]
+    along = np.minimum(rows - before, after - rows) ** 2  # first along the columns, then along the rows
+    nearest = along.copy()
+    i, j = np.nonzero(along)
+    for k in range(1, len(there)):
+        open_ = nearest[i, j] > k * k  # nothing further away is nearer to the others
+        i, j = i[open_], j[open_]
+        if not len(i):
+            break
+        aside = np.minimum(along[i, np.maximum(j - k, 0)], along[i, np.minimum(j + k, len(there) - 1)])
+        nearest[i, j] = np.minimum(nearest[i, j], aside + k * k)
+    return np.sqrt(nearest) * cell
 
 
-def lead_out(room, half, at):
+def lead_out(room, half, at, cell=CELL_M, body=BODY_M):
     """The same room, but where nobody can walk to it shrinks below zero on the way in. The inside of a rock is hollow to
     `free_room`, and somebody who lands there would be shut in: the app pushes along the slope of this map, so out again.
     People walk in from where the visitor arrives, `at`, and from the edge of the stage."""
-    wide = room > BODY_M - CELL_M  # a gap may be a cell wider than the map says
+    wide = room > body - cell  # a gap may be a cell wider than the map says
     found = np.zeros_like(wide)
     found[[0, -1]], found[:, [0, -1]] = wide[[0, -1]], wide[:, [0, -1]]
-    found[tuple(round((v + half) / CELL_M) for v in (at[1], at[0]))] = True
-    count = 0
-    while count != found.sum():
-        count = found.sum()
-        more = found.copy()
-        more[1:] |= found[:-1]
-        more[:-1] |= found[1:]
-        more[:, 1:] |= found[:, :-1]
-        more[:, :-1] |= found[:, 1:]
-        found |= more & wide
-    return np.where(found, room, np.minimum(room, BODY_M - metres_to(found)))
+    found[tuple(round((v + half) / cell) for v in (at[1], at[0]))] = True
+    count = len(room) + 2  # with a rim of cells that are not free, so that no step leads off the map
+    left, seen = np.pad(wide & ~found, 1).ravel(), np.pad(found, 1).ravel()
+    front = np.flatnonzero(seen)
+    while len(front):
+        near = np.concatenate([front + step for step in (1, -1, count, -count)])
+        front = np.unique(near[left[near]])
+        left[front], seen[front] = False, True
+    found = seen.reshape(count, count)[1:-1, 1:-1]
+    return np.where(found, room, np.minimum(room, body - metres_to(found, cell)))
 
 
-def write_floor(path, floor, room):
+def write_floor(path, floor, room, cell=CELL_M):
     with open(path, 'wb') as f:
-        f.write(MAGIC + struct.pack('<idid', len(floor.h), floor.gap, len(room), CELL_M))
+        f.write(MAGIC + struct.pack('<idid', len(floor.h), floor.gap, len(room), cell))
         f.write(floor.h.astype('<f4').tobytes())
         f.write(room.astype('<f4').tobytes())
 

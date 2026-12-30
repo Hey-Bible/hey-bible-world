@@ -1,9 +1,12 @@
 #include "HbwTraveller.h"
 
 #include "Camera/CameraComponent.h"
+#include "Engine/DirectionalLight.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
+#include "Engine/PostProcessVolume.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
@@ -24,6 +27,10 @@ namespace
 	constexpr double RoadUpM = 45.0;
 	constexpr double DegreesPerPixel = 0.12;
 	constexpr double TurnDps = 70.0;
+	constexpr double MorningM = 900.0, AfternoonM = 3000.0;  // from the temple
+	const FRotator MorningSun(-26, 106 + 90, 0);  // from the east, where the temple looks: about half past eight in spring
+	constexpr double ShadeStops = 1.3;  // how much brighter the picture gets under a roof
+	constexpr double NoonDeg = 18.0;  // how much higher the sun stands half way between
 
 	double Ease(double Now, double Wanted, double Seconds, double Speed)
 	{
@@ -58,6 +65,22 @@ void AHbwTraveller::BeginPlay()
 	{
 		Place();
 	}
+	if (Explorer->Playing())  // a scene has a light of its own
+	{
+		return;
+	}
+	TActorIterator<ADirectionalLight> Light(GetWorld());
+	if (Light)
+	{
+		Sun = *Light;
+		Afternoon = Sun->GetActorRotation();
+	}
+	TActorIterator<APostProcessVolume> Volume(GetWorld());
+	if (Volume && !Explorer->IsStorybook())
+	{
+		Settings = *Volume;
+		Bright = Settings->Settings.AutoExposureBias;
+	}
 }
 
 void AHbwTraveller::Tick(float Delta)
@@ -85,6 +108,8 @@ void AHbwTraveller::Tick(float Delta)
 	}
 	StayNear();
 	Place();
+	TurnSun();
+	OpenEyes(Seconds);
 }
 
 bool AHbwTraveller::Held(const FKey& Key) const
@@ -166,7 +191,7 @@ void AHbwTraveller::Walk(double Seconds)
 	const bool bRun = Held(EKeys::LeftShift) || Held(EKeys::RightShift), bScene = Explorer->Playing() != nullptr;
 	const double Metres = (bScene ? (bRun ? SceneRunMps : SceneWalkMps) : (bRun ? RunMps : WalkMps)) * Visit.Haste * Seconds;
 	const FVector2D Front = Ahead(Visit.Heading), Side(Front.Y, -Front.X);
-	const int32 Parts = FMath::Max(1, FMath::CeilToInt32(Metres / (bScene ? 0.1 : 1.0)));  // never step over a wall
+	const int32 Parts = FMath::Max(1, FMath::CeilToInt32(Metres / (bScene ? 0.1 : 0.25)));  // well under a body, or a fast visitor comes out behind a thin wall
 	// Also while standing still: somebody who lands on a house must not stay in it. A zero step then goes once.
 	for (int32 K = 0; K < (Step.IsZero() ? 1 : Parts); ++K)
 	{
@@ -255,6 +280,33 @@ void AHbwTraveller::Place()
 	const double Up = FMath::Max(Visit.Up, Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + 1);
 	SetActorLocationAndRotation(FVector(Visit.At.X, -Visit.At.Y, Up) * 100, FRotator(Visit.Tilt, Visit.Heading - 90, 0));
 	Camera->SetConstraintAspectRatio(false);
+}
+
+void AHbwTraveller::TurnSun()
+{
+	if (!Sun.IsValid())
+	{
+		return;
+	}
+	const double Away = FVector2D::Distance(Explorer->Visit.At, Explorer->TempleAt);
+	const double Share = FMath::SmoothStep(0.0, 1.0, (AfternoonM - Away) / (AfternoonM - MorningM));
+	if (Share == Morning)
+	{
+		return;  // a sun that stands still keeps its shadows
+	}
+	Morning = Share;
+	Sun->SetActorRotation(FRotator(FMath::Lerp(Afternoon.Pitch, MorningSun.Pitch, Share) - NoonDeg * FMath::Sin(UE_DOUBLE_PI * Share),
+		Afternoon.Yaw + FMath::FindDeltaAngleDegrees(Afternoon.Yaw, MorningSun.Yaw) * Share, 0));
+}
+
+void AHbwTraveller::OpenEyes(double Seconds)
+{
+	if (!Settings.IsValid())
+	{
+		return;
+	}
+	Shade = Ease(Shade, Explorer->InPortico() ? 1 : 0, Seconds, 2.5);
+	Settings->Settings.AutoExposureBias = float(Bright + ShadeStops * Shade);
 }
 
 /** Draws fewer dots than a large screen has and scales the picture up, so that it stays smooth. */

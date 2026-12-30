@@ -31,6 +31,7 @@ Build Bethlehem first: its houses, trees and materials are used here too.
 bun run unreal:journey                                  # heights, water, river and roads from the data
 
 <Blender's own python3> unreal/Models/journey.py        # numpy only; a minute
+<Blender's own python3> unreal/Models/temple.py         # the temple in Jerusalem, and its floor for the app
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/journey.py -unattended -AllowCommandletRendering
 ```
 
@@ -53,10 +54,10 @@ This takes about four minutes and makes `unreal/Saved/StagedBuilds/Mac/HeyBibleW
 How it is put together, in `unreal/Source/HeyBibleWorld`:
 
 - `HbwExplorer` holds the places and where the visitor is. It outlives a level, so the look changes on the spot.
-- `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses, walls and the temple block the way; trees do not. Somebody who lands on the temple platform stands on its top.
+- `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses and walls block the way; trees do not. The temple has a floor file of its own (`temple.floor`), like the scenes, so its steps, gates and columns are exact to 25 cm. Near the temple the sun moves to the east, because the golden front looks that way. Under the roofs of its covered walks the realistic picture gets brighter, as eyes do.
 - `HbwStage` plays a scene around the visitor. It moves what the scene scripts tagged, as `render.py` does for the films, and holds the last picture. The scenes are at the same place on the map as the land, so going in and out only changes the level. To keep them fast, only the two strongest lamps throw shadows, and shadows are coarser than in the films.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys and folds into an (i) at the bottom. The words for how sure we are stand for the four levels in [validation.md](validation.md).
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `story_check.json` and `story_film.json` do the same for the scenes. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
@@ -92,7 +93,11 @@ The app draws 720 lines in the storybook look and 600 in the realistic look, and
 | Birth | 18.4 ms (54 a second) | 26.5 ms (38 a second) |
 | Wise men | 20.3 ms (49 a second) | 26.3 ms (38 a second) |
 
-Almost all of the extra time goes into shadows. With a shadow for every lamp, the wise men took 44 ms in the realistic look.
+In the courts of the temple the usual frame is 16.7 ms in both looks, and one in twenty takes 33 ms.
+
+The ink of the storybook look is drawn before the frames are smoothed over time. Drawn after it, every line crawls while you stand still. Two different surfaces must not lie in one plane, or the picture flickers between them: Nanite rounds to 1 cm, so keep them 6 cm apart (`SKIN` in `temple.py`; `test_temple.py` checks it).
+
+Almost all of the extra time in the scenes goes into shadows. With a shadow for every lamp, the wise men took 44 ms in the realistic look.
 
 The app may use no network and no files of yours. It is signed for this Mac only: another Mac refuses to open it.
 
@@ -205,10 +210,12 @@ On the journey:
 | The line of the Jordan | The lowest ground in the valley today, not the river bed of that time |
 | The width of the Jordan | Staging. The heights are 30 m apart, too coarse for the river, so a bed about 60 m wide is cut for it, wider than the real one |
 | Sychar | Built as a village. Shechem beside it is left empty, because it was probably destroyed in 128 BC |
-| Jerusalem's wall and temple | Staging: plain stand-ins. We have no cited sizes yet |
+| Jerusalem's city wall | Staging: a plain stand-in. We have no cited line yet |
+| The temple | The sizes are claims of `place.jerusalem-temple`. Where the sources disagree, the first position is built and the others are listed on its page |
+| In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished and empty. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
-| In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, a slope of the Mount of Olives |
+| In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, the outer court with the front of the house in sight |
 
 In the birth scene, the `choices` in its plan say the same: the house over the cave, the wooden shelter, the animals, the lamp, the clothes and the place itself are ours. The cave of a house and the stone manger rest on claims of `event.birth-of-jesus`.
 
