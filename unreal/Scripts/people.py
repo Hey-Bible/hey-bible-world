@@ -45,6 +45,16 @@ PEOPLE = {
         'preset': 'Mikel', 'size': 0.96, 'chest': 0.85, 'skin': {'u': 0.52, 'v': 0.60},
         'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Fine'},
     },
+    'simeon': {
+        'preset': 'Walter', 'size': 0.95, 'chest': 0.80, 'skin': {'u': 0.50, 'v': 0.60},
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Unruly', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.95, 'hairMelanin': 0.25},
+    },
+    'anna': {
+        'preset': 'Grace', 'size': 0.93, 'chest': 0.85, 'skin': {'u': 0.52, 'v': 0.60, 'show_top_underwear': False},
+        'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.8, 'hairMelanin': 0.4},
+    },
 }
 
 

@@ -90,14 +90,19 @@ class Infant:
         cloth.flat_uv(roll, 0.2)
         self._add(roll, f'swaddle_{self.name}', linen, 0.016)
 
+    def place(self, m):
+        """How he is turned and where he lies at a moment."""
+        return self.turn, self.shift
+
     def record(self, scene, total):
         takes = []
         for obj, breath in self.parts:
             take, at = Take(obj), cloth.points(obj)
             take.shape = take._shape(obj.data)
             for frame in range(total):
-                swell = 1 + breath * math.sin(2.6 * moment(scene, frame).time) * np.clip(1 - np.abs(at[:, 0] + 0.02) / 0.12, 0, 1)
+                m = moment(scene, frame)
+                (turn, shift), swell = self.place(m), 1 + breath * math.sin(2.6 * m.time) * np.clip(1 - np.abs(at[:, 0] + 0.02) / 0.12, 0, 1)
                 moved = at * np.stack([np.ones(len(at)), swell, swell], -1)
-                take.frames.append((moved @ self.turn.T + self.shift).astype(np.float32))
+                take.frames.append((moved @ turn.T + shift).astype(np.float32))
             takes.append(take)
         return takes

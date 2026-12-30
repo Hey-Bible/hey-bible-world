@@ -27,6 +27,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-29 | [Inside the Christmas story](2026-12-29-inside-the-story.md) |
 | 2026-12-29 | [Herod's temple](2026-12-29-the-temple.md) |
 | 2026-12-29 | [One row for the app](2026-12-29-one-row-for-the-app.md) |
+| 2026-12-29 | [Simeon and Anna in the temple](2026-12-29-simeon-and-anna.md) |
 
 ## Writing an entry
 

@@ -1,20 +1,23 @@
 """Animates the storybook people and animals of a scene, and writes them as Alembic files.
 
-    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi>
+    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi | presentation>
 
-Reads what shepherds.py, birth.py or magi.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
+Reads what shepherds.py, birth.py, magi.py or presentation.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
 """
 import os
 import sys
 
 import bpy
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from cast import story, story_magi  # noqa: E402
+from cast import story, story_magi, story_temple  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
+
+CHECKED = 40  # about how many frames of a file are read back
 
 
 def moves(root):
@@ -63,15 +66,33 @@ def export(folder, name, roots, total):
         for obj in moves(root):
             obj.select_set(True)
     path = os.path.join(folder, f'{name}.abc')
-    bpy.ops.wm.alembic_export(filepath=path, start=0, end=total - 1, selected=True, uvs=False, normals=True, face_sets=True, triangulate=True,
+    # Every frame needs the same triangles. By default a face is cut along its shorter side, which changes as a sleeve bends.
+    # Unreal then takes each frame for a new mesh: it moves in steps of a thirtieth of a second, and it smears in the app.
+    bpy.ops.wm.alembic_export(filepath=path, start=0, end=total - 1, selected=True, uvs=False, normals=True, face_sets=True, triangulate=True, quad_method='FIXED',
                               apply_subdiv=True, export_hair=False, export_particles=False, evaluation_mode='RENDER')
     print(f'{name}: {os.path.getsize(path) / 1e6:.0f} MB')
+
+
+def check(folder, name, total):
+    """Reads a file back, and stops if a part has other triangles in one frame than in another."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.wm.alembic_import(filepath=os.path.join(folder, f'{name}.abc'), always_add_cache_reader=True)
+    parts, first = [o for o in bpy.data.objects if o.type == 'MESH'], {}
+    for frame in range(0, total, max(1, total // CHECKED)):
+        bpy.context.scene.frame_set(frame)
+        graph = bpy.context.evaluated_depsgraph_get()
+        for obj in parts:
+            loops = obj.evaluated_get(graph).data.loops
+            corners = np.empty(len(loops), np.int32)
+            loops.foreach_get('vertex_index', corners)
+            if not np.array_equal(first.setdefault(obj.name, corners), corners):
+                raise RuntimeError(f'{name}: {obj.name} has other triangles in frame {frame} than in the first frame')
 
 
 def main():
     words = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if len(words) != 1:
-        raise SystemExit('Say which scene: -- shepherds, -- birth or -- magi.')
+        raise SystemExit('Say which scene: -- shepherds, -- birth, -- magi or -- presentation.')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage = Stage(words[0])
     scene, folder = stage.scene, os.path.join(stage.folder, 'story')
@@ -93,6 +114,8 @@ def main():
             return story.Newborn(kit, member, MANGER_TOP_M)
         if member['pose'] in story_magi.POSES:
             return story_magi.POSES[member['pose']](kit, member)
+        if member['pose'] in story_temple.POSES:
+            return story_temple.POSES[member['pose']](kit, member, stage)
         return story.Figure(kit, member, stage.focus())
 
     files = {'people': cast_of(person, *stage.figures())}
@@ -106,6 +129,8 @@ def main():
     record([actor for actors, _ in files.values() for actor in actors], kit, scene, total)
     for name, (_, roots) in files.items():
         export(folder, name, roots, total)
+    for name in files:
+        check(folder, name, total)
 
 
 main()

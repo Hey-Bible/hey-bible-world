@@ -32,6 +32,10 @@ class Moment:
     arrival: float = 0.0  # how far those who walk in have come
     arrived: bool = False  # whether they are in the picture at all
     worship: float = 0.0  # how far those who bring gifts have knelt down
+    giving: float = 0.0  # how far the child has passed from one pair of arms to the other
+    praise: float = 0.0  # how far the one who took him has lifted his face
+    joining: float = 0.0  # how far those who come up later have come
+    thanks: float = 0.0  # how far somebody has lifted their hands
 
 
 def frames_of(shot):
@@ -65,7 +69,22 @@ def moment(scene, frame):
     walk = shot['cues'].get('arrival', (0, 0))
     steps = stroll(t / 0.86) if walk[1] == 1 else t  # who is still under way when the shot ends does not slow down
     return Moment(shot['id'], frame / FPS, cue('glory', 0.12, 0.5), cue('host', 0.05, 0.85), cue('awe', 0.22, 0.6),
-                  lerp(*walk, steps), walk[1] > 0, later('worship', min(max((t - 0.05) / 0.75, 0.0), 1.0)))
+                  lerp(*walk, steps), walk[1] > 0, later('worship', part(t, 0.05, 0.80)), later('giving', part(t, 0.02, 0.95)),
+                  later('praise', smoothstep(part(t, 0.05, 0.55))), later('joining', amble(part(t, 0.03, 0.66))), later('thanks', smoothstep(part(t, 0.65, 0.89))))
+
+
+def part(t, begin, end):
+    """How much of the time from `begin` to `end` has gone."""
+    return min(max((t - begin) / (end - begin), 0.0), 1.0)
+
+
+def amble(t):
+    """Walks at an even pace, but starts and stops softly."""
+    soft = 0.2
+    pace = 1 / (1 - soft)
+    if t < soft:
+        return pace * t * t / (2 * soft)
+    return pace * (t - soft / 2) if t < 1 - soft else 1 - pace * (1 - t) ** 2 / (2 * soft)
 
 
 def kneeling(m, late):
@@ -86,24 +105,28 @@ TURN_M = 0.9  # how much way it takes to go round a corner
 
 class Walk:
     """How somebody walks in from member['from'] to member['at'], and past member['via'] if there is one. Without a
-    `from` they are there all the time."""
+    `from` they are there all the time. Who `joins` stands at `from` until the joining cue runs."""
 
     def __init__(self, member):
-        self.end, self.facing = member['at'], member['facing_deg']
-        self.start = member.get('from', self.end)
+        self.end, self.facing, self.stride = member['at'], member['facing_deg'], STRIDE_M
+        self.start, self.joins = member.get('from', self.end), member.get('joins', False)
         corner = member.get('via', self.end)
         self.corner, self.first = corner, math.dist(self.start, corner)
         self.long = self.first + math.dist(corner, self.end)
         self.way = bearing(self.start, corner) if self.long else self.facing
         self.then = bearing(corner, self.end) if corner != self.end else self.way
 
+    def come(self, m):
+        """How much of the way lies behind them, 0 to 1."""
+        return m.joining if self.joins else m.arrival
+
     def seen(self, m):
-        return not self.long or m.arrived
+        return not self.long or self.joins or m.arrived
 
     def at(self, m):
         if not self.long:
             return tuple(self.end)
-        gone = m.arrival * self.long
+        gone = self.come(m) * self.long
         if gone < self.first:
             return lerp(tuple(self.start), tuple(self.corner), gone / self.first)
         return lerp(tuple(self.corner), tuple(self.end), (gone - self.first) / (self.long - self.first or 1))
@@ -112,13 +135,14 @@ class Walk:
         """Which way they face: along the way, and at the end to what they came for."""
         if not self.long:
             return self.facing
-        way = turn(self.way, self.then, smoothstep((m.arrival * self.long - self.first) / TURN_M + 0.5))
-        return turn(way, self.facing, smoothstep((m.arrival - 0.82) / 0.18))
+        way = turn(self.way, self.then, smoothstep((self.come(m) * self.long - self.first) / TURN_M + 0.5))
+        return turn(way, self.facing, smoothstep((self.come(m) - 0.82) / 0.18))
 
     def step(self, m):
         """Where in the stride they are, 0 to 1 and on, and how long their steps are: 0 when they stand."""
-        left = self.long * (1 - m.arrival)
-        return m.arrival * self.long / STRIDE_M, smoothstep(left / 0.7) if self.long else 0.0
+        gone = self.come(m) * self.long
+        left = min(gone, self.long - gone) if self.joins else self.long - gone  # who joins starts from standing still
+        return gone / self.stride, smoothstep(left / 0.7) if self.long else 0.0
 
 
 def flicker(t):

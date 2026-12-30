@@ -134,25 +134,48 @@ def group(obj, name, values):
         made.add([int(i)], float(min(values[i], 1.0)), 'REPLACE')
 
 
-def hang(obj, pin, frames, rests_on, mass=0.35, stiff=18.0, bend=2.5, gap=0.006, own=False, quality=5):
+def hang(obj, pin, frames, rests_on, mass=0.35, stiff=18.0, bend=2.5, gap=0.006, own=False, quality=5, friction=6.0):
     """Turns the mesh into cloth, held by the group `pin`, that touches only the objects in `rests_on`."""
     touch = bpy.data.collections.new(f'{obj.name}-touch')
     for other in rests_on:
         touch.objects.link(other)
     mod = obj.modifiers.new('Cloth', 'CLOTH')
     s, c = mod.settings, mod.collision_settings
-    s.quality, s.mass, s.air_damping = quality, mass, 1.2
+    s.quality, s.mass, s.air_damping = quality, mass, 4.0
     s.tension_stiffness = s.compression_stiffness = stiff
     s.shear_stiffness, s.bending_stiffness = stiff * 0.35, bend
-    s.tension_damping = s.compression_damping = 8.0
-    s.bending_damping = 0.6
+    s.tension_damping = s.compression_damping = s.shear_damping = 20.0
+    s.bending_damping = 5.0
     s.vertex_group_mass, s.pin_stiffness = pin, 1.0
-    c.use_collision, c.distance_min, c.collision_quality, c.friction = True, gap, 2, 6.0
+    c.use_collision, c.distance_min, c.collision_quality, c.friction = True, gap, 2, friction
     c.collection = touch
     c.use_self_collision, c.self_distance_min = own, 0.006
     soft = obj.modifiers.new('soft', 'SMOOTH')  # wool is thick: it does not crease as sharply as the simulation does
     soft.factor, soft.iterations = 0.5, 4
     mod.point_cache.frame_start, mod.point_cache.frame_end = frames
+
+
+def guide(obj):
+    """The same piece of clothing without the simulation: it goes along with the bones, and never shakes. A skirt goes
+    along with the hips, not with each leg."""
+    still = obj.copy()
+    still.data = obj.data.copy()
+    bpy.context.scene.collection.objects.link(still)
+    still.modifiers.remove(still.modifiers['Cloth'])
+    legs = {g.index for g in still.vertex_groups if g.name.startswith(('thigh', 'calf', 'foot', 'ball'))}
+    hips = still.vertex_groups.get('pelvis')
+    if legs and hips:
+        for v in still.data.vertices:
+            share = sum(w.weight for w in v.groups if w.group in legs)
+            if share:
+                hips.add([v.index], share, 'ADD')
+        for k in sorted(legs, reverse=True):
+            still.vertex_groups.remove(still.vertex_groups[k])
+    keys = still.data.shape_keys
+    if keys:  # the belt is tied before the scene starts
+        keys.animation_data_clear()
+        keys.key_blocks['belt'].value = 1
+    return still
 
 
 def solid(obj, thick, friction=8.0):
@@ -282,6 +305,13 @@ def cinch(obj, waist, figure, wide=0.012, folds=17):
     obj.shape_key_add(name='Basis')
     obj.shape_key_add(name='belt').data.foreach_set('co', (p + (q - p) * near).ravel())
     return held
+
+
+def at_throat(p, neck):
+    """1 just below the front of the collar, and less all around. The chest that comes with a MetaHuman head is under there."""
+    front = p[(np.abs(p[:, 0]) < 0.02) & (p[:, 1] < neck.y)]
+    edge = front[front[:, 2].argmax()]
+    return np.exp(-0.5 * (((p - (edge - (0, 0, 0.03))) / 0.05) ** 2).sum(1))
 
 
 def belt_line(figure, waist, wide):

@@ -12,12 +12,13 @@ from mathutils import Matrix, Quaternion, Vector
 from . import geometry as g
 from . import real_cloth as cloth
 from . import real_textures as paint
-from .real_bake import Take, keep_outside
+from .real_bake import Take, tidy
 from .real_rig import Skeleton
 from .timeline import STRIDE_M, Walk, bearing, lerp, moment, smoothstep, turn
 
 MPFB = 'bl_ext.user_default.mpfb'
 PRE = 160  # frames in which the clothes settle before the scene starts
+LONGEST = 1800  # frames a scene may have: after them the clothes would stand still
 UP = Vector((0, 0, 1))
 AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
         'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
@@ -144,6 +145,8 @@ class Figure:
     """One person, built and clothed at the origin, facing -y, and set on the mark when recorded. Who walks in
     does it on the spot first; the recording moves the steps over the ground."""
 
+    STRIDE_M, GRIP = STRIDE_M, 1.0  # the length of two steps, and how much the clothes cling, where 1 is coarse wool
+    BOW, NOD = 16, 18  # how far somebody who walked in bends over and looks down to what he came for, in degrees
     GROWN = 1  # a child is dressed this much larger than life, because the clothes are cut for grown people
 
     def __init__(self, member, light_at, floor, look, folder):
@@ -155,6 +158,7 @@ class Figure:
         self.phase = {'elder': 0.0, 'younger': 2.1, 'youth': 4.0}.get(self.name, 1.0)
         self.materials, self.worn, self.unseen, self.turns = {}, [], [], []
         self.walk = Walk(member)
+        self.walk.stride = self.STRIDE_M
         x, y = member['at']
         self.place = Matrix.Translation((x, y, floor(x, y))) @ Matrix.Rotation(math.pi - math.radians(member['facing_deg']), 4, 'Z')
         self._person()
@@ -276,7 +280,7 @@ class Figure:
         leather = self.material('leather', paint.grain(self.folder, 'leather', (0.24, 0.145, 0.085), 40, 0.6, 'leather', 30, 20, 1.5))
         self.core = cloth.plain_copy(self.body, 0.16)
         self._bones(self.core)
-        cloth.solid(self.core, 0.012)
+        cloth.solid(self.core, 0.012, 8.0 * self.GRIP)
         self.floor_parts = self._ground()
         self.layers = []  # what lies on what: the outer thing, the inner thing, the gap, and how deep it may have sunk in
         tunic, waist = cloth.tunic(f'{name}-tunic', self, wool, hem=look['hem'], flare=look.get('flare', 0.31))
@@ -290,9 +294,10 @@ class Figure:
         collar = np.clip(1 - (np.hypot(p[:, 0], p[:, 1] - neck.y) - 0.105) / 0.02, 0, 1) * (p[:, 2] > neck.z - 0.08)
         lap = 0.40 * np.clip((waist - 0.12 - p[:, 2]) / 0.20, 0, 1) if self.seated else 0.0  # keeps his skirt over his knees
         cloth.group(tunic, 'pin', np.maximum.reduce([held, collar, self._cuffs(p) * 0.6, self._sleeves(p), np.zeros(len(p)) + lap]))
+        self.room = {tunic.name: cloth.at_throat(p, neck) * look['throat']} if 'throat' in look else {}
         self.belt_key = tunic.data.shape_keys.key_blocks['belt']
         self._bones(tunic)
-        cloth.hang(tunic, 'pin', (1, PRE + 700), [self.core, *self.floor_parts])
+        cloth.hang(tunic, 'pin', (1, PRE + LONGEST), [self.core, *self.floor_parts], friction=6.0 * self.GRIP)
         self.worn.append(tunic)
         self.outermost = tunic
         self.layers.append((tunic, self.skin, 0.004, 0.03))
@@ -364,7 +369,7 @@ class Figure:
         collar = np.clip(1 - (np.hypot(p[:, 0], p[:, 1] - neck.y) - 0.135) / 0.03, 0, 1) * (p[:, 2] > neck.z - 0.10) * (p[:, 1] > neck.y - 0.03)
         cloth.group(mantle, 'pin', collar)
         self._bones(mantle)
-        cloth.hang(mantle, 'pin', (1, PRE + 700), [self._padding(), *self.floor_parts], mass=0.5, bend=4.0)
+        cloth.hang(mantle, 'pin', (1, PRE + LONGEST), [self._padding(), *self.floor_parts], mass=0.5, bend=4.0)
         self.worn.append(mantle)
         self.layers.append((mantle, self.outermost, 0.016, 0.17, bool(look.get('mantle_hem'))))
         self.outermost = mantle
@@ -378,7 +383,7 @@ class Figure:
             self._on_head(piece)
             self.worn.append(piece)
         cloth.group(veil, 'pin', held)
-        cloth.hang(veil, 'pin', (1, PRE + 700), [self.core, self._padding()], mass=0.25, bend=0.6)
+        cloth.hang(veil, 'pin', (1, PRE + LONGEST), [self.core, self._padding()], mass=0.25, bend=0.6)
         self.layers.append((veil, self.skin, 0.006, 0.05))
         if 'cap_band' not in look:  # the short flap of a cap hangs free of the shoulders
             self.layers.append((veil, self.outermost, 0.010, 0.09))
@@ -510,11 +515,11 @@ class Figure:
         shares = {'pelvis': 0.0 if self.seated else 0.22, 'spine_01': 0.14, 'spine_02': 0.16, 'spine_03': 0.16, 'neck_01': 0.12, 'head': 0.20}
         stoop = self.look.get('stoop') or {'elder': 12, 'younger': 3, 'youth': 16}.get(self.name, 4)
         if self.walk.long:
-            stoop = lerp(16, 7, pace)  # he bows a little to what he came for
+            stoop = lerp(self.BOW, 7, pace)  # he bows a little to what he came for
         lean = lerp(stoop, -9, awe) + 0.6 * breath
         down = self.look.get('nod') or {'elder': 4, 'younger': 7, 'youth': -4}.get(self.name, 0)
         if self.walk.long:
-            down = lerp(18, 2, pace)
+            down = lerp(self.NOD, 2, pace)
         nod = lerp(down + 1.5 * sway, -8, awe)
         glance = (1 - awe) * math.radians(9) * math.sin(0.6 * m.time + self.phase)
         facing = 0.0
@@ -543,7 +548,7 @@ class Figure:
             x, y = ankle.x * 0.78, ankle.y + (-0.10 if side > 0 else 0.03)
         swing = max(0.0, (phase - 0.6) / 0.4)
         ahead = lerp(0.5, -0.5, phase / 0.6) if phase < 0.6 else lerp(-0.5, 0.5, smoothstep(swing))
-        y, lift = lerp(y, ankle.y - ahead * 0.6 * STRIDE_M, pace), 0.085 * math.sin(math.pi * swing) * pace
+        y, lift = lerp(y, ankle.y - ahead * 0.6 * self.walk.stride, pace), 0.085 * math.sin(math.pi * swing) * pace
         target = Vector((x, y, ankle.z + self.below(x, y - 0.06) + 0.014 + lift))
         self.bones.limb(f'thigh_{s}', f'calf_{s}', f'foot_{s}', target, (side * (0.45 if self.seated and not self.look.get('close') else 0.12), -1, 0.1))
         self.level(f'foot_{s}', side * 8, pace * (18 * math.sin(math.pi * swing) - 10 * max(0.0, ahead - 0.3)))
@@ -598,6 +603,8 @@ class Figure:
 
     def record(self, scene, total):
         """Poses him at every frame, lets the clothes follow, and reads everything back on his mark."""
+        if total > LONGEST:
+            raise ValueError(f'The scene has {total} frames, and clothes move for {LONGEST} only')
         b, still = self.bones, moment(scene, 0)
         self.pose(still)
         first = {n: q.copy() for n, q in b.pose.items()}
@@ -621,6 +628,7 @@ class Figure:
         self.belt_key.value = 1
         self.belt_key.keyframe_insert('value', frame=40)
         takes = [Take(obj) for obj in (*self.worn, *self.unseen)]
+        guides = {obj.name: Take(cloth.guide(obj)) for obj in self.worn if 'Cloth' in obj.modifiers}
         stage = bpy.context.scene
         stage.frame_start, stage.frame_end = 1, PRE + total
         print(f'[cast] {self.name}: ' + ', '.join(f'{o.name} {len(o.data.vertices)}' for o in self.worn), flush=True)
@@ -632,11 +640,10 @@ class Figure:
             if frame <= PRE:
                 continue
             graph = bpy.context.evaluated_depsgraph_get()
-            for take in takes:
+            for take in (*takes, *guides.values()):
                 take.grab(graph)
         by_object = {take.obj.name: take for take in takes}
-        for outer, inner, *room in self.layers:
-            keep_outside(by_object[outer.name], by_object[inner.name], *room)
+        tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers], self.room)
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:

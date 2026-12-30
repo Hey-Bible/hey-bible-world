@@ -1,4 +1,4 @@
-"""What the night scenes share: importing a moving cast, its materials, the light of the night, and building a level.
+"""What the scenes with a cast share: importing it, its materials, the light of the night, and building a level.
 
 shepherds.py makes the shared materials in MATERIALS, so run it before any other night scene. Its `materials` step deletes
 and makes them again, so after re-running it, re-run the `materials` and `levels` steps of every other night scene too.
@@ -375,7 +375,8 @@ def build_level(look, layout):
 
 def run(words, data, game, story_materials, real_materials, *levels):
     """The steps of a scene script: models, cast, materials and levels. No step means all of them."""
-    steps = words if set(words) - {'real', 'story'} else [*words, 'models', 'cast', 'materials', 'levels']
+    own = ['models'] if os.path.isdir(os.path.join(data, 'models')) else []  # a scene may use only models of others
+    steps = words if set(words) - {'real', 'story'} else [*words, *own, 'cast', 'materials', 'levels']
     unknown = set(steps) - {'models', 'cast', 'materials', 'levels', 'real', 'story'}
     if unknown:
         raise RuntimeError(f'Unknown step: {", ".join(sorted(unknown))}')

@@ -7,7 +7,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cast.sleeves import along, in_sleeves  # noqa: E402
+from cast.sleeves import along, in_sleeves, sunk_in  # noqa: E402
 
 SIZE = 0.8  # the boy, as he stands before he is posed: his cuffs hang at the height of his belt
 ELBOW, WRIST = (0.29, -0.02, 1.00), (0.40, -0.17, 0.89)
@@ -29,6 +29,13 @@ class SleevesTest(unittest.TestCase):
         t, far = along(np.array([(0.5, 0.1, 0.0), (-1.0, 0.0, 0.0)]), (0, 0, 0), (1, 0, 0))
         np.testing.assert_allclose(t, [0.5, -1.0])
         np.testing.assert_allclose(far, [0.1, 1.0])
+
+    def test_only_cloth_behind_or_too_close_has_sunk_in(self):
+        gap = 0.016
+        self.assertTrue(sunk_in(-0.05, 0.05, gap), 'behind the inner cloth')
+        self.assertTrue(sunk_in(0.01, 0.01, gap), 'too close to it')
+        self.assertFalse(sunk_in(0.05, 0.05, gap), 'well outside')
+        self.assertFalse(sunk_in(0.002, 0.08, gap), 'well outside, beside the sharp edge of a fold')
 
 
 if __name__ == '__main__':

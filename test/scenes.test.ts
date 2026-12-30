@@ -265,3 +265,49 @@ describe('the scene of the wise men', () => {
     expect(positions).toContainEqual(expect.objectContaining({ claim: 'person.magi#number', position: 'alternative 1' }));
   });
 });
+
+describe('the scene of Simeon and Anna', () => {
+  const path = 'scenes/nativity/presentation.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+  const member = (spec: any, id: string) => spec.cast.flatMap((c: any) => c.members).find((m: any) => m.id === id);
+  const without = (cue: string) => after((s) => s.shots.forEach((shot: any) => delete shot.cues[cue]));
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('needs the cues that move the child, and that bring Anna', async () => {
+    expect(await without('giving')).toEqual(['simeon take the child, but no shot has a giving cue']);
+    expect(await without('joining')).toEqual(['anna join later, but no shot has a joining cue']);
+    expect(await without('arrival')).toEqual(['mary, joseph, simeon walk in, but no shot has an arrival cue']);
+  });
+
+  it('never leaves the child without arms', async () => {
+    expect(await after((s) => (member(s, 'simeon').pose = 'standing'))).toContain(
+      'mary is carrying-child, joseph is carrying-birds, jesus is in-arms, anna is giving-thanks, so someone must be carrying-child and someone taking-child',
+    );
+  });
+
+  it('needs both people of the hand-over for every pose that is built around it', async () => {
+    for (const pose of ['giving-thanks', 'carrying-birds', 'carrying-child', 'taking-child', 'in-arms']) {
+      const errors = await after((s) => {
+        for (const c of s.cast) for (const m of c.members) m.pose = m.id === 'anna' ? pose : 'standing';
+      });
+      expect(errors).toContain(`anna is ${pose}, so someone must be carrying-child and someone taking-child`);
+    }
+  });
+
+  it('needs to know where somebody who joins later waits', async () => {
+    expect(await after((s) => delete member(s, 'anna').from)).not.toEqual([]);
+  });
+
+  it('says that the court, the hour, the birds and their ages are our choice', async () => {
+    const { staging } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(staging.viewpoint.basis).toBe('staging-choice');
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['morning', 'empty-courts', 'finished-temple', 'simeons-age', 'annas-age', 'two-doves']));
+  });
+});

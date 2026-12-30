@@ -1,4 +1,4 @@
-"""Which points of a garment belong to its sleeves. No bpy, so it is tested without Blender."""
+"""Which points of a garment belong to its sleeves, and which have sunk into the cloth below. No bpy, so it is tested without Blender."""
 import numpy as np
 
 LOOSE_M = 0.13  # a wide sleeve on a grown man reaches this far from the line of his forearm
@@ -17,3 +17,10 @@ def in_sleeves(p, forearms, size=1.0):
     for elbow, wrist in forearms:
         out |= along(p, elbow, wrist)[1] < LOOSE_M * size
     return out
+
+
+def sunk_in(near, far, gap):
+    """True when a point of the outer cloth lies too close to the inner one, or behind it. `far` is its distance from the
+    nearest spot there and `near` the part of it along the way that spot faces. At the sharp edge of a fold `near` is
+    about 0 even for a point well outside: that one stays, or it would be pulled in and leave a hole."""
+    return far < gap or near < -0.5 * far

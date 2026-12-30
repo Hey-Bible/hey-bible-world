@@ -560,7 +560,7 @@ TSharedRef<SWidget> SHbwOverlay::SceneButtons()
 	Toggle->SetVisibility(TAttribute<EVisibility>::CreateLambda(Running));
 	Row->AddSlot()[Toggle];
 	Row->AddSlot()[Button(LOCTEXT("Again", "Play again"), [this] { Explorer->PlayAgain(); })];
-	Row->AddSlot()[Button(LOCTEXT("Leave", "Back to the day"), [this] { Explorer->LeaveMoment(); })];
+	Row->AddSlot()[Button(LOCTEXT("Leave", "Leave the scene"), [this] { Explorer->LeaveMoment(); })];
 	return Row;
 }
 

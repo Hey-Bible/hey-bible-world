@@ -23,7 +23,7 @@ SENSOR_MM = 36.0
 CUES = '/Game/Shepherds/Materials/Cues'
 
 # Where the levels of a scene are, and the folder with its layout.
-SCENES = {'/Game/Bethlehem': 'bethlehem-judah', '/Game/Journey': 'journey', '/Game/Shepherds': 'shepherds', '/Game/Birth': 'birth', '/Game/Magi': 'magi'}
+SCENES = {'/Game/Bethlehem': 'bethlehem-judah', '/Game/Journey': 'journey', '/Game/Shepherds': 'shepherds', '/Game/Birth': 'birth', '/Game/Magi': 'magi', '/Game/Presentation': 'presentation'}
 SIZES = {'still': (2560, 1440), 'video': (1920, 1080), 'draft': (1280, 720)}
 
 # These outlive the script, or the renderer would be collected halfway through a shot.
@@ -134,6 +134,7 @@ def make_sequence(name, shot, mode):
         # These shots follow each other on one clock, so each keeps its last frame. Only the end of the
         # clock is left out: there the cast starts again from its first frame.
         last = min(last + 1, shot['clock_frames'] - 1)
+        first = max(first, 1)  # on the very first frame the heads do not sit in their head cloths yet
     still = first + round(shot.get('still_at_s', 0) * FPS)
     start, end = (first, last) if mode == 'video' else (still, still + 1)
     sequence.set_playback_start(start)
