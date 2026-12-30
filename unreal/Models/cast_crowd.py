@@ -19,18 +19,20 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 from cast import looped, real_crowd, story_crowd  # noqa: E402
-from cast.crowd import CLIPS, recordings  # noqa: E402
+from cast.crowd import CLIPS, THINGS, recordings  # noqa: E402
 from cast.stage import BUILD  # noqa: E402
 from cast.timeline import FPS  # noqa: E402
 from shapes import write_glb  # noqa: E402
 
 KEPT = {'real': 0.30, 'story': 0.55}  # of the faces. A crowd is seen from some metres away, and there are many of them
-WHOLE = ('eyes', 'brow_', 'beard_', 'hair_')  # these are small, or cards with hair on them that would tear
+WHOLE = ('eyes', 'beast_eye', 'sheep_eye', 'brow_', 'beard_', 'hair_')  # these are small, or cards with hair on them that would tear
 FACE = 0.6  # of the faces of the skin: a face with fewer looks carved
 
 
-def share_of(look, take):
+def share_of(look, who, take):
     names = take.shape[4]
+    if who in THINGS and look == 'story':
+        return 1.0  # boxes have no faces to spare
     if look == 'real' and names[0].startswith(WHOLE):
         return 1.0
     return FACE if names[0].startswith('skin_') else KEPT[look]
@@ -119,7 +121,7 @@ def write(folder, name, parts, clip):
     write_glb(os.path.join(folder, f'{name}.glb'), name, glb)
     with open(os.path.join(folder, f'{name}.json'), 'w') as f:
         json.dump({'frames': len(at), 'rows': looped.rows_for(len(rest)), 'seconds': clip.frames / FPS, 'high': float(np.abs(at).max())}, f)
-    print(f'[crowd] {name}: {len(rest)} points, {len(faces)} triangles, {len(at)} frames, off by {np.abs(np.diff(at, axis=0)).max():.3f} m at most from one to the next, '
+    print(f'[crowd] {name}: {len(rest)} points, {len(faces)} triangles, {len(at)} frames, off by {np.abs(np.diff(at, axis=0)).max(initial=0):.3f} m at most from one to the next, '
           f'{np.abs(at[0] - at[-1]).max():.3f} m where it closes', flush=True)
 
 
@@ -145,7 +147,7 @@ def main():
         else:
             takes = story_crowd.takes(who, clip)
         middle = CLIPS[clip].lead + CLIPS[clip].blend
-        write(folder, name, [fewer(take, middle, share_of(look, take)) for take in takes], CLIPS[clip])
+        write(folder, name, [fewer(take, middle, share_of(look, who, take)) for take in takes], CLIPS[clip])
 
 
 main()

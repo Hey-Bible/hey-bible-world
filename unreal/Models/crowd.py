@@ -3,7 +3,7 @@
     <Blender's own python3> unreal/Models/crowd.py
 
 Needs numpy only. Run temple.py first: this reads temple.json and temple.floor from unreal/Content/Explore and writes
-crowd.json next to them, which HbwCrowd.cpp reads. Where everybody is, is ours. What is known: people went round on the right
+crowd_temple.json next to them, which HbwCrowd.cpp reads. villagers.py does the same for Bethlehem. Where everybody is, is ours. What is known: people went round on the right
 (Mishnah, Middot 2.2) and without shoes, staff or purse (Berakhot 9.5), and only Israel passed the stone barrier.
 
 Metres from the middle of the platform, x east and y north, as in temple.py.
@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import moments  # noqa: E402
 import temple  # noqa: E402
-from cast.crowd import CLIPS, PEOPLE, STRIDE_M  # noqa: E402
+from cast.crowd import CLIPS, STRIDE_M, WALKS as WALKING, WIDE, recordings  # noqa: E402
 from cast.timeline import FPS  # noqa: E402
 
 GAP_M = 1.0  # between two points of a path
@@ -162,18 +162,26 @@ def standing(rng):
     return out + [(f'{who}_pray', x, y, bearing(x, y, house)) for x, y, who in PRAYERS]
 
 
+class Wardrobe:
+    """Gives everybody clothes."""
+
+    def __init__(self, rng):
+        self.rng, self.last = rng, {}
+
+    def dressed(self, name):
+        """Dyes that differ from those of the last person of the same kind. Animals and things have none, but the app asks for them."""
+        who, rng = name.split('_')[0], self.rng
+        k = self.last[who] = self.last.get(who, int(rng.integers(12))) + 1
+        robes, wraps = ROBES.get(who, ('cream',)), WRAPS.get(who, ('cream',))
+        return {'model': name, 'robe': robes[k % len(robes)], 'wrap': wraps[(k // 2 + k) % len(wraps)], 'phase': round(float(rng.uniform()), 3),
+                'size': round(float(rng.uniform(0.95, 1.04)), 3)}
+
+
 def people(floor):
     """The rounds, and everybody, for the app."""
     rng = np.random.default_rng(7)
-    rounds, out, lengths, last = [], [], {}, {}
-    names = list(ROUNDS)
-
-    def dressed(name):
-        """Dyes that differ from those of the last person of the same kind."""
-        who = name.split('_')[0]
-        k = last[who] = last.get(who, int(rng.integers(12))) + 1
-        return {'model': name, 'robe': ROBES[who][k % len(ROBES[who])], 'wrap': WRAPS[who][(k // 2 + k) % len(WRAPS[who])], 'phase': round(float(rng.uniform()), 3),
-                'size': round(float(rng.uniform(0.95, 1.04)), 3)}
+    rounds, out, lengths = [], [], {}
+    names, dressed = list(ROUNDS), Wardrobe(rng).dressed
     for name, (area, corner, speed) in ROUNDS.items():
         path, lengths[name] = round_path(area, corner)
         rounds.append({'name': name, 'long': lengths[name], 'speed': speed, 'up': float(floor.height(*path[0])) + (temple.SKIN if name == WOMEN else 0), 'points': np.round(path, 3).tolist()})
@@ -186,17 +194,27 @@ def people(floor):
     return rounds, out
 
 
+def save(place, at, on_land, rounds, everybody):
+    """Writes what HbwCrowd.cpp reads. `at` is the middle, and `on_land` says that their heights are above the land."""
+    used = {p['model'] for p in everybody}
+    models = {}
+    for name in recordings():
+        who, clip = name.split('_')
+        if name in used:
+            models[name] = {'stride': STRIDE_M if clip in WALKING else 0, 'seconds': CLIPS[clip].frames / FPS, 'wide': WIDE[who]}
+    with open(os.path.join(moments.OUT, f'crowd_{place}.json'), 'w') as f:
+        json.dump({'at': at, 'on_land': on_land, 'dyes': {name: {'real': linear(real), 'story': linear(story)} for name, (real, story) in DYES.items()},
+                   'models': models, 'rounds': rounds, 'people': everybody}, f)
+    walkers = sum('round' in p for p in everybody)
+    print(f'{place}: {len(everybody)} of them, and {walkers} walk')
+
+
 def main():
     floor = Floor(os.path.join(moments.OUT, 'temple.floor'))
     rounds, everybody = people(floor)
     with open(os.path.join(moments.OUT, 'temple.json')) as f:
         at = json.load(f)['at']
-    models = {f'{who}_{clip}': (STRIDE_M if clip == 'walk' else 0, CLIPS[clip].frames / FPS) for who, clips in PEOPLE.items() for clip in clips}
-    with open(os.path.join(moments.OUT, 'crowd.json'), 'w') as f:
-        json.dump({'at': at, 'dyes': {name: {'real': linear(real), 'story': linear(story)} for name, (real, story) in DYES.items()},
-                   'models': {name: {'stride': stride, 'seconds': seconds} for name, (stride, seconds) in models.items()}, 'rounds': rounds, 'people': everybody}, f)
-    walkers = sum('round' in p for p in everybody)
-    print(f'{len(everybody)} people: {walkers} walk and {len(everybody) - walkers} stand')
+    save('temple', at, False, rounds, everybody)
 
 
 if __name__ == '__main__':

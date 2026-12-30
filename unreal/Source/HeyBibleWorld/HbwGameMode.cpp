@@ -30,7 +30,12 @@ void AHbwGameMode::StartPlay()
 	}
 	else
 	{
-		GetWorld()->SpawnActor<AHbwCrowd>();
+		for (const TCHAR* Place : {TEXT("temple"), TEXT("bethlehem")})
+		{
+			AHbwCrowd* Crowd = GetWorld()->SpawnActorDeferred<AHbwCrowd>(AHbwCrowd::StaticClass(), FTransform::Identity);
+			Crowd->Place = Place;
+			Crowd->FinishSpawning(FTransform::Identity);
+		}
 	}
 	GAreScreenMessagesEnabled = false;  // the engine writes its notes for developers across the picture; the log has them too
 	Player->SetShowMouseCursor(true);

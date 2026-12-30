@@ -1,0 +1,74 @@
+"""What people in a village gather around and carry: a water jar and a well. One shape each, for both looks.
+
+A thing stands at the origin. Its parts have the colours of the storybook, or stone and clay for the realistic look.
+"""
+import math
+
+import numpy as np
+
+from . import geometry as g
+
+JAR = [(0.045, 0.0), (0.085, 0.025), (0.128, 0.11), (0.140, 0.19), (0.122, 0.27), (0.070, 0.325), (0.046, 0.35), (0.046, 0.385), (0.062, 0.405), (0.052, 0.408), (0.036, 0.385), (0.034, 0.34)]
+WELL_M, WALL_M, HIGH_M = 0.86, 0.34, 0.62  # from the middle to the outside of the wall, how thick and how high the wall is
+
+
+def jar():
+    """A water jar with two small handles."""
+    handles = [g.tube([(s * 0.118, 0, 0.27, 0.013), (s * 0.150, 0, 0.315, 0.013), (s * 0.125, 0, 0.360, 0.013), (s * 0.050, 0, 0.365, 0.013)], 10) for s in (-1, 1)]
+    return {'clay': [g.lathe(JAR, 32), *handles]}
+
+
+def turned(mesh, angle, at=(0, 0, 0)):
+    a, b = math.cos(angle), math.sin(angle)
+    return [(x * a - y * b + at[0], x * b + y * a + at[1], z + at[2]) for x, y, z in mesh[0]], mesh[1]
+
+
+def well():
+    """A ring of rough stones around dark water, with a trough for the animals beside it."""
+    rng, stones = np.random.default_rng(5), []
+    middle = WELL_M - WALL_M / 2
+    for course, (count, low, high) in enumerate(((11, -0.25, 0.20), (12, 0.20, 0.42), (9, 0.42, HIGH_M))):
+        for k in range(count):
+            wide = math.tau * middle / count * 0.985
+            size = wide, WALL_M * rng.uniform(0.92, 1.08) + (0.05 if course == 2 else 0), high - low - 0.012 + rng.uniform(-0.012, 0.012)
+            stones.append(turned(g.moved(g.box(size), (0, middle + rng.uniform(-0.015, 0.015), low)), math.tau * (k + 0.5 * (course % 2)) / count))
+    trough = [g.box(size, base) for size, base in (((1.30, 0.52, 0.16), (0, 0, -0.10)), ((1.30, 0.09, 0.34), (0, -0.215, 0.0)), ((1.30, 0.09, 0.34), (0, 0.215, 0.0)),
+                                                   ((0.10, 0.52, 0.34), (-0.60, 0, 0.0)), ((0.10, 0.52, 0.34), (0.60, 0, 0.0)))]
+    aside = 0.35, (1.45, 0.25, 0.0)
+    water = [g.lathe([(0.01, 0.10), (middle, 0.12)], 24), turned(g.box((1.12, 0.36, 0.02), (0, 0, 0.24)), *aside)]
+    return {'stone': stones, 'trough': [turned(part, *aside) for part in trough], 'water': water}
+
+
+THINGS = {'jar': jar, 'well': well}
+STORY = {'clay': 'terracotta', 'stone': 'stone', 'trough': 'cream-deep', 'water': 'blue-deep'}
+
+
+def in_storybook(kit, what, parent, at):
+    for part, meshes in THINGS[what]().items():
+        kit.mesh(f'{what}-{part}', g.moved(g.merge(*meshes), at), STORY[part], parent, smooth=part in ('clay', 'water'))
+
+
+def realistic(what, folder, material):
+    """The objects of a thing, in clay and in stone that is worn round. `material(name, spec)` makes a material."""
+    from . import real_cloth as cloth
+    from . import real_textures as paint
+
+    looks = {
+        'clay': lambda: paint.grain(folder, 'clay', (0.60, 0.40, 0.27), 72, 0.9, 'clay', 34, 40, 0.7),
+        'stone': lambda: paint.grain(folder, 'well_stone', (0.60, 0.54, 0.44), 73, 0.95, 'stone', 38, 34, 3.0),
+        'trough': lambda: paint.grain(folder, 'well_stone', (0.60, 0.54, 0.44), 73, 0.95, 'stone', 38, 34, 3.0),
+        'water': lambda: {'colour': [0.06, 0.08, 0.08], 'rough': 0.08, 'kind': 'water'},
+    }
+    out = []
+    for part, meshes in THINGS[what]().items():
+        made = material('well_stone' if part in ('stone', 'trough') else part, looks[part]())
+        if part in ('stone', 'trough'):
+            obj = cloth.melt(f'{what}-{part}', meshes, 0.022, 2, made)
+            p = cloth.points(obj)
+            bumps = np.array([math.sin(9 * x + 3 * z) * math.sin(11 * y - 4 * z) + 0.5 * math.sin(31 * x + 17 * z) * math.sin(27 * y + 13 * z) for x, y, z in p])
+            obj.data.vertices.foreach_set('co', (p * (1 + 0.006 * bumps[:, None])).ravel())
+        else:
+            obj = cloth.mesh_object(f'{what}-{part}', g.merge(*meshes), made)
+        cloth.flat_uv(obj, 0.9 if part in ('stone', 'trough') else 0.45)
+        out.append(obj)
+    return out

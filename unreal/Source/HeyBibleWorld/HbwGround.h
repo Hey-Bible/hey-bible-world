@@ -27,8 +27,8 @@ public:
 	/** Keeps a point on the measured land. */
 	FVector2D KeepInside(FVector2D At) const;
 
-	/** Where people stand and walk who are not part of a scene. The visitor walks around them. */
-	TArray<FVector2D> People;
+	/** People, animals and things that are not part of a scene, by the crowd they belong to: x, y and how far around it nobody else can be. The visitor walks around them. */
+	TMap<FString, TArray<FVector>> Crowds;
 
 	/** One point every 20 m along each road, from Nazareth to Bethlehem. */
 	TArray<TArray<FVector2D>> Roads;

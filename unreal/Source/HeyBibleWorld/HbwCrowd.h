@@ -9,8 +9,9 @@ class UHbwExplorer;
 class UInstancedStaticMeshComponent;
 
 /**
- * The people in the courts of the temple: crowd.json from unreal/Models/crowd.py says who they are and where. Everybody who does
- * the same thing is a copy of one mesh, and its material moves arms, legs and clothes. Here they only get from place to place.
+ * The people of one place, with their animals and what they stand around: crowd_<place>.json from unreal/Models/crowd.py or
+ * villagers.py says who they are and where. Everybody who does the same thing is a copy of one mesh, and its material moves
+ * arms, legs and clothes. Here they only get from place to place.
  */
 UCLASS()
 class AHbwCrowd : public AActor
@@ -23,8 +24,11 @@ public:
 	virtual void EndPlay(const EEndPlayReason::Type Why) override;
 	virtual void Tick(float Seconds) override;
 
+	/** Set this before the actor is finished. */
+	FString Place;
+
 private:
-	/** A closed line that people walk along, with a point about every metre. Metres from the middle of the temple. */
+	/** A closed line that people walk along, with a point about every metre. Metres from the middle of the crowd. */
 	struct FRound
 	{
 		TArray<FVector2D> Points;
@@ -48,10 +52,13 @@ private:
 		TArray<FTransform> Before;
 		TArray<float> Numbers;
 		TArray<FWalker> Walkers;
+		/** How far around each of them nobody else can be. */
+		double Wide = 0;
 	};
 
 	bool Load(const FString& Path);
 	void ReadPerson(const FJsonObject& Person, const FJsonObject& Root);
+	FVector OnGround(const FVector2D& Spot, double Up) const;
 	FTransform PlaceOf(const FWalker& Walker, double Now) const;
 	void Tell();
 
@@ -66,4 +73,6 @@ private:
 	TArray<FString> Names;
 	TArray<FRound> Rounds;
 	FVector Middle = FVector::ZeroVector;
+	/** They stand on the land itself, and not on a floor whose height the file gives. */
+	bool bOnLand = false;
 };

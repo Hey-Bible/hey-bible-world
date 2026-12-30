@@ -11,7 +11,6 @@ namespace
 	const ANSICHAR FloorMagic[] = "HBWF0001";
 	constexpr double SceneM = 17.0;  // the scenes take away the houses of the village that are nearer than this
 	constexpr double BucketM = 16.0;  // wider than the widest house and a person together
-	constexpr double PersonM = 0.3;  // half as wide as somebody who is not part of a scene
 
 	template <typename T>
 	void ReadMany(FArchive& From, TArray<T>& Into, int64 Count)
@@ -249,11 +248,14 @@ FVector2D FHbwGround::PushOut(FVector2D At, double Radius) const
 		At = Floor.PushOut(At, Radius);
 		Near.RemoveAll([this](const FVector& Circle) { return FVector2D::Distance(FVector2D(Circle), FVector2D(Floor.Stage)) < SceneM; });
 	}
-	for (const FVector2D& Person : People)
+	for (const TPair<FString, TArray<FVector>>& Crowd : Crowds)
 	{
-		if (FVector2D::Distance(Person, At) < 2)
+		for (const FVector& Circle : Crowd.Value)
 		{
-			Near.Emplace(Person, PersonM);
+			if (FVector2D::Distance(FVector2D(Circle), At) < Circle.Z + 2)
+			{
+				Near.Add(Circle);
+			}
 		}
 	}
 	for (int32 Pass = 0; Pass < 3; ++Pass)  // between two houses, one push can lead into the other
