@@ -56,9 +56,9 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 - `HbwExplorer` holds the places and where the visitor is. It outlives a level, so the look changes on the spot.
 - `HbwTraveller` walks, flies and follows roads. It reads the height of the ground from `ground.bin` and not from physics. Houses and walls block the way; trees do not. The temple has a floor file of its own (`temple.floor`), like the scenes, so its steps, gates and columns are exact to 25 cm. Near the temple the sun moves to the east, because the golden front looks that way. Under the roofs of its covered walks the realistic picture gets brighter, as eyes do.
 - `HbwStage` plays a scene around the visitor. It moves what the scene scripts tagged, as `render.py` does for the films, and holds the last picture. The scenes are at the same place on the map as the land, so going in and out only changes the level. To keep them fast, only the two strongest lamps throw shadows, and shadows are coarser than in the films.
-- `HbwCrowd` sets down the people in the courts of the temple and walks them round. The visitor steps around them. Whoever walks goes through a visitor who stands still, because pushing would carry the view along. They are not there while a scene plays.
+- `HbwCrowd` sets down the people in the courts of the temple, and the people, animals, jars and well of Bethlehem, and walks them round. There is one for each place, with a list of its own (`crowd_temple.json`, `crowd_bethlehem.json`). In Bethlehem it takes the height from the land. The visitor steps around everybody. Whoever walks goes through a visitor who stands still, because pushing would carry the view along. They are not there while a scene plays.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys. The bar and the round (i) that opens the page stand in one row at the top, and the page and the list of places open under it. The words for how sure we are stand for the four levels in [validation.md](validation.md).
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple, and `crowd_check.json` and `crowd_film.json` for the people in it. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple, and `crowd_check.json` and `crowd_film.json` for the people in it. `village_check.json` and `village_film.json` show the people in Bethlehem. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
@@ -205,20 +205,23 @@ Simulated cloth never comes to rest: left alone, it shakes on people who stand s
 
 Every frame of an Alembic file must have the same triangles. If they change, Unreal takes each frame for a new mesh: people move in steps of a thirtieth of a second, and they smear in the app because their motion is unknown. Bending sleeves in the storybook look did this, as Blender cuts a face along its shorter side unless told otherwise. `cast_story.py` now cuts them the same way every time, reads each file back, and stops if a triangle has changed. After writing a cast again, run the `levels` step as well as `cast`: a new file can list its materials in another order, and the level gives them out by number.
 
-## Build the people in the temple
+## Build the people in the temple and in Bethlehem
 
 Build Bethlehem and the land with the temple first. Then record the people, import them and say where they are:
 
 ```sh
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_crowd.py -- story
-BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_crowd.py -- real   # a minute or two for each of 20; several can run at the same time
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_crowd.py -- real   # a minute or two for each of 31; several can run at the same time
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/crowd.py -unattended -AllowCommandletRendering
-<Blender's own python3> unreal/Models/crowd.py        # who stands and walks where, after temple.py
+<Blender's own python3> unreal/Models/crowd.py        # who stands and walks where in the temple, after temple.py
+<Blender's own python3> unreal/Models/villagers.py    # the same for Bethlehem, after journey.py
 ```
 
 A scene saves its people as a new shape for every frame, which is too heavy for a crowd. Here each recording is a short loop: one stride, or eight seconds of standing, talking or praying. It is saved as one mesh and one picture, where a row holds how far each point is from its rest shape in one frame (`cast/looped.py`). The material reads the picture and moves the points (`shaders/crowd_moves.hlsl`). All copies share mesh and picture, and each gets its own moment in the loop, its own size and two dyes for its clothes.
 
 `ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow: a foot on the ground does not slide.
+
+In Bethlehem, `LANES` in `unreal/Models/villagers.py` names the points that a lane leads past. The script looks for the easiest way between them, around houses and trees and not up a bank. People go down a lane on its right side and come back on the other. Sitters and jars find their own places beside doors, sitters only where the late sun falls. `test_villagers.py` checks the same as `test_crowd.py`. Things that never move, such as the well (`cast/things.py`), are recordings of a single frame.
 
 Whoever walks sets one foot nearly before the other (`APART` in `cast/real_crowd.py`). Women's hands hang a little further out than men's, or their skirts catch on them.
 
@@ -258,6 +261,7 @@ On the journey:
 | The temple | The sizes are claims of `place.jerusalem-temple`. Where the sources disagree, the first position is built and the others are listed on its page |
 | In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
 | The people in the temple | Staging: who they are, how many, where they stand, their clothes and what they do. That they go round against the clock and without shoes, staff or purse rests on claims of `place.jerusalem-temple`. That only Israel passes the stone barrier does too, but nothing in the picture tells who is from where |
+| The people in Bethlehem | Staging: who they are, where they go, their clothes, the animals, and the look and place of the well. That Bethlehem had a well by its gate rests on a claim of `place.bethlehem-judah`. Our village has no gate, so the well stands where the road comes in. That women drew water towards evening and carried it on the shoulder follows Genesis 24:11 and 15, which tells of another town and a much earlier time |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
 | In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, the outer court with the front of the house in sight |

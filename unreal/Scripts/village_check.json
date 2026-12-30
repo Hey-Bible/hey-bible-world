@@ -49,5 +49,14 @@
   {"t": 75.5, "do": "shot", "name": "real-5-circle"},
   {"t": 75.6, "do": "measure", "on": true},
   {"t": 77.6, "do": "measure", "on": false, "name": "real, circle"},
-  {"t": 78.0, "do": "quit"}
+  {"t": 78.0, "do": "stand", "x": 9, "y": 2.5, "above": 1.65, "heading": 0, "tilt": -8},
+  {"t": 78.5, "do": "note", "name": "before the well"},
+  {"t": 78.5, "do": "down", "key": "W"},
+  {"t": 83.5, "do": "up", "key": "W"},
+  {"t": 83.6, "do": "note", "name": "after a straight walk north at the well"},
+  {"t": 83.8, "do": "shot", "name": "real-6-at-the-well"},
+  {"t": 84.5, "do": "stand", "x": -1.95, "y": -26.1, "above": 1.65, "heading": 0, "tilt": -3},
+  {"t": 85.0, "do": "note", "name": "still, in the lane of the water carriers"},
+  {"t": 98.0, "do": "note", "name": "the same, 13 s later"},
+  {"t": 98.5, "do": "quit"}
 ]
