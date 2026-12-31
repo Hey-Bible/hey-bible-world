@@ -1,8 +1,8 @@
 [
   {"t": 5, "do": "go", "place": "place.bethlehem-judah"},
   {"t": 7.4, "do": "film", "on": true},
-  {"t": 8.6, "do": "click", "x": 0.806, "y": 0.0435},
-  {"t": 11.6, "do": "click", "x": 0.241, "y": 0.408},
+  {"t": 8.6, "do": "click", "x": 0.832, "y": 0.0435},
+  {"t": 11.6, "do": "enter", "scene": "nativity/birth"},
   {"t": 11.75, "do": "film", "on": false},
   {"t": 18.75, "do": "film", "on": true},
   {"t": 19.55, "do": "down", "key": "W"},
@@ -40,8 +40,8 @@
   {"t": 93.5, "do": "clock", "at": 14.5, "play": true},
   {"t": 93.5, "do": "onstage", "right": -0.95, "ahead": 5.95, "turn": -12, "tilt": -12},
   {"t": 94.1, "do": "film", "on": true},
-  {"t": 97.1, "do": "click", "x": 0.806, "y": 0.0435},
-  {"t": 100.3, "do": "click", "x": 0.332, "y": 0.38},
+  {"t": 97.1, "do": "click", "x": 0.832, "y": 0.0435},
+  {"t": 100.3, "do": "go", "place": "place.bethlehem-judah"},
   {"t": 100.45, "do": "film", "on": false},
   {"t": 100.95, "do": "quit"}
 ]

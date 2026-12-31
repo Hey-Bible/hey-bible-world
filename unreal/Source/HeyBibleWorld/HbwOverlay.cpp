@@ -631,6 +631,8 @@ void SHbwOverlay::FillPage()
 			About(10, Words(FText::FromString(Choice.Choice), "Bold", 12, Ink));
 			About(2, Words(FText::FromString(Choice.Reason), "Regular", 11, InkSoft));
 		}
+		About(10, Words(LOCTEXT("StagingSceneSound", "The sounds"), "Bold", 12, Ink));
+		About(2, Words(LOCTEXT("StagingSceneSoundWhy", "Every sound in the scene is ours too. Nobody knows how it sounded."), "Regular", 11, InkSoft));
 	}
 	else
 	{
