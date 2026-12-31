@@ -19,7 +19,7 @@ The temple was [full of people](2026-12-30-people-in-the-temple.md), but the cou
 
 ![Realistic look from further away: Mary holds out the child to Simeon in a wide court, with people around them on all sides.](media/2026-12-31-court-wide.jpg)
 
-The film on the card is 37 seconds long, in both looks, with sound.
+The film on the card is 37 seconds long, in both looks, with sound. A second one, 24 seconds at the well of Bethlehem, has the new voices there.
 
 Speed in the packaged app on the Mini, at 1920x1080, from five places in the scene, without the crowd and with it:
 
@@ -40,4 +40,4 @@ Still weak: men who talk have no sound of their own, and are heard as a piece of
 
 ## Cost
 
-At most about $5 from Bobby's Venice balance, worked out from the price list, for new sounds and for the models that listened.
+At most about $7 from Bobby's Venice balance, worked out from the price list, for new sounds and for the models that listened.
