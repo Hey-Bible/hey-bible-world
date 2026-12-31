@@ -48,18 +48,25 @@ private:
 		double Rate = 1;
 	};
 
-	/** Where the head of one of them turns. */
+	/** A number of one of them that goes softly to where it should be. */
+	struct FEased
+	{
+		float Now = 0;
+		float Pace = 0;
+		bool bMoves = false;
+	};
+
+	/** What the head of one of them does. */
 	struct FHead
 	{
-		/** Radians to the side, now and wanted, and how fast it turns. */
-		float Turn = 0;
-		float Wanted = 0;
-		float Pace = 0;
+		/** Radians that the head is turned to the side, how friendly it looks from 0 to 1, and radians that the eyes are turned in the head. */
+		FEased Look;
+		FEased Warm;
+		FEased Gaze;
 		/** Seconds until they look at the visitor, or look away again. */
 		float Wait = 0;
 		bool bNear = false;
 		bool bLooks = false;
-		bool bTurning = false;
 	};
 
 	/** Somebody in a scene who speaks to all who are near, for a part of its clock. */
@@ -89,6 +96,8 @@ private:
 	FVector OnGround(const FVector2D& Spot, double Up) const;
 	FTransform PlaceOf(const FWalker& Walker, double Now) const;
 	void Tell();
+	/** Takes a number of one of them on towards what is wanted, and tells the material what it is and what it was. */
+	static void Ease(UInstancedStaticMeshComponent& Body, int32 Who, int32 Number, FEased& Value, float Wanted, float Over, float Seconds);
 	/** Turns the heads of those who notice something: the visitor beside them, or somebody who speaks. */
 	void Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float Seconds);
 	/** How far somebody at this place would turn their head to look at a spot, in radians. False if that is more than `Widest`. */

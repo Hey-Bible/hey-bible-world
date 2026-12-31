@@ -13,18 +13,19 @@
 
 namespace
 {
-	constexpr int32 NumbersEach = 10;  // where in the loop, rounds a second, two dyes, and how far the head is turned, now and one frame ago: crowd.py in unreal/Scripts reads them
+	constexpr int32 NumbersEach = 14;  // where in the loop, rounds a second, two dyes, and then, each now and one frame ago, how far the head is turned, how friendly the face is, and how far the eyes are turned: crowd.py in unreal/Scripts reads them
 	constexpr double WakeM = 1500;  // from further away nobody sees them walk
 	constexpr double SeenM = 700;
 	constexpr double BendM = 120;  // further away than this they glide in their rest shape
 
-	constexpr int32 LookNumber = 8;
+	constexpr int32 LookNumber = 8, WarmNumber = 10, GazeNumber = 12;
 	constexpr double NoticeM = 4.5;  // somebody who comes this close is noticed
 	constexpr double StoreyM = 2.5;  // but not from the roof
 	constexpr float WidestTurn = 0.79f;  // radians: 45 degrees. Further round, the clothes on the shoulders tear
 	constexpr float SeenTurn = 1.75f;  // what is further round than this is behind them
 	constexpr float HeardTurn = 2.45f;  // but a voice from there still turns a head, as far as it goes
-	constexpr float TurnS = 0.45f;  // in which a head turns
+	constexpr float TurnS = 0.45f, WarmS = 0.5f, GazeS = 0.12f;  // in which a head turns, a smile comes, and eyes turn: they are there first
+	constexpr float WidestGaze = 0.42f;  // radians: about 24 degrees
 	// Seconds until somebody notices the visitor, how long they look, and how long they then go on with what they do. Nobody stares.
 	constexpr float NoticesS[] = {0.2f, 1.4f}, LooksS[] = {1.8f, 3.6f}, RestsS[] = {7.0f, 16.0f};
 	constexpr float HearsS = 1.2f;  // within which all have turned to somebody who speaks
@@ -183,7 +184,7 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 			Troop.Numbers.Add(float(Channel));
 		}
 	}
-	Troop.Numbers.Append({0, 0});
+	Troop.Numbers.Append({0, 0, 0, 0, 0, 0});
 	if (Recording.GetBoolField(TEXT("notices")))
 	{
 		Troop.Heads.AddDefaulted();
@@ -284,6 +285,23 @@ const AHbwCrowd::FCall* AHbwCrowd::Heard(const FVector2D& At, int32 Who) const
 	});
 }
 
+void AHbwCrowd::Ease(UInstancedStaticMeshComponent& Body, int32 Who, int32 Number, FEased& Value, float Wanted, float Over, float Seconds)
+{
+	if (FMath::Abs(Wanted - Value.Now) < 0.002f && FMath::Abs(Value.Pace) < 0.002f)
+	{
+		if (Value.bMoves)
+		{
+			Value.bMoves = false;
+			Body.SetCustomDataValue(Who, Number + 1, Value.Now, true);
+		}
+		return;
+	}
+	Value.bMoves = true;
+	Body.SetCustomDataValue(Who, Number + 1, Value.Now, false);  // what it was: without this a turning face smears
+	FMath::CriticallyDampedSmoothing(Value.Now, Value.Pace, Wanted, 0.0f, Seconds, Over);
+	Body.SetCustomDataValue(Who, Number, Value.Now, true);
+}
+
 void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float Seconds)
 {
 	const FHbwMoment* Moment = Explorer->Playing();
@@ -299,20 +317,9 @@ void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float
 		const auto Hears = [&] { return Call && Reaches(Stands, Call->At, HeardTurn, Turn); };
 		const auto Sees = [&] { return bGlances && Reaches(Stands, Explorer->Visit.At, SeenTurn, Turn); };
 		const bool bTurns = bOver ? Sees() || Hears() : Hears() || Sees();
-		Head.Wanted = bTurns ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0;
-		if (FMath::Abs(Head.Wanted - Head.Turn) < 0.002f && FMath::Abs(Head.Pace) < 0.002f)
-		{
-			if (Head.bTurning)
-			{
-				Head.bTurning = false;
-				Body.SetCustomDataValue(K, LookNumber + 1, Head.Turn, true);
-			}
-			continue;
-		}
-		Head.bTurning = true;
-		Body.SetCustomDataValue(K, LookNumber + 1, Head.Turn, false);  // where it was: without this a turning face smears
-		FMath::CriticallyDampedSmoothing(Head.Turn, Head.Pace, Head.Wanted, 0.0f, Seconds, TurnS);
-		Body.SetCustomDataValue(K, LookNumber, Head.Turn, true);
+		Ease(Body, K, LookNumber, Head.Look, bTurns ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0, TurnS, Seconds);
+		Ease(Body, K, WarmNumber, Head.Warm, bTurns ? 1 : 0, WarmS, Seconds);
+		Ease(Body, K, GazeNumber, Head.Gaze, bTurns ? FMath::Clamp(Turn - Head.Look.Now, -WidestGaze, WidestGaze) : 0, GazeS, Seconds);
 	}
 }
 

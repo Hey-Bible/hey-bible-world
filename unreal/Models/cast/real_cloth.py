@@ -1,6 +1,7 @@
 """Wool clothes: cut around a standing figure, then left to hang by Blender's cloth simulation."""
 import math
 
+import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector, kdtree
@@ -320,6 +321,15 @@ def belt_line(figure, waist, wide):
     return ring[0] + wide, (ring[1] + ring[2]) / 2, (ring[2] - ring[1]) / 2 + wide
 
 
+def welded(obj):
+    """Makes points in the same place one. Where many of them meet, as on top of a dome, the layers of cloth would be pushed apart to a hole."""
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(mesh, verts=mesh.verts, dist=1e-5)
+    mesh.to_mesh(obj.data)
+    mesh.free()
+
+
 def head_cloth(name, figure, material, long=0.52, open_deg=62, full=0.75, hold=11):
     """A sheet over the crown that falls to the shoulders, open at the face.
 
@@ -352,6 +362,7 @@ def head_cloth(name, figure, material, long=0.52, open_deg=62, full=0.75, hold=1
             k = j * columns + i
             faces.append((k, k + columns, k + columns + 1, k + 1))
     crown_piece = mesh_object(f'{name}-crown', (verts[:split + 2 * columns], [f for f in faces if max(f) < split + 2 * columns]), material)
+    welded(crown_piece)
     fall = mesh_object(name, (verts[split:], [tuple(i - split for i in f) for f in faces if min(f) >= split]), material)
     return crown_piece, fall, np.array(held[split:]), (a, mid, deep, brow)
 
