@@ -1,6 +1,6 @@
 # Faces that move
 
-2026-12-31 · [pull request 50](https://github.com/Hey-Bible/hey-bible-world/pull/50) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+2026-12-31 · [pull request 50](https://github.com/Hey-Bible/hey-bible-world/pull/50) · [card](https://automate.it.com/app/hey-bible-world/task/33a154fc-9964-45a7-9c09-fb68115e214c)
 
 ## Asked
 
@@ -19,7 +19,13 @@ Beards move with the jaw, brows with the forehead, and lashes with the lids.
 
 The movement comes from a standard face that is part of Unreal. It says how 797 small bones of a face move for each expression. Epic's servers would make such a thing for each face after a sign-in; this way needs none.
 
-PICTURES
+![Simeon looks up with his mouth a little open as he speaks, and Anna stands in the court behind him, in the realistic look](media/2026-12-31-simeon-speaks.jpg)
+
+![The boy among the shepherds stares with wide eyes and an open mouth, lit from the side](media/2026-12-31-shepherd-stares.jpg)
+
+![Anna looks up with a small smile and lifts her hands](media/2026-12-31-anna-smiles.jpg)
+
+The film on the card is 29 seconds long and shows nine close views, with the sound of the scenes.
 
 The scenes run as fast as before: at the same four spots, between 40 and 51 pictures a second in the realistic look, with and without moving faces. The app grew by 8 MB.
 
@@ -27,6 +33,7 @@ The scenes run as fast as before: at the same four spots, between 40 and 51 pict
 
 - **The loose strands that made the lashes stayed in the air** when an eye closed. They are gone, and the head's own lashes are used.
 - **Anna looked worried while she gave thanks.** Her brows went up too far in the middle. They are calmer now and she smiles more.
+- **Joseph's head was missing from the temple for a while.** An earlier import was still running and wrote over the new files. It was stopped, and that scene was made again.
 
 Still weak:
 
