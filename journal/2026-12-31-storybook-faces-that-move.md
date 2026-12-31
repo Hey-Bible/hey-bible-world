@@ -32,6 +32,7 @@ The speed has not changed: from one place in each scene the middle frame took 16
 ## Went wrong
 
 - **Everybody who spoke had two mouths.** The smile stayed, and a dark mouth opened under it. Bobby saw it and sent the card back: there should be just one mouth. Now the smile itself opens. The people in the crowd had the same fault, since [their faces began to move](2026-12-31-faces-in-the-crowd.md), and got the same mouth.
+- **A semi-circle hung under every nose.** Joseph had drawn it as the shadow of the nostrils, but it looked like an extra part. Bobby asked whether it should go, and it is gone.
 - **The wise men's caps sat over their eyes.** Nobody had noticed, because their faces did nothing. The caps sit higher now.
 - **Raised brows slipped under the headband** of the old shepherd. They stop below it now.
 - **Only one open eye had its white glint.** In the other it was buried in the eye. Both show it now.
@@ -40,6 +41,10 @@ The speed has not changed: from one place in each scene the middle frame took 16
 - **Somebody shouted when Simeon began to praise.** The shout was in the recording of the crowd that plays in the temple. It is turned down now, so that no voice stands out there.
 
 The newborn in the manger and the baby in Simeon's arms sleep, so their faces stay still.
+
+## Decided
+
+Bobby said yes to the moving faces on 2026-12-31, with one mouth and without the semi-circle under the noses. As the next step Bobby chose a fifth scene: Jesus at twelve among the teachers in the temple (Luke 2:41–52).
 
 ## Cost
 

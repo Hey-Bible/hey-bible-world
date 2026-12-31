@@ -199,9 +199,6 @@ class Figure:
         kit.mesh(name + "-head", g.ellipsoid(HEAD, HEAD_R, 32, 20), "skin", neck)
         kit.mesh(name + "-throat", g.lathe([(0.07, -0.24), (0.065, -0.1)], 16), "skin", neck)
         kit.mesh(name + "-nose", g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.02), (0.024, 0.032, 0.025), 16, 10), "skin", neck)
-        under_nose = [(-0.021, -0.03), (-0.008, -0.045), (0.01, -0.045), (0.022, -0.031)]
-        path = [(px, g.on_ellipsoid(HEAD, HEAD_R, px, pz)[1] + 0.019, pz, 0.0045) for px, pz in under_nose]
-        kit.mesh(name + "-nostrils", g.tube(path, 6, 4), "skin-deep", neck)
 
         self.calm, self.awed = [], []
         for side in (-1, 1):
