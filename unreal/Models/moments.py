@@ -51,8 +51,8 @@ def one_clock(shots):
     return cues, frames
 
 
-def read_glb(path):
-    """The corners of every triangle of a model that write_glb made: n x 3 x 3, with z up."""
+def opened(path):
+    """What a .glb says about itself, and a function that reads one of its lists."""
     with open(path, 'rb') as f:
         raw = f.read()
     size = struct.unpack_from('<I', raw, 12)[0]
@@ -62,6 +62,23 @@ def read_glb(path):
         accessor = doc['accessors'][index]
         start = doc['bufferViews'][accessor['bufferView']]['byteOffset']
         return np.frombuffer(blob, kind, accessor['count'] * width, start).reshape(-1, width)
+    return doc, array
+
+
+def read_glb_parts(path):
+    """The points of a model by the name of their surface: n x 3, with z up."""
+    doc, array = opened(path)
+    out = {}
+    for part in doc['meshes'][0]['primitives']:
+        name = doc['materials'][part['material']]['name']
+        points = array(part['attributes']['POSITION'], '<f4', 3)[:, [0, 2, 1]] * [1, -1, 1]
+        out[name] = np.concatenate([out[name], points]) if name in out else points
+    return out
+
+
+def read_glb(path):
+    """The corners of every triangle of a model that write_glb made: n x 3 x 3, with z up."""
+    doc, array = opened(path)
     found = []
     for part in doc['meshes'][0]['primitives']:
         points = array(part['attributes']['POSITION'], '<f4', 3)[:, [0, 2, 1]] * [1, -1, 1]

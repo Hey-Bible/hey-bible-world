@@ -224,6 +224,7 @@ Build Bethlehem and the land with the temple first. Then record the people, impo
 ```sh
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_crowd.py -- story
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_crowd.py -- real   # a minute or two for each of 31; several can run at the same time
+<Blender's own python3> unreal/Models/necks.py        # where the heads turn
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/crowd.py -unattended -AllowCommandletRendering
 <Blender's own python3> unreal/Models/crowd.py        # who stands and walks where in the temple, after temple.py
 <Blender's own python3> unreal/Models/villagers.py    # the same for Bethlehem, after journey.py
@@ -234,6 +235,8 @@ A scene saves its people as a new shape for every frame, which is too heavy for 
 `ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. The scene with Simeon and Anna has a crowd of its own, `crowd_presentation.json`: the same people, but `SCENE_ROUNDS`, `SCENE_WALKS`, `SCENE_CIRCLES`, `SCENE_PRAYERS` and `WAITING` in the court where it plays. `crowd` in `moments.py` names it, so run that too, and `sounds.py` for the voices. The tests check that everybody leaves room for the story. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow. In both looks a foot on the ground does not slide.
 
 In Bethlehem, `LANES` in `unreal/Models/villagers.py` names the points that a lane leads past. The script looks for the easiest way between them, around houses and trees and not up a bank. People go down a lane on its right side and come back on the other. Sitters and jars find their own places beside doors, sitters only where the late sun falls. `test_villagers.py` checks the same as `test_crowd.py`. Things that never move, such as the well (`cast/things.py`), are recordings of a single frame.
+
+People take notice. `HbwCrowd` turns the head of whoever listens, talks, sits or walks: to a visitor who comes within 4.5 meters, for two or three seconds at a time, and to somebody who speaks in a scene (`calls()` in `crowd.py`). Nobody turns further than 60 degrees, and whoever prays or carries a jar does not look up. `necks.py` finds where each neck is, and `crowd_moves.hlsl` turns what is above it. Run `necks.py` after `cast_crowd.py` and before `unreal/Scripts/crowd.py`.
 
 Whoever walks sets one foot nearly before the other (`APART` in `cast/real_crowd.py`). Women's hands hang a little further out than men's, or their skirts catch on them.
 

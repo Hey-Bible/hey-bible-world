@@ -8,9 +8,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crowd  # noqa: E402
+import necks  # noqa: E402
 import temple  # noqa: E402
 from cast import looped  # noqa: E402
-from cast.crowd import PEOPLE, STRIKES, step_of  # noqa: E402
+from cast.crowd import NOTICES, PEOPLE, STRIKES, step_of  # noqa: E402
 
 
 def built():
@@ -140,6 +141,29 @@ class SceneCrowdTest(CrowdTest):
             through = (corners - (x, y, temple.CHEL + 1.5)) / to_sun
             enters, leaves = through.min(1).max(1), through.max(1).min(1)
             self.assertFalse(((enters < leaves) & (leaves > 0)).any(), f'{who} at {x}, {y} stands in the shadow of a wall')
+
+
+class NoticeTest(unittest.TestCase):
+    """Who turns their head, where, and to whom."""
+
+    def test_a_neck_is_behind_the_eyes_and_below_them(self):
+        for look, slot in (('real', 'eyes'), ('story', 'ink')):
+            eyes = np.array([[-0.05, -0.15, 1.52], [0.05, -0.12, 1.55]])
+            found = necks.neck(look, {slot: eyes, 'robe': np.array([[0, 0, 0], [0, 0, 1.7]])})
+            self.assertLess(found['low'], found['high'])
+            self.assertLess(found['high'], 100 * eyes[:, 2].min())
+            self.assertTrue(0 <= found['y'] < 12, look)
+            self.assertAlmostEqual(found['x'], 0)
+
+    def test_nobody_at_prayer_looks_up(self):
+        self.assertNotIn('pray', NOTICES)
+        self.assertTrue({'listen', 'talk', 'walk'} <= set(NOTICES))
+
+    def test_anna_is_heard_until_the_scene_ends(self):
+        call, = crowd.calls()
+        self.assertGreater(call['to'] - call['from'], 2)
+        near = [(x, y) for x, y, _ in crowd.WAITING if np.hypot(x - call['at'][0], y - call['at'][1]) < call['within']]
+        self.assertEqual(len(near), len(crowd.WAITING))
 
 
 class LoopTest(unittest.TestCase):

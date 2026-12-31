@@ -48,6 +48,28 @@ private:
 		double Rate = 1;
 	};
 
+	/** Where the head of one of them turns. */
+	struct FHead
+	{
+		/** Radians to the side, now and wanted, and how fast it turns. */
+		float Turn = 0;
+		float Wanted = 0;
+		float Pace = 0;
+		/** Seconds until they look at the visitor, or look away again. */
+		float Wait = 0;
+		bool bNear = false;
+		bool bLooks = false;
+	};
+
+	/** Somebody in a scene who speaks to all who are near, for a part of its clock. */
+	struct FCall
+	{
+		FVector2D At = FVector2D::ZeroVector;
+		double From = 0;
+		double To = 0;
+		double Within = 0;
+	};
+
 	/** All copies of one recording. The first ones walk, if it is a walk. */
 	struct FTroop
 	{
@@ -57,6 +79,8 @@ private:
 		TArray<FWalker> Walkers;
 		/** How far around each of them nobody else can be. */
 		double Wide = 0;
+		/** One for each, or none if they do not look up from what they do. */
+		TArray<FHead> Heads;
 	};
 
 	bool Load(const FString& Path);
@@ -64,6 +88,13 @@ private:
 	FVector OnGround(const FVector2D& Spot, double Up) const;
 	FTransform PlaceOf(const FWalker& Walker, double Now) const;
 	void Tell();
+	/** Turns the heads of those who notice something: the visitor beside them, or somebody who speaks. */
+	void Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float Seconds);
+	/** How far somebody at this place would turn their head to see a spot, in radians. False if it is behind them. */
+	static bool Sees(const FTransform& Stands, const FVector2D& Spot, float& OutTurn);
+	/** Whether the visitor holds the look of this one now. */
+	bool Glances(FHead& Head, const FVector2D& At, double Up, float Seconds);
+	const FCall* Heard(const FVector2D& At, int32 Who) const;
 	/** Whether a foot came down since the last frame. */
 	bool Steps(const FWalker& Walker, double Seconds) const;
 
@@ -77,6 +108,8 @@ private:
 	/** The troop of each of the Bodies. */
 	TArray<FString> Names;
 	TArray<FRound> Rounds;
+	TArray<FCall> Calls;
+	FRandomStream Chance;
 	FVector Middle = FVector::ZeroVector;
 	/** They stand on the land itself, and not on a floor whose height the file gives. */
 	bool bOnLand = false;

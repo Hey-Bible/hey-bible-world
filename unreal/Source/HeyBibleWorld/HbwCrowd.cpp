@@ -13,10 +13,20 @@
 
 namespace
 {
-	constexpr int32 NumbersEach = 8;  // where in the loop, rounds a second, and two dyes: crowd.py in unreal/Scripts reads them
+	constexpr int32 NumbersEach = 9;  // where in the loop, rounds a second, two dyes, and how far the head is turned: crowd.py in unreal/Scripts reads them
 	constexpr double WakeM = 1500;  // from further away nobody sees them walk
 	constexpr double SeenM = 700;
 	constexpr double BendM = 120;  // further away than this they glide in their rest shape
+
+	constexpr int32 LookNumber = 8;
+	constexpr double NoticeM = 4.5;  // somebody who comes this close is noticed
+	constexpr double StoreyM = 2.5;  // but not from the roof
+	constexpr float WidestTurn = 1.05f;  // radians: about 60 degrees
+	constexpr float SeenTurn = 1.75f;  // what is further round than this is behind them
+	constexpr float TurnS = 0.45f;  // in which a head turns
+	// Seconds until somebody notices the visitor, how long they look, and how long they then go on with what they do. Nobody stares.
+	constexpr float NoticesS[] = {0.2f, 1.4f}, LooksS[] = {1.8f, 3.6f}, RestsS[] = {7.0f, 16.0f};
+	constexpr float HearsS = 1.2f;  // within which all have turned to somebody who speaks
 
 	TArray<double> ReadNumbers(const FJsonObject& From, const TCHAR* Field)
 	{
@@ -105,6 +115,13 @@ bool AHbwCrowd::Load(const FString& Path)
 	Middle = FVector(At[0], At[1], At[2]);
 	bOnLand = Root->GetBoolField(TEXT("on_land"));
 	Strikes = ReadNumbers(*Root, TEXT("strikes"));
+	Chance.Initialize(GetTypeHash(Place));
+	for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("calls")))
+	{
+		const FJsonObject& From = *Value->AsObject();
+		const TArray<double> Spot = ReadNumbers(From, TEXT("at"));
+		Calls.Add({FVector2D(Middle) + FVector2D(Spot[0], Spot[1]), From.GetNumberField(TEXT("from")), From.GetNumberField(TEXT("to")), From.GetNumberField(TEXT("within"))});
+	}
 	for (const TSharedPtr<FJsonValue>& Value : Root->GetArrayField(TEXT("rounds")))
 	{
 		const FJsonObject& From = *Value->AsObject();
@@ -165,6 +182,11 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 			Troop.Numbers.Add(float(Channel));
 		}
 	}
+	Troop.Numbers.Add(0);
+	if (Recording.GetBoolField(TEXT("notices")))
+	{
+		Troop.Heads.AddDefaulted();
+	}
 }
 
 FVector AHbwCrowd::OnGround(const FVector2D& Spot, double Up) const
@@ -200,6 +222,7 @@ void AHbwCrowd::Tick(float Seconds)
 	for (int32 K = 0; K < Bodies.Num(); ++K)
 	{
 		FTroop& Troop = Troops[Names[K]];
+		Notice(Troop, *Bodies[K], Seconds);
 		if (Troop.Walkers.IsEmpty())
 		{
 			continue;
@@ -217,6 +240,68 @@ void AHbwCrowd::Tick(float Seconds)
 		Bodies[K]->BatchUpdateInstancesTransforms(0, Troop.Places, Troop.Before, true, true, false);
 	}
 	Tell();
+}
+
+bool AHbwCrowd::Sees(const FTransform& Stands, const FVector2D& Spot, float& OutTurn)
+{
+	const FVector2D To = FVector2D(Spot.X, -Spot.Y) * 100 - FVector2D(Stands.GetLocation());
+	const double Ahead = Stands.Rotator().Yaw + 90;  // a body looks along its own y
+	OutTurn = float(FMath::DegreesToRadians(FMath::FindDeltaAngleDegrees(Ahead, FMath::RadiansToDegrees(FMath::Atan2(To.Y, To.X)))));
+	return FMath::Abs(OutTurn) < SeenTurn;
+}
+
+bool AHbwCrowd::Glances(FHead& Head, const FVector2D& At, double Up, float Seconds)
+{
+	const FHbwVisit& Visit = Explorer->Visit;
+	const bool bNear = FVector2D::DistSquared(At, Visit.At) < FMath::Square(NoticeM) && FMath::Abs(Visit.Up - Up) < StoreyM;
+	if (!bNear)
+	{
+		Head.bNear = Head.bLooks = false;
+		return false;
+	}
+	if (!Head.bNear)
+	{
+		Head.bNear = true;
+		Head.Wait = Chance.FRandRange(NoticesS[0], NoticesS[1]);
+	}
+	Head.Wait -= Seconds;
+	if (Head.Wait <= 0)
+	{
+		Head.bLooks = !Head.bLooks;
+		Head.Wait = Head.bLooks ? Chance.FRandRange(LooksS[0], LooksS[1]) : Chance.FRandRange(RestsS[0], RestsS[1]);
+	}
+	return Head.bLooks;
+}
+
+const AHbwCrowd::FCall* AHbwCrowd::Heard(const FVector2D& At, int32 Who) const
+{
+	const double Late = HearsS * FMath::Frac(Who * 0.618);  // not all at once
+	return Calls.FindByPredicate([this, &At, Late](const FCall& Call)
+	{
+		const double Clock = Explorer->Visit.Clock - Late;
+		return Clock > Call.From && Clock < Call.To && FVector2D::DistSquared(At, Call.At) < FMath::Square(Call.Within);
+	});
+}
+
+void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float Seconds)
+{
+	for (int32 K = 0; K < Troop.Heads.Num(); ++K)
+	{
+		FHead& Head = Troop.Heads[K];
+		const FTransform& Stands = Troop.Places[K];
+		const FVector At = Stands.GetLocation() / 100 * FVector(1, -1, 1);
+		const bool bGlances = Glances(Head, FVector2D(At), At.Z + 1.6, Seconds);
+		const FCall* Call = Heard(FVector2D(At), K);
+		float Turn = 0;
+		const bool bSees = (Call || bGlances) && Sees(Stands, Call ? Call->At : Explorer->Visit.At, Turn);
+		Head.Wanted = bSees ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0;
+		if (FMath::Abs(Head.Wanted - Head.Turn) < 0.002f && FMath::Abs(Head.Pace) < 0.002f)
+		{
+			continue;
+		}
+		FMath::CriticallyDampedSmoothing(Head.Turn, Head.Pace, Head.Wanted, 0.0f, Seconds, TurnS);
+		Body.SetCustomDataValue(K, LookNumber, Head.Turn, true);
+	}
 }
 
 bool AHbwCrowd::Steps(const FWalker& Walker, double Seconds) const

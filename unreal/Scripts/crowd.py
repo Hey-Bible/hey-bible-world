@@ -2,7 +2,7 @@
 
     UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [cast] [materials] [real | story]"
 
-Run unreal/Models/cast_crowd.py first, and bethlehem.py: the storybook look needs its light in bands. Makes /Game/Crowd/Real and
+Run unreal/Models/cast_crowd.py and necks.py first, and bethlehem.py: the storybook look needs its light in bands. Makes /Game/Crowd/Real and
 /Game/Crowd/Story, with a mesh and a picture for each recording. The app sets them down (HbwCrowd.cpp), so no level has them.
 """
 import importlib
@@ -28,6 +28,9 @@ SETTINGS = 1  # raise this when the import below changes, so unchanged files are
 DYED = {'robe': 1, 'robe-fold': 1, 'tunic': 1, 'wrap': 2, 'mantle': 2, 'veil': 2}  # which of a person's two dyes a part takes
 UNDYED = ('veil_elder', 'veil_merchant')  # their mantles have the second dye, and their head cloths stay as they are
 LIGHTER = {'dyed': (1.25, 1.25, 1.25), 'skin': (1.2, 1.42, 1.5)}  # the weave under a dye is grey, and skin made for close-ups is dark and red in the sun
+STAYS = ('robe', 'robe-fold', 'tunic', 'mantle', 'leather')  # what lies on the shoulders does not turn with the head,
+WHOLE = ('beard', 'hair', 'grey-hair')  # and a beard turns with it down to its tip
+NOWHERE = unreal.LinearColor(0, 0, 0, 0)  # the neck of whoever does not turn their head
 FOLD = 0.72  # how much darker a drawn fold is than its robe
 
 assets = unreal.EditorAssetLibrary
@@ -76,6 +79,8 @@ def moving(g, look):
     picture = g.node('TextureObjectParameter', parameter_name='Moves', texture=first, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
     code = g.code('crowd_moves', F3, {
         'Moves': picture, 'Number': g.node('TextureCoordinate', coordinate_index=1), 'Now': g.node('Time'),
+        'Rest': g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS), 'Look': g.node('PerInstanceCustomData', data_index=8),
+        'Neck': g.node('VectorParameter', parameter_name='Neck', default_value=NOWHERE), 'Bend': g.node('VectorParameter', parameter_name='Bend', default_value=NOWHERE),
         'Phase': g.node('PerInstanceCustomData', data_index=0), 'Rate': g.node('PerInstanceCustomData', data_index=1),
         'Frames': g.node('ScalarParameter', parameter_name='Frames', default_value=1), 'Rows': g.node('ScalarParameter', parameter_name='Rows', default_value=1)}, [('Facing', F3)])
     out = []
@@ -127,16 +132,27 @@ def story_parent():
     return g.material
 
 
+def turning(neck, slot):
+    """Where a part turns with the head, for crowd_moves.hlsl. `neck` is what necks.py found, or None."""
+    part = slot.split('_')[0]
+    if not neck or part in STAYS:
+        return {'Neck': (0, 0, 0), 'Bend': (0, 0, 0)}
+    low, high = (-2, -1) if part in WHOLE else (neck['low'], neck['high'])
+    return {'Neck': (neck['x'], neck['y'], 0), 'Bend': (low, high, neck['reach'])}
+
+
 def dress(look, name, slots, make):
     """A material for every slot of one mesh, on the mesh itself. `make(slot)` gives parent, colours, numbers and pictures."""
     with open(os.path.join(DATA, look, f'{name}.json')) as f:
         info = json.load(f)
+    with open(os.path.join(DATA, 'necks.json')) as f:
+        neck = json.load(f)[look].get(name)
     target = f'{GAME}/{look.capitalize()}'
     mesh, moves = unreal.load_asset(f'{target}/{name}'), unreal.load_asset(f'{target}/T_{name}')
     for index, slot in enumerate(slots):
         parent, colours, numbers, pictures = make(slot)
         made = f'M_{look.capitalize()}_{name}_{slot}'
-        night.variant(made, parent, colours, {**numbers, 'Frames': info['frames'], 'Rows': info['rows']}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
+        night.variant(made, parent, {**colours, **turning(neck, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows']}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
         mesh.set_material(index, unreal.load_asset(f'{GAME}/Materials/{made}'))
     box = mesh.get_bounding_box()
     grow = unreal.Vector(30, 30, 15)  # a step reaches further than the rest shape
