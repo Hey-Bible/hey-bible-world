@@ -21,6 +21,8 @@ The movement comes from a standard face that is part of Unreal. It says how 797 
 
 PICTURES
 
+The scenes run as fast as before: at the same four spots, between 40 and 51 pictures a second in the realistic look, with and without moving faces. The app grew by 8 MB.
+
 ## Went wrong
 
 - **The loose strands that made the lashes stayed in the air** when an eye closed. They are gone, and the head's own lashes are used.

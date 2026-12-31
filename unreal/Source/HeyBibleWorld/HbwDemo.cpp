@@ -1,11 +1,13 @@
 #include "HbwDemo.h"
 
+#include "Camera/CameraComponent.h"
 #include "Dom/JsonObject.h"
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
 #include "Framework/Application/SlateApplication.h"
+#include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
 #include "AudioMixerBlueprintLibrary.h"
@@ -211,6 +213,20 @@ void UHbwDemo::Do(const FJsonObject& What)
 		Visit.Up = Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + 1.65;
 		Visit.Heading = Moment->Heading + What.GetNumberField(TEXT("turn"));
 		Visit.Tilt = What.GetNumberField(TEXT("tilt"));
+		return;
+	}
+	if (Kind == TEXT("lens"))
+	{
+		// How wide the picture is, in degrees. A new level starts with the usual lens again.
+		const APlayerController* Player = GetGameInstance()->GetFirstLocalPlayerController();
+		const APawn* Pawn = Player ? Player->GetPawn() : nullptr;
+		UCameraComponent* Camera = Pawn ? Pawn->FindComponentByClass<UCameraComponent>() : nullptr;
+		if (!Camera)
+		{
+			Note(TEXT("lens: there is no camera"));
+			return;
+		}
+		Camera->SetFieldOfView(What.GetNumberField(TEXT("degrees")));
 		return;
 	}
 	if (Kind == TEXT("console"))
