@@ -115,6 +115,7 @@ bun run unreal:scene nativity/shepherds                 # the plan, on the map
 <Blender's own python3> unreal/Models/shepherds.py     # finer ground under the actors, what stands where, the cameras
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- shepherds   # the people, sheep and fire, moving
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- shepherds   # the realistic cast; see below
+<Blender's own python3> unreal/Models/face_life.py shepherds   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # the heads, once; needs MetaHuman Creator Core Data, see below
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/shepherds.py -unattended -AllowCommandletRendering
 ```
@@ -139,7 +140,9 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 What we ran into:
 
-- Without a sign-in at Epic the skin has 1K pictures and the face has no expressions: the full skin and the face rig come from Epic's servers.
+- Without a sign-in at Epic the skin has 1K pictures and the heads have no face rig of their own: the full skin and the rig come from Epic's servers.
+- **Faces move** with the rig of the standard face, `SKM_Face.dna`, which comes with Unreal. All heads share its bones and their rest turns. `face_rig.py` reads it, and `face_life.py` says what each face does: when it blinks, what it looks at, when it smiles or marvels, and when it speaks. It writes `<name>.face.json` and `<name>.face.bin` beside `<name>.head.json`, and the `cast` step adds them to the animation of the head. Run it after `cast_real.py`. How far lids and lips go differs a little from face to face, and one rig for all leaves that out.
+- The strands of the beard hang on the jaw and those of the brows on the forehead. The loose lashes are left out, because they would stay where they are when the eyes close; the head has lashes of its own.
 - The skin pictures live only in the editor's memory, so `faces.py` draws them on a canvas to save them. The canvas needs a gamma of 1, or brown skin turns pale.
 - Hair that is bound to a head is missing or misplaced on the Mac. Unbound hair works, so `headfit.py` stretches it to the head and it hangs on the head bone.
 - An editor that has shown about twenty of Epic's people runs out of room on the graphics chip and crashes. Name one or two people to `faces.py` at a time, and restart after comparing faces.
@@ -157,6 +160,7 @@ bun run unreal:scene nativity/birth
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/stable.py              # the rock with its cave, the house, the shelter, the manger, the lamp
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- birth
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- birth
+<Blender's own python3> unreal/Models/face_life.py birth   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # the heads, once; needs MetaHuman Creator Core Data, see above
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/birth.py -unattended -AllowCommandletRendering
 ```
@@ -176,6 +180,7 @@ bun run unreal:scene nativity/magi
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/room.py                # the house with its room, what stands in it, the star
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- magi
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- magi
+<Blender's own python3> unreal/Models/face_life.py magi   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/faces.py magus1 magus2 magus3" -unattended -AllowCommandletRendering   # their heads, once
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/magi.py -unattended -AllowCommandletRendering
 ```
@@ -194,6 +199,7 @@ bun run unreal:scene nativity/presentation
 <Blender's own python3> unreal/Models/presentation.py   # what stands near the court, its floor, the cameras
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- presentation
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- presentation
+<Blender's own python3> unreal/Models/face_life.py presentation   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/faces.py simeon anna" -unattended -AllowCommandletRendering   # their heads, once
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/presentation.py -unattended -AllowCommandletRendering
 ```
@@ -275,6 +281,7 @@ On the journey:
 | In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
 | The people in the temple | Staging: who they are, how many, where they stand, their clothes and what they do. That they go round against the clock and without shoes, staff or purse rests on claims of `place.jerusalem-temple`. That only Israel passes the stone barrier does too, but nothing in the picture tells who is from where |
 | The people in Bethlehem | Staging: who they are, where they go, their clothes, the animals, and the look and place of the well. That Bethlehem had a well by its gate rests on a claim of `place.bethlehem-judah`. Our village has no gate, so the well stands where the road comes in. That women drew water towards evening and carried it on the shoulder follows Genesis 24:11 and 15, which tells of another town and a much earlier time |
+| What the faces do | Staging: where people look, when they blink and smile, and how their mouths move. Only Simeon and Anna move their lips to speak, because the text says that they do. The movement is made up and follows no words |
 | Every sound | Staging: made by a sound model. What people say is speech cut into pieces and mixed up, so nobody can take it for something that was said |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |

@@ -232,7 +232,7 @@ def controls(name, who, head, seen, now):
            **both('eyeLookUp', np.maximum(up, 0) / FULL['Up']), **both('eyeLookDown', np.maximum(-up, 0) / FULL['Down']),
            **both('eyeWiden', 0.45 * marvel * (1 - lids)), **both('eyeSquintInner', 0.22 * smile), **both('eyeCheekRaise', 0.30 * smile),
            **both('browRaiseIn', brows), **both('browRaiseOuter', 0.8 * brows),
-           **both('mouthCornerPull', 0.62 * smile + 0.03 * idle[1]), **both('mouthStretch', 0.35 * wide),
+           **both('mouthCornerPull', 0.75 * smile + 0.03 * idle[1]), **both('mouthStretch', 0.35 * wide),
            'jawOpen': 0.13 * marvel + jaw + 0.012 * (1 + idle[1])}
     for lip in ('UL', 'UR', 'DL', 'DR'):
         out['mouthFunnel' + lip] = 0.6 * round_
