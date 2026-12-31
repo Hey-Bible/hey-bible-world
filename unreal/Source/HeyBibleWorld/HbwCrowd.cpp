@@ -21,7 +21,7 @@ namespace
 	constexpr int32 LookNumber = 8;
 	constexpr double NoticeM = 4.5;  // somebody who comes this close is noticed
 	constexpr double StoreyM = 2.5;  // but not from the roof
-	constexpr float WidestTurn = 1.05f;  // radians: about 60 degrees
+	constexpr float WidestTurn = 0.79f;  // radians: 45 degrees. Further round, the clothes on the shoulders tear
 	constexpr float SeenTurn = 1.75f;  // what is further round than this is behind them
 	constexpr float HeardTurn = 2.45f;  // but a voice from there still turns a head, as far as it goes
 	constexpr float TurnS = 0.45f;  // in which a head turns

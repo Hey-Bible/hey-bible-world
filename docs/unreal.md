@@ -236,7 +236,7 @@ A scene saves its people as a new shape for every frame, which is too heavy for 
 
 In Bethlehem, `LANES` in `unreal/Models/villagers.py` names the points that a lane leads past. The script looks for the easiest way between them, around houses and trees and not up a bank. People go down a lane on its right side and come back on the other. Sitters and jars find their own places beside doors, sitters only where the late sun falls. `test_villagers.py` checks the same as `test_crowd.py`. Things that never move, such as the well (`cast/things.py`), are recordings of a single frame.
 
-People take notice. `HbwCrowd` turns the head of whoever listens, talks, sits or walks: to a visitor who comes within 4.5 meters, for two or three seconds at a time, and to somebody who speaks in a scene (`calls()` in `crowd.py`). Nobody turns further than 60 degrees, and whoever prays or carries a jar does not look up. `necks.py` finds where each neck is, and `crowd_moves.hlsl` turns what is above it. Run `necks.py` after `cast_crowd.py` and before `unreal/Scripts/crowd.py`.
+People take notice. `HbwCrowd` turns the head of whoever listens, talks, sits or walks: to a visitor who comes within 4.5 meters, for two or three seconds at a time, and to somebody who speaks in a scene (`calls()` in `crowd.py`). Nobody turns further than 45 degrees, and whoever prays or carries a jar does not look up. `necks.py` finds where each neck is, and `crowd_moves.hlsl` turns what is above it. Run `necks.py` after `cast_crowd.py` and before `unreal/Scripts/crowd.py`.
 
 Whoever walks sets one foot nearly before the other (`APART` in `cast/real_crowd.py`). Women's hands hang a little further out than men's, or their skirts catch on them.
 

@@ -169,7 +169,7 @@ class NoticeTest(unittest.TestCase):
 
     def test_a_head_that_turns_to_anna_is_seen_to_turn_but_not_too_far(self):
         for _, _, who, aside in crowd.WAITING:
-            self.assertTrue(30 <= abs(aside) <= 60, who)  # the app turns nobody further than 60 degrees
+            self.assertTrue(30 <= abs(aside) <= 45, who)  # the app turns nobody further than 45 degrees
 
 
 class LoopTest(unittest.TestCase):
