@@ -54,6 +54,8 @@ struct FHbwMoment : FHbwPlace
 	/** The folder of its two levels, and the file with the floor. */
 	FString Level;
 	FString Floor;
+	/** The people around it: see AHbwCrowd::Place. Empty where there are none. */
+	FString Crowd;
 	/** The viewpoint in metres east, north and up, and the compass direction it looks in. */
 	FVector Stage = FVector::ZeroVector;
 	double Heading = 0;

@@ -245,11 +245,11 @@ def main():
         write(name, sound)
         print(f'[sound] {name}: {len(sound) / RATE:.1f} s, {20 * np.log10(np.sqrt((sound ** 2).mean())):.0f} dB')
     heard, middle = [], None
-    for place in ('temple', 'bethlehem'):
+    for place, scene in (('temple', ''), ('bethlehem', ''), ('presentation', 'nativity/presentation')):
         with open(os.path.join(moments.OUT, f'crowd_{place}.json')) as f:
             crowd = json.load(f)
         middle = crowd['at'][:2] if place == 'temple' else middle
-        heard += spots(place, crowd)
+        heard += [spot | ({'scene': scene} if scene else {}) for spot in spots(place, crowd)]
     beds = [bed | {'at': middle} if bed.get('at') == 'temple' else bed for bed in BEDS]
     with open(os.path.join(moments.OUT, 'sounds.json'), 'w') as f:
         json.dump({'beds': beds, 'spots': heard, 'steps': {name: [f'step_{name}_{k + 1}' for k in range(STEPS_EACH)] for name in STEPS}}, f)

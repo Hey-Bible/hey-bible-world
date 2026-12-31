@@ -1,0 +1,28 @@
+# People around Simeon and Anna
+
+2026-12-31 · [pull request NN](https://github.com/Hey-Bible/hey-bible-world/pull/NN) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+
+## Asked
+
+The temple was [full of people](2026-12-30-people-in-the-temple.md), but the court was empty in the scene with [Simeon and Anna](2026-12-29-simeon-and-anna.md). Bobby said yes to filling it, on the card about [faces that move](2026-12-31-faces-that-move.md).
+
+## Built
+
+- **37 people in the court while the scene plays,** in both looks. They stand and talk, pray, walk past the round steps, and come and go through the east gate. The rest of the temple is as full as before, so a visitor who walks out of the scene finds people there too.
+- **Room for the story.** Nobody comes nearer than 2 meters to the ways of Mary, Joseph, Simeon and Anna. A test checks it.
+- **Four people who look on from the north side.** Luke 2:38 says that Anna spoke of the child to all who were waiting for Jerusalem to be set free. How many there were, and where they stood, is staging.
+- **Voices and steps** of those nearby, made for the [sound](2026-12-30-sound.md) of the temple. Nobody can understand a word.
+
+PICTURES
+
+SPEED
+
+## Went wrong
+
+- **The four who look on were nearly black at first.** They stood in the shadow of the wall. They stand in the sun now.
+
+Still weak: these people have the simple faces of the crowd, which do not move. Close up they look plainer than the five in the story. They also do not take notice when Anna speaks.
+
+## Cost
+
+Nothing.
