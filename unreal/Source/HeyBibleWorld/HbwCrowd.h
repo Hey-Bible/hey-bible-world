@@ -90,8 +90,8 @@ private:
 	void Tell();
 	/** Turns the heads of those who notice something: the visitor beside them, or somebody who speaks. */
 	void Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float Seconds);
-	/** How far somebody at this place would turn their head to see a spot, in radians. False if it is behind them. */
-	static bool Sees(const FTransform& Stands, const FVector2D& Spot, float& OutTurn);
+	/** How far somebody at this place would turn their head to look at a spot, in radians. False if that is more than `Widest`. */
+	static bool Reaches(const FTransform& Stands, const FVector2D& Spot, float Widest, float& OutTurn);
 	/** Whether the visitor holds the look of this one now. */
 	bool Glances(FHead& Head, const FVector2D& At, double Up, float Seconds);
 	const FCall* Heard(const FVector2D& At, int32 Who) const;

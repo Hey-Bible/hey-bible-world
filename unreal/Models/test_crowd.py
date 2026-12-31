@@ -139,7 +139,7 @@ class SceneCrowdTest(CrowdTest):
         slope, turn = np.radians(26), np.radians(16)  # the light of MORNING in presentation.py: down, and from the east-southeast
         to_sun = np.array([np.cos(slope) * np.cos(turn), -np.cos(slope) * np.sin(turn), np.sin(slope)])
         corners = np.array([[low, high] for _, low, high in self.floor.boxes])
-        for x, y, who in crowd.WAITING:
+        for x, y, who, _ in crowd.WAITING:
             through = (corners - (x, y, temple.CHEL + 1.5)) / to_sun
             enters, leaves = through.min(1).max(1), through.max(1).min(1)
             self.assertFalse(((enters < leaves) & (leaves > 0)).any(), f'{who} at {x}, {y} stands in the shadow of a wall')
@@ -164,8 +164,12 @@ class NoticeTest(unittest.TestCase):
     def test_anna_is_heard_until_the_scene_ends(self):
         call, = crowd.calls()
         self.assertGreater(call['to'] - call['from'], 2)
-        near = [(x, y) for x, y, _ in crowd.WAITING if np.hypot(x - call['at'][0], y - call['at'][1]) < call['within']]
+        near = [(x, y) for x, y, *_ in crowd.WAITING if np.hypot(x - call['at'][0], y - call['at'][1]) < call['within']]
         self.assertEqual(len(near), len(crowd.WAITING))
+
+    def test_a_head_that_turns_to_anna_is_seen_to_turn_but_not_too_far(self):
+        for _, _, who, aside in crowd.WAITING:
+            self.assertTrue(30 <= abs(aside) <= 60, who)  # the app turns nobody further than 60 degrees
 
 
 class LoopTest(unittest.TestCase):

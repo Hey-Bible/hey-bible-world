@@ -22,6 +22,7 @@ SPEED
 
 - **A turned head dragged the collar along.** In the first test, a boy's robe was pulled into a spike at the shoulder. Now what lies on the shoulders stays, and only the head, the hair, the beard and the head cloth turn.
 - **A shoulder came through a head cloth.** When a man on the road turned his head, a piece of his robe showed through the cloth. Now the cloth gives way a little while the head is turned.
+- **At first nobody seemed to hear Anna.** The four who wait near her already faced her, so there was nothing to see. Now they stand turned to one another until she speaks. People with their backs half to her now turn as well.
 
 Still weak: only the head turns, not the eyes or the shoulders, and the faces of the crowd still do not move.
 

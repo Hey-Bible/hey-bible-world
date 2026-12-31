@@ -96,8 +96,9 @@ SCENE_CIRCLES = [
     (37.0, 47.5, 0.85, ('elder', 'man', 'youth')), (27.0, 36.0, 0.80, ('woman', 'man')), (38.0, 36.2, 0.80, ('matron', 'woman')),
 ]
 SCENE_PRAYERS = [(5.0, 38.6, 'man'), (4.9, 45.6, 'woman'), (9.0, 34.2, 'elder'), (22.5, 45.6, 'woman'), (33.0, 43.6, 'man')]
-# Anna spoke of the child to all who were waiting for the rescue of Jerusalem (Luke 2:38). A few of them stand here and look on.
-WAITING = [(8.8, 44.1, 'elder'), (7.6, 43.8, 'woman'), (6.8, 44.8, 'man'), (8.0, 45.3, 'matron')]  # in the sun: the shadow of the east gate ends just behind them
+# Anna spoke of the child to all who were waiting for the rescue of Jerusalem (Luke 2:38). A few of them stand here, turned to one
+# another and only half to her, so that their heads turn when she speaks: where, who, and how many degrees each stands turned away from her.
+WAITING = [(8.8, 44.1, 'elder', 42), (7.6, 43.8, 'woman', -40), (6.8, 44.8, 'man', -42), (8.0, 45.3, 'matron', 42)]  # in the sun: the shadow of the east gate ends just behind them
 
 # Anna stands here as she speaks, and whoever is within so many metres turns to her as soon as her hands go up.
 ANNA, CALL_M, SPEAKS_AT = (13.5, 41.1), 14.0, 0.02
@@ -233,7 +234,7 @@ def people(floor, scene=False):
             out.append(wardrobes[name.startswith(WOMEN)].dressed(f'{one}_walk') | {'round': names.index(name), 'along': round(along * lengths[name] - behind, 2), 'aside': aside})
     stand = standing(chance, circles, prayers)
     if scene:
-        stand += [(f'{who}_listen', x, y, bearing(x, y, STORY)) for x, y, who in WAITING]
+        stand += [(f'{who}_listen', x, y, (bearing(x, y, ANNA) + aside) % 360) for x, y, who, aside in WAITING]
     for name, x, y, looks in stand:
         court = in_court(x, y)
         up = float(floor.height(x, y)) + (temple.SKIN if court else 0)

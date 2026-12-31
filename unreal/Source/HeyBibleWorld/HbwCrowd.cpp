@@ -23,6 +23,7 @@ namespace
 	constexpr double StoreyM = 2.5;  // but not from the roof
 	constexpr float WidestTurn = 1.05f;  // radians: about 60 degrees
 	constexpr float SeenTurn = 1.75f;  // what is further round than this is behind them
+	constexpr float HeardTurn = 2.45f;  // but a voice from there still turns a head, as far as it goes
 	constexpr float TurnS = 0.45f;  // in which a head turns
 	// Seconds until somebody notices the visitor, how long they look, and how long they then go on with what they do. Nobody stares.
 	constexpr float NoticesS[] = {0.2f, 1.4f}, LooksS[] = {1.8f, 3.6f}, RestsS[] = {7.0f, 16.0f};
@@ -242,12 +243,12 @@ void AHbwCrowd::Tick(float Seconds)
 	Tell();
 }
 
-bool AHbwCrowd::Sees(const FTransform& Stands, const FVector2D& Spot, float& OutTurn)
+bool AHbwCrowd::Reaches(const FTransform& Stands, const FVector2D& Spot, float Widest, float& OutTurn)
 {
 	const FVector2D To = FVector2D(Spot.X, -Spot.Y) * 100 - FVector2D(Stands.GetLocation());
 	const double Ahead = Stands.Rotator().Yaw + 90;  // a body looks along its own y
 	OutTurn = float(FMath::DegreesToRadians(FMath::FindDeltaAngleDegrees(Ahead, FMath::RadiansToDegrees(FMath::Atan2(To.Y, To.X)))));
-	return FMath::Abs(OutTurn) < SeenTurn;
+	return FMath::Abs(OutTurn) < Widest;
 }
 
 bool AHbwCrowd::Glances(FHead& Head, const FVector2D& At, double Up, float Seconds)
@@ -293,7 +294,7 @@ void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float
 		const bool bGlances = Glances(Head, FVector2D(At), At.Z + 1.6, Seconds);
 		const FCall* Call = Heard(FVector2D(At), K);
 		float Turn = 0;
-		const bool bSees = (Call || bGlances) && Sees(Stands, Call ? Call->At : Explorer->Visit.At, Turn);
+		const bool bSees = (Call || bGlances) && Reaches(Stands, Call ? Call->At : Explorer->Visit.At, Call ? HeardTurn : SeenTurn, Turn);
 		Head.Wanted = bSees ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0;
 		if (FMath::Abs(Head.Wanted - Head.Turn) < 0.002f && FMath::Abs(Head.Pace) < 0.002f)
 		{
