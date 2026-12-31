@@ -122,7 +122,8 @@ def import_motion(file, target):
             raise RuntimeError(f'could not move the {bone} bone of {name}')
     move_face(control, unreal.load_asset(head_path(name)), file, len(frames))
     control.close_bracket(False)
-    library.save_loaded_asset(asset)
+    if not library.save_loaded_asset(asset):  # without it the person would stand there without a head
+        raise RuntimeError(f'could not save {path}')
     unreal.log(f'MOVED {path}: {len(frames)} frames, head at {seated[2]:.3f} of its size')
 
 
