@@ -227,6 +227,7 @@ BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-co
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/crowd_faces.py -- real   # what the faces do, once more with story
 <Blender's own python3> unreal/Models/necks.py        # where the heads turn
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/crowd.py -unattended -AllowCommandletRendering
+bun run unreal:scene nativity/presentation            # crowd.py reads from it when Anna speaks
 <Blender's own python3> unreal/Models/crowd.py        # who stands and walks where in the temple, after temple.py
 <Blender's own python3> unreal/Models/villagers.py    # the same for Bethlehem, after journey.py
 ```

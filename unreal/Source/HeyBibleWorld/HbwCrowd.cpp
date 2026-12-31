@@ -304,6 +304,8 @@ void AHbwCrowd::Ease(UInstancedStaticMeshComponent& Body, int32 Who, int32 Numbe
 
 void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float Seconds)
 {
+	const FHbwMoment* Moment = Explorer->Playing();
+	const bool bOver = Moment && Explorer->Visit.Clock >= Moment->LongS();  // the last call never ends, so from then on the visitor comes first
 	for (int32 K = 0; K < Troop.Heads.Num(); ++K)
 	{
 		FHead& Head = Troop.Heads[K];
@@ -312,10 +314,12 @@ void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float
 		const bool bGlances = Glances(Head, FVector2D(At), At.Z + 1.6, Seconds);
 		const FCall* Call = Heard(FVector2D(At), K);
 		float Turn = 0;
-		const bool bSees = (Call || bGlances) && Reaches(Stands, Call ? Call->At : Explorer->Visit.At, Call ? HeardTurn : SeenTurn, Turn);
-		Ease(Body, K, LookNumber, Head.Look, bSees ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0, TurnS, Seconds);
-		Ease(Body, K, WarmNumber, Head.Warm, bSees ? 1 : 0, WarmS, Seconds);
-		Ease(Body, K, GazeNumber, Head.Gaze, bSees ? FMath::Clamp(Turn - Head.Look.Now, -WidestGaze, WidestGaze) : 0, GazeS, Seconds);
+		const auto Hears = [&] { return Call && Reaches(Stands, Call->At, HeardTurn, Turn); };
+		const auto Sees = [&] { return bGlances && Reaches(Stands, Explorer->Visit.At, SeenTurn, Turn); };
+		const bool bTurns = bOver ? Sees() || Hears() : Hears() || Sees();
+		Ease(Body, K, LookNumber, Head.Look, bTurns ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0, TurnS, Seconds);
+		Ease(Body, K, WarmNumber, Head.Warm, bTurns ? 1 : 0, WarmS, Seconds);
+		Ease(Body, K, GazeNumber, Head.Gaze, bTurns ? FMath::Clamp(Turn - Head.Look.Now, -WidestGaze, WidestGaze) : 0, GazeS, Seconds);
 	}
 }
 

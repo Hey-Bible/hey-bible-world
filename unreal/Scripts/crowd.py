@@ -31,6 +31,7 @@ LIGHTER = {'dyed': (1.25, 1.25, 1.25), 'skin': (1.2, 1.42, 1.5)}  # the weave un
 STAYS = ('robe', 'robe-fold', 'tunic', 'mantle', 'leather')  # what lies on the shoulders does not turn with the head,
 WHOLE = ('beard', 'hair', 'grey-hair')  # and a beard turns with it down to its tip
 LIFTED = {'wrap': 9.0, 'veil': 3.0, 'skin': -4.5}  # cm: a head cloth gives way to the shoulder that a turned head would push through it, and a neck keeps inside the collar
+WORN = {('merchant', 'brown'): 'hair', ('elder', 'cream'): 'wrap'}  # storybook parts are named by colour: his hair and beard, and his head cloth
 VEIL_CM = 22  # a cloth down the back twists over this much more of its length, or it tears
 NOWHERE = unreal.LinearColor(0, 0, 0, 0)  # the neck of whoever does not turn their head
 FOLD = 0.72  # how much darker a drawn fold is than its robe
@@ -144,9 +145,21 @@ def story_parent():
     return g.material
 
 
-def turning(neck, slot):
+def necks_of(look):
+    """What necks.py found for everybody in one look."""
+    path = os.path.join(DATA, 'necks.json')
+    found = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            found = json.load(f)
+    if look not in found:
+        raise RuntimeError(f'{path} has no necks for the look {look!r}. Run unreal/Models/necks.py after cast_crowd.py.')
+    return found[look]
+
+
+def turning(neck, who, slot):
     """Where a part turns with the head, for crowd_moves.hlsl. `neck` is what necks.py found, or None."""
-    part = slot.split('_')[0]
+    part = WORN.get((who, slot), slot.split('_')[0])
     if not neck or part in STAYS:
         return {'Neck': (0, 0, 0), 'Bend': (0, 0, 0)}
     low, high = (-2, -1) if part in WHOLE else (neck['low'], neck['high'])
@@ -161,14 +174,13 @@ def dress(look, name, slots, make):
     """A material for every slot of one mesh, on the mesh itself. `make(slot)` gives parent, colours, numbers and pictures."""
     with open(os.path.join(DATA, look, f'{name}.json')) as f:
         info = json.load(f)
-    with open(os.path.join(DATA, 'necks.json')) as f:
-        neck = json.load(f)[look].get(name)
+    neck, who = necks_of(look).get(name), name.split('_')[0]
     target = f'{GAME}/{look.capitalize()}'
     mesh, moves = unreal.load_asset(f'{target}/{name}'), unreal.load_asset(f'{target}/T_{name}')
     for index, slot in enumerate(slots):
         parent, colours, numbers, pictures = make(slot)
         made = f'M_{look.capitalize()}_{name}_{slot}'
-        night.variant(made, parent, {**colours, **turning(neck, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows'], 'Faces': float(slot in info.get('face', ())), 'Speaks': float(name.endswith('_talk'))}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
+        night.variant(made, parent, {**colours, **turning(neck, who, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows'], 'Faces': float(slot in info.get('face', ())), 'Speaks': float(name.endswith('_talk'))}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
         mesh.set_material(index, unreal.load_asset(f'{GAME}/Materials/{made}'))
     box = mesh.get_bounding_box()
     grow = unreal.Vector(30, 30, 15)  # a step reaches further than the rest shape
