@@ -7,6 +7,7 @@ from mathutils import Euler, Vector
 
 from . import story, things
 from .crowd import BEASTS, CLIPS, STRIDE_M, STRIKES, THINGS, WALKS, OnTheSpot, plan, step_of
+from .face_rows import SHUT, SUNK_M
 from .real_bake import Take
 from .story_temple import FOLDED, HANGING, LIFTED, SWINGING, shapes
 from .timeline import moment
@@ -55,6 +56,14 @@ def tuck(band):
         v.co.y *= 1 - 0.07 * behind
 
 
+def shut(mouth):
+    """Makes an open mouth small and sinks it into the face. The material brings it out when they speak: see face_rows.py."""
+    at = np.array([v.co for v in mouth.data.vertices])
+    middle = at.mean(0)
+    for v, p in zip(mouth.data.vertices, (at - middle) * (1.5, 0.7, SHUT) + middle - (0, SUNK_M, 0.005)):
+        v.co = p
+
+
 class Passer(story.Figure):
     def __init__(self, kit, who, clip):
         self.clip = clip
@@ -66,6 +75,9 @@ class Passer(story.Figure):
             self.feet = [self.free_foot(who, side) for side in (-1, 1)]
         if clip == 'carry':
             things.in_storybook(kit, 'jar', self.body, (0.275, -0.02, 1.175))
+        mouth = bpy.data.objects[f'{who}-gasp']
+        self.awed.remove(mouth)
+        shut(mouth)
         band = bpy.data.objects.get(f'{who}-band')
         if band:
             tuck(band.data)

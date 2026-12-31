@@ -74,17 +74,24 @@ def import_cast(look):
 
 # ---- What they are made of ----
 
+def between_frames(g, first):
+    """A number that the app changes, and what it was one frame ago. The renderer has to know how each point moved, or a turning face smears."""
+    out = g.node('PreviousFrameSwitch')
+    for pin, number in (('Current Frame', first), ('Previous Frame', first + 1)):
+        g.link(g.node('PerInstanceCustomData', data_index=number), out, pin)
+    return out
+
+
 def moving(g, look):
     """The nodes that move a point, the same in both looks. Returns where the surface faces."""
     space = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
     first = unreal.load_asset(f'{GAME}/{look}/T_man_walk')
     picture = g.node('TextureObjectParameter', parameter_name='Moves', texture=first, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
-    look = g.node('PreviousFrameSwitch')  # the renderer has to know how each point moved, or a turning face smears
-    for pin, number in (('Current Frame', 8), ('Previous Frame', 9)):
-        g.link(g.node('PerInstanceCustomData', data_index=number), look, pin)
+    look, warm, gaze = (between_frames(g, first) for first in (8, 10, 12))
     code = g.code('crowd_moves', F3, {
         'Moves': picture, 'Number': g.node('TextureCoordinate', coordinate_index=1), 'Now': g.node('Time'),
-        'Rest': g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS), 'Look': look,
+        'Rest': g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS), 'Look': look, 'Warm': warm, 'Gaze': gaze,
+        'Faces': g.node('ScalarParameter', parameter_name='Faces', default_value=0), 'Speaks': g.node('ScalarParameter', parameter_name='Speaks', default_value=0),
         'Neck': g.node('VectorParameter', parameter_name='Neck', default_value=NOWHERE), 'Bend': g.node('VectorParameter', parameter_name='Bend', default_value=NOWHERE),
         'Phase': g.node('PerInstanceCustomData', data_index=0), 'Rate': g.node('PerInstanceCustomData', data_index=1),
         'Frames': g.node('ScalarParameter', parameter_name='Frames', default_value=1), 'Rows': g.node('ScalarParameter', parameter_name='Rows', default_value=1)}, [('Facing', F3)])
@@ -161,7 +168,7 @@ def dress(look, name, slots, make):
     for index, slot in enumerate(slots):
         parent, colours, numbers, pictures = make(slot)
         made = f'M_{look.capitalize()}_{name}_{slot}'
-        night.variant(made, parent, {**colours, **turning(neck, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows']}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
+        night.variant(made, parent, {**colours, **turning(neck, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows'], 'Faces': float(slot in info.get('face', ())), 'Speaks': float(name.endswith('_talk'))}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
         mesh.set_material(index, unreal.load_asset(f'{GAME}/Materials/{made}'))
     box = mesh.get_bounding_box()
     grow = unreal.Vector(30, 30, 15)  # a step reaches further than the rest shape

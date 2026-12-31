@@ -27,6 +27,7 @@ from shapes import write_glb  # noqa: E402
 KEPT = {'real': 0.30, 'story': 0.55}  # of the faces. A crowd is seen from some metres away, and there are many of them
 WHOLE = ('eyes', 'beast_eye', 'sheep_eye', 'brow_', 'beard_', 'hair_')  # these are small, or cards with hair on them that would tear
 FACE = 0.6  # of the faces of the skin: a face with fewer looks carved
+VEIL = 0.75  # of the faces of a head cloth down the back: with fewer its folds cut through each other, and it seems to have slits
 
 
 def share_of(look, who, take):
@@ -35,6 +36,8 @@ def share_of(look, who, take):
         return 1.0  # boxes have no faces to spare
     if look == 'real' and names[0].startswith(WHOLE):
         return 1.0
+    if names[0].startswith('veil_'):
+        return VEIL
     return FACE if names[0].startswith('skin_') else KEPT[look]
 
 

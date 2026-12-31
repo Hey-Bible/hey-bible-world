@@ -27,6 +27,7 @@ def neck(look, parts):
     slot, behind, low, high, reach = BUILT[look]
     tall = max(points[:, 2].max() for points in parts.values())
     eyes = parts[slot]
+    eyes = eyes[eyes[:, 2] > eyes[:, 2].max() - 0.05]  # a drawn mouth is in ink too
     middle = (eyes.max(0) + eyes.min(0)) / 2
     front = -eyes[:, 1].min()  # a model faces -y
     return {'x': 100 * middle[0], 'y': 100 * (front - behind * tall), 'low': 100 * (middle[2] - low * tall), 'high': 100 * (middle[2] - high * tall), 'reach': 100 * reach * tall}

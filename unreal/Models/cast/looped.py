@@ -74,3 +74,19 @@ def write_exr(path, rgb):
         f.write(head + b''.join(struct.pack('<Q', first + k * (8 + size)) for k in range(high)))
         for k in range(high):
             f.write(struct.pack('<ii', k, size) + lines[k].tobytes())
+
+
+def read_exr(path):
+    """A picture that write_exr made."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    at, wide, high = 8, 0, 0
+    while data[at]:
+        name, kind = data[at:at + 80].split(b"\0", 2)[:2]
+        at += len(name) + len(kind) + 2
+        size = struct.unpack_from('<i', data, at)[0]
+        if name == b'dataWindow':
+            wide, high = (n + 1 for n in struct.unpack_from('<4i', data, at + 4)[2:])
+        at += 4 + size
+    lines = np.frombuffer(data, np.dtype([('head', '<i4', 2), ('line', '<f2', (3, wide))]), high, at + 1 + 8 * high)
+    return lines['line'].transpose(0, 2, 1)[..., ::-1].astype(np.float32)

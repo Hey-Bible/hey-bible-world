@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crowd  # noqa: E402
 import necks  # noqa: E402
 import temple  # noqa: E402
-from cast import looped  # noqa: E402
+from cast import face_rows, looped  # noqa: E402
 from cast.crowd import NOTICES, PEOPLE, STRIKES, step_of  # noqa: E402
 
 
@@ -156,6 +156,8 @@ class NoticeTest(unittest.TestCase):
             self.assertLess(found['high'], 100 * eyes[:, 2].min())
             self.assertTrue(0 <= found['y'] < 12, look)
             self.assertAlmostEqual(found['x'], 0)
+            mouth = np.array([[0, -0.16, 1.40]])
+            self.assertEqual(found, necks.neck(look, {slot: np.concatenate([eyes, mouth]), 'robe': np.array([[0, 0, 0], [0, 0, 1.7]])}))
 
     def test_nobody_at_prayer_looks_up(self):
         self.assertNotIn('pray', NOTICES)
@@ -170,6 +172,62 @@ class NoticeTest(unittest.TestCase):
     def test_a_head_that_turns_to_anna_is_seen_to_turn_but_not_too_far(self):
         for _, _, who, aside in crowd.WAITING:
             self.assertTrue(30 <= abs(aside) <= 45, who)  # the app turns nobody further than 45 degrees
+
+
+def drawn_face():
+    """A few points of a storybook face that faces -y: two eyes, a mouth, brows and a smile."""
+    eyes = [(side * x, -0.14, z) for side in (-1, 1) for x, z in ((0.025, 1.40), (0.06, 1.42), (0.095, 1.40))]
+    return {'ink': np.array([*eyes, (-0.02, -0.12, 1.31), (0.0, -0.12, 1.315), (0.02, -0.12, 1.31), (0.0, -0.12, 1.305)]),
+            'hair': np.array([(-0.06, -0.13, 1.46), (0.06, -0.13, 1.46), (0.0, 0.15, 1.46)]),
+            'terracotta-deep': np.array([(-0.03, -0.13, 1.33), (0.0, -0.13, 1.32), (0.03, -0.13, 1.33)]), 'robe': np.zeros((2, 3))}
+
+
+class FaceTest(unittest.TestCase):
+    """What the faces of a crowd do, and where that is in the picture."""
+
+    def test_a_face_is_found_again_where_somebody_moved_it(self):
+        here = np.random.default_rng(3).normal(size=(40, 3))
+        a = 0.4
+        turn = np.array([[np.cos(a), np.sin(a), 0], [-np.sin(a), np.cos(a), 0], [0, 0, 1]])
+        found, shift, off = face_rows.fitted(here, here @ turn + (1, 2, 3))
+        self.assertTrue(np.allclose(found, turn) and np.allclose(shift, (1, 2, 3)))
+        self.assertLess(off, 1e-9)
+
+    def test_eyes_turn_each_around_its_own_middle(self):
+        eye = np.array([(0, -1, 0), (0, 1, 0), (1, 0, 0), (-1, 0, 0)]) * 0.012
+        moves = face_rows.gaze(np.concatenate([eye - (0.03, 0, 0), eye + (0.03, 0, 0)]))
+        self.assertTrue(np.allclose(moves[:4], moves[4:]))
+        self.assertGreater(moves[0, 0], 0)  # against the clock, the front of an eye that faces -y goes to +x
+
+    def test_a_drawn_face_does_each_thing_with_the_right_part(self):
+        face = drawn_face()
+        moves = face_rows.drawn(face)
+        blink, speak, smile, gaze = (moves['ink'][k] for k in range(4))
+        shut = face['ink'][:6] + blink[:6]
+        self.assertLess(np.ptp(shut[:, 2]), 0.4 * np.ptp(face['ink'][:6, 2]))
+        self.assertFalse(blink[6:].any() or speak[:6].any() or smile.any() or gaze[6:].any())
+        self.assertTrue((speak[6:, 1] < 0).all(), 'the mouth comes out of the face')
+        self.assertTrue((moves['hair'][2][:2, 2] > 0).all() and not moves['hair'][2][2].any(), 'brows go up, and the back of the head stays')
+        self.assertGreater(moves['terracotta-deep'][2][2, 0], 0)
+        self.assertFalse(moves['robe'].any())
+
+    def test_the_rows_of_a_face_come_after_the_last_frame_and_only_once(self):
+        frames, rows, points = 3, 2, looped.WIDE + 5
+        picture = np.zeros((2 * frames * rows, looped.WIDE, 3), np.float32)
+        moves = np.zeros((4, 2, 3))
+        moves[1, 1] = (0.25, 0.5, 1)
+        numbers = looped.numbers(points)[[3, looped.WIDE + 4]]
+        out = face_rows.with_rows(face_rows.with_rows(picture, frames, rows, numbers, moves + 7), frames, rows, numbers, moves)
+        self.assertEqual(len(out), (2 * frames + 4) * rows)
+        self.assertEqual(out[(2 * frames + 1) * rows + 1, 4].tolist(), [0.25, -0.5, 1])
+        self.assertEqual(np.count_nonzero(out), 3)
+
+    def test_a_picture_reads_back(self):
+        picture = np.random.default_rng(5).integers(-8, 8, (6, looped.WIDE, 3)) / 16
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, 'some.exr')
+            looped.write_exr(path, picture)
+            self.assertTrue(np.array_equal(looped.read_exr(path), picture))
 
 
 class LoopTest(unittest.TestCase):

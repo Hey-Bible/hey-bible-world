@@ -7,6 +7,24 @@ int2 spot = (int2)round(Number);
 int block = (int)(2 * Rows);
 float t = frac(at);
 float3 off = 100 * lerp(Moves.Load(int3(spot.x, a * block + spot.y, 0)).rgb, Moves.Load(int3(spot.x, b * block + spot.y, 0)).rgb, t);
+if (Faces > 0.5)
+{
+	// What a face does is at the end of the picture: blink, speak, smile and look aside. cast/face_rows.py says how far each point goes.
+	int row = (int)(Frames * block) + spot.y, rows = (int)Rows;
+	float own = frac(Phase * 7.31), turns = Now / 4.3 + own * 17, which = floor(turns);
+	float when = 0.1 + 0.8 * frac(sin(which * 12.9898 + own * 78.233) * 43758.5453);
+	float blink = 1 - smoothstep(0.05, 0.13, abs(frac(turns) - when) * 4.3);
+	// Words come in runs with a pause between them, and syllables are not all alike. They follow no text.
+	float run = smoothstep(-0.35, 0.05, sin(6.2832 * (Now / 5.7 + own)) + 0.45 * sin(6.2832 * (Now / 2.3 + own * 3)));
+	float beat = 0.5 + 0.5 * sin(6.2832 * (Now * 3.1 + own * 5) + 1.7 * sin(6.2832 * Now * 0.83));
+	float speak = Speaks * run * beat * (0.55 + 0.45 * sin(6.2832 * (Now * 1.37 + own * 9)));
+	// Eyes are never quite still, unless they rest on somebody.
+	float darts = Now / 1.9 + own * 11, to = 0.3 * (frac(sin(floor(darts) * 4.898 + own * 41.7) * 43758.5453) - 0.5);
+	float from = 0.3 * (frac(sin((floor(darts) - 1) * 4.898 + own * 41.7) * 43758.5453) - 0.5);
+	float aside = Gaze + (1 - Warm) * lerp(from, to, saturate(frac(darts) * 1.9 / 0.07));
+	off += 100 * (blink * Moves.Load(int3(spot.x, row, 0)).rgb + speak * Moves.Load(int3(spot.x, row + rows, 0)).rgb
+		+ Warm * Moves.Load(int3(spot.x, row + 2 * rows, 0)).rgb - aside * Moves.Load(int3(spot.x, row + 3 * rows, 0)).rgb);
+}
 Facing = lerp(Moves.Load(int3(spot.x, a * block + (int)Rows + spot.y, 0)).rgb, Moves.Load(int3(spot.x, b * block + (int)Rows + spot.y, 0)).rgb, t);
 if (abs(Look) < 0.001 || Bend.z <= 0)
 {
