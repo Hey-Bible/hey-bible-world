@@ -1,6 +1,6 @@
 # Storybook faces that move
 
-2026-12-31 · [pull request 54](https://github.com/Hey-Bible/hey-bible-world/pull/54) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+2026-12-31 · [pull request 54](https://github.com/Hey-Bible/hey-bible-world/pull/54) · [card](https://automate.it.com/app/hey-bible-world/task/68361645-9457-4ef9-a2b2-b6718c961327)
 
 ## Asked
 
@@ -27,7 +27,7 @@ One script decides what both looks do, so a storybook face and a realistic one t
 
 The film on the card is 39 seconds long, with the sound of the scenes.
 
-SPEED
+The speed has not changed: from one place in each scene the middle frame took 16.9 to 18.9 ms with the old faces, and 16.8 to 18.9 ms with the new ones (packaged app on the Mini, 1920x1080).
 
 ## Went wrong
 
@@ -36,7 +36,6 @@ SPEED
 - **Only one open eye had its white glint.** In the other it was buried in the eye. Both show it now.
 - **A dark speck sat on top of the head cloths.** It was a tiny hole. It is closed, for the people in the crowd too.
 - **A headband came through the back of the old shepherd's cloth** as a dark line. The people in the crowd already had the cure for that. The people of the scenes have it now too.
-
 - **Somebody shouted when Simeon began to praise.** The shout was in the recording of the crowd that plays in the temple. It is turned down now, so that no voice stands out there.
 
 The newborn in the manger and the baby in Simeon's arms sleep, so their faces stay still.
