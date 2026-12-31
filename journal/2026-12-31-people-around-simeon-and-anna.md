@@ -1,6 +1,6 @@
 # People around Simeon and Anna
 
-2026-12-31 · [pull request NN](https://github.com/Hey-Bible/hey-bible-world/pull/NN) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+2026-12-31 · [pull request 51](https://github.com/Hey-Bible/hey-bible-world/pull/51) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
 
 ## Asked
 
@@ -15,7 +15,14 @@ The temple was [full of people](2026-12-30-people-in-the-temple.md), but the cou
 
 PICTURES
 
-SPEED
+Speed in the packaged app on the Mini, at 1920x1080, from five places in the scene, without the crowd and with it:
+
+| Look | Before | Now |
+|---|---|---|
+| Storybook | 16.6 to 17.0 ms a frame | 16.7 ms a frame |
+| Realistic | 16.7 to 18.1 ms a frame | 16.7 to 20.0 ms a frame |
+
+16.7 ms is 60 frames a second, the most the app draws. 20.0 ms is 50.
 
 ## Went wrong
 
