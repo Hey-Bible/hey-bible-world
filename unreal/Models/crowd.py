@@ -182,10 +182,11 @@ def who_is_there(scene):
     return rounds, walks, [c for c in CIRCLES if not in_court(*c[:2])] + SCENE_CIRCLES, [p for p in PRAYERS if not in_court(*p[:2])] + SCENE_PRAYERS
 
 
-def standing(rng, circles, prayers):
-    """Everybody who stays where they are: who does what, x, y and the compass direction they look in."""
+def standing(chance, circles, prayers):
+    """Everybody who stays where they are: who does what, x, y and the compass direction they look in. `chance` is as in people()."""
     out = []
     for x, y, reach, people in circles:
+        rng = chance[in_court(x, y)]
         start = rng.uniform(0, math.tau)
         for k, who in enumerate(people):
             a = start + math.tau * k / len(people) + rng.uniform(-0.12, 0.12)
@@ -219,22 +220,24 @@ class Wardrobe:
 
 def people(floor, scene=False):
     """The rounds, and everybody, for the app."""
-    rng = np.random.default_rng(7)
+    chance = {False: np.random.default_rng(7), True: np.random.default_rng(8)}  # the court has its own, so who is there changes nobody outside it
+    wardrobes = {court: Wardrobe(rng) for court, rng in chance.items()}
     ways, walks, circles, prayers = who_is_there(scene)
     rounds, out, lengths = [], [], {}
-    names, dressed = list(ways), Wardrobe(rng).dressed
+    names = list(ways)
     for name, (area, corner, speed) in ways.items():
         path, lengths[name] = round_path(area, corner)
         rounds.append({'name': name, 'long': lengths[name], 'speed': speed, 'up': float(floor.height(*path[0])) + (temple.SKIN if name.startswith(WOMEN) else 0), 'points': np.round(path, 3).tolist()})
     for name, along, places, who in walks:
         for (aside, behind), one in zip(places, who, strict=True):
-            out.append(dressed(f'{one}_walk') | {'round': names.index(name), 'along': round(along * lengths[name] - behind, 2), 'aside': aside})
-    stand = standing(rng, circles, prayers)
+            out.append(wardrobes[name.startswith(WOMEN)].dressed(f'{one}_walk') | {'round': names.index(name), 'along': round(along * lengths[name] - behind, 2), 'aside': aside})
+    stand = standing(chance, circles, prayers)
     if scene:
         stand += [(f'{who}_listen', x, y, bearing(x, y, STORY)) for x, y, who in WAITING]
     for name, x, y, looks in stand:
-        up = float(floor.height(x, y)) + (temple.SKIN if in_court(x, y) else 0)
-        out.append(dressed(name) | {'at': [round(x, 3), round(y, 3), round(up, 3)], 'looks': round(looks, 1)})
+        court = in_court(x, y)
+        up = float(floor.height(x, y)) + (temple.SKIN if court else 0)
+        out.append(wardrobes[court].dressed(name) | {'at': [round(x, 3), round(y, 3), round(up, 3)], 'looks': round(looks, 1)})
     return rounds, out
 
 

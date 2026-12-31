@@ -2,7 +2,9 @@
 import json
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -78,6 +80,23 @@ class SoundTest(unittest.TestCase):
     def test_an_answer_is_found_among_other_words(self):
         self.assertEqual(sound_ear.answer_in('Here: ```json\n{"eerie": 0}\n```'), {'eerie': 0})
         self.assertIsNone(sound_ear.answer_in('I cannot hear anything'))
+        self.assertIsNone(sound_ear.answer_in('{"eerie": 0, "why": "cut o}'))
+
+    def test_one_bad_answer_does_not_lose_the_others(self):
+        for wrong in (TimeoutError('late'), KeyError('choices')):
+            with mock.patch.object(sound_ear, 'heard', side_effect=wrong):
+                self.assertIn('failed', sound_ear.line('a.wav', 'ear', 'key'))
+        with mock.patch.object(sound_ear, 'heard', return_value={'eerie': 3}):
+            self.assertIn('eerie 3, natural ?', sound_ear.line('a.wav', 'ear', 'key'))
+
+    def test_sounds_of_an_earlier_run_go_away(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(sounds, 'OUT', folder):
+            os.mkdir(os.path.join(folder, 'raw'))
+            for name in ('wind.wav', 'talk_man_1.wav', os.path.join('raw', 'wind-b.mp3')):
+                open(os.path.join(folder, name), 'w').close()
+            sounds.clear({'wind'})
+            self.assertEqual(sorted(os.listdir(folder)), ['raw', 'wind.wav'])
+            self.assertEqual(os.listdir(os.path.join(folder, 'raw')), ['wind-b.mp3'])
 
     def test_every_scene_with_a_sound_is_there(self):
         with open(os.path.join(moments.OUT, 'moments.json')) as f:
