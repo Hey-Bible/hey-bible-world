@@ -1,6 +1,6 @@
 # Faces in the crowd
 
-2026-12-31 · [pull request 53](https://github.com/Hey-Bible/hey-bible-world/pull/53) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+2026-12-31 · [pull request 53](https://github.com/Hey-Bible/hey-bible-world/pull/53) · [card](https://automate.it.com/app/hey-bible-world/task/6a5ccb62-b5af-4986-bbdf-66970de45eae)
 
 ## Asked
 
