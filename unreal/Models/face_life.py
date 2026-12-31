@@ -1,0 +1,283 @@
+"""What the lifelike faces do in a scene: they blink, look at something, smile, marvel and speak.
+
+    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation]
+
+Needs numpy. Run it after cast_real.py. Reads <name>.head.json, where each head is, and the cues of the scene. Writes <name>.face.json
+and <name>.face.bin beside it: how far each bone of the face moves in each frame. heads.py puts that on the heads in Unreal.
+
+Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon and Anna.
+"""
+import json
+import os
+import sys
+import zlib
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import face_rig  # noqa: E402
+from cast.timeline import FPS, moment, starts  # noqa: E402
+
+BUILD = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal')
+SCENES = ('shepherds', 'birth', 'magi', 'presentation')
+FULL = {'Left': 42.0, 'Right': 42.0, 'Up': 30.0, 'Down': 40.0}  # degrees that an eye turns when its control is at 1
+WIDEST = {'side': 24.0, 'up': 16.0, 'down': 26.0}  # nobody turns the eyes further than this: the head would follow
+STAY_S = (1.1, 3.4)  # how long somebody looks at one thing
+DART_S = 0.07  # how long the eyes need from one thing to the next
+BLINK_S, CLOSED = (2.4, 6.0), (0.35, 0.8, 1.0, 1.0, 0.75, 0.45, 0.2, 0.06)  # from one blink to the next, and how far the lids are closed in its frames
+SYLLABLES = (3.6, 5.2)  # a second
+SKY_UP, REST_UP = 13.0, -3.0  # degrees: who looks to the sky has lifted the head already, and who looks at nothing looks down a little
+SEEN = 45.0  # further round than this, somebody would have to turn the head
+
+
+# ---- Where everybody looks ----
+
+def turned(q, points):
+    """Points turned by quaternions (w first), one for each frame."""
+    w, axis = q[:, :1], q[:, 1:]
+    across = 2 * np.cross(axis, points)
+    return points + w * across + np.cross(axis, across)
+
+
+class Head:
+    """Where one head is in every frame, on the stage: right, ahead and up, in metres."""
+
+    def __init__(self, about):
+        moves = np.array([frame['head'] for frame in about['frames']])
+        self.turn = moves[:, :4]
+        rest = np.tile([0.0, about['front'] + 0.03, about['eyes']], (len(moves), 1))
+        self.eyes = turned(self.turn, rest) + moves[:, 4:]
+
+    def ahead(self, metres, down):
+        """A point in front of the chest, where arms hold something."""
+        way = turned(self.turn, np.tile([0.0, -1.0, 0.0], (len(self.turn), 1)))
+        way[:, 2] = 0
+        way /= np.linalg.norm(way, axis=1, keepdims=True)
+        return self.eyes + way * metres - [0, 0, down]
+
+    def angles(self, point):
+        """How far to its own left and up a head has to look to see a point, in degrees."""
+        away = point - self.eyes
+        x, y, z = turned(self.turn * [1, -1, -1, -1], away).T
+        return np.degrees(np.arctan2(x, -y)), np.degrees(np.arctan2(z, np.hypot(x, y)))
+
+
+def places(scene, name, heads, now):
+    """The things that can be looked at, by name: a point for every frame. `now` has a Moment for each."""
+    count = len(now)
+
+    def fixed(*at):
+        return np.tile(np.array(at, float), (count, 1))
+    out = {who: head.eyes for who, head in heads.items()}
+    if name == 'shepherds':
+        at = {member.get('id'): member['at'] for group in scene['cast'] for member in [group, *group.get('members', [])] if 'at' in member}
+        fire = next(prop for prop in scene['props'] if prop['kind'] == 'campfire')
+        out |= {'angel': fixed(*at['angel'], 1.7), 'fire': fixed(*fire['placements'][0]['at'], 0.25)}
+    if name == 'birth':
+        out['child'] = fixed(0.0, 0.35, 0.6)
+    if name == 'magi':
+        out['child'] = heads['mary'].ahead(0.30, 0.30)
+    if name == 'presentation':
+        gone = np.array([m.giving for m in now])[:, None]
+        out['child'] = heads['mary'].ahead(0.27, 0.42) * (1 - gone) + heads['simeon'].ahead(0.27, 0.42) * gone
+    return out
+
+
+def interest(name, who, m):
+    """What somebody looks at in this moment, and how much each thing draws them."""
+    if name == 'shepherds':
+        if m.host > 0.2:
+            return {'sky': 3, 'angel': 1}
+        if m.awe > 0.15 or m.glory > 0.3:
+            return {'angel': 1}
+        return {'fire': 3, **{other: 1 for other in ('elder', 'younger', 'youth') if other != who}}
+    if name == 'birth':
+        if who in ('mary', 'joseph'):
+            other = 'joseph' if who == 'mary' else 'mary'
+            return {'child': 2, 'elder': 2, 'younger': 1, 'youth': 1} if 0.55 < m.arrival and m.time < 18 else {'child': 4, other: 1}
+        return {'child': 5, 'mary': 1, 'joseph': 1}
+    if name == 'magi':
+        return {'child': 3, 'magus1': 1, 'magus2': 1, 'magus3': 1} if who == 'mary' else {'child': 5, 'mary': 1}
+    if who == 'simeon':
+        return {'sky': 1} if m.praise > 0.45 else {'child': 4, 'mary': 1 if m.giving < 0.9 else 0}
+    if who == 'anna':
+        return {'sky': 1} if m.thanks > 0.5 else {'child': 3, 'simeon': 1}
+    if m.giving > 0.8:
+        return {'child': 3, 'simeon': 3, 'anna': 2 if m.joining > 0.3 else 0}
+    return {'child': 3, 'simeon': 2}
+
+
+def chosen(head, seen, draws, at, rng):
+    """One of the things that draw somebody and that they can see from here, and the angles to it."""
+    ways = {thing: head.angles(seen[thing]) for thing, weight in draws.items() if weight and thing in seen}
+    ways = {thing: way for thing, way in ways.items() if abs(way[0][at]) < SEEN}
+    ahead = np.zeros(len(head.eyes))
+    if draws.get('sky'):
+        ways['sky'] = ahead, ahead + SKY_UP
+    if not ways:
+        return None, (ahead, ahead + REST_UP)
+    weights = np.array([draws[thing] for thing in ways], float)
+    thing = list(ways)[rng.choice(len(ways), p=weights / weights.sum())]
+    return thing, ways[thing]
+
+
+def gaze(name, who, head, seen, now, rng):
+    """How far the eyes turn to the left and up in every frame, and the frames in which they jump far."""
+    side, up, jumps = np.zeros(len(now)), np.zeros(len(now)), []
+    at = 0
+    while at < len(now):
+        until = min(len(now), at + int(rng.uniform(*STAY_S) * FPS))
+        draws = interest(name, who, now[at])
+        # Something new that draws everybody cuts a look short.
+        until = next((k for k in range(at + 1, until) if set(interest(name, who, now[k])) != set(draws)), until)
+        _, (left, above) = chosen(head, seen, draws, at, rng)
+        side[at:until] = np.clip(left[at:until], -WIDEST['side'], WIDEST['side']) + rng.normal(0, 0.8)
+        up[at:until] = np.clip(above[at:until], -WIDEST['down'], WIDEST['up']) + rng.normal(0, 0.6)
+        if at and np.hypot(side[at] - side[at - 1], up[at] - up[at - 1]) > 9:
+            jumps.append(at)
+        at = until
+    return soft(side, DART_S), soft(up, DART_S), jumps
+
+
+def soft(line, seconds):
+    """A line without sudden steps."""
+    reach = max(1, round(seconds * FPS))
+    kernel = np.hanning(2 * reach + 1 + 2)[1:-1]
+    padded = np.pad(np.asarray(line, float), reach, mode='edge')
+    return np.convolve(padded, kernel / kernel.sum(), 'valid')
+
+
+# ---- What the face does ----
+
+def blinks(count, jumps, rng):
+    """How far the lids are closed in every frame. People often blink as they look somewhere else."""
+    lids = np.zeros(count)
+    at = rng.uniform(0.4, 2.5) * FPS
+    starts_at = [int(j) for j in jumps if rng.random() < 0.6]
+    while at < count:
+        starts_at.append(int(at))
+        at += rng.uniform(*BLINK_S) * FPS
+    last = -FPS
+    for start in sorted(starts_at):
+        if start - last < 0.8 * FPS:
+            continue
+        for k, closed in enumerate(CLOSED[:count - start]):
+            lids[start + k] = closed
+        last = start
+    return lids
+
+
+def drift(count, rng, seconds=1.6):
+    """Slow small changes between -1 and 1: no face is ever quite still."""
+    knots = rng.uniform(-1, 1, int(count / FPS / seconds) + 3)
+    return soft(np.interp(np.arange(count) / FPS / seconds, np.arange(len(knots)), knots), 0.4)
+
+
+def speech(loud, rng):
+    """How far the jaw is open, the lips are round and the lips are wide while somebody speaks: `loud` from 0 to 1 says when."""
+    count = len(loud)
+    jaw, round_, wide = (np.zeros(count) for _ in range(3))
+    t, end, phrase = 0.0, count / FPS, rng.uniform(1.4, 2.6)
+    while t < end:
+        long = 1 / rng.uniform(*SYLLABLES)
+        a, b = int(t * FPS), min(count, int((t + long) * FPS) + 1)
+        shape = np.sin(np.linspace(0, np.pi, max(2, b - a)))[:b - a]
+        jaw[a:b] = np.maximum(jaw[a:b], shape * rng.uniform(0.10, 0.30))
+        lips = round_ if rng.random() < 0.4 else wide
+        lips[a:b] = np.maximum(lips[a:b], shape * rng.uniform(0.1, 0.4))
+        t, phrase = t + long, phrase - long
+        if phrase < 0:  # a breath
+            t, phrase = t + rng.uniform(0.35, 0.7), rng.uniform(1.4, 2.6)
+    return [soft(line, 0.05) * loud for line in (jaw, round_, wide)]
+
+
+def feelings(name, who, now):
+    """How much somebody marvels, smiles and speaks in every frame, from 0 to 1."""
+    marvel, smile, speak = (np.zeros(len(now)) for _ in range(3))
+    for k, m in enumerate(now):
+        if name == 'shepherds':
+            fright = m.awe * (1 - 0.5 * min(1.0, max(0.0, (m.time - 11) / 3)))  # "do not be afraid", from the third shot on
+            marvel[k], smile[k] = fright, 0.45 * m.host + (0.2 * m.awe if m.time > 13 else 0)
+        elif name == 'birth':
+            smile[k] = {'mary': 0.45, 'joseph': 0.3}.get(who, 0.5 * max(0.0, m.arrival - 0.7) / 0.3)
+            marvel[k] = 0 if who in ('mary', 'joseph') else 0.35 * max(0.0, m.arrival - 0.6) / 0.4
+        elif name == 'magi':
+            smile[k] = 0.35 if who == 'mary' else 0.25 * m.arrival + 0.2 * m.worship
+            marvel[k] = 0.25 * m.arrival * (1 - m.worship) if who != 'mary' else 0.1
+        elif who == 'simeon':
+            smile[k], marvel[k], speak[k] = 0.3 + 0.4 * m.giving, 0.25 * m.praise, m.praise > 0.5
+        elif who == 'anna':
+            smile[k], marvel[k], speak[k] = 0.25 + 0.45 * m.joining, 0.12 * m.thanks, m.thanks > 0.4
+        else:
+            smile[k], marvel[k] = 0.25 + 0.1 * m.giving, 0.3 * m.praise
+    return soft(marvel, 0.4), soft(smile, 0.5), soft(speak, 0.15)
+
+
+def both(name, line):
+    return {name + 'L': line, name + 'R': line}
+
+
+def controls(name, who, head, seen, now):
+    """Every control of a face that moves, in every frame."""
+    rng = np.random.default_rng(zlib.crc32(f'{name}/{who}'.encode()))
+    count = len(now)
+    side, up, jumps = gaze(name, who, head, seen, now, rng)
+    marvel, smile, speak = feelings(name, who, now)
+    jaw, round_, wide = speech(speak, rng)
+    lids, idle = blinks(count, jumps, rng), [drift(count, rng) for _ in range(3)]
+    brows = 0.42 * marvel + 0.05 + 0.05 * idle[0] + 0.18 * speak * (0.5 + 0.5 * idle[2])
+    out = {**both('eyeBlink', lids),
+           **both('eyeLookLeft', np.maximum(side, 0) / FULL['Left']), **both('eyeLookRight', np.maximum(-side, 0) / FULL['Right']),
+           **both('eyeLookUp', np.maximum(up, 0) / FULL['Up']), **both('eyeLookDown', np.maximum(-up, 0) / FULL['Down']),
+           **both('eyeWiden', 0.45 * marvel * (1 - lids)), **both('eyeSquintInner', 0.22 * smile), **both('eyeCheekRaise', 0.30 * smile),
+           **both('browRaiseIn', brows), **both('browRaiseOuter', 0.8 * brows),
+           **both('mouthCornerPull', 0.62 * smile + 0.03 * idle[1]), **both('mouthStretch', 0.35 * wide),
+           'jawOpen': 0.13 * marvel + jaw + 0.012 * (1 + idle[1])}
+    for lip in ('UL', 'UR', 'DL', 'DR'):
+        out['mouthFunnel' + lip] = 0.6 * round_
+    return {control: np.clip(line, 0, 1) for control, line in out.items()}
+
+
+# ---- The files ----
+
+def read(name):
+    folder = os.path.join(BUILD, name, 'real')
+    with open(os.path.join(BUILD, name, 'scene.json')) as f:
+        scene = json.load(f)['scene']
+    heads = {}
+    for file in sorted(os.listdir(folder)):
+        if file.endswith('.head.json'):
+            with open(os.path.join(folder, file)) as f:
+                heads[file.removesuffix('.head.json')] = Head(json.load(f))
+    now = [moment(scene, k) for k in range(starts(scene)[1])]
+    wrong = {who: len(head.eyes) for who, head in heads.items() if len(head.eyes) != len(now)}
+    if wrong:
+        raise RuntimeError(f'The scene has {len(now)} frames, but the heads have {wrong}: run cast_real.py again')
+    return folder, scene, heads, now
+
+
+def write(folder, who, rig, frames):
+    bones, moves = rig.moves(frames)
+    if np.abs(moves[..., 6:]).max() > 0.001:
+        raise RuntimeError(f'Bones of {who} grow, and heads.py does not know how')
+    face_rig.in_unreal(moves)[..., :7].astype('<f4').tofile(os.path.join(folder, f'{who}.face.bin'))
+    with open(os.path.join(folder, f'{who}.face.json'), 'w') as f:
+        json.dump({'bones': bones, 'frames': len(moves)}, f)
+    return len(bones)
+
+
+def main(names):
+    rig = face_rig.Rig()
+    for name in names or SCENES:
+        folder, scene, heads, now = read(name)
+        seen = places(scene, name, heads, now)
+        for who, head in heads.items():
+            frames = controls(name, who, head, seen, now)
+            count = write(folder, who, rig, frames)
+            print(f'[face] {name}/{who}: {len(now)} frames, {count} bones, {int((np.diff(frames["eyeBlinkL"]) > 0.3).sum())} blinks, '
+                  f'jaw up to {frames["jawOpen"].max():.2f}, side {head.angles(seen["child"])[0].mean() if "child" in seen else 0:.0f}')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
