@@ -286,6 +286,8 @@ const AHbwCrowd::FCall* AHbwCrowd::Heard(const FVector2D& At, int32 Who) const
 
 void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float Seconds)
 {
+	const FHbwMoment* Moment = Explorer->Playing();
+	const bool bOver = Moment && Explorer->Visit.Clock >= Moment->LongS();  // the last call never ends, so from then on the visitor comes first
 	for (int32 K = 0; K < Troop.Heads.Num(); ++K)
 	{
 		FHead& Head = Troop.Heads[K];
@@ -294,8 +296,10 @@ void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float
 		const bool bGlances = Glances(Head, FVector2D(At), At.Z + 1.6, Seconds);
 		const FCall* Call = Heard(FVector2D(At), K);
 		float Turn = 0;
-		const bool bSees = (Call || bGlances) && Reaches(Stands, Call ? Call->At : Explorer->Visit.At, Call ? HeardTurn : SeenTurn, Turn);
-		Head.Wanted = bSees ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0;
+		const auto Hears = [&] { return Call && Reaches(Stands, Call->At, HeardTurn, Turn); };
+		const auto Sees = [&] { return bGlances && Reaches(Stands, Explorer->Visit.At, SeenTurn, Turn); };
+		const bool bTurns = bOver ? Sees() || Hears() : Hears() || Sees();
+		Head.Wanted = bTurns ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0;
 		if (FMath::Abs(Head.Wanted - Head.Turn) < 0.002f && FMath::Abs(Head.Pace) < 0.002f)
 		{
 			if (Head.bTurning)

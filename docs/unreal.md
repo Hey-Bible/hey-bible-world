@@ -226,6 +226,7 @@ Blender --background --factory-startup --python-exit-code 1 --python unreal/Mode
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_crowd.py -- real   # a minute or two for each of 31; several can run at the same time
 <Blender's own python3> unreal/Models/necks.py        # where the heads turn
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/crowd.py -unattended -AllowCommandletRendering
+bun run unreal:scene nativity/presentation            # crowd.py reads from it when Anna speaks
 <Blender's own python3> unreal/Models/crowd.py        # who stands and walks where in the temple, after temple.py
 <Blender's own python3> unreal/Models/villagers.py    # the same for Bethlehem, after journey.py
 ```

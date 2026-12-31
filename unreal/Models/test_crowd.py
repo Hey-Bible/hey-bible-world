@@ -12,6 +12,7 @@ import necks  # noqa: E402
 import temple  # noqa: E402
 from cast import looped  # noqa: E402
 from cast.crowd import NOTICES, PEOPLE, STRIKES, step_of  # noqa: E402
+from cast.timeline import FPS  # noqa: E402
 
 
 def built():
@@ -151,19 +152,30 @@ class NoticeTest(unittest.TestCase):
     def test_a_neck_is_behind_the_eyes_and_below_them(self):
         for look, slot in (('real', 'eyes'), ('story', 'ink')):
             eyes = np.array([[-0.05, -0.15, 1.52], [0.05, -0.12, 1.55]])
-            found = necks.neck(look, {slot: eyes, 'robe': np.array([[0, 0, 0], [0, 0, 1.7]])})
+            found = necks.neck(look, {slot: eyes, 'robe': np.array([[0, 0, 0], [0, 0, 1.7]])}, 1.7)
             self.assertLess(found['low'], found['high'])
             self.assertLess(found['high'], 100 * eyes[:, 2].min())
             self.assertTrue(0 <= found['y'] < 12, look)
             self.assertAlmostEqual(found['x'], 0)
+
+    def test_who_sits_has_the_neck_of_who_stands(self):
+        for look, slot in (('real', 'eyes'), ('story', 'ink')):
+            stands = {slot: np.array([[-0.05, -0.15, 1.52], [0.05, -0.12, 1.55]]), 'wrap': np.array([[0, 0, 1.2], [0, 0, 1.7]])}
+            sits = {part: points - (0, 0, 0.49) for part, points in stands.items()}
+            up, down = (necks.neck(look, parts, necks.height(stands)) for parts in (stands, sits))
+            for key, lower in (('x', 0), ('y', 0), ('low', 49), ('high', 49), ('reach', 0)):
+                self.assertAlmostEqual(up[key] - down[key], lower, msg=f'{look}, {key}')
 
     def test_nobody_at_prayer_looks_up(self):
         self.assertNotIn('pray', NOTICES)
         self.assertTrue({'listen', 'talk', 'walk'} <= set(NOTICES))
 
     def test_anna_is_heard_until_the_scene_ends(self):
-        call, = crowd.calls()
-        self.assertGreater(call['to'] - call['from'], 2)
+        cues = {'glory': (0, 0), 'host': (0, 0), 'awe': (0, 0)}
+        scene = {'shots': [{'id': 'before', 'seconds': 4, 'cues': cues}, {'id': 'thanks', 'seconds': 10, 'cues': {**cues, 'thanks': (0, 1)}}]}
+        call, = crowd.calls(scene)
+        self.assertTrue(4 < call['from'] < 12)
+        self.assertGreaterEqual(call['to'], (14 * FPS - 2) / FPS)  # LongS() in HbwExplorer.h, where the clock of the app stops
         near = [(x, y) for x, y, *_ in crowd.WAITING if np.hypot(x - call['at'][0], y - call['at'][1]) < call['within']]
         self.assertEqual(len(near), len(crowd.WAITING))
 
