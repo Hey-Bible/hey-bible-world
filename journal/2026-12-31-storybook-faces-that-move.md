@@ -27,7 +27,7 @@ One script decides what both looks do, so a storybook face and a realistic one t
 
 The film on the card is 42 seconds long, with sound, and also shows a man from the crowd in the temple.
 
-The speed has not changed: from one place in each scene the middle frame took 16.9 to 18.9 ms with the old faces, and 16.8 to 18.9 ms with the new ones (packaged app on the Mini, 1920x1080).
+The speed has not changed: from one place in each scene the middle frame took 16.9 to 18.9 ms with the old faces, and 16.7 to 18.9 ms with the new ones (packaged app on the Mini, 1920x1080).
 
 ## Went wrong
 
