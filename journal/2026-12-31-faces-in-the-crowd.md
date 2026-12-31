@@ -19,9 +19,13 @@ In the storybook look, people keep their curved, smiling eyes. A blink makes the
 
 The faces take the face shapes that come with MakeHuman, the free program that the bodies are from.
 
-PICTURES
+![An old man in the temple in the storybook look, three moments side by side: he blinks, he speaks, and he turns his head and goes on speaking.](media/2026-12-31-crowd-face-storybook.jpg)
 
-The film on the card is LONG seconds long, in both looks, with sound.
+![An old man in the temple in the realistic look, three moments side by side: he speaks, his mouth opens wider, and he blinks.](media/2026-12-31-crowd-face-realistic.jpg)
+
+![A woman and a man near Anna in the realistic look: first both look to the right, then they have turned to Anna, and the woman smiles a little.](media/2026-12-31-crowd-face-anna.jpg)
+
+The film on the card is 41 seconds long, in both looks, with sound.
 
 SPEED
 
