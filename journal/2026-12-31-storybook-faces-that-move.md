@@ -29,6 +29,9 @@ SPEED
 
 - **The wise men's caps sat over their eyes.** Nobody had noticed, because their faces did nothing. The caps sit higher now.
 - **Raised brows slipped under the headband** of the old shepherd. They stop below it now.
+- **Only one open eye had its white glint.** In the other it was buried in the eye. Both show it now.
+- **A dark speck sat on top of the head cloths.** It was a tiny hole. It is closed, for the people in the crowd too.
+- **A headband came through the back of the old shepherd's cloth** as a dark line. The people in the crowd already had the cure for that. The people of the scenes have it now too.
 
 The newborn in the manger and the baby in Simeon's arms sleep, so their faces stay still.
 

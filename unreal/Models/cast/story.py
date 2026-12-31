@@ -13,6 +13,14 @@ from .story_face import HEAD, HEAD_R, HIDDEN
 from .timeline import Walk, bearing, flicker, lerp, turn
 
 
+def tuck(band):
+    """Draws the back of a headband in, so that it does not come out through the head cloth over it."""
+    for v in band.vertices:
+        behind = min(1.0, max(0.0, (0.03 - v.co.y) / 0.08))
+        v.co.x *= 1 - 0.07 * behind
+        v.co.y *= 1 - 0.07 * behind
+
+
 class Kit:
     """Puts meshes into the scene, with one material per colour role."""
 
@@ -242,6 +250,7 @@ class Figure:
             ring = g.lathe([(0.158, 0.068), (0.168, 0.082), (0.158, 0.096)], 40, HEAD_R[1] / HEAD_R[0])
             if look["band"]:
                 band = kit.mesh(name + "-band", ring, look["band"], neck)
+                tuck(band.data)
                 band.rotation_euler = (math.radians(6), 0, 0)
         else:
             hair = g.puff((0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44)

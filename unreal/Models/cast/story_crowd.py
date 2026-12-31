@@ -48,14 +48,6 @@ ARMS = {'carry': shapes(*bearing_jar()), 'sit': sitting(), 'walk': shapes(HANGIN
 STANCE, LIFT_M, UNDER_M, TOES_UP = 0.5, 0.028, 0.06, 8  # of the stride a foot stands; how high it goes; where its middle is under them; degrees
 
 
-def tuck(band):
-    """Draws the back of a headband in, away from the head cloth over it. With few faces the two would cross."""
-    for v in band.vertices:
-        behind = min(1.0, max(0.0, (0.03 - v.co.y) / 0.08))
-        v.co.x *= 1 - 0.07 * behind
-        v.co.y *= 1 - 0.07 * behind
-
-
 def shut(mouth):
     """Makes an open mouth small and sinks it into the face. The material brings it out when they speak: see face_rows.py."""
     at = np.array([v.co for v in mouth.data.vertices])
@@ -78,9 +70,6 @@ class Passer(story.Figure):
         mouth = bpy.data.objects[f'{who}-gasp']
         self.awed.remove(mouth)
         shut(mouth)
-        band = bpy.data.objects.get(f'{who}-band')
-        if band:
-            tuck(band.data)
 
     @staticmethod
     def free_foot(who, side):
