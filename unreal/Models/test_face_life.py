@@ -1,9 +1,12 @@
 """Tests for the faces that move: the rig of the standard face, blinks, gaze and speech. Run them like test_models.py."""
+import contextlib
+import io
 import os
 import struct
 import sys
 import types
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -94,6 +97,23 @@ class LifeTest(unittest.TestCase):
         self.assertGreater(out['eyeLookDownL'][:60].max(), 0.4)  # at the child
         self.assertGreater(out['eyeLookUpL'][-60:].max(), 0.3)  # to the sky
         self.assertGreater(out['jawOpen'][-200:].max(), 3 * out['jawOpen'][:200].max())
+
+
+class LengthTest(unittest.TestCase):
+    scene = {'shots': [{'id': 'one', 'seconds': 2, 'camera': {}}]}
+
+    def moments(self, counts):
+        with mock.patch.object(life, 'moment', lambda scene, k: k), contextlib.redirect_stdout(io.StringIO()):
+            return life.moments(self.scene, counts)
+
+    def test_heads_may_all_stop_early(self):
+        self.assertEqual(len(self.moments({'mary': 60, 'joseph': 60})), 60)
+        self.assertEqual(len(self.moments({'mary': 10, 'joseph': 10})), 10)
+
+    def test_heads_of_different_or_too_great_length_are_refused(self):
+        for counts in ({'mary': 60, 'joseph': 10}, {'mary': 61}):
+            with self.assertRaises(RuntimeError):
+                self.moments(counts)
 
 
 @unittest.skipUnless(os.path.exists(rig.DNA), 'the standard face comes with Unreal')

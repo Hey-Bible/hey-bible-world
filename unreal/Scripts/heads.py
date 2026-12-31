@@ -1,21 +1,20 @@
 """Puts the MetaHuman heads that faces.py made on the people of a scene, and lets them move as Blender said."""
-import array
 import importlib
 import json
 import os
 
 import unreal
 
+import facefile
 import headfit
 import people
 import scene
 from looks import put, tools
 
-for module in (headfit, people):
+for module in (facefile, headfit, people):
     importlib.reload(module)  # a live editor keeps the old module between runs
 
 FPS = 30
-NUMBERS = 7  # for each bone of a face: its shift and its turn, w first
 FOLLOWS = {'Beards': 'FACIAL_C_Jaw', 'Eyebrows': 'FACIAL_C_Forehead'}  # hair that goes along with a part of the face. All other hair hangs on the head
 library = unreal.EditorAssetLibrary
 
@@ -44,22 +43,6 @@ def drop_motion(name, target):
     return path
 
 
-def face_moves(file):
-    """How each bone of the face moves, frame by frame, as face_life.py wrote it."""
-    about_face = file.replace('.head.json', '.face.json')
-    if not os.path.exists(about_face):
-        raise RuntimeError(f'{about_face} is missing: run unreal/Models/face_life.py first')
-    with open(about_face) as source:
-        known = json.load(source)
-    numbers = array.array('f')
-    with open(file.replace('.head.json', '.face.bin'), 'rb') as source:
-        numbers.frombytes(source.read())
-    bones, frames = known['bones'], known['frames']
-    if len(numbers) != len(bones) * frames * NUMBERS:
-        raise RuntimeError(f'{file}: the face has {len(numbers)} numbers for {len(bones)} bones and {frames} frames')
-    return bones, frames, numbers
-
-
 def bones_of(head):
     rest = unreal.SkeletonModifier()
     if not rest.set_skeletal_mesh(head):
@@ -74,25 +57,22 @@ def from_feet(head, bone):
     return (q.w, q.x, q.y, q.z), (shift.x, shift.y, shift.z), 1.0
 
 
-def move_face(control, head, file, frames):
+def move_face(control, head, bones, numbers):
     """Adds the face to the animation of a head."""
-    bones, count, numbers = face_moves(file)
-    if count != frames:
-        raise RuntimeError(f'{file}: the face has {count} frames and the head {frames}: run face_life.py again')
     rest = bones_of(head)
-    row, one = len(bones) * NUMBERS, unreal.Vector(1, 1, 1)
+    row, one = len(bones) * facefile.NUMBERS, unreal.Vector(1, 1, 1)
     for k, bone in enumerate(bones):
         still = rest.get_bone_transform(bone, False)
         at, q = still.translation, still.rotation
         turn = (q.w, q.x, q.y, q.z)
         shifts, turns = [], []
-        for start in range(k * NUMBERS, len(numbers), row):
-            x, y, z, *own = numbers[start:start + NUMBERS]
+        for start in range(k * facefile.NUMBERS, len(numbers), row):
+            x, y, z, *own = numbers[start:start + facefile.NUMBERS]
             w, i, j, l = headfit.times(turn, own)
             shifts.append(unreal.Vector(at.x + x, at.y + y, at.z + z))
             turns.append(unreal.Quat(i, j, l, w))
         control.add_bone_curve(bone)
-        if not control.set_bone_track_keys(bone, shifts, turns, [one] * count):
+        if not control.set_bone_track_keys(bone, shifts, turns, [one] * len(shifts)):
             raise RuntimeError(f'could not move {bone}')
 
 
@@ -105,6 +85,7 @@ def import_motion(file, target):
     look = people.PEOPLE[name]
     rest, seated = theirs['bones'], headfit.seat(theirs, ours, look.get('size', 1.0))
     frames = [headfit.bones(rest, seated, turns, look.get('chest', 1.0)) for turns in ours['frames']]
+    face = facefile.read(file, len(frames))  # before the old animation goes: a face that does not fit must not cost it
     path = drop_motion(name, target)
     factory = unreal.AnimSequenceFactory()
     factory.target_skeleton = unreal.load_asset(head_path(name)).get_editor_property('skeleton')
@@ -120,7 +101,7 @@ def import_motion(file, target):
                                            [unreal.Quat(x, y, z, w) for (w, x, y, z), _, _ in moves], [unreal.Vector(s, s, s) for _, _, s in moves])
         if not done:
             raise RuntimeError(f'could not move the {bone} bone of {name}')
-    move_face(control, unreal.load_asset(head_path(name)), file, len(frames))
+    move_face(control, unreal.load_asset(head_path(name)), *face)
     control.close_bracket(False)
     if not library.save_loaded_asset(asset):  # without it the person would stand there without a head
         raise RuntimeError(f'could not save {path}')
