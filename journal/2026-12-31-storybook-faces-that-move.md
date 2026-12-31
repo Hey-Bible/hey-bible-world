@@ -25,12 +25,13 @@ One script decides what both looks do, so a storybook face and a realistic one t
 
 ![Two close views of Anna with raised hands: blinking, and speaking with a smile](media/2026-12-31-drawn-face-anna.jpg)
 
-The film on the card is 39 seconds long, with the sound of the scenes.
+The film on the card is LONG seconds long, with sound, and also shows two groups who talk.
 
 The speed has not changed: from one place in each scene the middle frame took 16.9 to 18.9 ms with the old faces, and 16.8 to 18.9 ms with the new ones (packaged app on the Mini, 1920x1080).
 
 ## Went wrong
 
+- **Everybody who spoke had two mouths.** The smile stayed, and a dark mouth opened under it. Bobby saw it and sent the card back: there should be just one mouth. Now the smile itself opens. The people in the crowd had the same fault, since [their faces began to move](2026-12-31-faces-in-the-crowd.md), and got the same mouth.
 - **The wise men's caps sat over their eyes.** Nobody had noticed, because their faces did nothing. The caps sit higher now.
 - **Raised brows slipped under the headband** of the old shepherd. They stop below it now.
 - **Only one open eye had its white glint.** In the other it was buried in the eye. Both show it now.

@@ -5,6 +5,7 @@ it fully. unreal/Scripts/shaders/crowd_moves.hlsl adds them up. A model faces -y
 """
 import numpy as np
 
+from . import story_face
 from .looped import WIDE
 
 DOES = ('blink', 'speak', 'smile', 'gaze')  # gaze is for one radian to the side, against the clock seen from above
@@ -15,7 +16,7 @@ SHAPES = {
     'smile': {'mouth-corner-puller': 0.55, 'eye-left-slit': 0.2, 'eye-right-slit': 0.2, 'eyebrows-left-up': 0.2, 'eyebrows-right-up': 0.2},
 }
 EYES_M = 0.19  # from the outer end of one drawn eye to that of the other, on somebody of usual size
-SUNK_M, SHUT = 0.015, 0.3  # a drawn mouth waits this deep in the face, and this much of its height is left
+ONE_M = 0.0005  # a recorded point of a drawn mouth is no further than this from the one that was drawn
 FLAT, RAISED_M, WIDER, SLIDES = 0.75, 0.008, 0.16, 0.22  # drawn eyes that blink, brows that go up, a smile that widens, and eyes that slide
 
 
@@ -26,6 +27,22 @@ def fitted(here, there):
     turn = (u * (1, 1, np.sign(np.linalg.det(u @ v)))) @ v
     shift = there.mean(0) - here.mean(0) @ turn
     return turn, shift, np.linalg.norm(here @ turn + shift - there, axis=1).max()
+
+
+def spoken(line, inside):
+    """How far the points of a drawn mouth go when it opens: the line of the smile and the dark part inside it. The line says where the
+    head is and how large, because its points still have the order in which they were drawn."""
+    drawn = np.array(story_face.stroke(story_face.SMILE, story_face.LINE_M)[0])
+    if len(line) != len(drawn):
+        raise ValueError(f'the smile has {len(line)} points, not {len(drawn)}. Was it recorded with fewer faces?')
+    large = np.linalg.norm(line - line.mean(0), axis=1).max() / np.linalg.norm(drawn - drawn.mean(0), axis=1).max()
+    turn, shift, off = fitted(drawn * large, line)
+    closed = story_face.dark(0)
+    apart = np.linalg.norm((((inside - shift) @ turn.T) / large)[:, None] - closed[None], axis=2)
+    off = max(off, large * apart.min(1).max(initial=0))
+    if off > ONE_M:
+        raise ValueError(f'the mouth is off by {1000 * off:.1f} mm')
+    return (story_face.open_smile() - drawn) @ turn * large, (story_face.dark(1) - closed)[apart.argmin(1)] @ turn * large
 
 
 def about(points, middle):
@@ -53,14 +70,13 @@ def drawn(parts, hair):
     out = {name: np.zeros((len(DOES), len(points), 3)) for name, points in parts.items()}
     out['ink'][0, eye, 2] = FLAT * (high - eyes[:, 2])
     out['ink'][3, eye] = SLIDES * about(eyes, np.array((eyes[:, 0].mean(), front + 0.15 * tall, 0)))
-    out['ink'][1, ~eye, 1] = -SUNK_M * tall
-    out['ink'][1, ~eye, 2] = (1 / SHUT - 1) * (mouth[:, 2] - mouth[:, 2].mean())
     points = parts[hair]
     up = points[:, 2] - high
     brow = (up > 0.025 * tall) & (up < 0.075 * tall) & (points[:, 1] < front + 0.03 * tall) & (abs(abs(points[:, 0]) - 0.06 * tall) < 0.045 * tall)
     out[hair][2, brow, 2] = RAISED_M * tall
     line = parts.get('terracotta-deep')
     if line is not None:
+        out['terracotta-deep'][1], out['ink'][1, ~eye] = spoken(line, mouth)
         middle = line.mean(0)
         out['terracotta-deep'][2] = np.stack([WIDER * (line[:, 0] - middle[0]), np.zeros(len(line)), 0.16 * abs(line[:, 0] - middle[0])], -1)
     return out

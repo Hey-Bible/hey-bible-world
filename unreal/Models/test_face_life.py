@@ -140,18 +140,19 @@ class Part:
 
 def drawn_face(**changes):
     """A drawn face with one frame of life, and its parts by name."""
-    parts, smiles = {}, []
+    parts, blends = {}, []
 
     class Kit:
         @staticmethod
         def blend(obj, mesh):
-            return smiles.append
+            blends.append([])
+            return blends[-1].append
     face = story_face.Face(Kit, None, lambda name: parts.setdefault(name, Part()))
-    does = {key: np.zeros(1) for key in ('eyeBlinkL', 'eyeLookLeftL', 'eyeLookRightL', 'eyeLookUpL', 'eyeLookDownL', 'mouthCornerPullL', 'jawOpen', 'mouthFunnelUL', 'browRaiseInL')}
+    does = {key: np.zeros(1) for key in ('eyeBlinkL', 'eyeLookLeftL', 'eyeLookRightL', 'eyeLookUpL', 'eyeLookDownL', 'mouthCornerPullL', 'jawOpen', 'browRaiseInL')}
     awake, speaks = changes.pop('awake', False), changes.pop('speaks', 0.0)
     does |= {key: np.array([value]) for key, value in changes.items()}
     face.learn(does, [awake], np.array([speaks]))
-    return face, parts, smiles
+    return face, parts, dict(zip(('smile', 'opens', 'closed', 'open'), blends))
 
 
 class DrawnFaceTest(unittest.TestCase):
@@ -166,18 +167,32 @@ class DrawnFaceTest(unittest.TestCase):
             self.assertLess(max(parts[other].scale), 0.01)
             self.assertLess(max(parts['glint1'].scale), 0.01)
 
-    def test_a_mouth_opens_only_for_who_speaks_and_hangs_from_the_lip(self):
+    def test_a_mouth_opens_only_for_who_speaks(self):
         for speaks in (0.0, 1.0):
-            face, parts, _ = drawn_face(jawOpen=0.24, speaks=speaks)
+            face, _, blends = drawn_face(jawOpen=0.24, speaks=speaks)
             face.update(0, self.calm)
-            mouth = parts['gasp']
-            self.assertEqual(max(mouth.scale) > 0.5, speaks > 0)
-        self.assertAlmostEqual(mouth.location[2] + mouth.scale[2] * (story_face.MOUTH + story_face.MOUTH_M), story_face.LIP)
+            self.assertEqual([blends[key] for key in ('opens', 'closed', 'open')], [[speaks], [1 - speaks], [speaks]])
+
+    def test_a_startled_mouth_is_round_and_the_only_one(self):
+        face, parts, blends = drawn_face(jawOpen=0.24, speaks=1.0, awake=True)
+        face.update(0, Moment('', 0.0, 1.0, 0.0, 1.0))
+        self.assertLess(max(parts['smile'].scale), 0.01)
+        self.assertEqual((blends['closed'], blends['open']), ([0.0], [0.0]))
+
+    def test_there_is_one_mouth_at_every_opening(self):
+        """The dark part never comes out over the edge of the smile, or it would look like a second mouth."""
+        shut = np.array(story_face.stroke(story_face.SMILE, story_face.LINE_M)[0])
+        for opening in np.linspace(0, 1, 6):
+            lips = shut + opening * (story_face.open_smile() - shut)
+            dark = story_face.dark(0) + opening * (story_face.dark(1) - story_face.dark(0))
+            for x, _, z in dark:
+                near = lips[np.abs(lips[:, 0] - x) < 0.004]
+                self.assertTrue(near[:, 2].min() - 1e-3 < z < near[:, 2].max() + 1e-3, (opening, x, z))
 
     def test_a_smile_widens_and_eyes_slide_to_their_left(self):
-        face, parts, smiles = drawn_face(mouthCornerPullL=0.25, eyeLookLeftL=0.5)
+        face, parts, blends = drawn_face(mouthCornerPullL=0.25, eyeLookLeftL=0.5)
         face.update(0, self.calm)
-        self.assertEqual(smiles, [0.5])
+        self.assertEqual(blends['smile'], [0.5])
         self.assertGreater(parts['closed1'].rotation_euler[2], 0)  # against the clock seen from above
 
     def test_brows_stay_under_the_headband(self):
