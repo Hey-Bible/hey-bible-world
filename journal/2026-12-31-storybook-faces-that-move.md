@@ -25,7 +25,7 @@ One script decides what both looks do, so a storybook face and a realistic one t
 
 ![Two close views of Anna with raised hands: blinking, and speaking with a smile](media/2026-12-31-drawn-face-anna.jpg)
 
-The film on the card is LONG seconds long, with sound, and also shows two groups who talk.
+The film on the card is 42 seconds long, with sound, and also shows a man from the crowd in the temple.
 
 The speed has not changed: from one place in each scene the middle frame took 16.9 to 18.9 ms with the old faces, and 16.8 to 18.9 ms with the new ones (packaged app on the Mini, 1920x1080).
 
