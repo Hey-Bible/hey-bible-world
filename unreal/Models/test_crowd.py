@@ -158,7 +158,7 @@ class NoticeTest(unittest.TestCase):
             self.assertTrue(0 <= found['y'] < 12, look)
             self.assertAlmostEqual(found['x'], 0)
             mouth = np.array([[0, -0.16, 1.40]])
-            self.assertEqual(found, necks.neck(look, {slot: np.concatenate([eyes, mouth]), 'robe': np.array([[0, 0, 0], [0, 0, 1.7]])}))
+            self.assertEqual(found, necks.neck(look, {slot: np.concatenate([eyes, mouth]), 'robe': np.array([[0, 0, 0], [0, 0, 1.7]])}, 1.7))
 
     def test_who_sits_has_the_neck_of_who_stands(self):
         for look, slot in (('real', 'eyes'), ('story', 'ink')):

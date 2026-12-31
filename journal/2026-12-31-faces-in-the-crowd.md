@@ -17,7 +17,7 @@ In both looks, in Bethlehem, in the temple and around Simeon and Anna, the peopl
 
 In the storybook look, people keep their curved, smiling eyes. A blink makes them flat for a moment, and the brows go up when somebody notices you.
 
-Nobody was recorded again for this. The faces take the face shapes that come with MakeHuman, the free program that the bodies are from.
+The faces take the face shapes that come with MakeHuman, the free program that the bodies are from.
 
 PICTURES
 
@@ -28,6 +28,7 @@ SPEED
 ## Went wrong
 
 - **The slits in the head cloths** came from saving too much. A person in the crowd is drawn with fewer faces than the original, and the folds of the cloth then cut through each other. The cloths keep more of them now, and all realistic grown-ups were recorded again.
+- **Close pictures showed more to mend.** The head cloths had a small hole on top. The brown eyes from MakeHuman were dark red, and the grey old men had black brows. All three came to light only because the camera was now two steps from a face.
 - **The first drawn mouth looked like a button.** It is wider and flatter now.
 
 ## Cost
