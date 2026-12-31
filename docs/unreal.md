@@ -59,7 +59,7 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 - `HbwCrowd` sets down the people in the courts of the temple, and the people, animals, jars and well of Bethlehem, and walks them round. There is one for each place, with a list of its own (`crowd_temple.json`, `crowd_bethlehem.json`). In Bethlehem it takes the height from the land. The visitor steps around everybody. Whoever walks goes through a visitor who stands still, because pushing would carry the view along. They are not there while a scene plays.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys. The bar and the round (i) that opens the page stand in one row at the top, and the page and the list of places open under it. The words for how sure we are stand for the four levels in [validation.md](validation.md).
 - `HbwSound` plays what the visitor hears: sounds all around, sounds from one spot, and steps, of the visitor and of whoever walks nearby. `sounds.json` says what is where and how loud. Loudness follows from the distance and is worked out in `HbwSound`, not by the engine. The people of the land are silent while a scene plays. **Sound off** in the bar, or M, turns everything off.
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple, and `crowd_check.json` and `crowd_film.json` for the people in it. `village_check.json` and `village_film.json` show the people in Bethlehem. `sound_check.json` turns the sound off and on, and `sound_film.json` and `well_film.json` make films with sound. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple, and `crowd_check.json` and `crowd_film.json` for the people in it. `village_check.json` and `village_film.json` show the people in Bethlehem. `sound_check.json` turns the sound off and on, and `sound_film.json` and `well_film.json` make films with sound. `faces_film.json` shows the moving faces of the four scenes from close by. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
@@ -80,6 +80,7 @@ A demo script is a list of steps. Each has `t`, the seconds since the start, and
 | `enter` | `scene` | Goes into a scene, by the id of its plan |
 | `clock` | `at`, `play` | Puts the scene at this second, playing or not |
 | `onstage` | `right`, `ahead`, `turn`, `tilt` | Puts the visitor so many metres from the viewpoint of the scene |
+| `lens` | `degrees` | How wide the picture is: 70 is usual, 30 brings a face close. A new level starts with 70 again |
 | `console` | `line` | Runs a line on Unreal's console |
 | `shot` | `name` | Takes one picture, `<name>.png` |
 | `film` | `on` | Starts or stops saving every frame to `frames/` |
@@ -94,6 +95,8 @@ The app draws 720 lines in the storybook look and 600 in the realistic look, and
 | Shepherds' field | 19.5 ms (51 a second) | 23.1 ms (43 a second) |
 | Birth | 18.4 ms (54 a second) | 26.5 ms (38 a second) |
 | Wise men | 20.3 ms (49 a second) | 26.3 ms (38 a second) |
+
+The faces that move cost nothing that can be measured: at one spot in each scene, the frame took as long before as after (2026-12-30).
 
 In the courts of the temple, with 194 people, the usual frame on 2026-12-30 is 18 ms (55 a second) in the storybook look and 23 ms (43 a second) in the realistic look. Without people it was 16.7 ms in both.
 
@@ -115,6 +118,7 @@ bun run unreal:scene nativity/shepherds                 # the plan, on the map
 <Blender's own python3> unreal/Models/shepherds.py     # finer ground under the actors, what stands where, the cameras
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- shepherds   # the people, sheep and fire, moving
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- shepherds   # the realistic cast; see below
+<Blender's own python3> unreal/Models/face_life.py shepherds   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # the heads, once; needs MetaHuman Creator Core Data, see below
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/shepherds.py -unattended -AllowCommandletRendering
 ```
@@ -139,7 +143,9 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 What we ran into:
 
-- Without a sign-in at Epic the skin has 1K pictures and the face has no expressions: the full skin and the face rig come from Epic's servers.
+- Without a sign-in at Epic the skin has 1K pictures and the heads have no face rig of their own: the full skin and the rig come from Epic's servers.
+- **Faces move** with the rig of the standard face, `SKM_Face.dna`, which comes with Unreal. All heads share its bones and their rest turns. `face_rig.py` reads it, and `face_life.py` says what each face does: when it blinks, what it looks at, when it smiles or marvels, and when it speaks. It writes `<name>.face.json` and `<name>.face.bin` beside `<name>.head.json`, and the `cast` step adds them to the animation of the head. Run it again after every `cast_real.py`, even for one person: people look at each other, and the `cast` step refuses faces that were made for other head movements. How far lids and lips go differs a little from face to face, and one rig for all leaves that out.
+- The strands of the beard hang on the jaw and those of the brows on the forehead. The loose lashes are left out, because they would stay where they are when the eyes close; the head has lashes of its own.
 - The skin pictures live only in the editor's memory, so `faces.py` draws them on a canvas to save them. The canvas needs a gamma of 1, or brown skin turns pale.
 - Hair that is bound to a head is missing or misplaced on the Mac. Unbound hair works, so `headfit.py` stretches it to the head and it hangs on the head bone.
 - An editor that has shown about twenty of Epic's people runs out of room on the graphics chip and crashes. Name one or two people to `faces.py` at a time, and restart after comparing faces.
@@ -157,6 +163,7 @@ bun run unreal:scene nativity/birth
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/stable.py              # the rock with its cave, the house, the shelter, the manger, the lamp
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- birth
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- birth
+<Blender's own python3> unreal/Models/face_life.py birth   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/faces.py -unattended -AllowCommandletRendering   # the heads, once; needs MetaHuman Creator Core Data, see above
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/birth.py -unattended -AllowCommandletRendering
 ```
@@ -176,6 +183,7 @@ bun run unreal:scene nativity/magi
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/room.py                # the house with its room, what stands in it, the star
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- magi
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- magi
+<Blender's own python3> unreal/Models/face_life.py magi   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/faces.py magus1 magus2 magus3" -unattended -AllowCommandletRendering   # their heads, once
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/magi.py -unattended -AllowCommandletRendering
 ```
@@ -194,6 +202,7 @@ bun run unreal:scene nativity/presentation
 <Blender's own python3> unreal/Models/presentation.py   # what stands near the court, its floor, the cameras
 Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- presentation
 BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- presentation
+<Blender's own python3> unreal/Models/face_life.py presentation   # what the realistic faces do
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="unreal/Scripts/faces.py simeon anna" -unattended -AllowCommandletRendering   # their heads, once
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/presentation.py -unattended -AllowCommandletRendering
 ```
@@ -275,6 +284,7 @@ On the journey:
 | In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
 | The people in the temple | Staging: who they are, how many, where they stand, their clothes and what they do. That they go round against the clock and without shoes, staff or purse rests on claims of `place.jerusalem-temple`. That only Israel passes the stone barrier does too, but nothing in the picture tells who is from where |
 | The people in Bethlehem | Staging: who they are, where they go, their clothes, the animals, and the look and place of the well. That Bethlehem had a well by its gate rests on a claim of `place.bethlehem-judah`. Our village has no gate, so the well stands where the road comes in. That women drew water towards evening and carried it on the shoulder follows Genesis 24:11 and 15, which tells of another town and a much earlier time |
+| What the faces do | Staging: where people look, when they blink and smile, and how their mouths move. Only Simeon and Anna move their lips to speak, because the text says that they do. The movement is made up and follows no words |
 | Every sound | Staging: made by a sound model. What people say is speech cut into pieces and mixed up, so nobody can take it for something that was said |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |

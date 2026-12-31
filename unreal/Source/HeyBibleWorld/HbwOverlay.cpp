@@ -631,6 +631,12 @@ void SHbwOverlay::FillPage()
 			About(10, Words(FText::FromString(Choice.Choice), "Bold", 12, Ink));
 			About(2, Words(FText::FromString(Choice.Reason), "Regular", 11, InkSoft));
 		}
+		About(10, Words(LOCTEXT("StagingSceneFaces", "The faces"), "Bold", 12, Ink));
+		// Only the realistic faces move, and only in the temple does the text let somebody speak: see feelings() in face_life.py.
+		const FText Faces = Explorer->IsStorybook() ? LOCTEXT("StagingSceneFacesStory", "Nobody knows what these people looked like. Their looks are ours.")
+			: Moment->Level == TEXT("Presentation") ? LOCTEXT("StagingSceneFacesSpeak", "Nobody knows what these people looked like. Their looks, smiles and moving lips are ours.")
+			: LOCTEXT("StagingSceneFacesReal", "Nobody knows what these people looked like. Their looks and smiles are ours.");
+		About(2, Words(Faces, "Regular", 11, InkSoft));
 		About(10, Words(LOCTEXT("StagingSceneSound", "The sounds"), "Bold", 12, Ink));
 		About(2, Words(LOCTEXT("StagingSceneSoundWhy", "Every sound in the scene is ours too. Nobody knows how it sounded."), "Regular", 11, InkSoft));
 	}

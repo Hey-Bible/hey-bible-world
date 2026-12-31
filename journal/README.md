@@ -32,6 +32,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-30 | [People in the temple](2026-12-30-people-in-the-temple.md) |
 | 2026-12-30 | [People in Bethlehem](2026-12-30-people-in-bethlehem.md) |
 | 2026-12-30 | [Sound](2026-12-30-sound.md) |
+| 2026-12-31 | [Faces that move](2026-12-31-faces-that-move.md) |
 
 ## Writing an entry
 

@@ -5,15 +5,17 @@ import os
 
 import unreal
 
+import facefile
 import headfit
 import people
 import scene
 from looks import put, tools
 
-for module in (headfit, people):
+for module in (facefile, headfit, people):
     importlib.reload(module)  # a live editor keeps the old module between runs
 
 FPS = 30
+FOLLOWS = {'Beards': 'FACIAL_C_Jaw', 'Eyebrows': 'FACIAL_C_Forehead'}  # hair that goes along with a part of the face. All other hair hangs on the head
 library = unreal.EditorAssetLibrary
 
 
@@ -41,6 +43,39 @@ def drop_motion(name, target):
     return path
 
 
+def bones_of(head):
+    rest = unreal.SkeletonModifier()
+    if not rest.set_skeletal_mesh(head):
+        raise RuntimeError(f'cannot read the bones of {head.get_path_name()}')
+    return rest
+
+
+def from_feet(head, bone):
+    """Where a bone rests, as headfit.py writes a move."""
+    at = bones_of(head).get_bone_transform(bone, True)
+    q, shift = at.rotation, at.translation
+    return (q.w, q.x, q.y, q.z), (shift.x, shift.y, shift.z), 1.0
+
+
+def move_face(control, head, bones, numbers):
+    """Adds the face to the animation of a head."""
+    rest = bones_of(head)
+    row, one = len(bones) * facefile.NUMBERS, unreal.Vector(1, 1, 1)
+    for k, bone in enumerate(bones):
+        still = rest.get_bone_transform(bone, False)
+        at, q = still.translation, still.rotation
+        turn = (q.w, q.x, q.y, q.z)
+        shifts, turns = [], []
+        for start in range(k * facefile.NUMBERS, len(numbers), row):
+            x, y, z, *own = numbers[start:start + facefile.NUMBERS]
+            w, i, j, l = headfit.times(turn, own)
+            shifts.append(unreal.Vector(at.x + x, at.y + y, at.z + z))
+            turns.append(unreal.Quat(i, j, l, w))
+        control.add_bone_curve(bone)
+        if not control.set_bone_track_keys(bone, shifts, turns, [one] * len(shifts)):
+            raise RuntimeError(f'could not move {bone}')
+
+
 def import_motion(file, target):
     """Makes the animation of a head from <name>.head.json. It holds the place on the stage too, like the rest of the cast."""
     name = os.path.basename(file).removesuffix('.head.json')
@@ -50,11 +85,13 @@ def import_motion(file, target):
     look = people.PEOPLE[name]
     rest, seated = theirs['bones'], headfit.seat(theirs, ours, look.get('size', 1.0))
     frames = [headfit.bones(rest, seated, turns, look.get('chest', 1.0)) for turns in ours['frames']]
+    face = facefile.read(file, len(frames))  # before the old animation goes: a face that does not fit must not cost it
     path = drop_motion(name, target)
     factory = unreal.AnimSequenceFactory()
     factory.target_skeleton = unreal.load_asset(head_path(name)).get_editor_property('skeleton')
     asset = tools.create_asset(f'{name}_head', target, unreal.AnimSequence, factory)
     control = asset.controller
+    control.open_bracket(f'the head of {name}', False)  # one change, or Unreal compresses the whole animation again after every bone
     control.set_frame_rate(unreal.FrameRate(FPS, 1))
     control.set_number_of_frames(unreal.FrameNumber(len(frames) - 1))
     for bone in frames[0]:
@@ -64,7 +101,10 @@ def import_motion(file, target):
                                            [unreal.Quat(x, y, z, w) for (w, x, y, z), _, _ in moves], [unreal.Vector(s, s, s) for _, _, s in moves])
         if not done:
             raise RuntimeError(f'could not move the {bone} bone of {name}')
-    library.save_loaded_asset(asset)
+    move_face(control, unreal.load_asset(head_path(name)), *face)
+    control.close_bracket(False)
+    if not library.save_loaded_asset(asset):  # without it the person would stand there without a head
+        raise RuntimeError(f'could not save {path}')
     unreal.log(f'MOVED {path}: {len(frames)} frames, head at {seated[2]:.3f} of its size')
 
 
@@ -76,10 +116,11 @@ def put_heads(folder, stage, heading):
         if not library.does_asset_exist(path):
             continue
         motion = unreal.load_asset(path)
-        actor = scene.actors.spawn_actor_from_object(unreal.load_asset(head_path(name)), unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(0, 0, heading))
+        actor = scene.actors.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(0, 0, heading))
         actor.set_actor_label(f'head_{name}')
         actor.tags = ['clock']
         part = actor.skeletal_mesh_component
+        part.set_skeletal_mesh_asset(unreal.load_asset(head_path(name)))
         put(part, forced_lod_model=1, bounds_scale=20.0)  # his bones carry him away from where the actor stands
         # Both of these: the first is saved with the level, the second shows it now.
         put(part, animation_mode=unreal.AnimationMode.ANIMATION_SINGLE_NODE, animation_data=unreal.SingleAnimationPlayData(anim_to_play=motion, saved_looping=False, saved_playing=False))
@@ -87,11 +128,14 @@ def put_heads(folder, stage, heading):
         part.set_position(0.0)
         known = about(name)
         for piece in known['hair']:
-            put_hair(part, piece, known['bones']['head'], known.get('hair_material'))
+            if '/Eyelashes/' not in piece['groom']:  # loose lashes would stay where they are when the eyes close. The head has its own
+                put_hair(part, piece, known.get('hair_material'))
 
 
-def put_hair(head, piece, bone, material):
-    (w, x, y, z), shift, scale = headfit.seen_from(bone, piece['scale'], piece['shift'])
+def put_hair(head, piece, material):
+    kind = piece['groom'].split('/')[-3]
+    bone = FOLLOWS.get(kind, 'head')
+    (w, x, y, z), shift, scale = headfit.seen_from(from_feet(head.get_skeletal_mesh_asset(), bone), piece['scale'], piece['shift'])
     actor = scene.actors.spawn_actor_from_class(unreal.GroomActor, unreal.Vector())
     actor.set_actor_label(f'hair_{os.path.basename(piece["groom"])}')
     part = actor.get_component_by_class(unreal.GroomComponent)
@@ -114,6 +158,6 @@ def put_hair(head, piece, bone, material):
     put(part, groom_groups_desc=groups, simulation_settings=physics)
     put(part, cast_shadow=False)  # by lamplight a beard's shadow falls on itself, and turns it into a black smudge
     rule = unreal.AttachmentRule.KEEP_RELATIVE
-    if not actor.root_component.attach_to_component(head, 'head', rule, rule, rule, False):
+    if not actor.root_component.attach_to_component(head, bone, rule, rule, rule, False):
         raise RuntimeError(f'{piece["groom"]} does not stay on the head')
     actor.root_component.set_relative_transform(unreal.Transform(unreal.Vector(*shift), unreal.Quat(x, y, z, w).rotator(), unreal.Vector(*scale)), False, False)
