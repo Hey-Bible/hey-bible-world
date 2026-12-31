@@ -27,7 +27,12 @@ The faces take the face shapes that come with MakeHuman, the free program that t
 
 The film on the card is 41 seconds long, in both looks, with sound.
 
-SPEED
+Speed in the packaged app on the Mini, at 1920x1080, from the same three places close to people as last time. The numbers are the middle one of each run:
+
+| Look | Before | Now |
+|---|---|---|
+| Storybook | 16.7 ms a frame | 16.7 ms a frame |
+| Realistic | 16.7 to 20.8 ms a frame | 16.7 to 21.4 ms a frame |
 
 ## Went wrong
 
@@ -40,4 +45,4 @@ Still weak: the mouths follow no words. In the storybook look the eyes are alway
 
 ## Cost
 
-Nothing.
+Nothing new was bought. Three models on Venice listened to the sound of the film once.
