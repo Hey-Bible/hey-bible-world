@@ -4,6 +4,7 @@
 
 Needs numpy. Run it after cast_real.py. Reads <name>.head.json, where each head is, and the cues of the scene. Writes <name>.face.json
 and <name>.face.bin beside it: how far each bone of the face moves in each frame. heads.py puts that on the heads in Unreal.
+The heads may stop before the scene does (cast_real.py --frames), if all of them stop at the same frame.
 
 Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon and Anna.
 """
@@ -15,8 +16,9 @@ import zlib
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), 'Scripts')]
 import face_rig  # noqa: E402
+import facefile  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
 BUILD = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal')
@@ -241,6 +243,17 @@ def controls(name, who, head, seen, now):
 
 # ---- The files ----
 
+def moments(scene, counts):
+    """The moment of every frame that the heads have. `counts` says how many frames each head has."""
+    total, lengths = starts(scene)[1], set(counts.values())
+    if len(lengths) > 1 or max(lengths, default=0) > total:
+        raise RuntimeError(f'The scene has {total} frames, but the heads have {counts}: run cast_real.py again for all of them, with the same --frames or without it')
+    count = lengths.pop() if lengths else total
+    if count < total:
+        print(f'[face] the heads stop after {count} of the {total} frames. If you did not ask for that with --frames, run cast_real.py again')
+    return [moment(scene, k) for k in range(count)]
+
+
 def read(name):
     folder = os.path.join(BUILD, name, 'real')
     with open(os.path.join(BUILD, name, 'scene.json')) as f:
@@ -250,20 +263,16 @@ def read(name):
         if file.endswith('.head.json'):
             with open(os.path.join(folder, file)) as f:
                 heads[file.removesuffix('.head.json')] = Head(json.load(f))
-    now = [moment(scene, k) for k in range(starts(scene)[1])]
-    wrong = {who: len(head.eyes) for who, head in heads.items() if len(head.eyes) != len(now)}
-    if wrong:
-        raise RuntimeError(f'The scene has {len(now)} frames, but the heads have {wrong}: run cast_real.py again')
-    return folder, scene, heads, now
+    return folder, scene, heads, moments(scene, {who: len(head.eyes) for who, head in heads.items()})
 
 
-def write(folder, who, rig, frames):
+def write(folder, who, rig, frames, stamps):
     bones, moves = rig.moves(frames)
     if np.abs(moves[..., 6:]).max() > 0.001:
         raise RuntimeError(f'Bones of {who} grow, and heads.py does not know how')
     face_rig.in_unreal(moves)[..., :7].astype('<f4').tofile(os.path.join(folder, f'{who}.face.bin'))
     with open(os.path.join(folder, f'{who}.face.json'), 'w') as f:
-        json.dump({'bones': bones, 'frames': len(moves)}, f)
+        json.dump({'bones': bones, 'frames': len(moves), 'heads': stamps}, f)
     return len(bones)
 
 
@@ -271,10 +280,10 @@ def main(names):
     rig = face_rig.Rig()
     for name in names or SCENES:
         folder, scene, heads, now = read(name)
-        seen = places(scene, name, heads, now)
+        seen, stamps = places(scene, name, heads, now), facefile.stamps(folder)
         for who, head in heads.items():
             frames = controls(name, who, head, seen, now)
-            count = write(folder, who, rig, frames)
+            count = write(folder, who, rig, frames, stamps)
             print(f'[face] {name}/{who}: {len(now)} frames, {count} bones, {int((np.diff(frames["eyeBlinkL"]) > 0.3).sum())} blinks, '
                   f'jaw up to {frames["jawOpen"].max():.2f}, side {head.angles(seen["child"])[0].mean() if "child" in seen else 0:.0f}')
 

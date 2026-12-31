@@ -1,13 +1,17 @@
-"""Tests for unreal/Scripts/headfit.py: hair on a MetaHuman head, and the head on one of our people. Any Python runs them:
+"""Tests for unreal/Scripts/headfit.py and facefile.py: hair on a MetaHuman head, the head on one of our people, and its face. Any Python runs them:
 
     python3 unreal/Models/test_heads.py
 """
+import array
+import json
 import math
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Scripts'))
+import facefile  # noqa: E402
 import headfit as h  # noqa: E402
 
 STILL = (1.0, 0.0, 0.0, 0.0)
@@ -128,6 +132,46 @@ class HeadTest(unittest.TestCase):
         on_bone = tuple(a + b for a, b in zip(h.turned(q, tuple(p * s for p, s in zip(point, scale))), at))
         for a, p, s, shift in zip(h.moved(REST['head'], on_bone), point, fitted[2], fitted[1]):
             self.assertAlmostEqual(a, p * s + shift, 6)
+
+
+class FaceFileTest(unittest.TestCase):
+    def setUp(self):
+        held = tempfile.TemporaryDirectory()
+        self.addCleanup(held.cleanup)
+        self.folder = held.name
+        self.head = self.put('mary.head.json', b'{"frames": 2}')
+        self.put('joseph.head.json', b'{}')
+        self.numbers = array.array('f', range(2 * facefile.NUMBERS))
+        self.put('mary.face.bin', self.numbers.tobytes())
+        self.put('mary.face.json', json.dumps({'bones': ['jaw'], 'frames': 2, 'heads': facefile.stamps(self.folder)}).encode())
+
+    def put(self, name, content):
+        path = os.path.join(self.folder, name)
+        with open(path, 'wb') as file:
+            file.write(content)
+        return path
+
+    def refused(self, why, frames=2):
+        with self.assertRaisesRegex(RuntimeError, why):
+            facefile.read(self.head, frames)
+
+    def test_reads_the_face_of_a_head(self):
+        self.assertEqual(facefile.read(self.head, 2), (['jaw'], self.numbers))
+
+    def test_a_face_is_refused_when_any_head_of_the_scene_moves_differently(self):
+        self.put('joseph.head.json', b'{"frames": 3}')
+        self.refused('other head movements')
+
+    def test_a_face_that_does_not_say_which_heads_it_is_for_is_refused(self):
+        self.put('mary.face.json', b'{"bones": ["jaw"], "frames": 2}')
+        self.refused('other head movements')
+
+    def test_a_missing_face_or_another_length_is_refused(self):
+        self.refused('3', frames=3)
+        self.put('mary.face.bin', b'')
+        self.refused('0 numbers')
+        os.remove(os.path.join(self.folder, 'mary.face.json'))
+        self.refused('is missing')
 
 
 if __name__ == '__main__':
