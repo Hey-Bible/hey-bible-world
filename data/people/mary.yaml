@@ -66,3 +66,9 @@ claims:
     basis: scripture-explicit
     evidence:
       - { type: scripture, ref: "Luke 2:34-35" }
+  - id: found-him-in-the-temple
+    claim: Mary and Joseph looked for the twelve-year-old Jesus and found him in the temple after three days, and Mary asked him why he had treated them so
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:45-48" }
+      - { type: scripture, ref: "Luke 2:34" }  # names his mother
