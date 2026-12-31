@@ -255,7 +255,7 @@ VENICE_API_KEY=... python3 unreal/Models/sound_takes.py     # makes the takes wi
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/sound.py -unattended
 ```
 
-The prompts are in `sound_takes.py`. The takes stay in `build/unreal/sound/raw` and are not in git. A new run gives other takes, so listen before you replace one. `BEDS` in `sounds.py` lists what is all around and in which scene. The spots come from the lists of the crowds, so whoever talks is heard where they stand. In the village a group takes turns (`TURNS`, `CHAT`): a few seconds of one voice, then a pause. In the temple the talk goes on without a pause, as in a crowd. Venice's terms speak of personal, non-commercial use: clear that, or use other recordings, before the app is shared.
+The prompts are in `sound_takes.py`. The takes stay in `build/unreal/sound/raw` and are not in git. A new run gives other takes, so listen before you replace one. `sound_ear.py <files>` asks models that can hear how natural and how eerie a sound is. Never ask the sound model for a single voice or a low, mumbled one: it made growls. `BEDS` in `sounds.py` lists what is all around and in which scene. The spots come from the lists of the crowds, so whoever talks is heard where they stand. A group takes turns (`TURNS`, `CHAT`): a few seconds of chatter, then a pause. Venice's terms speak of personal, non-commercial use: clear that, or use other recordings, before the app is shared.
 
 ## What is known and what is staging
 
@@ -286,7 +286,7 @@ On the journey:
 | The people around Simeon and Anna | Staging: who they are and where they stand. That some were there who waited for Jerusalem to be set free is in Luke 2:38; how many, and that they look on from the north side, is ours |
 | The people in Bethlehem | Staging: who they are, where they go, their clothes, the animals, and the look and place of the well. That Bethlehem had a well by its gate rests on a claim of `place.bethlehem-judah`. Our village has no gate, so the well stands where the road comes in. That women drew water towards evening and carried it on the shoulder follows Genesis 24:11 and 15, which tells of another town and a much earlier time |
 | What the faces do | Staging: where people look, when they blink and smile, and how their mouths move. Only Simeon and Anna move their lips to speak, because the text says that they do. The movement is made up and follows no words |
-| Every sound | Staging: made by a sound model. What people say is speech cut into pieces and mixed up, so nobody can take it for something that was said |
+| Every sound | Staging: made by a sound model. What people say is the chatter of several at once, so nobody can take it for something that was said |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
 | In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, the outer court with the front of the house in sight |

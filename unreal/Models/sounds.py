@@ -5,7 +5,8 @@
 Needs numpy and ffmpeg. Run sound_takes.py, crowd.py and villagers.py first. Writes build/unreal/sound/<name>.wav, which
 unreal/Scripts/sound.py imports, and unreal/Content/Explore/sounds.json, which HbwSound.cpp reads.
 
-What people say is cut into syllables and mixed up, because nobody should understand a word: we do not know what they said.
+Nobody should understand a word, because we do not know what they said. So every group sounds like several people who chat a few
+metres away, and no voice is ever heard alone. Speech that was cut up and mixed sounded like demons.
 """
 import json
 import os
@@ -26,12 +27,12 @@ LOUD = 0.1  # how loud every file is, as the root of the mean square of its loud
 FADE_S = 2.0  # over which the end of a loop turns into its start
 
 # What goes into each loop.
-LOOPS = {'wind': ('wind-b', 'wind-2'), 'birds': ('birds-b', 'birds-2'), 'village': ('village-b', 'village-2'), 'temple': ('temple-b', 'temple-2'),
-         'sheep': ('sheep-b', 'sheep-2'), 'night': ('night',), 'fire': ('fire',), 'stable': ('stable',)}
-TALKS = {'talk_men': 'talk-men', 'talk_women': 'talk-women', 'talk_mixed': 'talk-mixed', 'talk_one': 'talk-one'}
-# In a village street people say something and then pause. Each of these is a few seconds of one take, so mostly of one voice.
-TURNS, TURNS_EACH, TURN_S = {'men': 'talk-men', 'women': 'talk-women', 'mixed': 'talk-mixed'}, 5, (2.4, 4.2)
-ONCE = {'donkey_1': 'donkey-b', 'donkey_2': 'donkey-2', 'water_1': 'water-b', 'water_2': 'water-2'}
+LOOPS = {'wind': ('wind-b', 'wind-2'), 'birds': ('birds-b', 'birds-2'), 'village': ('lane-3',), 'temple': ('court-2', 'court-son'),
+         'sheep': ('sheep-b', 'sheep-2'), 'night': ('night',), 'fire': ('fire',), 'stable': ('stable-2',)}
+# A group says something and then pauses. Each of these is a few seconds of one take. Men on their own came out as growls, so they
+# share the take of men and women.
+TURNS, TURNS_EACH, TURN_S = {'women': 'chat-women', 'mixed': 'chat-mixed'}, 4, (3.0, 5.0)
+ONCE = {'donkey_1': 'donkey-4', 'water_1': 'water-b', 'water_2': 'water-2'}
 STEPS, STEPS_EACH, STEP_S = {'earth': 'steps-b', 'stone': 'steps-stone'}, 8, 0.36
 
 # Sounds that are all around: how loud, and where. `at` with `full` and `gone` in metres is a region, `high` the metres above ground
@@ -42,13 +43,13 @@ BEDS = [
     {'sound': 'village', 'loud': 0.09, 'at': [20, -50], 'full': 70, 'gone': 190, 'high': 80},
     {'sound': 'temple', 'loud': 0.30, 'at': 'temple', 'full': TEMPLE_M[0], 'gone': TEMPLE_M[1], 'high': 120},
     {'sound': 'night', 'loud': 0.14, 'scene': 'nativity/shepherds'}, {'sound': 'fire', 'loud': 0.12, 'scene': 'nativity/shepherds'}, {'sound': 'sheep', 'loud': 0.05, 'scene': 'nativity/shepherds'},
-    {'sound': 'night', 'loud': 0.07, 'scene': 'nativity/birth'}, {'sound': 'stable', 'loud': 0.14, 'scene': 'nativity/birth'},
+    {'sound': 'night', 'loud': 0.07, 'scene': 'nativity/birth'}, {'sound': 'stable', 'loud': 0.10, 'scene': 'nativity/birth'},
     {'sound': 'night', 'loud': 0.12, 'scene': 'nativity/magi'},
     {'sound': 'temple', 'loud': 0.20, 'scene': 'nativity/presentation'}, {'sound': 'wind', 'loud': 0.08, 'scene': 'nativity/presentation'},
 ]
 # Sounds that come from one spot: how loud beside it, full within so many metres, and gone at so many.
-TALK, SHEEP = {'loud': 0.34, 'full': 2.0, 'gone': 24}, {'loud': 0.40, 'full': 5, 'gone': 60}
-CHAT = {'loud': 0.34, 'full': 2.0, 'gone': 14, 'pause': [1.5, 4.5]}  # in the village: only the group you stand by
+CHAT = {'loud': 0.24, 'full': 2.0, 'gone': 14, 'pause': [2.0, 6.0]}  # only the group you stand by
+SHEEP = {'loud': 0.40, 'full': 5, 'gone': 60}
 WATER, DONKEY = {'loud': 0.40, 'full': 2.0, 'gone': 28, 'pause': [14, 30]}, {'loud': 0.34, 'full': 2.0, 'gone': 26, 'pause': [18, 50]}
 MOUTH_M, GROUP_M = 1.45, 3.2  # how high they speak, and how near those are who listen
 
@@ -108,32 +109,6 @@ def loop(sounds):
     return np.concatenate([start, whole[long:-long]])
 
 
-def mixed_up(sound, rng, part_s=(0.10, 0.20), fade_s=0.02, near=30):
-    """Speech without words: cut where it is quiet, shorter than most syllables, and put together in another order.
-
-    A part moves up to `near` places, so what stood in one word ends up seconds apart."""
-    fine = RATE // 100
-    quiet = np.sqrt((sound[:len(sound) // fine * fine].reshape(-1, fine) ** 2).mean(1))
-    cuts, low, high = [0], *(int(s * 100) for s in part_s)
-    while cuts[-1] + high < len(quiet):
-        cuts.append(cuts[-1] + low + int(quiet[cuts[-1] + low:cuts[-1] + high].argmin()))
-    fade, parts = int(fade_s * RATE), [(a * fine, b * fine) for a, b in zip(cuts, cuts[1:])]
-    order = np.argsort(np.arange(len(parts)) + rng.uniform(0, near, len(parts)))
-    for k in range(len(order) - 2):
-        if order[k + 1] == order[k] + 1:  # still beside each other: they could make a word
-            order[k + 1], order[k + 2] = order[k + 2], order[k + 1]
-    out, end = np.zeros(sum(b - a for a, b in parts) + fade), 0
-    up = np.linspace(0, 1, fade)
-    for k in order:
-        a, b = parts[k]
-        piece = np.pad(sound[a:b + fade], (0, max(0, b + fade - len(sound)))).copy()
-        piece[:fade] *= up
-        piece[-fade:] *= up[::-1]
-        out[end:end + len(piece)] += piece
-        end += b - a
-    return out[:end]
-
-
 def turns(sound, count, long_s=TURN_S):
     """What somebody says before somebody else does: a take cut where it is quietest, and of its parts the fullest."""
     fine = RATE // 20
@@ -147,9 +122,9 @@ def turns(sound, count, long_s=TURN_S):
     return sorted(parts, key=lambda part: -np.sqrt((part ** 2).mean()))[:count]
 
 
-def said(turn, rng, rise_s=0.12, fall_s=0.5):
-    """A turn without its words, which comes and goes softly."""
-    out = even(filtered(mixed_up(turn, rng), 90, 3400))
+def said(turn, rise_s=0.6, fall_s=0.9):
+    """A turn that comes and goes softly."""
+    out = even(filtered(turn, 90, 6000))
     rise, fall = int(rise_s * RATE), int(fall_s * RATE)
     out[:rise] *= np.linspace(0, 1, rise)
     out[-fall:] *= np.linspace(1, 0, fall)
@@ -183,14 +158,11 @@ def write(name, sound):
 
 
 def files():
-    rng = np.random.default_rng(4)
     for name, takes in LOOPS.items():
         yield name, loop([filtered(read(take), 40) for take in takes])
-    for name, take in TALKS.items():
-        yield name, loop([filtered(mixed_up(trimmed(read(take)), rng), 90, 3400)])
     for name, take in TURNS.items():
         for k, turn in enumerate(turns(trimmed(read(take)), TURNS_EACH)):
-            yield f'turn_{name}_{k + 1}', said(turn, rng)
+            yield f'turn_{name}_{k + 1}', said(turn)
     for name, take in ONCE.items():
         yield name, even(trimmed(filtered(read(take), 60)))
     for name, take in STEPS.items():
@@ -201,7 +173,7 @@ def files():
 # ---- Where they are heard ----
 
 def spoken(people):
-    """A sound for every group that talks, by who is in it: x, y, height above the floor of their crowd, and men, women, mixed or one.
+    """A sound for every group that talks, by who is in it: women or mixed, and x, y and the height above the floor of their crowd.
 
     Several who talk in one group take turns, so they share a sound, in the middle between them."""
     standing = [p for p in people if 'at' in p]
@@ -217,7 +189,7 @@ def spoken(people):
         there = {q['model'].split('_')[0] for q in group}
         women = {'woman', 'matron'} & there
         others = there - women - ({'youth'} if len(group) > 4 else set())  # one boy among many women only listens
-        kind = 'one' if len(talk) == 1 and len(group) > 4 else 'women' if not others else 'mixed' if women or 'youth' in there else 'men'
+        kind = 'women' if not others else 'mixed'
         x, y = np.mean([q['at'][:2] for q in talk], axis=0)
         out.append((kind, float(x), float(y), up + MOUTH_M))
     return out
@@ -227,15 +199,13 @@ def spots(place, crowd):
     """Every spot of a crowd that sounds. `up` is metres above the land, or above the sea where the crowd has a floor of its own."""
     ax, ay, az = crowd['at']
     base = 0 if crowd['on_land'] else az
-    village = place == 'bethlehem'
     out = []
     for kind, x, y, up in spoken(crowd['people']):
-        names = [f'turn_{kind}_{k + 1}' for k in range(TURNS_EACH)] if village else [f'talk_{kind}']
-        out.append({'sounds': names, 'at': [round(ax + x, 2), round(ay + y, 2)], 'up': round(base + up, 2), 'on_land': crowd['on_land'], **(CHAT if village else TALK)})
-    if not village:
+        out.append({'sounds': [f'turn_{kind}_{k + 1}' for k in range(TURNS_EACH)], 'at': [round(ax + x, 2), round(ay + y, 2)], 'up': round(base + up, 2), 'on_land': crowd['on_land'], **CHAT})
+    if place != 'bethlehem':
         return out
     out.append({'sounds': ['water_1', 'water_2'], 'at': list(villagers.WELL), 'up': 0.8, 'on_land': True, **WATER})
-    out += [{'sounds': ['donkey_1', 'donkey_2'], 'at': [x, y], 'up': 1.0, 'on_land': True, **DONKEY} for x, y, _ in villagers.DONKEYS]
+    out += [{'sounds': ['donkey_1'], 'at': [x, y], 'up': 1.0, 'on_land': True, **DONKEY} for x, y, _ in villagers.DONKEYS]
     return [*out, {'sounds': ['sheep'], 'at': list(villagers.FLOCK), 'up': 0.7, 'on_land': True, **SHEEP}]
 
 

@@ -2,7 +2,7 @@
 
     UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file>"
 
-Run unreal/Models/sounds.py first. Makes /Game/Sound, with one sound for each file in build/unreal/sound. HbwSound.cpp plays them.
+Run unreal/Models/sounds.py first. Makes /Game/Sound, with one sound for each file in build/unreal/sound, and takes away those that have no file any more. HbwSound.cpp plays them.
 """
 import json
 import os
@@ -31,7 +31,12 @@ def loops():
 
 def main():
     endless, tasks = loops(), []
-    for file in sorted(f for f in os.listdir(DATA) if f.endswith('.wav')):
+    files = sorted(f for f in os.listdir(DATA) if f.endswith('.wav'))
+    for path in assets.list_assets(GAME, recursive=False):
+        if f'{path.split(".")[-1]}.wav' not in files:
+            assets.delete_asset(path)
+            unreal.log(f'GONE {path}')
+    for file in files:
         name = file[:-4]
         path, stamp = f'{GAME}/{name}', f'{scene.digest(os.path.join(DATA, file))} {SETTINGS} {name in endless}'
         if assets.does_asset_exist(path) and assets.get_metadata_tag(unreal.load_asset(path), 'SourceStamp') == stamp:
