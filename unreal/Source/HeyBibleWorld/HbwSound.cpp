@@ -31,6 +31,12 @@ namespace
 		return FVector(Metres.X, -Metres.Y, Metres.Z) * 100;
 	}
 
+	/** One of so many, and never the same twice in a row. */
+	int32 Another(int32 Last, int32 Count)
+	{
+		return (Last + FMath::RandRange(1, FMath::Max(1, Count - 1))) % Count;
+	}
+
 	/** 1 up to `Full` metres, 0 from `Gone` on, and faster at first in between, as sound does. */
 	double Fall(double Metres, double Full, double Gone)
 	{
@@ -227,7 +233,8 @@ void AHbwSound::Play(FSource& Source, double Seconds)
 	{
 		return;
 	}
-	USoundBase* Sound = Source.Sounds[FMath::RandRange(0, Source.Sounds.Num() - 1)];
+	Source.Last = Another(Source.Last, Source.Sounds.Num());
+	USoundBase* Sound = Source.Sounds[Source.Last];
 	Source.Voice->SetSound(Sound);
 	Source.Voice->SetVolumeMultiplier(float(Source.Volume * Whole));
 	const USoundWave* Wave = Cast<USoundWave>(Sound);
@@ -265,6 +272,6 @@ void AHbwSound::Step(const FVector& At, double Loud)
 	{
 		return;
 	}
-	LastStep = (LastStep + FMath::RandRange(1, FMath::Max(1, Steps.Num() - 1))) % Steps.Num();  // never the same one twice in a row
+	LastStep = Another(LastStep, Steps.Num());
 	UGameplayStatics::PlaySoundAtLocation(this, Steps[LastStep], Placed(At), FRotator::ZeroRotator, float(Loud * Master * Whole * FMath::FRandRange(0.8, 1.1)), FMath::FRandRange(0.94f, 1.06f), 0, FromASpot);
 }

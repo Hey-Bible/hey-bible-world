@@ -45,19 +45,36 @@ class SoundTest(unittest.TestCase):
             sounds.footfalls(np.zeros(sounds.RATE), 8)
 
     def test_everything_heard_is_made(self):
-        made = {*sounds.LOOPS, *sounds.TALKS, *sounds.ONCE}
         for name in [bed['sound'] for bed in sounds.BEDS]:
             self.assertIn(name, sounds.LOOPS)
         people = [{'model': f'{who}_talk', 'at': [k * 10, 0, 0]} for k, who in enumerate(('man', 'woman'))]
         for name, *_ in sounds.spoken(people):
-            self.assertIn(name, made)
+            self.assertIn(f'talk_{name}', sounds.TALKS)
+            self.assertIn(name, sounds.TURNS)
 
     def test_who_talks_with_women_only_sounds_like_women(self):
         def group(*models):
             return [{'model': model, 'at': [k, 0, 0]} for k, model in enumerate(models)]
-        self.assertEqual([name for name, *_ in sounds.spoken(group('woman_talk', 'matron_listen'))], ['talk_women'])
-        self.assertEqual([name for name, *_ in sounds.spoken(group('man_talk', 'elder_listen'))], ['talk_men'])
-        self.assertEqual([name for name, *_ in sounds.spoken(group('man_talk', 'woman_listen'))], ['talk_mixed'])
+        self.assertEqual([name for name, *_ in sounds.spoken(group('woman_talk', 'matron_listen'))], ['women'])
+        self.assertEqual([name for name, *_ in sounds.spoken(group('man_talk', 'elder_listen'))], ['men'])
+        self.assertEqual([name for name, *_ in sounds.spoken(group('man_talk', 'woman_listen'))], ['mixed'])
+
+    def test_a_group_takes_turns(self):
+        well = [{'model': model, 'at': [k * 0.5, 0, 0]} for k, model in enumerate(('woman_talk', 'woman_listen', 'youth_listen', 'woman_listen', 'matron_talk'))]
+        self.assertEqual([(kind, x) for kind, x, *_ in sounds.spoken(well)], [('women', 1.0)])
+        teacher = [{'model': f'{who}_{does}', 'at': [k * 0.5, 0, 0]} for k, (who, does) in enumerate([('elder', 'talk'), *[('man', 'listen')] * 4])]
+        self.assertEqual([kind for kind, *_ in sounds.spoken(teacher)], ['one'])
+
+    def test_turns_are_cut_where_it_is_quiet(self):
+        talk = np.concatenate([np.concatenate([noise(2.8), np.zeros(sounds.RATE // 2)]) for _ in range(6)])
+        turns = sounds.turns(talk, 4)
+        self.assertEqual(len(turns), 4)
+        for turn in turns:
+            self.assertGreaterEqual(len(turn), sounds.TURN_S[0] * sounds.RATE)
+            self.assertLess(len(turn), sounds.TURN_S[1] * sounds.RATE)
+            self.assertLess(np.abs(turn[-480:]).max(), 0.01)
+        with self.assertRaises(RuntimeError):
+            sounds.turns(talk, 9)
 
     def test_every_scene_with_a_sound_is_there(self):
         with open(os.path.join(moments.OUT, 'moments.json')) as f:

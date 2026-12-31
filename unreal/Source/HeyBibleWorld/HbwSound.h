@@ -41,6 +41,8 @@ private:
 		/** Seconds between two times, or 0 for a loop. */
 		FVector2D Pause = FVector2D::ZeroVector;
 		double Wait = 0;
+		/** Which of its sounds it played last. */
+		int32 Last = 0;
 		double Volume = 0;
 	};
 
