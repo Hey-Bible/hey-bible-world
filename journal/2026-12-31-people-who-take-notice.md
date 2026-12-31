@@ -1,6 +1,6 @@
 # People who take notice
 
-2026-12-31 · [pull request 52](https://github.com/Hey-Bible/hey-bible-world/pull/52) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+2026-12-31 · [pull request 52](https://github.com/Hey-Bible/hey-bible-world/pull/52) · [card](https://automate.it.com/app/hey-bible-world/task/b1ebf0e1-998d-4c22-a194-b95a6420c62c)
 
 ## Asked
 
@@ -18,9 +18,14 @@ The places were full of people, but nobody noticed anything, not even Anna when 
 
 ![Two moments side by side in the temple: a circle of people listening to a speaker, and then, from nearer, most of them looking at the visitor.](media/2026-12-31-notice-temple.jpg)
 
-The film on the card is LONG seconds long, in both looks, with sound.
+The film on the card is 45 seconds long, in both looks, with sound.
 
-SPEED
+Speed in the packaged app on the Mini, at 1920x1080, from three places close to people, before and now. The numbers are the middle one of each run:
+
+| Look | Before | Now |
+|---|---|---|
+| Storybook | 16.7 ms a frame | 16.7 ms a frame |
+| Realistic | 16.7 to 20.8 ms a frame | 16.7 to 21.1 ms a frame |
 
 ## Went wrong
 
@@ -29,8 +34,8 @@ SPEED
 - **Turning faces smeared in the realistic look,** and the neck came through the collar. The renderer was not told where a head had been one frame earlier. Now it is, and the skin under a collar draws in a little.
 - **At first nobody seemed to hear Anna.** The four who wait near her already faced her, so there was nothing to see. Now they stand turned to one another until she speaks. People with their backs half to her now turn as well.
 
-Still weak: only the head turns, not the eyes or the shoulders, and the faces of the crowd still do not move.
+Still weak: only the head turns, not the eyes or the shoulders, and the faces of the crowd still do not move. From behind and close by, the head cloth of the old men in the realistic look has small slits in it. It had them before.
 
 ## Cost
 
-Nothing.
+Nothing new was bought. Three models on Venice listened to the sound of the film once.
