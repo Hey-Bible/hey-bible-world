@@ -219,6 +219,20 @@ class DrawnFaceTest(unittest.TestCase):
     def test_the_child_looks_at_those_who_come(self):
         self.assertGreater(life.interest('magi', 'jesus', self.calm)['magus1'], 0)
 
+    def test_the_child_looks_down_at_the_gold_beside_him_when_they_kneel(self):
+        scene = {'cast': [{'members': [{'id': 'mary'}, {'id': 'jesus'}, {'id': 'magus1', 'gift': 'gold'}]}]}
+        now = [Moment('', k / life.FPS, 0.0, 0.0, 0.0, worship=1.0) for k in range(COUNT)]
+        away = np.sqrt(0.5)
+        heads = {'mary': life.DrawnHead([(1, 0, 0, 0)] * COUNT, [(0, -0.2, 1.0)] * COUNT),
+                 'jesus': life.DrawnHead([(1, 0, 0, 0)] * COUNT, [(0, 0, 0.66)] * COUNT),
+                 'magus1': life.DrawnHead([(away, 0, 0, -away)] * COUNT, [(-0.5, 0.12, 0.91)] * COUNT)}  # to the child's left, facing across him
+        seen = life.places(scene, 'magi', heads, now)
+        np.testing.assert_allclose(seen['gold'][0], (-0.27, 0.12, 0.54), atol=1e-6)
+        self.assertGreater(heads['jesus'].angles(seen['gold'])[0][0], life.SEEN)
+        side, up, _ = life.gaze('magi', 'jesus', heads['jesus'], seen, now, np.random.default_rng(1))
+        self.assertGreater(side.min(), 15)
+        self.assertLess(up.max(), -10)
+
 
 if __name__ == '__main__':
     unittest.main()
