@@ -71,7 +71,7 @@ A demo script is a list of steps. Each has `t`, the seconds since the start, and
 | `do` | Other fields | What it does |
 | --- | --- | --- |
 | `down`, `up` | `key` | Presses or lets go of a key, by Unreal's name for it (`W`, `LeftShift`) |
-| `click` | `x`, `y` | Clicks at a part (0 to 1) of the window's width and height |
+| `click` | `x`, `y` | Clicks at a part (0 to 1) of the window's width and height. The bar is centred and the page is as wide as the bar, so a new button moves them all: measure these again, or use a key, `enter` or `go` where the click itself is not what you check |
 | `cursor` | `dx`, `dy` | Moves the mouse by so many pixels; between `down` and `up` of `LeftMouseButton` it is a drag |
 | `turn` | `heading`, `tilt`, `over` | Turns the head to these degrees in `over` seconds |
 | `stand` | `x`, `y`, `above`, `heading`, `tilt` | Puts the visitor there, `above` metres over the ground; more than 5 is flying |

@@ -23,8 +23,8 @@ staging:
       choice: It is morning
       reason: Luke does not give an hour. In the morning the sun stands behind those who come in from the east.
     - id: empty-courts
-      choice: Nobody else is in the courts
-      reason: The real courts were busy places. We left other people out, so that the five in the story are easy to see.
+      choice: Nobody else is seen in the courts, but a crowd is heard
+      reason: The real courts were busy places. We left other people out of the picture, so that the five in the story are easy to see. The murmur of a crowd still says how full it was.
     - id: finished-temple
       choice: The temple stands finished
       reason: Luke does not describe it. Work on it had begun some years before and went on for decades, so parts of it may still have been a building site.
