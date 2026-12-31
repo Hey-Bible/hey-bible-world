@@ -1,6 +1,6 @@
 # People around Simeon and Anna
 
-2026-12-31 · [pull request 51](https://github.com/Hey-Bible/hey-bible-world/pull/51) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+2026-12-31 · [pull request 51](https://github.com/Hey-Bible/hey-bible-world/pull/51) · [card](https://automate.it.com/app/hey-bible-world/task/185a8f31-8d0c-4b8b-832d-8ca1c76a4a08)
 
 ## Asked
 
@@ -25,8 +25,8 @@ Speed in the packaged app on the Mini, at 1920x1080, from five places in the sce
 
 | Look | Before | Now |
 |---|---|---|
-| Storybook | 16.6 to 17.0 ms a frame | 16.7 ms a frame |
-| Realistic | 16.7 to 18.1 ms a frame | 16.7 to 20.0 ms a frame |
+| Storybook | 16.6 to 17.0 ms a frame | 16.7 to 16.8 ms a frame |
+| Realistic | 16.7 to 18.1 ms a frame | 16.6 to 20.0 ms a frame |
 
 16.7 ms is 60 frames a second, the most the app draws. 20.0 ms is 50.
 
