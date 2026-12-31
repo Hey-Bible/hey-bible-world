@@ -207,7 +207,7 @@ class Figure:
             self.calm.append(kit.mesh(f"{name}-closed{side}", closed, "ink", neck))
             spot = g.on_ellipsoid(HEAD, HEAD_R, ex, 0.018, -0.003)
             self.awed.append(kit.mesh(f"{name}-open{side}", g.ellipsoid(spot, (0.0165, 0.011, 0.0235), 14, 10), "ink", neck))
-            glint = g.on_ellipsoid(HEAD, HEAD_R, ex + 0.004, 0.026, 0.0045)
+            glint = (spot[0] + 0.004, spot[1] + 0.0095, spot[2] + 0.008)  # on the eye, not on the head: that hid it in one eye
             self.awed.append(kit.mesh(f"{name}-glint{side}", g.ellipsoid(glint, (0.005, 0.0038, 0.006), 8, 6), "white", neck))
             brow = [(ex - 0.03, 0.062 + side * 0.003), (ex, 0.074), (ex + 0.03, 0.062 - side * 0.003)]
             obj = kit.mesh(f"{name}-brow{side}", stroke(brow, look.get("brow", 0.0105)), look["hair"], neck)
