@@ -36,6 +36,10 @@ Speed in the packaged app on the Mini, at 1920x1080, from three places close to 
 
 Still weak: only the head turns, not the eyes or the shoulders, and the faces of the crowd still do not move. From behind and close by, the head cloth of the old men in the realistic look has small slits in it. It had them before.
 
+## Decided
+
+Bobby said yes to people who take notice on 2026-12-31, and to faces that move for the crowd as the next step.
+
 ## Cost
 
 Nothing new was bought. Three models on Venice listened to the sound of the film once.
