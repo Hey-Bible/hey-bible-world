@@ -13,7 +13,7 @@
 
 namespace
 {
-	constexpr int32 NumbersEach = 9;  // where in the loop, rounds a second, two dyes, and how far the head is turned: crowd.py in unreal/Scripts reads them
+	constexpr int32 NumbersEach = 10;  // where in the loop, rounds a second, two dyes, and how far the head is turned, now and one frame ago: crowd.py in unreal/Scripts reads them
 	constexpr double WakeM = 1500;  // from further away nobody sees them walk
 	constexpr double SeenM = 700;
 	constexpr double BendM = 120;  // further away than this they glide in their rest shape
@@ -183,7 +183,7 @@ void AHbwCrowd::ReadPerson(const FJsonObject& Person, const FJsonObject& Root)
 			Troop.Numbers.Add(float(Channel));
 		}
 	}
-	Troop.Numbers.Add(0);
+	Troop.Numbers.Append({0, 0});
 	if (Recording.GetBoolField(TEXT("notices")))
 	{
 		Troop.Heads.AddDefaulted();
@@ -298,8 +298,15 @@ void AHbwCrowd::Notice(FTroop& Troop, UInstancedStaticMeshComponent& Body, float
 		Head.Wanted = bSees ? FMath::Clamp(Turn, -WidestTurn, WidestTurn) : 0;
 		if (FMath::Abs(Head.Wanted - Head.Turn) < 0.002f && FMath::Abs(Head.Pace) < 0.002f)
 		{
+			if (Head.bTurning)
+			{
+				Head.bTurning = false;
+				Body.SetCustomDataValue(K, LookNumber + 1, Head.Turn, true);
+			}
 			continue;
 		}
+		Head.bTurning = true;
+		Body.SetCustomDataValue(K, LookNumber + 1, Head.Turn, false);  // where it was: without this a turning face smears
 		FMath::CriticallyDampedSmoothing(Head.Turn, Head.Pace, Head.Wanted, 0.0f, Seconds, TurnS);
 		Body.SetCustomDataValue(K, LookNumber, Head.Turn, true);
 	}

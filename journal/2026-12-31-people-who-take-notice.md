@@ -12,7 +12,11 @@ The places were full of people, but nobody noticed anything, not even Anna when 
 - **People look at Anna when she speaks.** In the scene with [Simeon and Anna](2026-12-29-simeon-and-anna.md), those within 14 meters turn their heads to her, one after the other. That is staging: Luke 2:38 says whom she spoke to, not what they did.
 - **Some do not look up:** whoever prays, whoever carries a jar, and the animals. Nobody turns their head further than 60 degrees.
 
-PICTURES
+![Two moments side by side in the storybook look: four people talk to one another behind Anna, and then, as she raises her hands, all four look at her.](media/2026-12-31-notice-anna.jpg)
+
+![The same four in the realistic look from closer by: first they look at one another, then the two in front have turned their heads to the side.](media/2026-12-31-notice-realistic.jpg)
+
+![Two moments side by side in the temple: a circle of people listening to a speaker, and then, from nearer, most of them looking at the visitor.](media/2026-12-31-notice-temple.jpg)
 
 The film on the card is LONG seconds long, in both looks, with sound.
 
@@ -22,6 +26,7 @@ SPEED
 
 - **A turned head dragged the collar along.** In the first test, a boy's robe was pulled into a spike at the shoulder. Now what lies on the shoulders stays, and only the head, the hair, the beard and the head cloth turn.
 - **A shoulder came through a head cloth.** When a man on the road turned his head, a piece of his robe showed through the cloth. Now the cloth gives way a little while the head is turned.
+- **Turning faces smeared in the realistic look,** and the neck came through the collar. The renderer was not told where a head had been one frame earlier. Now it is, and the skin under a collar draws in a little.
 - **At first nobody seemed to hear Anna.** The four who wait near her already faced her, so there was nothing to see. Now they stand turned to one another until she speaks. People with their backs half to her now turn as well.
 
 Still weak: only the head turns, not the eyes or the shoulders, and the faces of the crowd still do not move.

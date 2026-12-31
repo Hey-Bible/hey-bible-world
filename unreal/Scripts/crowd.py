@@ -30,7 +30,7 @@ UNDYED = ('veil_elder', 'veil_merchant')  # their mantles have the second dye, a
 LIGHTER = {'dyed': (1.25, 1.25, 1.25), 'skin': (1.2, 1.42, 1.5)}  # the weave under a dye is grey, and skin made for close-ups is dark and red in the sun
 STAYS = ('robe', 'robe-fold', 'tunic', 'mantle', 'leather')  # what lies on the shoulders does not turn with the head,
 WHOLE = ('beard', 'hair', 'grey-hair')  # and a beard turns with it down to its tip
-LIFTED = {'wrap': 7.0, 'veil': 2.5}  # cm: a head cloth gives way to the shoulder that a turned head would push through it
+LIFTED = {'wrap': 7.0, 'veil': 2.5, 'skin': -2.5}  # cm: a head cloth gives way to the shoulder that a turned head would push through it, and a neck keeps inside the collar
 NOWHERE = unreal.LinearColor(0, 0, 0, 0)  # the neck of whoever does not turn their head
 FOLD = 0.72  # how much darker a drawn fold is than its robe
 
@@ -78,9 +78,12 @@ def moving(g, look):
     space = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
     first = unreal.load_asset(f'{GAME}/{look}/T_man_walk')
     picture = g.node('TextureObjectParameter', parameter_name='Moves', texture=first, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    look = g.node('PreviousFrameSwitch')  # the renderer has to know how each point moved, or a turning face smears
+    for pin, number in (('Current Frame', 8), ('Previous Frame', 9)):
+        g.link(g.node('PerInstanceCustomData', data_index=number), look, pin)
     code = g.code('crowd_moves', F3, {
         'Moves': picture, 'Number': g.node('TextureCoordinate', coordinate_index=1), 'Now': g.node('Time'),
-        'Rest': g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS), 'Look': g.node('PerInstanceCustomData', data_index=8),
+        'Rest': g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS), 'Look': look,
         'Neck': g.node('VectorParameter', parameter_name='Neck', default_value=NOWHERE), 'Bend': g.node('VectorParameter', parameter_name='Bend', default_value=NOWHERE),
         'Phase': g.node('PerInstanceCustomData', data_index=0), 'Rate': g.node('PerInstanceCustomData', data_index=1),
         'Frames': g.node('ScalarParameter', parameter_name='Frames', default_value=1), 'Rows': g.node('ScalarParameter', parameter_name='Rows', default_value=1)}, [('Facing', F3)])
@@ -139,6 +142,8 @@ def turning(neck, slot):
     if not neck or part in STAYS:
         return {'Neck': (0, 0, 0), 'Bend': (0, 0, 0)}
     low, high = (-2, -1) if part in WHOLE else (neck['low'], neck['high'])
+    if part == 'skin':
+        low = (low + high) / 2  # the chest and the shoulders are skin too, under the clothes
     return {'Neck': (neck['x'], neck['y'], LIFTED.get(part, 0)), 'Bend': (low, high, neck['reach'])}
 
 

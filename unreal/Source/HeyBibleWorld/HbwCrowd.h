@@ -59,6 +59,7 @@ private:
 		float Wait = 0;
 		bool bNear = false;
 		bool bLooks = false;
+		bool bTurning = false;
 	};
 
 	/** Somebody in a scene who speaks to all who are near, for a part of its clock. */
