@@ -27,12 +27,12 @@ SPEED
 
 ## Went wrong
 
-- **The slits in the head cloths** came from saving too much. A person in the crowd is drawn with fewer faces than the original, and the folds of the cloth then cut through each other. The cloths keep more of them now, and all realistic grown-ups were recorded again.
+- **The slits in the head cloths** came from saving too much. A person in the crowd is drawn with fewer faces than the original, and the folds of the cloth then cut through each other. The cloths keep more of them now, and all realistic people were recorded again.
 - **Close pictures showed more to mend.** The head cloths had a small hole on top. The brown eyes from MakeHuman were dark red, and the grey old men had black brows. All three came to light only because the camera was now two steps from a face.
 - **A turned neck showed dark nicks** where the skin folded into itself under the collar. That came in with [the turning heads](2026-12-31-people-who-take-notice.md). Now only the top of the neck turns, and the chest stays still under the robe.
 - **The first drawn mouth looked like a button.** It is wider and flatter now.
 
-Still weak: the mouths follow no words. In the storybook look the eyes are always curved, so blinks and smiles show less there. The edges of collars and sleeves are ragged when you stand very close to a realistic person.
+Still weak: the mouths follow no words. In the storybook look the eyes are always curved, so blinks and smiles show less there. The edges of collars and sleeves are ragged when you stand very close to a realistic person, and the folds of the head cloths show a few thin dark lines from there.
 
 ## Cost
 
