@@ -81,7 +81,11 @@ claims:
       - type: source
         source: tyndale-open-bible-dictionary
         section: "Temple"
-        quote: "where the Sanhedrin met, and where Christ and the scribes taught and debated"
+        quote: "This outer court was widely used. Immediately inside its walls was a portico"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "Here is the area where the stalls of the money changers and merchants were set up, where the Sanhedrin met, and where Christ and the scribes taught and debated"
   - id: year
     claim: This was about AD 6 or 7, if Jesus was born about 7 or 6 BC
     basis: divided
