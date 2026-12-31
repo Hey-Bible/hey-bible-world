@@ -1,6 +1,6 @@
 # Storybook faces that move
 
-2026-12-31 · [pull request NN](https://github.com/Hey-Bible/hey-bible-world/pull/NN) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+2026-12-31 · [pull request 54](https://github.com/Hey-Bible/hey-bible-world/pull/54) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
 
 ## Asked
 
