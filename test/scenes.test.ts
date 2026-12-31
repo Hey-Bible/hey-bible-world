@@ -308,6 +308,6 @@ describe('the scene of Simeon and Anna', () => {
   it('says that the court, the hour, the birds and their ages are our choice', async () => {
     const { staging } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
     expect(staging.viewpoint.basis).toBe('staging-choice');
-    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['morning', 'empty-courts', 'finished-temple', 'simeons-age', 'annas-age', 'two-doves']));
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['morning', 'people-in-the-courts', 'some-who-wait', 'finished-temple', 'simeons-age', 'annas-age', 'two-doves']));
   });
 });
