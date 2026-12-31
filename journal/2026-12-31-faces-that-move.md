@@ -42,6 +42,10 @@ Still weak:
 
 What the faces do is staging, and so are the faces themselves. Nobody knows what these people looked like.
 
+## Decided
+
+Bobby said yes to the faces on 2026-12-31, and to people around Simeon and Anna as the next step.
+
 ## Cost
 
 Nothing.
