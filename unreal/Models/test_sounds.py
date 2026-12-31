@@ -77,8 +77,7 @@ class SoundTest(unittest.TestCase):
 
     def test_an_answer_is_found_among_other_words(self):
         self.assertEqual(sound_ear.answer_in('Here: ```json\n{"eerie": 0}\n```'), {'eerie': 0})
-        with self.assertRaises(ValueError):
-            sound_ear.answer_in('I cannot hear anything')
+        self.assertIsNone(sound_ear.answer_in('I cannot hear anything'))
 
     def test_every_scene_with_a_sound_is_there(self):
         with open(os.path.join(moments.OUT, 'moments.json')) as f:

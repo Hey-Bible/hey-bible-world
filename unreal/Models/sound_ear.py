@@ -21,10 +21,10 @@ Answer with JSON only: {"hear": "<at most 25 words>", "natural": <0-10, 10 = a r
 
 
 def answer_in(text):
-    """The JSON in what a model said, which it may have wrapped in other words."""
+    """The JSON in what a model said, which it may have wrapped in other words, or None if there is none."""
     start, end = text.find('{'), text.rfind('}')
     if start < 0 or end < start:
-        raise ValueError(f'There is no answer in: {text[:200]}')
+        return None
     return json.loads(text[start:end + 1])
 
 
@@ -41,6 +41,9 @@ def main():
     jobs = [(path, ear) for path in sys.argv[1:] for ear in EARS]
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for (path, ear), said in zip(jobs, pool.map(lambda job: heard(*job), jobs)):
+            if said is None:
+                print(f'{os.path.basename(path)} | {ear} | gave no answer', flush=True)
+                continue
             print(f"{os.path.basename(path)} | {ear} | eerie {said['eerie']}, natural {said['natural']} | {said['hear']} | {said['why']} | words: {said['words']}", flush=True)
 
 

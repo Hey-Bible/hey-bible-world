@@ -34,9 +34,9 @@ Speed in the packaged app on the Mini, at 1920x1080, from five places in the sce
 
 - **The four who look on were nearly black at first.** They stood in the shadow of the walls, and after a first move two of them still did. Now a test works out where the shadow falls and checks that all four faces are in the sun.
 - **The voices sounded like demons.** Bobby heard it in the first film: "The sound here seems a little, demonic... can we do a better job with the background noses?" The fault was in the takes. For the [sound of the app](2026-12-30-sound.md) Joseph had asked the model for low, mumbled voices, and got growls. Cutting them up and mixing them made it worse. All of them are gone, also at Bethlehem and in the rest of the temple. The donkey and the animals in the stable, which panted as if in fear, have new sounds too.
-- **Joseph cannot hear, and had only looked at pictures of the sound.** Now three AI models that can hear listen to every sound without being told what it is, and say how natural and how eerie it is. Asked about the old voices, two of them called some "demonic". That check threw out more new takes than it kept: voices reading invented words, and groups of only men.
+- **Joseph cannot hear, and had only looked at pictures of the sound.** Now three AI models that can hear listen to every sound without being told what it is, and say how natural and how eerie it is. Asked about the old voices, two of them called some "demonic". That check threw out more new takes than it kept: voices reading invented words, and small groups with men in them.
 
-Still weak: groups of men have no sound of their own and share the chatter of men and women. The people of the crowd have simple faces, which do not move. Close up they look plainer than the five in the story. They also do not take notice when Anna speaks.
+Still weak: men who talk have no sound of their own, and are heard as a piece of the crowd. The people of the crowd have simple faces, which do not move. Close up they look plainer than the five in the story. They also do not take notice when Anna speaks.
 
 ## Cost
 

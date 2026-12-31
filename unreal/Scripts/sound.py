@@ -17,6 +17,7 @@ import scene  # noqa: E402
 
 UNREAL = os.path.dirname(HERE)
 DATA, GAME = os.path.join(os.path.dirname(UNREAL), 'build', 'unreal', 'sound'), '/Game/Sound'
+MADE = os.path.join(UNREAL, 'Content', 'Sound')
 SETTINGS = 1  # raise this when the import below changes, so unchanged files are imported again
 
 assets = unreal.EditorAssetLibrary
@@ -32,10 +33,10 @@ def loops():
 def main():
     endless, tasks = loops(), []
     files = sorted(f for f in os.listdir(DATA) if f.endswith('.wav'))
-    for path in assets.list_assets(GAME, recursive=False):
-        if f'{path.split(".")[-1]}.wav' not in files:
-            assets.delete_asset(path)
-            unreal.log(f'GONE {path}')
+    for old in sorted(os.listdir(MADE)) if os.path.isdir(MADE) else []:
+        if old.endswith('.uasset') and f'{old[:-7]}.wav' not in files:
+            os.remove(os.path.join(MADE, old))  # delete_asset() does nothing without an editor window
+            unreal.log(f'GONE {old}')
     for file in files:
         name = file[:-4]
         path, stamp = f'{GAME}/{name}', f'{scene.digest(os.path.join(DATA, file))} {SETTINGS} {name in endless}'

@@ -25,14 +25,11 @@ VILLAGE = ('Pleasant small village lane on a sunny afternoon, a few men, women a
 TEMPLE = ('Relaxed daytime crowd in a wide open sunny town square, many men, women and children chatting in a friendly way at normal speaking pitch, '
           'some footsteps, a child laughs far off, sparrows, natural field recording, open air, no echo.' + PLAIN)
 SHEEP = 'A small flock of sheep grazing on a hillside, now and then one bleats, a lamb answers far away, tearing of grass, no bells.' + PLAIN
-CHAT = (' chatting together in a relaxed friendly way on a sunny day in an open square, several voices at once at normal speaking pitch, some metres '
-        'away, no single voice stands out, natural field recording, open air, no echo.' + PLAIN)
 # How many seconds of what.
 TAKES = {
     'wind-b': (20, WIND), 'wind-2': (60, WIND), 'birds-b': (20, BIRDS), 'birds-2': (60, BIRDS), 'lane-3': (60, VILLAGE),
     'court-2': (60, TEMPLE), 'court-son': (20, TEMPLE), 'sheep-b': (15, SHEEP), 'sheep-2': (30, SHEEP),
     'chat-women': (20, 'Two young women chatting cheerfully with each other outdoors, natural bright conversational voices at normal pitch, a few metres away, foreign language, real field recording.' + PLAIN),
-    'chat-mixed': (40, 'A small group of men and women' + CHAT),
     'steps-b': (10, 'One person walking barefoot at a calm pace on dry packed earth with a little gravel, close, soft footfalls, long robe brushing.' + PLAIN),
     'steps-stone': (20, 'One person walking barefoot at a calm even pace on smooth stone paving, close, soft separate slapping footfalls, slight open echo, no wind.' + PLAIN),
     'donkey-4': (8, 'Two slow hoof steps of a donkey on dry earth, then it chews dry straw peacefully, soft, outdoors.' + PLAIN),

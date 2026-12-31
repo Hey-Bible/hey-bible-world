@@ -27,11 +27,11 @@ LOUD = 0.1  # how loud every file is, as the root of the mean square of its loud
 FADE_S = 2.0  # over which the end of a loop turns into its start
 
 # What goes into each loop.
-LOOPS = {'wind': ('wind-b', 'wind-2'), 'birds': ('birds-b', 'birds-2'), 'village': ('lane-3',), 'temple': ('court-2', 'court-son'),
+LOOPS = {'wind': ('wind-b', 'wind-2'), 'birds': ('birds-b', 'birds-2'), 'village': ('court-son', 'lane-3'), 'temple': ('court-2', 'court-son'),
          'sheep': ('sheep-b', 'sheep-2'), 'night': ('night',), 'fire': ('fire',), 'stable': ('stable-2',)}
-# A group says something and then pauses. Each of these is a few seconds of one take. Men on their own came out as growls, so they
-# share the take of men and women.
-TURNS, TURNS_EACH, TURN_S = {'women': 'chat-women', 'mixed': 'chat-mixed'}, 4, (3.0, 5.0)
+# A group says something and then pauses. Each of these is a few seconds of one take. Small groups with men in them came out as growls,
+# so all but the women are cut from the crowd of the temple.
+TURNS, TURNS_EACH, TURN_S = {'women': 'chat-women', 'mixed': 'court-2'}, 3, (3.0, 5.0)
 ONCE = {'donkey_1': 'donkey-4', 'water_1': 'water-b', 'water_2': 'water-2'}
 STEPS, STEPS_EACH, STEP_S = {'earth': 'steps-b', 'stone': 'steps-stone'}, 8, 0.36
 
