@@ -30,8 +30,9 @@ UNDYED = ('veil_elder', 'veil_merchant')  # their mantles have the second dye, a
 LIGHTER = {'dyed': (1.25, 1.25, 1.25), 'skin': (1.2, 1.42, 1.5)}  # the weave under a dye is grey, and skin made for close-ups is dark and red in the sun
 STAYS = ('robe', 'robe-fold', 'tunic', 'mantle', 'leather')  # what lies on the shoulders does not turn with the head,
 WHOLE = ('beard', 'hair', 'grey-hair')  # and a beard turns with it down to its tip
-LIFTED = {'wrap': 9.0, 'veil': 3.0, 'skin': -4.5}  # cm: a head cloth gives way to the shoulder that a turned head would push through it, and a neck keeps inside the collar
+LIFTED = {'wrap': 9.0, 'veil': 3.0}  # cm: a head cloth gives way to the shoulder that a turned head would push through it
 WORN = {('merchant', 'brown'): 'hair', ('elder', 'cream'): 'wrap'}  # storybook parts are named by colour: his hair and beard, and his head cloth
+THROAT = 0.35  # skin turns only over this much of the way below the chin: further down, a chest would come through its collar
 VEIL_CM = 22  # a cloth down the back twists over this much more of its length, or it tears
 NOWHERE = unreal.LinearColor(0, 0, 0, 0)  # the neck of whoever does not turn their head
 FOLD = 0.72  # how much darker a drawn fold is than its robe
@@ -164,7 +165,7 @@ def turning(neck, who, slot):
         return {'Neck': (0, 0, 0), 'Bend': (0, 0, 0)}
     low, high = (-2, -1) if part in WHOLE else (neck['low'], neck['high'])
     if part == 'skin':
-        low = (low + high) / 2  # the chest and the shoulders are skin too, under the clothes
+        low = high - THROAT * (high - low)  # the chest and the shoulders are skin too, under the clothes
     if part == 'veil':
         low -= VEIL_CM
     return {'Neck': (neck['x'], neck['y'], LIFTED.get(part, 0)), 'Bend': (low, high, neck['reach'])}

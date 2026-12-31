@@ -35,9 +35,8 @@ float c = cos(Look * share), s = sin(Look * share);
 float2x2 turn = float2x2(c, -s, s, c);
 float3 to = Rest + off;
 to.xy = Neck.xy + mul(turn, to.xy - Neck.xy);
-// Neck.z: how far a head cloth gives way to the shoulders, or, below zero, how far the skin under a collar draws in. Hands do not,
-// and neither does a hem far below that has the colour of the head cloth.
-float gives = smoothstep(Bend.x - 25, Bend.x - 12, Rest.z) * (Neck.z >= 0 ? 1 : 1 - smoothstep(Bend.z, 1.4 * Bend.z, length(Rest.xy - Neck.xy)));
+// Neck.z: how far a head cloth gives way to the shoulders. A hem far below that has the colour of the head cloth does not.
+float gives = smoothstep(Bend.x - 25, Bend.x - 12, Rest.z);
 to.xy += normalize(to.xy - Neck.xy + 0.001) * Neck.z * gives * abs(sin(Look)) * (1 - share);
 Facing.xy = mul(turn, Facing.xy);
 return to - Rest;

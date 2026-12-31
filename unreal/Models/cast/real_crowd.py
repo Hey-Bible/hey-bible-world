@@ -25,7 +25,7 @@ LOOKS = {
     'elder': {
         **MAN, 'macro': {'age': 0.80, 'muscle': 0.48, 'weight': 0.50, 'height': 0.50}, 'mix': (0.70, 0.15, 0.15),
         'skin': ('old_caucasian_male/old_lightskinned_male_diffuse.png', (0.70, 0.56, 0.45)),
-        'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.62, 0.60, 0.57), 1.0, 1.9), 'brow': (0.55, 0.53, 0.50), 'brow_gain': 7.0,
+        'beard': ('rehmanpolanski_beard_viking', 'BeardViking.png', (0.62, 0.60, 0.57), 1.0, 1.9), 'brow': (0.55, 0.53, 0.50), 'brow_gain': 17.0,
         'hem': 0.10, 'mantle': WRAP, 'mantle_trim': (0.30, 0.31, 0.38), 'veil': (0.77, 0.74, 0.67), 'long': 0.52, 'cord': (0.24, 0.20, 0.17),
     },
     'man': {
@@ -46,7 +46,7 @@ LOOKS = {
     },
     'matron': {
         **WOMAN, 'macro': {'gender': 0.0, 'age': 0.72, 'muscle': 0.42, 'weight': 0.60, 'height': 0.44, 'cupsize': 0.50}, 'mix': (0.66, 0.20, 0.14),
-        'skin': ('old_caucasian_female/old_lightskinned_female_diffuse.png', (0.68, 0.53, 0.42)), 'brow': (0.30, 0.27, 0.25), 'brow_gain': 5.0,
+        'skin': ('old_caucasian_female/old_lightskinned_female_diffuse.png', (0.68, 0.53, 0.42)), 'brow': (0.30, 0.27, 0.25), 'brow_gain': 13.0,
     },
     'youth': {
         **MAN, 'macro': {'age': 0.275, 'muscle': 0.48, 'weight': 0.42, 'height': 0.50}, 'mix': (0.68, 0.18, 0.14),
