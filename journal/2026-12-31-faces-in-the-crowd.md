@@ -43,6 +43,10 @@ Speed in the packaged app on the Mini, at 1920x1080, from the same three places 
 
 Still weak: the mouths follow no words. In the storybook look the eyes are always curved, so blinks and smiles show less there. The edges of collars and sleeves are ragged when you stand very close to a realistic person, and the folds of the head cloths show a few thin dark lines from there.
 
+## Decided
+
+Bobby said yes to the faces in the crowd on 2026-12-31, and to storybook faces that move in the four scenes as the next step.
+
 ## Cost
 
 Nothing new was bought. Three models on Venice listened to the sound of the film once.
