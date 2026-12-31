@@ -9,9 +9,8 @@ import random
 import bpy
 
 from . import geometry as g
+from .story_face import HEAD, HEAD_R, HIDDEN
 from .timeline import Walk, bearing, flicker, lerp, turn
-
-HIDDEN = 1e-4  # the scale of a part that is not to be seen; Alembic files keep no other switch
 
 
 class Kit:
@@ -60,9 +59,6 @@ class Kit:
 
 
 # People. A figure is about 1.65 m tall, faces +y and stands on z = 0.
-
-HEAD = (0, 0, 0)
-HEAD_R = (0.15, 0.148, 0.172)
 
 LOOKS = {
     "shepherd-elder": {
@@ -254,14 +250,15 @@ class Figure:
                 kit.mesh(f"{name}-ear{side}", g.ellipsoid((side * 0.152, 0.01, -0.01), (0.022, 0.03, 0.038), 12, 8), "skin", neck)
 
     def _cap(self, kit, name, look):
-        """A soft cap whose point falls forward, with a flap over ears and neck."""
+        """A soft cap whose point falls forward, with a flap over ears and neck. It sits high enough to show his eyes."""
+        cap = kit.empty(name + "-headwear", (0, 0, 0.024), self.neck)
         crown = [(0, -0.006, 0.055, 0.170), (0, -0.008, 0.12, 0.168), (0, -0.012, 0.19, 0.142), (0, 0.0, 0.255, 0.108), (0, 0.05, 0.30, 0.080), (0, 0.11, 0.295, 0.062), (0, 0.15, 0.262, 0.042)]
-        kit.mesh(name + "-cap", g.tube(crown, 36), look["cap"], self.neck)
+        kit.mesh(name + "-cap", g.tube(crown, 36), look["cap"], cap)
         rows = [(0.170, 0.168, -0.006, 0.036, 68), (0.172, 0.170, -0.008, 0.0, 72), (0.178, 0.176, -0.012, -0.09, 78), (0.192, 0.188, -0.022, -0.19, 84)]
-        flap = kit.mesh(name + "-flap", g.arc_sheet(rows, 36), look["cap"], self.neck)
+        flap = kit.mesh(name + "-flap", g.arc_sheet(rows, 36), look["cap"], cap)
         thick = flap.modifiers.new("cloth", "SOLIDIFY")
         thick.thickness, thick.offset = 0.014, 1
-        kit.mesh(name + "-band", g.lathe([(0.172, 0.026), (0.190, 0.034), (0.192, 0.066), (0.172, 0.078)], 40, 0.985), look["trim"], self.neck)
+        kit.mesh(name + "-band", g.lathe([(0.172, 0.026), (0.190, 0.034), (0.192, 0.066), (0.172, 0.078)], 40, 0.985), look["trim"], cap)
 
     @staticmethod
     def _cheek(side):

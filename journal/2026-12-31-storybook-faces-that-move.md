@@ -1,0 +1,37 @@
+# Storybook faces that move
+
+2026-12-31 · [pull request NN](https://github.com/Hey-Bible/hey-bible-world/pull/NN) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+
+## Asked
+
+After [the faces in the crowd](2026-12-31-faces-in-the-crowd.md), the people the story is about were the only ones in the storybook look whose faces stood still. Bobby said yes to storybook faces that move in the four scenes.
+
+## Built
+
+In the storybook look, Mary, Joseph, the shepherds, Simeon, Anna, the wise men and the child on Mary's lap now:
+
+- **Blink,** each at their own moment.
+- **Look at what matters:** the fire, the light, the child, each other. Their drawn eyes slide a little that way.
+- **Smile more or less** as the scene goes on.
+- **Speak,** but only Simeon and Anna, as in [the realistic look](2026-12-31-faces-that-move.md). The mouths follow no words, and nothing is heard.
+
+Most people keep their curved, smiling eyes. **Simeon opens his** when he praises God, because he says "my eyes have seen your salvation" (Luke 2:30). That is our staging. The shepherds already opened theirs when the light came. Now a blink hides the change.
+
+One script decides what both looks do, so a storybook face and a realistic one tell the same story.
+
+PICTURES
+
+The film on the card is LONG seconds long, with the sound of the scenes.
+
+SPEED
+
+## Went wrong
+
+- **The wise men's caps sat over their eyes.** Nobody had noticed, because their faces did nothing. The caps sit higher now.
+- **Raised brows slipped under the headband** of the old shepherd. They stop below it now.
+
+The newborn in the manger and the baby in Simeon's arms sleep, so their faces stay still.
+
+## Cost
+
+COST
