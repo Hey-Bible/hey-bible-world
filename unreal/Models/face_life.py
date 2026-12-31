@@ -33,6 +33,7 @@ BLINK_S, CLOSED = (2.4, 6.0), (0.35, 0.8, 1.0, 1.0, 0.75, 0.45, 0.2, 0.06)  # fr
 SYLLABLES = (3.6, 5.2)  # a second
 SKY_UP, REST_UP = 13.0, -3.0  # degrees: who looks to the sky has lifted the head already, and who looks at nothing looks down a little
 SEEN = 45.0  # further round than this, somebody would have to turn the head
+ASIDE = {'gold': 80.0}  # but the child looks out of the corner of his eyes at the chest, which is held out close beside him
 
 
 # ---- Where everybody looks ----
@@ -90,6 +91,9 @@ def places(scene, name, heads, now):
         out['child'] = fixed(0.0, 0.35, 0.6)
     if name == 'magi':
         out['child'] = heads['mary'].ahead(0.30, 0.30)
+        for member in [member for group in scene['cast'] for member in group.get('members', [])]:
+            if member.get('gift') == 'gold' and member['id'] in heads:
+                out['gold'] = heads[member['id']].ahead(0.23, 0.37)  # where he holds it out when he kneels
     if name == 'presentation':
         gone = np.array([m.giving for m in now])[:, None]
         out['child'] = heads['mary'].ahead(0.27, 0.42) * (1 - gone) + heads['simeon'].ahead(0.27, 0.42) * gone
@@ -111,6 +115,8 @@ def interest(name, who, m):
         return {'child': 5, 'mary': 1, 'joseph': 1}
     if name == 'magi':
         if who == 'jesus':
+            if m.worship > 0.7:
+                return {'gold': 1}  # the other gifts are further off and higher than his eyes, and his head bows
             return {'magus1': 2, 'magus2': 2, 'magus3': 2, 'mary': 1}
         return {'child': 3, 'magus1': 1, 'magus2': 1, 'magus3': 1} if who == 'mary' else {'child': 5, 'mary': 1}
     if who == 'simeon':
@@ -125,7 +131,7 @@ def interest(name, who, m):
 def chosen(head, seen, draws, at, rng):
     """One of the things that draw somebody and that they can see from here, and the angles to it."""
     ways = {thing: head.angles(seen[thing]) for thing, weight in draws.items() if weight and thing in seen}
-    ways = {thing: way for thing, way in ways.items() if abs(way[0][at]) < SEEN}
+    ways = {thing: way for thing, way in ways.items() if abs(way[0][at]) < ASIDE.get(thing, SEEN)}
     ahead = np.zeros(len(head.eyes))
     if draws.get('sky'):
         ways['sky'] = ahead, ahead + SKY_UP
