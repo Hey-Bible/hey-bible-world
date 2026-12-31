@@ -25,18 +25,21 @@ void AHbwGameMode::StartPlay()
 	{
 		return;
 	}
-	if (Explorer->Playing())
+	TArray<FString> Crowds = {TEXT("temple"), TEXT("bethlehem")};
+	if (const FHbwMoment* Moment = Explorer->Playing())
 	{
 		GetWorld()->SpawnActor<AHbwStage>();
+		Crowds = {Moment->Crowd};
 	}
-	else
+	for (const FString& Place : Crowds)
 	{
-		for (const TCHAR* Place : {TEXT("temple"), TEXT("bethlehem")})
+		if (Place.IsEmpty())
 		{
-			AHbwCrowd* Crowd = GetWorld()->SpawnActorDeferred<AHbwCrowd>(AHbwCrowd::StaticClass(), FTransform::Identity);
-			Crowd->Place = Place;
-			Crowd->FinishSpawning(FTransform::Identity);
+			continue;
 		}
+		AHbwCrowd* Crowd = GetWorld()->SpawnActorDeferred<AHbwCrowd>(AHbwCrowd::StaticClass(), FTransform::Identity);
+		Crowd->Place = Place;
+		Crowd->FinishSpawning(FTransform::Identity);
 	}
 	GetWorld()->SpawnActor<AHbwSound>();
 	GAreScreenMessagesEnabled = false;  // the engine writes its notes for developers across the picture; the log has them too

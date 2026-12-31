@@ -79,11 +79,16 @@ bool AHbwSound::Load(const FString& Path)
 	}
 	const FHbwMoment* Moment = Explorer->Playing();
 	const FString Scene = Moment ? Moment->Id : FString();
-	for (const TSharedPtr<FJsonValue>& Bed : Root->GetArrayField(TEXT("beds")))
+	// The people of the land are not there while a scene plays, and those of a scene are only there.
+	const auto Belongs = [&Scene](const FJsonObject& From)
 	{
 		FString Of;
-		Bed->AsObject()->TryGetStringField(TEXT("scene"), Of);
-		if (Of == Scene)
+		From.TryGetStringField(TEXT("scene"), Of);
+		return Of == Scene;
+	};
+	for (const TSharedPtr<FJsonValue>& Bed : Root->GetArrayField(TEXT("beds")))
+	{
+		if (Belongs(*Bed->AsObject()))
 		{
 			ReadSource(*Bed->AsObject(), false);
 		}
@@ -98,13 +103,12 @@ bool AHbwSound::Load(const FString& Path)
 			}
 		}
 	}
-	if (Moment)
-	{
-		return true;  // the people of the land are not there while a scene plays
-	}
 	for (const TSharedPtr<FJsonValue>& Spot : Root->GetArrayField(TEXT("spots")))
 	{
-		ReadSource(*Spot->AsObject(), true);
+		if (Belongs(*Spot->AsObject()))
+		{
+			ReadSource(*Spot->AsObject(), true);
+		}
 	}
 	return true;
 }

@@ -22,6 +22,7 @@ def built():
     floor = object.__new__(crowd.Floor)
     floor.h, floor.gap = temple.heights(*np.meshgrid(line, line), flat), temple.FLOOR_GAP
     floor.room, floor.cell = temple.free_room(b.solids, b.rounds), temple.FLOOR_GAP
+    floor.boxes = b.boxes
     return floor
 
 
@@ -44,10 +45,12 @@ class StepTest(unittest.TestCase):
 
 
 class CrowdTest(unittest.TestCase):
+    SCENE = False
+
     @classmethod
     def setUpClass(cls):
         cls.floor = built()
-        cls.rounds, cls.people = crowd.people(cls.floor)
+        cls.rounds, cls.people = crowd.people(cls.floor, cls.SCENE)
         cls.lines = {(p['round'], p['aside']): crowd.beside(np.array(cls.rounds[p['round']]['points']), p['aside']) for p in cls.people if 'round' in p}
         cls.stands = np.array([p['at'] for p in cls.people if 'at' in p])
 
@@ -100,6 +103,45 @@ class CrowdTest(unittest.TestCase):
         for way in self.rounds:
             x, y = np.array(way['points']).T
             self.assertGreater((x * np.roll(y, -1) - np.roll(x, -1) * y).sum(), 0, way['name'])  # against the clock, seen from above
+
+
+class SceneCrowdTest(CrowdTest):
+    """The same for the crowd around Simeon and Anna."""
+    SCENE = True
+    # In metres from the middle of the temple: the ways of the five, from where the scene plan has them, and where the cameras and the visitor stand.
+    WAYS = {'mary': ((20.0, 38.6), (13.9, 39.0)), 'joseph': ((20.2, 37.5), (13.5, 38.0)), 'simeon': ((10.1, 42.2), (13.9, 40.0)), 'anna': ((12.1, 44.7), (13.5, 41.1))}
+    CAMERAS = ((24.1, 41.4), (21.9, 41.1), (17.2, 39.8), (16.4, 39.1), (18.3, 38.4), (18.3, 41.8))
+
+    def test_the_story_has_room(self):
+        everybody = np.concatenate([self.stands[:, :2], *self.lines.values()])
+        for who, (start, end) in self.WAYS.items():
+            way = np.linspace(start, end, 30)
+            self.assertGreater(np.linalg.norm(everybody[:, None] - way[None], axis=2).min(), 2.0, who)
+        for spot in self.CAMERAS:
+            self.assertGreater(np.linalg.norm(everybody - spot, axis=1).min(), 3.0, spot)
+
+    def test_only_the_court_is_different(self):
+        rounds, everybody = crowd.people(self.floor)
+        kept = [way for way in rounds if way['name'] != crowd.WOMEN]
+        self.assertEqual(kept, self.rounds[:len(kept)])
+
+        def outside(some):
+            return [p for p in some if (p['round'] < len(kept) if 'round' in p else not crowd.in_court(*p['at'][:2]))]
+        self.assertGreater(len(outside(everybody)), 100)
+        self.assertEqual(outside(everybody), outside(self.people))  # where they are, what they wear and all
+
+    def test_some_wait_and_look_on(self):
+        waiting = [p for p in self.people if 'at' in p and np.hypot(p['at'][0] - 7.8, p['at'][1] - 44.5) < 1.2]
+        self.assertEqual(len(waiting), len(crowd.WAITING))
+
+    def test_the_sun_is_on_their_faces(self):
+        slope, turn = np.radians(26), np.radians(16)  # the light of MORNING in presentation.py: down, and from the east-southeast
+        to_sun = np.array([np.cos(slope) * np.cos(turn), -np.cos(slope) * np.sin(turn), np.sin(slope)])
+        corners = np.array([[low, high] for _, low, high in self.floor.boxes])
+        for x, y, who in crowd.WAITING:
+            through = (corners - (x, y, temple.CHEL + 1.5)) / to_sun
+            enters, leaves = through.min(1).max(1), through.max(1).min(1)
+            self.assertFalse(((enters < leaves) & (leaves > 0)).any(), f'{who} at {x}, {y} stands in the shadow of a wall')
 
 
 class LoopTest(unittest.TestCase):

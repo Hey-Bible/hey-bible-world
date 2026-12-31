@@ -2,7 +2,7 @@
 
     UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file>"
 
-Run unreal/Models/sounds.py first. Makes /Game/Sound, with one sound for each file in build/unreal/sound. HbwSound.cpp plays them.
+Run unreal/Models/sounds.py first. Makes /Game/Sound, with one sound for each file in build/unreal/sound, and takes away those that have no file any more. HbwSound.cpp plays them.
 """
 import json
 import os
@@ -17,6 +17,7 @@ import scene  # noqa: E402
 
 UNREAL = os.path.dirname(HERE)
 DATA, GAME = os.path.join(os.path.dirname(UNREAL), 'build', 'unreal', 'sound'), '/Game/Sound'
+MADE = os.path.join(UNREAL, 'Content', 'Sound')
 SETTINGS = 1  # raise this when the import below changes, so unchanged files are imported again
 
 assets = unreal.EditorAssetLibrary
@@ -31,7 +32,12 @@ def loops():
 
 def main():
     endless, tasks = loops(), []
-    for file in sorted(f for f in os.listdir(DATA) if f.endswith('.wav')):
+    files = sorted(f for f in os.listdir(DATA) if f.endswith('.wav'))
+    for old in sorted(os.listdir(MADE)) if os.path.isdir(MADE) else []:
+        if old.endswith('.uasset') and f'{old[:-7]}.wav' not in files:
+            os.remove(os.path.join(MADE, old))  # delete_asset() does nothing without an editor window
+            unreal.log(f'GONE {old}')
+    for file in files:
         name = file[:-4]
         path, stamp = f'{GAME}/{name}', f'{scene.digest(os.path.join(DATA, file))} {SETTINGS} {name in endless}'
         if assets.does_asset_exist(path) and assets.get_metadata_tag(unreal.load_asset(path), 'SourceStamp') == stamp:

@@ -3,7 +3,8 @@
     <Blender's own python3> unreal/Models/crowd.py
 
 Needs numpy only. Run temple.py first: this reads temple.json and temple.floor from unreal/Content/Explore and writes
-crowd_temple.json next to them, which HbwCrowd.cpp reads. villagers.py does the same for Bethlehem. Where everybody is, is ours. What is known: people went round on the right
+crowd_temple.json next to them, which HbwCrowd.cpp reads, and crowd_presentation.json for the scene with Simeon and Anna: the
+same people, but others in the court where the scene plays. villagers.py does the same for Bethlehem. Where everybody is, is ours. What is known: people went round on the right
 (Mishnah, Middot 2.2) and without shoes, staff or purse (Berakhot 9.5), and only Israel passed the stone barrier.
 
 Metres from the middle of the platform, x east and y north, as in temple.py.
@@ -77,6 +78,27 @@ PRAYERS = [
     (52.0, -20.0, 'man'), (70.5, 39.0, 'woman'), (87.0, 45.0, 'elder'), (110.0, -48.0, 'man'), (20.0, 36.5, 'elder'), (6.5, 33.5, 'man'), (6.8, 46.0, 'woman'), (24.0, 44.5, 'woman'), (18.0, 27.0, 'man'),
 ]
 
+# The court of the scene with Simeon and Anna. The five of the story stand around (14, 39.5) and come in along y = 38, and the visitor
+# starts at (18.3, 41.8). Everybody else keeps back, so that the story stays easy to see.
+STORY = (14.0, 39.5)
+SCENE_ROUNDS = {
+    'behind': ((2.4, 30.4, 7.4, 42.2), 2.3, 0.75),  # between them and the round steps
+    'south': ((12.0, 30.4, 42.0, 33.6), 1.5, 0.85),
+    'gate': ((28.0, 38.9, 52.0, 41.1), 1.0, 0.85),  # in and out through the east gate
+}
+SCENE_WALKS = [
+    ('behind', 0.06, PAIR, ('man', 'woman')), ('behind', 0.40, ((0, 0),), ('elder',)), ('behind', 0.68, PAIR, ('matron', 'youth')),
+    ('south', 0.10, PAIR, ('merchant', 'man')), ('south', 0.45, ((0, 0),), ('woman',)), ('south', 0.75, PAIR, ('elder', 'man')),
+    ('gate', 0.12, ((0, 0),), ('man',)), ('gate', 0.38, ((0, 0),), ('matron',)), ('gate', 0.62, ((0, 0),), ('youth',)), ('gate', 0.86, ((0, 0),), ('merchant',)),
+]
+SCENE_CIRCLES = [
+    (4.9, 34.6, 0.80, ('man', 'elder')), (18.0, 49.0, 0.85, ('woman', 'matron', 'youth')), (27.0, 46.5, 0.80, ('merchant', 'man')),
+    (37.0, 47.5, 0.85, ('elder', 'man', 'youth')), (27.0, 36.0, 0.80, ('woman', 'man')), (38.0, 36.2, 0.80, ('matron', 'woman')),
+]
+SCENE_PRAYERS = [(5.0, 38.6, 'man'), (4.9, 45.6, 'woman'), (9.0, 34.2, 'elder'), (22.5, 45.6, 'woman'), (33.0, 43.6, 'man')]
+# Anna spoke of the child to all who were waiting for the rescue of Jerusalem (Luke 2:38). A few of them stand here and look on.
+WAITING = [(8.8, 44.1, 'elder'), (7.6, 43.8, 'woman'), (6.8, 44.8, 'man'), (8.0, 45.3, 'matron')]  # in the sun: the shadow of the east gate ends just behind them
+
 # Wool as sheep give it, and what madder, weld, walnut and woad make of it. For each: the realistic look, and the storybook one.
 DYES = {
     'cream': ('#D9CCB4', '#ECE3D3'), 'sand': ('#B79E7A', '#E0CBA6'), 'brown': ('#6E523B', '#8A5540'), 'dark': ('#463A33', '#574133'), 'grey': ('#8B857C', '#A79C8C'),
@@ -142,10 +164,25 @@ def bearing(x, y, to):
     return math.degrees(math.atan2(to[0] - x, to[1] - y)) % 360
 
 
-def standing(rng):
-    """Everybody who stays where they are: who does what, x, y and the compass direction they look in."""
+def in_court(x, y):
+    """Whether this is in the Court of the Women."""
+    return temple.WOMEN < x < temple.EAST and abs(y - temple.AXIS) < temple.SIDE
+
+
+def who_is_there(scene):
+    """The rounds, walks, circles and prayers of the whole temple, or with the court as it is in the scene."""
+    if not scene:
+        return ROUNDS, WALKS, CIRCLES, PRAYERS
+    rounds = {name: way for name, way in ROUNDS.items() if name != WOMEN} | {f'{WOMEN}-{name}': way for name, way in SCENE_ROUNDS.items()}
+    walks = [walk for walk in WALKS if walk[0] != WOMEN] + [(f'{WOMEN}-{name}', *rest) for name, *rest in SCENE_WALKS]
+    return rounds, walks, [c for c in CIRCLES if not in_court(*c[:2])] + SCENE_CIRCLES, [p for p in PRAYERS if not in_court(*p[:2])] + SCENE_PRAYERS
+
+
+def standing(chance, circles, prayers):
+    """Everybody who stays where they are: who does what, x, y and the compass direction they look in. `chance` is as in people()."""
     out = []
-    for x, y, reach, people in CIRCLES:
+    for x, y, reach, people in circles:
+        rng = chance[in_court(x, y)]
         start = rng.uniform(0, math.tau)
         for k, who in enumerate(people):
             a = start + math.tau * k / len(people) + rng.uniform(-0.12, 0.12)
@@ -159,7 +196,7 @@ def standing(rng):
             at = x + reach * math.sin(a), y + reach * math.cos(a)
             out.append((f'{who}_listen', *at, bearing(*at, (x, y))))
     house = temple.HOUSE_FRONT, temple.AXIS
-    return out + [(f'{who}_pray', x, y, bearing(x, y, house)) for x, y, who in PRAYERS]
+    return out + [(f'{who}_pray', x, y, bearing(x, y, house)) for x, y, who in prayers]
 
 
 class Wardrobe:
@@ -177,20 +214,26 @@ class Wardrobe:
                 'size': round(float(rng.uniform(0.95, 1.04)), 3)}
 
 
-def people(floor):
+def people(floor, scene=False):
     """The rounds, and everybody, for the app."""
-    rng = np.random.default_rng(7)
+    chance = {False: np.random.default_rng(7), True: np.random.default_rng(8)}  # the court has its own, so who is there changes nobody outside it
+    wardrobes = {court: Wardrobe(rng) for court, rng in chance.items()}
+    ways, walks, circles, prayers = who_is_there(scene)
     rounds, out, lengths = [], [], {}
-    names, dressed = list(ROUNDS), Wardrobe(rng).dressed
-    for name, (area, corner, speed) in ROUNDS.items():
+    names = list(ways)
+    for name, (area, corner, speed) in ways.items():
         path, lengths[name] = round_path(area, corner)
-        rounds.append({'name': name, 'long': lengths[name], 'speed': speed, 'up': float(floor.height(*path[0])) + (temple.SKIN if name == WOMEN else 0), 'points': np.round(path, 3).tolist()})
-    for name, along, places, who in WALKS:
+        rounds.append({'name': name, 'long': lengths[name], 'speed': speed, 'up': float(floor.height(*path[0])) + (temple.SKIN if name.startswith(WOMEN) else 0), 'points': np.round(path, 3).tolist()})
+    for name, along, places, who in walks:
         for (aside, behind), one in zip(places, who, strict=True):
-            out.append(dressed(f'{one}_walk') | {'round': names.index(name), 'along': round(along * lengths[name] - behind, 2), 'aside': aside})
-    for name, x, y, looks in standing(rng):
-        up = float(floor.height(x, y)) + (temple.SKIN if temple.WOMEN < x < temple.EAST and abs(y - temple.AXIS) < temple.SIDE else 0)
-        out.append(dressed(name) | {'at': [round(x, 3), round(y, 3), round(up, 3)], 'looks': round(looks, 1)})
+            out.append(wardrobes[name.startswith(WOMEN)].dressed(f'{one}_walk') | {'round': names.index(name), 'along': round(along * lengths[name] - behind, 2), 'aside': aside})
+    stand = standing(chance, circles, prayers)
+    if scene:
+        stand += [(f'{who}_listen', x, y, bearing(x, y, STORY)) for x, y, who in WAITING]
+    for name, x, y, looks in stand:
+        court = in_court(x, y)
+        up = float(floor.height(x, y)) + (temple.SKIN if court else 0)
+        out.append(wardrobes[court].dressed(name) | {'at': [round(x, 3), round(y, 3), round(up, 3)], 'looks': round(looks, 1)})
     return rounds, out
 
 
@@ -211,10 +254,10 @@ def save(place, at, on_land, rounds, everybody):
 
 def main():
     floor = Floor(os.path.join(moments.OUT, 'temple.floor'))
-    rounds, everybody = people(floor)
     with open(os.path.join(moments.OUT, 'temple.json')) as f:
         at = json.load(f)['at']
-    save('temple', at, False, rounds, everybody)
+    save('temple', at, False, *people(floor))
+    save('presentation', at, False, *people(floor, scene=True))
 
 
 if __name__ == '__main__':

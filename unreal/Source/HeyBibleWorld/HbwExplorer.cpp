@@ -183,6 +183,7 @@ bool UHbwExplorer::LoadMoments(const FString& Folder)
 		const FJsonObject& Stage = **Found;
 		Moment.Level = Stage.GetStringField(TEXT("level"));
 		Moment.Floor = Folder / Stage.GetStringField(TEXT("floor"));
+		Moment.Crowd = Stage.GetStringField(TEXT("crowd"));
 		Moment.At = ReadPoint(Stage, TEXT("stage"));
 		Moment.Stage = FVector(Moment.At, Stage.GetArrayField(TEXT("stage"))[2]->AsNumber());
 		Moment.Heading = Stage.GetNumberField(TEXT("heading"));
