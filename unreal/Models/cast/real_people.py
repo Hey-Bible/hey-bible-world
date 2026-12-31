@@ -196,8 +196,9 @@ class Figure:
         brows = asset('Eyebrows', ('eyebrows', 'eyebrow001', 'eyebrow001.mhclo'))
         paint_ = self.folder
         self.eyes = float(cloth.points(eyes)[:, 2].mean())
-        self.wear(eyes, self.material('eyes', {'colour': paint.tinted(paint_, 'eyes', assets('eyes', 'materials', 'brown_eye.png'), (0.86, 0.80, 0.76), 'eye', 0.15)['colour'], 'rough': 0.15, 'kind': 'eye'}))
-        self.wear(brows, self.material(f'brow_{self.name}', paint.tinted(paint_, f'brow_{self.name}', assets('eyebrows', 'eyebrow001', 'eyebrow001.png'), self.look['brow'], 'hair', 0.7, alpha=True, gray=1.0, gain=2.0)))
+        # MakeHuman's brown eye has a red iris, so most of its colour goes.
+        self.wear(eyes, self.material('eyes', {'colour': paint.tinted(paint_, 'eyes', assets('eyes', 'materials', 'brown_eye.png'), (0.98, 0.88, 0.80), 'eye', 0.15, gray=0.8)['colour'], 'rough': 0.15, 'kind': 'eye'}))
+        self.wear(brows, self.material(f'brow_{self.name}', paint.tinted(paint_, f'brow_{self.name}', assets('eyebrows', 'eyebrow001', 'eyebrow001.png'), self.look['brow'], 'hair', 0.7, alpha=True, gray=1.0, gain=self.look.get('brow_gain', 2.0))))
         if 'beard' in self.look:
             folder, picture, tint, gray, gain = self.look['beard']
             beard = asset('Clothes', ('clothes', folder, f'{folder}.mhclo'))

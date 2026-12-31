@@ -1,0 +1,35 @@
+# Faces in the crowd
+
+2026-12-31 · [pull request 53](https://github.com/Hey-Bible/hey-bible-world/pull/53) · [card](https://automate.it.com/app/hey-bible-world/task/00000000-0000-0000-0000-000000000000)
+
+## Asked
+
+[People look at you](2026-12-31-people-who-take-notice.md) when you come close, and then you see that their faces are still. Bobby said yes to faces that move for the crowd, and to mending the head cloth of the old men.
+
+## Built
+
+In both looks, in Bethlehem, in the temple and around Simeon and Anna, the people of the crowd now:
+
+- **Blink,** each at their own moment.
+- **Move their mouths when they talk,** in runs with pauses between them. The movement follows no words, and it does not follow the sound of the crowd either.
+- **Look at you with their eyes,** which get there before the head does. When nobody is near, their eyes wander a little.
+- **Smile a little** when they look at you, or at Anna when she speaks.
+
+In the storybook look, people keep their curved, smiling eyes. A blink makes them flat for a moment, and the brows go up when somebody notices you.
+
+Nobody was recorded again for this. The faces take the face shapes that come with MakeHuman, the free program that the bodies are from.
+
+PICTURES
+
+The film on the card is LONG seconds long, in both looks, with sound.
+
+SPEED
+
+## Went wrong
+
+- **The slits in the head cloths** came from saving too much. A person in the crowd is drawn with fewer faces than the original, and the folds of the cloth then cut through each other. The cloths keep more of them now, and all realistic grown-ups were recorded again.
+- **The first drawn mouth looked like a button.** It is wider and flatter now.
+
+## Cost
+
+Nothing.
