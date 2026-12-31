@@ -30,6 +30,7 @@ UNDYED = ('veil_elder', 'veil_merchant')  # their mantles have the second dye, a
 LIGHTER = {'dyed': (1.25, 1.25, 1.25), 'skin': (1.2, 1.42, 1.5)}  # the weave under a dye is grey, and skin made for close-ups is dark and red in the sun
 STAYS = ('robe', 'robe-fold', 'tunic', 'mantle', 'leather')  # what lies on the shoulders does not turn with the head,
 WHOLE = ('beard', 'hair', 'grey-hair')  # and a beard turns with it down to its tip
+LIFTED = {'wrap': 4.0, 'veil': 2.5}  # cm: a head cloth gives way to the shoulder that a turned head would push through it
 NOWHERE = unreal.LinearColor(0, 0, 0, 0)  # the neck of whoever does not turn their head
 FOLD = 0.72  # how much darker a drawn fold is than its robe
 
@@ -138,7 +139,7 @@ def turning(neck, slot):
     if not neck or part in STAYS:
         return {'Neck': (0, 0, 0), 'Bend': (0, 0, 0)}
     low, high = (-2, -1) if part in WHOLE else (neck['low'], neck['high'])
-    return {'Neck': (neck['x'], neck['y'], 0), 'Bend': (low, high, neck['reach'])}
+    return {'Neck': (neck['x'], neck['y'], LIFTED.get(part, 0)), 'Bend': (low, high, neck['reach'])}
 
 
 def dress(look, name, slots, make):

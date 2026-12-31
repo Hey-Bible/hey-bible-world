@@ -17,5 +17,6 @@ float c = cos(Look * share), s = sin(Look * share);
 float2x2 turn = float2x2(c, -s, s, c);
 float3 to = Rest + off;
 to.xy = Neck.xy + mul(turn, to.xy - Neck.xy);
+to.xy += normalize(to.xy - Neck.xy + 0.001) * Neck.z * abs(sin(Look)) * (1 - share);  // Neck.z: how far a head cloth gives way to the shoulders
 Facing.xy = mul(turn, Facing.xy);
 return to - Rest;
