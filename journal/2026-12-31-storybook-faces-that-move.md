@@ -19,11 +19,11 @@ Most people keep their curved, smiling eyes. **Simeon opens his** when he praise
 
 One script decides what both looks do, so a storybook face and a realistic one tell the same story.
 
-![Three close views of Simeon with the child in his arms: smiling with closed eyes, blinking while he speaks, and speaking with open eyes](media/2026-12-31-drawn-face-simeon.jpg)
+![Three close views of Simeon with the child in his arms: smiling with closed eyes, looking up with open eyes, and speaking](media/2026-12-31-drawn-face-simeon.jpg)
 
-![Three close views of the old shepherd: smiling by the fire, turning to the light with a blink, and staring with open eyes and mouth](media/2026-12-31-drawn-face-shepherd.jpg)
+![Three close views of the old shepherd: smiling by the fire, and staring at the light with open eyes and mouth, twice](media/2026-12-31-drawn-face-shepherd.jpg)
 
-![Two close views of Anna with raised hands: blinking, and speaking with a smile](media/2026-12-31-drawn-face-anna.jpg)
+![Three close views of Anna: looking down with a smile, and twice speaking with raised hands](media/2026-12-31-drawn-face-anna.jpg)
 
 The film on the card is 42 seconds long, with sound, and also shows a man from the crowd in the temple.
 
