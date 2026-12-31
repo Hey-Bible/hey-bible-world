@@ -2,7 +2,7 @@
 
     UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [cast] [materials] [real | story]"
 
-Run unreal/Models/cast_crowd.py first, and bethlehem.py: the storybook look needs its light in bands. Makes /Game/Crowd/Real and
+Run unreal/Models/cast_crowd.py and necks.py first, and bethlehem.py: the storybook look needs its light in bands. Makes /Game/Crowd/Real and
 /Game/Crowd/Story, with a mesh and a picture for each recording. The app sets them down (HbwCrowd.cpp), so no level has them.
 """
 import importlib
@@ -28,6 +28,12 @@ SETTINGS = 1  # raise this when the import below changes, so unchanged files are
 DYED = {'robe': 1, 'robe-fold': 1, 'tunic': 1, 'wrap': 2, 'mantle': 2, 'veil': 2}  # which of a person's two dyes a part takes
 UNDYED = ('veil_elder', 'veil_merchant')  # their mantles have the second dye, and their head cloths stay as they are
 LIGHTER = {'dyed': (1.25, 1.25, 1.25), 'skin': (1.2, 1.42, 1.5)}  # the weave under a dye is grey, and skin made for close-ups is dark and red in the sun
+STAYS = ('robe', 'robe-fold', 'tunic', 'mantle', 'leather')  # what lies on the shoulders does not turn with the head,
+WHOLE = ('beard', 'hair', 'grey-hair')  # and a beard turns with it down to its tip
+LIFTED = {'wrap': 9.0, 'veil': 3.0, 'skin': -4.5}  # cm: a head cloth gives way to the shoulder that a turned head would push through it, and a neck keeps inside the collar
+WORN = {('merchant', 'brown'): 'hair', ('elder', 'cream'): 'wrap'}  # storybook parts are named by colour: his hair and beard, and his head cloth
+VEIL_CM = 22  # a cloth down the back twists over this much more of its length, or it tears
+NOWHERE = unreal.LinearColor(0, 0, 0, 0)  # the neck of whoever does not turn their head
 FOLD = 0.72  # how much darker a drawn fold is than its robe
 
 assets = unreal.EditorAssetLibrary
@@ -74,8 +80,13 @@ def moving(g, look):
     space = unreal.MaterialVectorCoordTransformSource, unreal.MaterialVectorCoordTransform
     first = unreal.load_asset(f'{GAME}/{look}/T_man_walk')
     picture = g.node('TextureObjectParameter', parameter_name='Moves', texture=first, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
+    look = g.node('PreviousFrameSwitch')  # the renderer has to know how each point moved, or a turning face smears
+    for pin, number in (('Current Frame', 8), ('Previous Frame', 9)):
+        g.link(g.node('PerInstanceCustomData', data_index=number), look, pin)
     code = g.code('crowd_moves', F3, {
         'Moves': picture, 'Number': g.node('TextureCoordinate', coordinate_index=1), 'Now': g.node('Time'),
+        'Rest': g.node('LocalPosition', included_offsets=unreal.PositionIncludedOffsets.EXCLUDE_OFFSETS), 'Look': look,
+        'Neck': g.node('VectorParameter', parameter_name='Neck', default_value=NOWHERE), 'Bend': g.node('VectorParameter', parameter_name='Bend', default_value=NOWHERE),
         'Phase': g.node('PerInstanceCustomData', data_index=0), 'Rate': g.node('PerInstanceCustomData', data_index=1),
         'Frames': g.node('ScalarParameter', parameter_name='Frames', default_value=1), 'Rows': g.node('ScalarParameter', parameter_name='Rows', default_value=1)}, [('Facing', F3)])
     out = []
@@ -127,16 +138,42 @@ def story_parent():
     return g.material
 
 
+def necks_of(look):
+    """What necks.py found for everybody in one look."""
+    path = os.path.join(DATA, 'necks.json')
+    found = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            found = json.load(f)
+    if look not in found:
+        raise RuntimeError(f'{path} has no necks for the look {look!r}. Run unreal/Models/necks.py after cast_crowd.py.')
+    return found[look]
+
+
+def turning(neck, who, slot):
+    """Where a part turns with the head, for crowd_moves.hlsl. `neck` is what necks.py found, or None."""
+    part = WORN.get((who, slot), slot.split('_')[0])
+    if not neck or part in STAYS:
+        return {'Neck': (0, 0, 0), 'Bend': (0, 0, 0)}
+    low, high = (-2, -1) if part in WHOLE else (neck['low'], neck['high'])
+    if part == 'skin':
+        low = (low + high) / 2  # the chest and the shoulders are skin too, under the clothes
+    if part == 'veil':
+        low -= VEIL_CM
+    return {'Neck': (neck['x'], neck['y'], LIFTED.get(part, 0)), 'Bend': (low, high, neck['reach'])}
+
+
 def dress(look, name, slots, make):
     """A material for every slot of one mesh, on the mesh itself. `make(slot)` gives parent, colours, numbers and pictures."""
     with open(os.path.join(DATA, look, f'{name}.json')) as f:
         info = json.load(f)
+    neck, who = necks_of(look).get(name), name.split('_')[0]
     target = f'{GAME}/{look.capitalize()}'
     mesh, moves = unreal.load_asset(f'{target}/{name}'), unreal.load_asset(f'{target}/T_{name}')
     for index, slot in enumerate(slots):
         parent, colours, numbers, pictures = make(slot)
         made = f'M_{look.capitalize()}_{name}_{slot}'
-        night.variant(made, parent, colours, {**numbers, 'Frames': info['frames'], 'Rows': info['rows']}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
+        night.variant(made, parent, {**colours, **turning(neck, who, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows']}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
         mesh.set_material(index, unreal.load_asset(f'{GAME}/Materials/{made}'))
     box = mesh.get_bounding_box()
     grow = unreal.Vector(30, 30, 15)  # a step reaches further than the rest shape

@@ -2,7 +2,8 @@
 
     <Blender's own python3> unreal/Models/crowd.py
 
-Needs numpy only. Run temple.py first: this reads temple.json and temple.floor from unreal/Content/Explore and writes
+Needs numpy only. Run temple.py and `bun run unreal:scene nativity/presentation` first: this reads temple.json and temple.floor from
+unreal/Content/Explore, and from the scene when Anna speaks. It writes
 crowd_temple.json next to them, which HbwCrowd.cpp reads, and crowd_presentation.json for the scene with Simeon and Anna: the
 same people, but others in the court where the scene plays. villagers.py does the same for Bethlehem. Where everybody is, is ours. What is known: people went round on the right
 (Mishnah, Middot 2.2) and without shoes, staff or purse (Berakhot 9.5), and only Israel passed the stone barrier.
@@ -21,8 +22,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import moments  # noqa: E402
 import temple  # noqa: E402
-from cast.crowd import CLIPS, STRIDE_M, STRIKES, WALKS as WALKING, WIDE, recordings  # noqa: E402
-from cast.timeline import FPS  # noqa: E402
+from cast.crowd import CLIPS, NOTICES, STRIDE_M, STRIKES, WALKS as WALKING, WIDE, recordings  # noqa: E402
+from cast.stage import Stage  # noqa: E402
+from cast.timeline import FPS, moment, starts  # noqa: E402
 
 GAP_M = 1.0  # between two points of a path
 BODY_M = 0.35  # half as wide as somebody in wide clothes
@@ -96,8 +98,12 @@ SCENE_CIRCLES = [
     (37.0, 47.5, 0.85, ('elder', 'man', 'youth')), (27.0, 36.0, 0.80, ('woman', 'man')), (38.0, 36.2, 0.80, ('matron', 'woman')),
 ]
 SCENE_PRAYERS = [(5.0, 38.6, 'man'), (4.9, 45.6, 'woman'), (9.0, 34.2, 'elder'), (22.5, 45.6, 'woman'), (33.0, 43.6, 'man')]
-# Anna spoke of the child to all who were waiting for the rescue of Jerusalem (Luke 2:38). A few of them stand here and look on.
-WAITING = [(8.8, 44.1, 'elder'), (7.6, 43.8, 'woman'), (6.8, 44.8, 'man'), (8.0, 45.3, 'matron')]  # in the sun: the shadow of the east gate ends just behind them
+# Anna spoke of the child to all who were waiting for the rescue of Jerusalem (Luke 2:38). A few of them stand here, turned to one
+# another and only half to her, so that their heads turn when she speaks: where, who, and how many degrees each stands turned away from her.
+WAITING = [(8.8, 44.1, 'elder', 42), (7.6, 43.8, 'woman', -40), (6.8, 44.8, 'man', -42), (8.0, 45.3, 'matron', 42)]  # in the sun: the shadow of the east gate ends just behind them
+
+# Anna stands here as she speaks, and whoever is within so many metres turns to her as soon as her hands go up.
+ANNA, CALL_M, SPEAKS_AT = (13.5, 41.1), 14.0, 0.02
 
 # Wool as sheep give it, and what madder, weld, walnut and woad make of it. For each: the realistic look, and the storybook one.
 DYES = {
@@ -229,7 +235,7 @@ def people(floor, scene=False):
             out.append(wardrobes[name.startswith(WOMEN)].dressed(f'{one}_walk') | {'round': names.index(name), 'along': round(along * lengths[name] - behind, 2), 'aside': aside})
     stand = standing(chance, circles, prayers)
     if scene:
-        stand += [(f'{who}_listen', x, y, bearing(x, y, STORY)) for x, y, who in WAITING]
+        stand += [(f'{who}_listen', x, y, (bearing(x, y, ANNA) + aside) % 360) for x, y, who, aside in WAITING]
     for name, x, y, looks in stand:
         court = in_court(x, y)
         up = float(floor.height(x, y)) + (temple.SKIN if court else 0)
@@ -237,27 +243,35 @@ def people(floor, scene=False):
     return rounds, out
 
 
-def save(place, at, on_land, rounds, everybody):
+def calls(scene):
+    """When somebody in the scene speaks to all who are there, and from where: Anna, from when her hands go up (Luke 2:38)."""
+    _, count = starts(scene)
+    speaks = [k / FPS for k in range(count) if moment(scene, k).thanks > SPEAKS_AT]
+    return [{'at': list(ANNA), 'from': round(speaks[0], 2), 'to': round(speaks[-1], 2), 'within': CALL_M}]
+
+
+def save(place, at, on_land, rounds, everybody, called=()):
     """Writes what HbwCrowd.cpp reads. `at` is the middle, and `on_land` says that their heights are above the land."""
     used = {p['model'] for p in everybody}
     models = {}
     for name in recordings():
         who, clip = name.split('_')
         if name in used:
-            models[name] = {'stride': STRIDE_M if clip in WALKING else 0, 'seconds': CLIPS[clip].frames / FPS, 'wide': WIDE[who]}
+            models[name] = {'stride': STRIDE_M if clip in WALKING else 0, 'seconds': CLIPS[clip].frames / FPS, 'wide': WIDE[who], 'notices': clip in NOTICES}
     with open(os.path.join(moments.OUT, f'crowd_{place}.json'), 'w') as f:
         json.dump({'at': at, 'on_land': on_land, 'dyes': {name: {'real': linear(real), 'story': linear(story)} for name, (real, story) in DYES.items()},
-                   'models': models, 'strikes': STRIKES, 'rounds': rounds, 'people': everybody}, f)
+                   'models': models, 'strikes': STRIKES, 'rounds': rounds, 'people': everybody, 'calls': list(called)}, f)
     walkers = sum('round' in p for p in everybody)
     print(f'{place}: {len(everybody)} of them, and {walkers} walk')
 
 
 def main():
+    called = calls(Stage('presentation').scene)  # stops here if the scene is not built, before anything is written
     floor = Floor(os.path.join(moments.OUT, 'temple.floor'))
     with open(os.path.join(moments.OUT, 'temple.json')) as f:
         at = json.load(f)['at']
     save('temple', at, False, *people(floor))
-    save('presentation', at, False, *people(floor, scene=True))
+    save('presentation', at, False, *people(floor, scene=True), called)
 
 
 if __name__ == '__main__':

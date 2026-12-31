@@ -32,6 +32,7 @@ THING = Clip(3, 0, 0, 3)  # a thing that never moves: one frame
 CLIPS = {'walk': WALK, 'carry': WALK, 'listen': STILL, 'talk': STILL, 'pray': STILL, 'sit': STILL,
          'graze': STILL, 'stand': STILL, 'lie': STILL, 'still': THING}
 STRIKES = (0.0, 0.5)  # where in the loop of a walk the left foot and the right one come down. The app plays a step then
+NOTICES = ('walk', 'listen', 'talk', 'sit')  # who does this can turn their head. Whoever prays does not look up, and a jar on a shoulder is in the way
 WALKS = ('walk', 'carry')  # to carry is to walk with a water jar
 
 # Who can be seen doing what. `real` and `story` name their looks in real_crowd.py and story_crowd.py.

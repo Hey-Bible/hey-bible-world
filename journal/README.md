@@ -34,6 +34,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-30 | [Sound](2026-12-30-sound.md) |
 | 2026-12-31 | [Faces that move](2026-12-31-faces-that-move.md) |
 | 2026-12-31 | [People around Simeon and Anna](2026-12-31-people-around-simeon-and-anna.md) |
+| 2026-12-31 | [People who take notice](2026-12-31-people-who-take-notice.md) |
 
 ## Writing an entry
 
