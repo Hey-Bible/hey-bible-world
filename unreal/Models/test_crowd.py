@@ -22,6 +22,7 @@ def built():
     floor = object.__new__(crowd.Floor)
     floor.h, floor.gap = temple.heights(*np.meshgrid(line, line), flat), temple.FLOOR_GAP
     floor.room, floor.cell = temple.free_room(b.solids, b.rounds), temple.FLOOR_GAP
+    floor.boxes = b.boxes
     return floor
 
 
@@ -128,8 +129,17 @@ class SceneCrowdTest(CrowdTest):
         self.assertEqual(kept, self.rounds[:len(kept)])
 
     def test_some_wait_and_look_on(self):
-        waiting = [p for p in self.people if 'at' in p and np.hypot(p['at'][0] - 9.3, p['at'][1] - 45.4) < 1.5]
+        waiting = [p for p in self.people if 'at' in p and np.hypot(p['at'][0] - 7.8, p['at'][1] - 44.5) < 1.2]
         self.assertEqual(len(waiting), len(crowd.WAITING))
+
+    def test_the_sun_is_on_their_faces(self):
+        slope, turn = np.radians(26), np.radians(16)  # the light of MORNING in presentation.py: down, and from the east-southeast
+        to_sun = np.array([np.cos(slope) * np.cos(turn), -np.cos(slope) * np.sin(turn), np.sin(slope)])
+        corners = np.array([[low, high] for _, low, high in self.floor.boxes])
+        for x, y, who in crowd.WAITING:
+            through = (corners - (x, y, temple.CHEL + 1.5)) / to_sun
+            enters, leaves = through.min(1).max(1), through.max(1).min(1)
+            self.assertFalse(((enters < leaves) & (leaves > 0)).any(), f'{who} at {x}, {y} stands in the shadow of a wall')
 
 
 class LoopTest(unittest.TestCase):

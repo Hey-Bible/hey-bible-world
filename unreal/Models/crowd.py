@@ -82,7 +82,7 @@ PRAYERS = [
 # starts at (18.3, 41.8). Everybody else keeps back, so that the story stays easy to see.
 STORY = (14.0, 39.5)
 SCENE_ROUNDS = {
-    'behind': ((2.4, 30.4, 7.4, 49.6), 2.3, 0.75),  # between them and the round steps
+    'behind': ((2.4, 30.4, 7.4, 42.2), 2.3, 0.75),  # between them and the round steps
     'south': ((12.0, 30.4, 42.0, 33.6), 1.5, 0.85),
     'gate': ((28.0, 38.9, 52.0, 41.1), 1.0, 0.85),  # in and out through the east gate
 }
@@ -97,7 +97,7 @@ SCENE_CIRCLES = [
 ]
 SCENE_PRAYERS = [(5.0, 38.6, 'man'), (4.9, 45.6, 'woman'), (9.0, 34.2, 'elder'), (22.5, 45.6, 'woman'), (33.0, 43.6, 'man')]
 # Anna spoke of the child to all who were waiting for the rescue of Jerusalem (Luke 2:38). A few of them stand here and look on.
-WAITING = [(9.9, 45.0, 'elder'), (8.7, 44.6, 'woman'), (8.8, 45.8, 'man'), (9.9, 46.2, 'matron')]  # in the sun: the wall throws its shadow further east
+WAITING = [(8.8, 44.1, 'elder'), (7.6, 43.8, 'woman'), (6.8, 44.8, 'man'), (8.0, 45.3, 'matron')]  # in the sun: the shadow of the east gate ends just behind them
 
 # Wool as sheep give it, and what madder, weld, walnut and woad make of it. For each: the realistic look, and the storybook one.
 DYES = {
