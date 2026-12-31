@@ -298,3 +298,8 @@ claims:
         source: mishnah-middot-barclay
         section: "Measurements 3.8"
         quote: "way of the sanctuary was a golden vine supported upon the buttresses"
+  - id: jesus-among-the-teachers
+    claim: Jesus sat among the teachers in the temple courts (hieron) when he was twelve
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:46" }

@@ -1,0 +1,104 @@
+id: event.jesus-among-the-teachers
+name: Jesus at twelve among the teachers in the temple
+aliases: [The finding in the temple]
+passages: ["Luke 2:41-52"]
+participants: [person.jesus, person.mary, person.joseph, person.teachers-in-the-temple]
+places: [place.jerusalem-temple, place.jerusalem, place.nazareth]
+follows: [event.return-to-nazareth]
+summary: >-
+  When Jesus was twelve, his parents took him to Jerusalem for the Passover. He stayed behind when they
+  left for home. After three days they found him in the temple, sitting among the teachers, listening to
+  them and asking them questions.
+claims:
+  - id: every-year
+    claim: The parents of Jesus went to Jerusalem every year for the feast of the Passover
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:41" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Worship"
+        quote: "When possible, the whole family accompanied the men."
+  - id: twelve-years-old
+    claim: Jesus was twelve years old when they went up to the feast
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:42" }
+      - { type: source, source: theographic, record: rec8FDMhG6menTpse }
+  - id: stayed-behind
+    claim: When the days of the feast were over his parents set out for home, and Jesus stayed behind in Jerusalem without their knowing it
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:43" }
+  - id: a-days-journey
+    claim: They thought he was with the others on the road, went a day's journey, looked for him among their relatives and friends, and turned back to Jerusalem when they did not find him
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:44-45" }
+  - id: after-three-days
+    claim: After three days they found him in the temple
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:46" }
+  - id: among-the-teachers
+    claim: Jesus was sitting among the teachers, listening to them and asking them questions
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:46" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Education"
+        quote: "An open sharing of knowledge occurred in question-and-answer periods (for example, the visit of the 12-year-old Jesus to the temple in Jerusalem"
+  - id: amazed
+    claim: All who heard him were amazed at his understanding and his answers
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:47" }
+  - id: his-mothers-question
+    claim: His parents were astonished when they saw him, and his mother asked him why he had treated them so, because they had been looking for him in great distress
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:48" }
+  - id: his-answer
+    claim: Jesus asked them why they had looked for him, and whether they did not know that he had to be in his Father's house, and they did not understand what he said
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:49-50" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "When he was 12 years old, he entered into the rabbinic discussions in its porticoes and described it as his Father’s house"
+  - id: went-home
+    claim: Jesus went down to Nazareth with them and was obedient to them, and his mother kept all these things in her heart
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:51" }
+  - id: where-in-the-temple
+    claim: The teachers taught in the outer court of the temple, by its covered walks. Luke says only that it was in the temple
+    basis: single-source
+    evidence:
+      - { type: scripture, ref: "Luke 2:46" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "This outer court was widely used. Immediately inside its walls was a portico"
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Temple"
+        quote: "Here is the area where the stalls of the money changers and merchants were set up, where the Sanhedrin met, and where Christ and the scribes taught and debated"
+  - id: year
+    claim: This was about AD 6 or 7, if Jesus was born about 7 or 6 BC
+    basis: divided
+    time: { from: 6, to: 7, approximate: true }
+    evidence:
+      - { type: scripture, ref: "Luke 2:42" }
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Chronology of the Bible (New Testament)"
+        quote: "A reasonable conclusion is that Jesus was born about 7 or 6 BC ."
+    alternatives:
+      - claim: This was about AD 9
+        basis: single-source
+        time: { from: 9, to: 9, approximate: true }
+        evidence:
+          - { type: source, source: theographic, record: rec8FDMhG6menTpse }

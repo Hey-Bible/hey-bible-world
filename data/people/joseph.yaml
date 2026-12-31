@@ -59,3 +59,8 @@ claims:
         source: theographic
         section: "Easton's Bible Dictionary, Joseph (Mary's husband)"
         quote: "He was by trade a carpenter"
+  - id: looked-for-jesus
+    claim: Joseph went to Jerusalem every year for the Passover, and looked for Jesus with Mary when he had stayed behind at twelve
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:41-48" }

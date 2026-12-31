@@ -8,7 +8,7 @@ aliases: [Immanuel, Jesus Christ]
 summary: >-
   The child whose conception, birth and infancy Matthew 1–2 and Luke 1–2 describe. Born in Bethlehem
   while Herod the Great was king, he grew up in Nazareth in Galilee. Scenes show him as a Jewish
-  newborn and infant of his time and place.
+  newborn, infant and boy of his time and place.
 relations:
   - { type: mother, person: person.mary, claim: mother }
   - { type: father, person: person.joseph, claim: legal-father }
@@ -65,3 +65,8 @@ claims:
       - { type: scripture, ref: "Luke 2:39-40" }
       - { type: scripture, ref: "Luke 2:51-52" }
       - { type: scripture, ref: "Matthew 2:23" }
+  - id: at-twelve-in-the-temple
+    claim: When he was twelve, Jesus sat among the teachers in the temple in Jerusalem, listening to them and asking them questions
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:42-47" }

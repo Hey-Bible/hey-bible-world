@@ -1,0 +1,28 @@
+id: person.teachers-in-the-temple
+name: The teachers in the temple
+kind: group
+sex: unknown
+names_original:
+  - { lang: greek, text: "διδάσκαλοι", transliteration: didaskaloi, strongs: G1320 }
+summary: >-
+  The teachers among whom Jesus sat in the temple when he was twelve. Luke gives neither their names nor
+  their number.
+claims:
+  - id: jesus-sat-among-them
+    claim: Jesus, twelve years old, sat among the teachers in the temple, listened to them and asked them questions
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:46" }
+  - id: amazed-at-him
+    claim: All who heard Jesus were amazed at his understanding and his answers
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 2:46-47" }
+  - id: teachers-of-the-law
+    claim: The scribes taught the law of Moses in the temple and in the synagogues, and Tyndale counts these teachers among them
+    basis: single-source
+    evidence:
+      - type: source
+        source: tyndale-open-bible-dictionary
+        section: "Scribe"
+        quote: "Being the authoritative instructors of the law both within the temple ( Lk 2:46 ) and within the various synagogues of Judea and Galilee"
