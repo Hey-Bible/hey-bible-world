@@ -232,7 +232,7 @@ class Figure:
             k = 1.13
             rx, ry = HEAD_R[0] * k, HEAD_R[1] * k
             rows = []
-            for phi, opening in ((88, 0), (70, 0), (52, 0), (38, 0), (29, 30), (22, 44)):
+            for phi, opening in ((89.9, 0), (70, 0), (52, 0), (38, 0), (29, 30), (22, 44)):
                 a = math.radians(phi)
                 rows.append((rx * math.cos(a), ry * math.cos(a), 0, 0.172 * 1.16 * math.sin(a), opening))
             rows += [(rx, ry, -0.004, 0.0, 50), (rx * 1.0, ry * 1.02, -0.01, -0.1, 52), (rx * 1.12, ry * 1.1, -0.02, -0.19, 56), (rx * 1.42, ry * 1.28, -0.035, -0.28, 66)]
