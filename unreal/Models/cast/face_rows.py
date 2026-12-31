@@ -42,8 +42,9 @@ def gaze(eyes):
     return out
 
 
-def drawn(parts):
-    """The four moves of a storybook face, by surface. `parts` has the points of a person. In ink are the eyes and, further down, the mouth."""
+def drawn(parts, hair):
+    """The four moves of a storybook face, by surface. `parts` has the points of a person. In ink are the eyes and, further down, the mouth.
+    `hair` names the surface of the brows: what is hair on one person is the headband of another."""
     ink = parts['ink']
     eye = ink[:, 2] > ink[:, 2].max() - 0.05
     eyes, mouth = ink[eye], ink[~eye]
@@ -54,11 +55,10 @@ def drawn(parts):
     out['ink'][3, eye] = SLIDES * about(eyes, np.array((eyes[:, 0].mean(), front + 0.15 * tall, 0)))
     out['ink'][1, ~eye, 1] = -SUNK_M * tall
     out['ink'][1, ~eye, 2] = (1 / SHUT - 1) * (mouth[:, 2] - mouth[:, 2].mean())
-    for name, points in parts.items():
-        up = points[:, 2] - high
-        brow = (up > 0.025 * tall) & (up < 0.075 * tall) & (points[:, 1] < front + 0.03 * tall) & (abs(abs(points[:, 0]) - 0.06 * tall) < 0.045 * tall)
-        if name in ('hair', 'grey-hair', 'brown'):
-            out[name][2, brow, 2] = RAISED_M * tall
+    points = parts[hair]
+    up = points[:, 2] - high
+    brow = (up > 0.025 * tall) & (up < 0.075 * tall) & (points[:, 1] < front + 0.03 * tall) & (abs(abs(points[:, 0]) - 0.06 * tall) < 0.045 * tall)
+    out[hair][2, brow, 2] = RAISED_M * tall
     line = parts.get('terracotta-deep')
     if line is not None:
         middle = line.mean(0)

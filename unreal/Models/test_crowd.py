@@ -213,7 +213,7 @@ class FaceTest(unittest.TestCase):
 
     def test_a_drawn_face_does_each_thing_with_the_right_part(self):
         face = drawn_face()
-        moves = face_rows.drawn(face)
+        moves = face_rows.drawn(face, 'hair')
         blink, speak, smile, gaze = (moves['ink'][k] for k in range(4))
         shut = face['ink'][:6] + blink[:6]
         self.assertLess(np.ptp(shut[:, 2]), 0.4 * np.ptp(face['ink'][:6, 2]))
@@ -222,6 +222,14 @@ class FaceTest(unittest.TestCase):
         self.assertTrue((moves['hair'][2][:2, 2] > 0).all() and not moves['hair'][2][2].any(), 'brows go up, and the back of the head stays')
         self.assertGreater(moves['terracotta-deep'][2][2, 0], 0)
         self.assertFalse(moves['robe'].any())
+
+    def test_a_headband_stays_when_the_brows_go_up(self):
+        face = drawn_face()
+        band = {**face, 'brown': face['hair'] + (0, 0, 0.005)}
+        moves = face_rows.drawn(band, 'hair')
+        self.assertFalse(moves['brown'].any())
+        self.assertTrue((moves['hair'][2][:2, 2] > 0).all())
+        self.assertTrue((face_rows.drawn(band, 'brown')['brown'][2][:2, 2] > 0).all(), 'the merchant has brown hair')
 
     def test_the_rows_of_a_face_come_after_the_last_frame_and_only_once(self):
         frames, rows, points = 3, 2, looped.WIDE + 5

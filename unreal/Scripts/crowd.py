@@ -2,8 +2,8 @@
 
     UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [cast] [materials] [real | story]"
 
-Run unreal/Models/cast_crowd.py and necks.py first, and bethlehem.py: the storybook look needs its light in bands. Makes /Game/Crowd/Real and
-/Game/Crowd/Story, with a mesh and a picture for each recording. The app sets them down (HbwCrowd.cpp), so no level has them.
+Run unreal/Models/cast_crowd.py, crowd_faces.py and necks.py first, and bethlehem.py: the storybook look needs its light in bands. Makes
+/Game/Crowd/Real and /Game/Crowd/Story, with a mesh and a picture for each recording. The app sets them down (HbwCrowd.cpp), so no level has them.
 """
 import importlib
 import json
@@ -14,9 +14,11 @@ import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.append(os.path.join(os.path.dirname(HERE), 'Models'))
 import looks  # noqa: E402
 import night  # noqa: E402
 import scene  # noqa: E402
+from cast.crowd import PEOPLE  # noqa: E402
 from looks import F3, Graph, Property, linear, put  # noqa: E402
 
 for module in (looks, scene, night):
@@ -158,6 +160,13 @@ def necks_of(look):
     return found[look]
 
 
+def face_of(look, name, info):
+    """The parts that move with the face in one recording, as crowd_faces.py left them in its numbers. Animals and things have none."""
+    if name.split('_')[0] in PEOPLE and not info.get('face'):
+        raise RuntimeError(f'{name} has no face in the look {look!r}. Run unreal/Models/crowd_faces.py after cast_crowd.py.')
+    return info.get('face', ())
+
+
 def turning(neck, who, slot):
     """Where a part turns with the head, for crowd_moves.hlsl. `neck` is what necks.py found, or None."""
     part = WORN.get((who, slot), slot.split('_')[0])
@@ -175,13 +184,13 @@ def dress(look, name, slots, make):
     """A material for every slot of one mesh, on the mesh itself. `make(slot)` gives parent, colours, numbers and pictures."""
     with open(os.path.join(DATA, look, f'{name}.json')) as f:
         info = json.load(f)
-    neck, who = necks_of(look).get(name), name.split('_')[0]
+    neck, who, face = necks_of(look).get(name), name.split('_')[0], face_of(look, name, info)
     target = f'{GAME}/{look.capitalize()}'
     mesh, moves = unreal.load_asset(f'{target}/{name}'), unreal.load_asset(f'{target}/T_{name}')
     for index, slot in enumerate(slots):
         parent, colours, numbers, pictures = make(slot)
         made = f'M_{look.capitalize()}_{name}_{slot}'
-        night.variant(made, parent, {**colours, **turning(neck, who, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows'], 'Faces': float(slot in info.get('face', ())), 'Speaks': float(name.endswith('_talk'))}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
+        night.variant(made, parent, {**colours, **turning(neck, who, slot)}, {**numbers, 'Frames': info['frames'], 'Rows': info['rows'], 'Faces': float(slot in face), 'Speaks': float(name.endswith('_talk'))}, {**pictures, 'Moves': moves}, f'{GAME}/Materials')
         mesh.set_material(index, unreal.load_asset(f'{GAME}/Materials/{made}'))
     box = mesh.get_bounding_box()
     grow = unreal.Vector(30, 30, 15)  # a step reaches further than the rest shape
