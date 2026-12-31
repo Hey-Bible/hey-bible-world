@@ -38,6 +38,10 @@ Speed in the packaged app on the Mini, at 1920x1080, from five places in the sce
 
 Still weak: men who talk have no sound of their own, and are heard as a piece of the crowd. The people of the crowd have simple faces, which do not move. Close up they look plainer than the five in the story. They also do not take notice when Anna speaks.
 
+## Decided
+
+Bobby said yes to the people and the new sound on 2026-12-31, and to people who take notice as the next step.
+
 ## Cost
 
 At most about $7 from Bobby's Venice balance, worked out from the price list, for new sounds and for the models that listened.
