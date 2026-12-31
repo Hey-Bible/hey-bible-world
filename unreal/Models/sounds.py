@@ -157,6 +157,14 @@ def write(name, sound):
         f.writeframes((np.clip(sound, -0.98, 0.98) * 32767).astype('<i2').tobytes())
 
 
+def clear(made):
+    """Takes away the sounds of earlier runs, or sound.py would put them in the app. The takes are in a folder of their own."""
+    for file in sorted(os.listdir(OUT)):
+        if file.endswith('.wav') and file[:-4] not in made:
+            os.remove(os.path.join(OUT, file))
+            print(f'[sound] {file} is gone')
+
+
 def files():
     for name, takes in LOOPS.items():
         yield name, loop([filtered(read(take), 40) for take in takes])
@@ -211,9 +219,12 @@ def spots(place, crowd):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    made = set()
     for name, sound in files():
         write(name, sound)
+        made.add(name)
         print(f'[sound] {name}: {len(sound) / RATE:.1f} s, {20 * np.log10(np.sqrt((sound ** 2).mean())):.0f} dB')
+    clear(made)
     heard, middle = [], None
     for place, scene in (('temple', ''), ('bethlehem', ''), ('presentation', 'nativity/presentation')):
         with open(os.path.join(moments.OUT, f'crowd_{place}.json')) as f:

@@ -122,11 +122,13 @@ class SceneCrowdTest(CrowdTest):
 
     def test_only_the_court_is_different(self):
         rounds, everybody = crowd.people(self.floor)
-        def outside(some):
-            return sorted((p['model'].split('_')[0], *p['at'][:2]) for p in some if 'at' in p and p['model'].endswith('_pray') and not crowd.in_court(*p['at'][:2]))
-        self.assertEqual(outside(everybody), outside(self.people))
         kept = [way for way in rounds if way['name'] != crowd.WOMEN]
         self.assertEqual(kept, self.rounds[:len(kept)])
+
+        def outside(some):
+            return [p for p in some if (p['round'] < len(kept) if 'round' in p else not crowd.in_court(*p['at'][:2]))]
+        self.assertGreater(len(outside(everybody)), 100)
+        self.assertEqual(outside(everybody), outside(self.people))  # where they are, what they wear and all
 
     def test_some_wait_and_look_on(self):
         waiting = [p for p in self.people if 'at' in p and np.hypot(p['at'][0] - 7.8, p['at'][1] - 44.5) < 1.2]
