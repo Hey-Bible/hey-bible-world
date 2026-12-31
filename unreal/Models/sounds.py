@@ -29,6 +29,7 @@ FADE_S = 2.0  # over which the end of a loop turns into its start
 # What goes into each loop.
 LOOPS = {'wind': ('wind-b', 'wind-2'), 'birds': ('birds-b', 'birds-2'), 'village': ('court-son', 'lane-3'), 'temple': ('court-2', 'court-son'),
          'sheep': ('sheep-b', 'sheep-2'), 'night': ('night',), 'fire': ('fire',), 'stable': ('stable-2',)}
+CALMED, OVER = ('temple',), 1.8  # somebody shouts in it; and how far above the usual loudness one voice may come
 # A group says something and then pauses. Each of these is a few seconds of one take. Small groups with men in them came out as growls,
 # so all but the women are cut from the crowd of the temple.
 TURNS, TURNS_EACH, TURN_S = {'women': 'chat-women', 'mixed': 'court-2'}, 3, (3.0, 5.0)
@@ -83,6 +84,17 @@ def even(sound):
     parts = np.sort(level(sound))
     loud = np.sqrt((parts[len(parts) // 2:] ** 2).mean())
     return np.tanh(sound * LOUD / max(loud, 1e-6) / 0.9) * 0.9
+
+
+def calm(sound, over=OVER):
+    """Turns down whoever shouts, so that no voice stands out from the others. The rest stays as it is."""
+    window = RATE // 20
+    parts = level(sound, window)
+    turned = np.minimum(1, over * np.median(parts) / np.maximum(parts, 1e-9))
+    padded = np.pad(turned, 2, 'edge')
+    lowest = np.lib.stride_tricks.sliding_window_view(padded, 5).min(1)  # it goes down a tenth of a second before the shout
+    soft = np.convolve(np.pad(lowest, 1, 'edge'), np.ones(3) / 3, 'valid')
+    return sound * np.interp(np.arange(len(sound)), (np.arange(len(soft)) + 0.5) * window, soft)
 
 
 def trimmed(sound):
@@ -167,7 +179,8 @@ def clear(made):
 
 def files():
     for name, takes in LOOPS.items():
-        yield name, loop([filtered(read(take), 40) for take in takes])
+        parts = [filtered(read(take), 40) for take in takes]
+        yield name, loop([calm(trimmed(part)) for part in parts] if name in CALMED else parts)
     for name, take in TURNS.items():
         for k, turn in enumerate(turns(trimmed(read(take)), TURNS_EACH)):
             yield f'turn_{name}_{k + 1}', said(turn)

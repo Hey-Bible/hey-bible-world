@@ -19,9 +19,13 @@ Most people keep their curved, smiling eyes. **Simeon opens his** when he praise
 
 One script decides what both looks do, so a storybook face and a realistic one tell the same story.
 
-PICTURES
+![Three close views of Simeon with the child in his arms: smiling with closed eyes, blinking while he speaks, and speaking with open eyes](media/2026-12-31-drawn-face-simeon.jpg)
 
-The film on the card is LONG seconds long, with the sound of the scenes.
+![Three close views of the old shepherd: smiling by the fire, turning to the light with a blink, and staring with open eyes and mouth](media/2026-12-31-drawn-face-shepherd.jpg)
+
+![Two close views of Anna with raised hands: blinking, and speaking with a smile](media/2026-12-31-drawn-face-anna.jpg)
+
+The film on the card is 39 seconds long, with the sound of the scenes.
 
 SPEED
 
@@ -33,8 +37,10 @@ SPEED
 - **A dark speck sat on top of the head cloths.** It was a tiny hole. It is closed, for the people in the crowd too.
 - **A headband came through the back of the old shepherd's cloth** as a dark line. The people in the crowd already had the cure for that. The people of the scenes have it now too.
 
+- **Somebody shouted when Simeon began to praise.** The shout was in the recording of the crowd that plays in the temple. It is turned down now, so that no voice stands out there.
+
 The newborn in the manger and the baby in Simeon's arms sleep, so their faces stay still.
 
 ## Cost
 
-COST
+Nothing new was bought. Three models on Venice listened to the sound of the film and of the temple.
