@@ -58,11 +58,12 @@ How it is put together, in `unreal/Source/HeyBibleWorld`:
 - `HbwStage` plays a scene around the visitor. It moves what the scene scripts tagged, as `render.py` does for the films, and holds the last picture. The scenes are at the same place on the map as the land, so going in and out only changes the level. To keep them fast, only the two strongest lamps throw shadows, and shadows are coarser than in the films.
 - `HbwCrowd` sets down the people in the courts of the temple, and the people, animals, jars and well of Bethlehem, and walks them round. There is one for each place, with a list of its own (`crowd_temple.json`, `crowd_bethlehem.json`). In Bethlehem it takes the height from the land. The visitor steps around everybody. Whoever walks goes through a visitor who stands still, because pushing would carry the view along. They are not there while a scene plays.
 - `HbwOverlay` draws the names, the buttons and the page about a place, which also lists the keys. The bar and the round (i) that opens the page stand in one row at the top, and the page and the list of places open under it. The words for how sure we are stand for the four levels in [validation.md](validation.md).
-- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple, and `crowd_check.json` and `crowd_film.json` for the people in it. `village_check.json` and `village_film.json` show the people in Bethlehem. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
+- `HbwSound` plays what the visitor hears: sounds all around, sounds from one spot, and steps, of the visitor and of whoever walks nearby. `sounds.json` says what is where and how loud. Loudness follows from the distance and is worked out in `HbwSound`, not by the engine. The people of the land are silent while a scene plays. **Sound off** in the bar, or M, turns everything off.
+- `HbwDemo` plays a script of keys and clicks, takes pictures and measures speed. `unreal/Scripts/explore_check.json` clicks through the app, and `explore_film.json` makes its film. `temple_check.json` and `temple_film.json` do the same for the temple, and `crowd_check.json` and `crowd_film.json` for the people in it. `village_check.json` and `village_film.json` show the people in Bethlehem. `sound_check.json` turns the sound off and on, and `sound_film.json` and `well_film.json` make films with sound. `flicker_check.json` films still views, and `flicker.py` counts what changes in them. `story_check.json` and `story_film.json` do the same for the scenes at Bethlehem, and `presentation_check.json` clicks through the one in the temple. The app runs in a sandbox and cannot read a script from elsewhere, so sign a copy again without it:
 
 ```sh
 cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app && codesign --force --sign - /tmp/HeyBibleWorld.app
-/tmp/HeyBibleWorld.app/Contents/MacOS/HeyBibleWorld -HbwDemo=<folder>/demo.json   # pictures and notes.txt go to the same folder; add -UseFixedTimeStep -FPS=30 for a film
+/tmp/HeyBibleWorld.app/Contents/MacOS/HeyBibleWorld -HbwDemo=<folder>/demo.json   # pictures and notes.txt go to the same folder; add -UseFixedTimeStep -FPS=30 for a film, and run it again with -HbwRecord for the sound of each shot
 ```
 
 A demo script is a list of steps. Each has `t`, the seconds since the start, and `do`; list them in the order of `t`.
@@ -70,7 +71,7 @@ A demo script is a list of steps. Each has `t`, the seconds since the start, and
 | `do` | Other fields | What it does |
 | --- | --- | --- |
 | `down`, `up` | `key` | Presses or lets go of a key, by Unreal's name for it (`W`, `LeftShift`) |
-| `click` | `x`, `y` | Clicks at a part (0 to 1) of the window's width and height |
+| `click` | `x`, `y` | Clicks at a part (0 to 1) of the window's width and height. The bar is centred and the page is as wide as the bar, so a new button moves them all: measure these again, or use a key, `enter` or `go` where the click itself is not what you check |
 | `cursor` | `dx`, `dy` | Moves the mouse by so many pixels; between `down` and `up` of `LeftMouseButton` it is a drag |
 | `turn` | `heading`, `tilt`, `over` | Turns the head to these degrees in `over` seconds |
 | `stand` | `x`, `y`, `above`, `heading`, `tilt` | Puts the visitor there, `above` metres over the ground; more than 5 is flying |
@@ -221,7 +222,7 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 A scene saves its people as a new shape for every frame, which is too heavy for a crowd. Here each recording is a short loop: one stride, or eight seconds of standing, talking or praying. It is saved as one mesh and one picture, where a row holds how far each point is from its rest shape in one frame (`cast/looped.py`). The material reads the picture and moves the points (`shaders/crowd_moves.hlsl`). All copies share mesh and picture, and each gets its own moment in the loop, its own size and two dyes for its clothes.
 
-`ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow. In the realistic look a foot on the ground does not slide. The storybook people take no steps: their feet are fixed to the body (`Figure` in `cast/story.py`), as in the scenes, so they glide.
+`ROUNDS`, `WALKS`, `CIRCLES`, `TEACHERS` and `PRAYERS` in `unreal/Models/crowd.py` say who is where. `test_crowd.py` checks that nobody walks into a wall, over a step or into somebody else. People on one round are all as fast as each other, so they never meet. If you change the pace, the steps follow. In both looks a foot on the ground does not slide.
 
 In Bethlehem, `LANES` in `unreal/Models/villagers.py` names the points that a lane leads past. The script looks for the easiest way between them, around houses and trees and not up a bank. People go down a lane on its right side and come back on the other. Sitters and jars find their own places beside doors, sitters only where the late sun falls. `test_villagers.py` checks the same as `test_crowd.py`. Things that never move, such as the well (`cast/things.py`), are recordings of a single frame.
 
@@ -236,6 +237,16 @@ The realistic people wear heads from MakeHuman, not from MetaHuman: those are to
 `python3 unreal/Scripts/film.py unreal/Scripts/journey_film.json <out.mp4>` joins the rendered `video` shots into one film with captions (`shepherds_film.json`, `birth_film.json`, `magi_film.json` and `presentation_film.json` are the lists for the scenes). It needs ffmpeg and Swift.
 
 Only one Unreal process may have the project open at a time.
+
+## Sound
+
+```sh
+VENICE_API_KEY=... python3 unreal/Models/sound_takes.py     # makes the takes with Sonilo through Venice; costs about $2 for all of them
+<Blender's own python3> unreal/Models/sounds.py             # loops, single steps and sounds.json, after crowd.py and villagers.py
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/sound.py -unattended
+```
+
+The prompts are in `sound_takes.py`. The takes stay in `build/unreal/sound/raw` and are not in git. A new run gives other takes, so listen before you replace one. `BEDS` in `sounds.py` lists what is all around and in which scene. The spots come from the lists of the crowds, so whoever talks is heard where they stand. In the village a group takes turns (`TURNS`, `CHAT`): a few seconds of one voice, then a pause. In the temple the talk goes on without a pause, as in a crowd. Venice's terms speak of personal, non-commercial use: clear that, or use other recordings, before the app is shared.
 
 ## What is known and what is staging
 
@@ -264,6 +275,7 @@ On the journey:
 | In the temple | Staging: where the courts stand on the platform, the thickness of walls, the carving, the stairs outside, the pattern of the curtain, the side of the gates that is open, and that it is finished. The royal portico has 160 columns, four rows of 40: Josephus counts 162 and does not say where the other two stood. The fortress Antonia is not built |
 | The people in the temple | Staging: who they are, how many, where they stand, their clothes and what they do. That they go round against the clock and without shoes, staff or purse rests on claims of `place.jerusalem-temple`. That only Israel passes the stone barrier does too, but nothing in the picture tells who is from where |
 | The people in Bethlehem | Staging: who they are, where they go, their clothes, the animals, and the look and place of the well. That Bethlehem had a well by its gate rests on a claim of `place.bethlehem-judah`. Our village has no gate, so the well stands where the road comes in. That women drew water towards evening and carried it on the shoulder follows Genesis 24:11 and 15, which tells of another town and a much earlier time |
+| Every sound | Staging: made by a sound model. What people say is speech cut into pieces and mixed up, so nobody can take it for something that was said |
 | Fields, desert colours, palms at Jericho | Staging |
 | Land past the edge of the data | Made up, only for the horizon |
 | In the app: where you arrive | Staging: the spot with the best view of the houses. For the temple, the outer court with the front of the house in sight |

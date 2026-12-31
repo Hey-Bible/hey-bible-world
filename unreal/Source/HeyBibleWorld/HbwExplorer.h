@@ -159,6 +159,12 @@ public:
 	FHbwVisit Visit;
 	/** How long the crowd has walked, in seconds. A level's own clock starts again when the look changes. */
 	double CrowdSeconds = 0;
+	/** From further away nobody hears a step. */
+	static constexpr double HearStepsM = 14;
+	/** Where somebody of the crowd put down a foot in this frame, near the visitor. Metres east, north and up. */
+	TArray<FVector> Footfalls;
+	/** The visitor turned the sound off. */
+	bool bQuiet = false;
 	bool bLoaded = false;
 
 private:

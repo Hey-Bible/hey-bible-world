@@ -191,6 +191,7 @@ TSharedRef<SWidget> SHbwOverlay::Controls()
 	Add(EHbwMode::Walk, LOCTEXT("KeysWalkName", "Walking"), LOCTEXT("KeysWalk", "W A S D or arrows to walk  ·  Shift to run  ·  Drag to look  ·  F to fly"));
 	Add(EHbwMode::Fly, LOCTEXT("KeysFlyName", "Flying"), LOCTEXT("KeysFly", "W A S D to fly  ·  E up, Q down  ·  Shift faster  ·  Drag to look  ·  F to land"));
 	Add(EHbwMode::Road, LOCTEXT("KeysRoadName", "On a road"), LOCTEXT("KeysRoad", "Mouse wheel for speed  ·  Drag to look  ·  W to leave the road  ·  F to land"));
+	Rows->AddSlot().AutoHeight().Padding(0, 3)[KeyRow(LOCTEXT("KeysSoundName", "Sound"), FSlateColor(Ink), LOCTEXT("KeysSound", "M to turn it off or on"))];
 	if (Explorer->Playing())
 	{
 		Rows->AddSlot().AutoHeight().Padding(0, 3)[KeyRow(LOCTEXT("KeysSceneName", "The scene"), FSlateColor(Ink), LOCTEXT("KeysScene", "P to stop it or let it go on  ·  R to play it again"))];
@@ -278,6 +279,8 @@ TSharedRef<SWidget> SHbwOverlay::Bar()
 	];
 	Add(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->IsStorybook() ? LOCTEXT("ToReal", "Realistic look") : LOCTEXT("ToStory", "Storybook look"); }),
 		[this] { Explorer->SwitchLook(); }, Never);
+	Add(TAttribute<FText>::CreateLambda([this] { return Explorer.IsValid() && Explorer->bQuiet ? LOCTEXT("SoundOn", "Sound on") : LOCTEXT("SoundOff", "Sound off"); }),
+		[this] { Explorer->bQuiet = !Explorer->bQuiet; }, Never);
 	Add(LOCTEXT("Quit", "Quit"), [] { FPlatformMisc::RequestExit(false); }, Never);
 	return SNew(SVerticalBox)
 		+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center)
@@ -628,10 +631,13 @@ void SHbwOverlay::FillPage()
 			About(10, Words(FText::FromString(Choice.Choice), "Bold", 12, Ink));
 			About(2, Words(FText::FromString(Choice.Reason), "Regular", 11, InkSoft));
 		}
+		About(10, Words(LOCTEXT("StagingSceneSound", "The sounds"), "Bold", 12, Ink));
+		About(2, Words(LOCTEXT("StagingSceneSoundWhy", "Every sound in the scene is ours too. Nobody knows how it sounded."), "Regular", 11, InkSoft));
 	}
 	else
 	{
 		About(8, Words(LOCTEXT("StagingWords", "The shape of the land is measured. The houses, walls, trees and fields are ours, and so is the line of the road between two places. Nobody knows how they looked."), "Regular", 13, Ink));
+		About(8, Words(LOCTEXT("StagingPeople", "The people are ours too, and so is every sound. What they say is only noise, because nobody wrote down such talk."), "Regular", 13, Ink));
 		if (Place.Id == TEXT("place.jerusalem"))
 		{
 			About(8, Words(LOCTEXT("StagingCity", "The city wall is a plain stand-in. We have no cited line for it yet."), "Regular", 13, Ink));
@@ -640,7 +646,7 @@ void SHbwOverlay::FillPage()
 		{
 			About(8, Words(LOCTEXT("StagingTemple", "The sizes of the temple come from the sources on this page. Where they disagree, we built the first view and list the others."), "Regular", 13, Ink));
 			About(8, Words(LOCTEXT("StagingTempleOurs", "Ours are the spot of the courts on the platform, the thickness of the walls, the carving, the colours of the stone, the stairs outside and the pattern of the curtain."), "Regular", 13, Ink));
-			About(8, Words(LOCTEXT("StagingTempleTime", "Herod's builders were still at work when Jesus was born. We show it finished, in the morning, and without people. The fortress Antonia is not built yet."), "Regular", 13, Ink));
+			About(8, Words(LOCTEXT("StagingTempleTime", "Herod's builders were still at work when Jesus was born. We show it finished, in the morning. The fortress Antonia is not built yet."), "Regular", 13, Ink));
 		}
 	}
 

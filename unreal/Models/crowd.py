@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import moments  # noqa: E402
 import temple  # noqa: E402
-from cast.crowd import CLIPS, STRIDE_M, WALKS as WALKING, WIDE, recordings  # noqa: E402
+from cast.crowd import CLIPS, STRIDE_M, STRIKES, WALKS as WALKING, WIDE, recordings  # noqa: E402
 from cast.timeline import FPS  # noqa: E402
 
 GAP_M = 1.0  # between two points of a path
@@ -204,7 +204,7 @@ def save(place, at, on_land, rounds, everybody):
             models[name] = {'stride': STRIDE_M if clip in WALKING else 0, 'seconds': CLIPS[clip].frames / FPS, 'wide': WIDE[who]}
     with open(os.path.join(moments.OUT, f'crowd_{place}.json'), 'w') as f:
         json.dump({'at': at, 'on_land': on_land, 'dyes': {name: {'real': linear(real), 'story': linear(story)} for name, (real, story) in DYES.items()},
-                   'models': models, 'rounds': rounds, 'people': everybody}, f)
+                   'models': models, 'strikes': STRIKES, 'rounds': rounds, 'people': everybody}, f)
     walkers = sum('round' in p for p in everybody)
     print(f'{place}: {len(everybody)} of them, and {walkers} walk')
 

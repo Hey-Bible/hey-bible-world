@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crowd  # noqa: E402
 import temple  # noqa: E402
 from cast import looped  # noqa: E402
-from cast.crowd import PEOPLE  # noqa: E402
+from cast.crowd import PEOPLE, STRIKES, step_of  # noqa: E402
 
 
 def built():
@@ -23,6 +23,24 @@ def built():
     floor.h, floor.gap = temple.heights(*np.meshgrid(line, line), flat), temple.FLOOR_GAP
     floor.room, floor.cell = temple.free_room(b.solids, b.rounds), temple.FLOOR_GAP
     return floor
+
+
+class StepTest(unittest.TestCase):
+    def test_a_foot_on_the_ground_goes_back_as_fast_as_the_walk(self):
+        stance, travel = 0.5, 0.45
+        for phase in np.arange(0, stance - 0.02, 0.05):
+            (one, up), (other, _) = step_of(phase, stance, travel), step_of(phase + 0.01, stance, travel)
+            self.assertAlmostEqual((one - other) / 0.01, travel / stance, places=6)
+            self.assertEqual(up, 0)
+
+    def test_a_foot_comes_down_where_it_lifts_off_no_more(self):
+        ahead, up = step_of(0.999, 0.5, 0.45)
+        self.assertAlmostEqual(ahead, step_of(0, 0.5, 0.45)[0], places=3)
+        self.assertLess(up, 0.01)
+        self.assertGreater(step_of(0.75, 0.5, 0.45)[1], 0.99)
+
+    def test_feet_come_down_in_turn(self):
+        self.assertAlmostEqual(STRIKES[1] - STRIKES[0], 0.5)
 
 
 class CrowdTest(unittest.TestCase):

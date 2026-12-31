@@ -1,0 +1,19 @@
+[
+  {"t": 4, "do": "stand", "x": 15.5, "y": 1.5, "above": 1.65, "heading": 315, "tilt": -6},
+  {"t": 9, "do": "measure", "on": true},
+  {"t": 13, "do": "measure", "on": false, "name": "storybook, well, with sound"},
+  {"t": 13.2, "do": "film", "on": true},
+  {"t": 16, "do": "click", "x": 0.744, "y": 0.043},
+  {"t": 18, "do": "shot", "name": "1-off-by-mouse"},
+  {"t": 19, "do": "down", "key": "M"},
+  {"t": 19.1, "do": "up", "key": "M"},
+  {"t": 22, "do": "film", "on": false},
+  {"t": 22.1, "do": "shot", "name": "2-on-by-key"},
+  {"t": 23, "do": "click", "x": 0.832, "y": 0.043},
+  {"t": 25, "do": "shot", "name": "3-page"},
+  {"t": 26, "do": "down", "key": "L"},
+  {"t": 26.1, "do": "up", "key": "L"},
+  {"t": 38, "do": "measure", "on": true},
+  {"t": 42, "do": "measure", "on": false, "name": "realistic, well, with sound"},
+  {"t": 43, "do": "quit"}
+]
