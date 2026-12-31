@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import moments  # noqa: E402
-from cast import face_rows, looped  # noqa: E402
+from cast import face_rows, looped, story_crowd  # noqa: E402
 from cast.crowd import PEOPLE  # noqa: E402
 from cast.stage import BUILD  # noqa: E402
 
@@ -138,7 +138,7 @@ def main():
                 bare[who] = Bare(who)
             moves, off = real_moves(name, model, bare[who])
         else:
-            moves, off = face_rows.drawn({slot: at for slot, (at, _, _) in model.items()}), 0
+            moves, off = face_rows.drawn({slot: at for slot, (at, _, _) in model.items()}, story_crowd.LOOKS[who]['hair']), 0
             moves = {slot: m for slot, m in moves.items() if m.any()}
         print(f'[faces] {look} {name}: {len(moves)} surfaces, eyes off by {1000 * off:.2f} mm, millimetres at most: {write(folder, name, model, moves)}', flush=True)
 
