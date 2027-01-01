@@ -82,7 +82,7 @@ def main():
     straw, wool = basket()
     clay = merge([oven(), jar(3.55, 7.75, 0.74, 0.22), jar(3.02, 7.86, 0.52, 0.165, 0.7), jar(3.95, 7.30, 0.46, 0.15, 1.9)])
     straw = merge([straw, mat(-2.35, 5.05, -0.45, 6.55)])
-    parts = [(slot, *mesh, normals(*mesh)) for slot, mesh in (('Stone', walls()), ('Earth', floor()), ('Clay', clay), ('Straw', straw), ('Wool', wool))]
+    parts = [(slot, *mesh, normals(*mesh)) for slot, mesh in (('Stone', walls()), ('Earth', floor()), ('Clay', clay), ('Straw', straw), ('Fleece', wool))]
     write_glb(os.path.join(OUT, 'yard.glb'), 'yard', parts)
     print(f'yard: {sum(len(p[2]) for p in parts)} triangles')
 

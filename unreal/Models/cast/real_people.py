@@ -313,7 +313,8 @@ class Figure:
         self.layers.append((tunic, self.skin, 0.004, 0.03))
 
         a, m, d = cloth.belt_line(self, waist, 0.020)
-        belt = cloth.cord(f'{name}-belt', (a, m, d), waist, 0.006, leather, tall=3.4)
+        girdle = self.material(f'belt_{name}', paint.weave(self.folder, f'belt_{name}', look['belt'], seed=5)) if 'belt' in look else leather
+        belt = cloth.cord(f'{name}-belt', (a, m, d), waist, 0.006, girdle, tall=3.4)
         cloth.flat_uv(belt, 0.1)
         cloth.share_weights(belt, self.body, TRUNK)
         self._bones(belt)
