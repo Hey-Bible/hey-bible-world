@@ -51,6 +51,20 @@ class CountryTest(unittest.TestCase):
         for x, y in ((patch.x0 + s, patch.y0 + 0 * s + country.HALF_M), (patch.x0 + 0 * s - country.HALF_M, patch.y0 + s)):
             np.testing.assert_allclose(patch.ground(x, y)[0], c.on_mesh(x, y), atol=1e-6)
 
+    def test_a_village_added_later_clears_its_own_ground_and_moves_nothing_else(self):
+        c = self.land(lambda x, y: 600 + 0 * x)
+        x = np.linspace(-1500, 1500, 400)
+        items = journey.Items()
+        items.put('olive_0', x, 0 * x - 20, 600.0, 0.0, 1.0)
+        before = items.of['olive_0'][0]
+        self.assertEqual(len(journey.off_later(c, items).of['olive_0'][0]), 400)
+        c.info['stops'] = [{**STOP, 'seed': 3}]
+        patch = country.Patch(c, c.info['stops'][0])
+        kept = journey.off_later(c, items).of['olive_0'][0]
+        near = np.abs(before[:, 0] - patch.x0) <= country.HALF_M + 4
+        self.assertTrue(near.any())
+        np.testing.assert_array_equal(kept, before[~near])
+
     def test_pieces_run_on_under_each_other(self):
         c = self.land(lambda x, y: 600 + 0 * x)
         patch = country.Patch(c, STOP)

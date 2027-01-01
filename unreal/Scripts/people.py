@@ -75,6 +75,11 @@ PEOPLE = {
         'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
         'hair_colour': {'WhiteAmount': 0.8, 'hairMelanin': 0.4},
     },
+    'elizabeth': {
+        'preset': 'Grace', 'blend': {'Grace': 0.5, 'Sunita': 0.5}, 'size': 0.93, 'chest': 0.85, 'skin': {'u': 0.50, 'v': 0.58, 'show_top_underwear': False},
+        'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.7, 'hairMelanin': 0.45},
+    },
 }
 
 

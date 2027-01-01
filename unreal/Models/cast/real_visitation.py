@@ -14,7 +14,7 @@ LOOKS = {
     'mary': TEMPLE['mary'],
     'elizabeth': {
         **TEMPLE['anna'], 'macro': {'gender': 0.0, 'age': 0.80, 'muscle': 0.40, 'weight': 0.50, 'height': 0.42, 'cupsize': 0.45},
-        'shape': {'stomach/stomach-pregnant-incr': 0.75}, 'tunic': (0.44, 0.25, 0.17), 'veil': (0.76, 0.71, 0.60), 'hem': 0.07, 'flare': 0.37,
+        'shape': {'stomach/stomach-pregnant-incr': 1.0}, 'belt_up': 0.11, 'tunic': (0.44, 0.25, 0.17), 'veil': (0.76, 0.71, 0.60), 'hem': 0.07, 'flare': 0.34,
     },
 }
 
@@ -54,23 +54,23 @@ class Visiting(Meeting):
 
 
 class Welcoming(Meeting):
-    """Elizabeth. One hand lies under her belly. When the child leaps, both hands go to it, and then she goes to Mary."""
+    """Elizabeth. One hand lies on her belly. When the child leaps, both hands go to it, and then she goes to Mary."""
 
     def tilts(self, m):
         down = 1 - m.turning + 0.9 * m.amazed
         return {'spine_02': 2 * down, 'neck_01': 6 * down, 'head': 9 * down - 3 * m.turning}
 
     def belly(self, side, up):
-        """The wrist of a hand that lies on her belly, `up` metres above its middle. It is measured on the body, and the cloth lies over it."""
+        """The wrist of a hand that lies on her belly, `up` metres above its middle. It is measured on the body. There is room for the cloth under the hand, or it would be caught there."""
         if not hasattr(self, 'front'):
             at = self.points[self.trunk & (np.abs(self.points[:, 0]) < 0.03)]
             self.front = Vector(at[np.argmin(np.where((at[:, 2] > 0.75) & (at[:, 2] < 1.2), at[:, 1], 9.0))]) - self.joint('pelvis')
             print(f'{self.name}: her belly is {-self.front.y:.3f} m before her hips and {self.front.z:.3f} m above them')
-        return self.bones.head('pelvis') + self.front + Vector((side * 0.135, 0.030, up))
+        return self.bones.head('pelvis') + self.front + Vector((side * 0.150, -0.012, up))
 
     def grip(self, m, s, side, chest, breath, swing):
-        on = (self.belly(side, 0.075 + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.36, -0.22)), Vector((-side * 0.35, 1, 0.0)), 16)
-        under = (self.belly(side, -0.085 + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.36, 0.05)), Vector((-side * 0.25, 1, 0.35)), 18)
+        on = (self.belly(side, 0.060 + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.22, -0.16)), Vector((-side * 0.22, 1, -0.05)), 20)
+        under = (self.belly(side, -0.030 + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.22, -0.05)), Vector((-side * 0.22, 1, 0.15)), 20)
         rest = self.hanging(s, side, breath, swing) if s == 'r' else under
         held, sings = joined(m), smoothstep((m.praise - 0.15) / 0.6)
         felt = m.amazed * (1 - held)

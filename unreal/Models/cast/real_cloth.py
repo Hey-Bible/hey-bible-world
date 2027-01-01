@@ -227,7 +227,8 @@ def oval(levels, half, middle, deep, folds, segments=120):
 def trunk(figure, hem, ease, flare, folds):
     """The solid that a garment is cut from, around the body from the hem to the neck, and the height of the waist."""
     at, bone = figure.points, figure.joint
-    neck, chest, waist, hip = bone('neck_01').z - 0.02, bone('upperarm_l').z - 0.11, bone('spine_02').z, bone('thigh_l').z - 0.03
+    raised = figure.look.get('belt_up', 0.0)  # a woman with child ties it above her belly
+    neck, chest, waist, hip = bone('neck_01').z - 0.02, bone('upperarm_l').z - 0.11, bone('spine_02').z + raised, bone('thigh_l').z - 0.03
     ribs = (waist + chest) / 2
     body = rings(at, figure.trunk, [waist, ribs, chest])
     hips = rings(at, figure.trunk, [hip])[0]
@@ -237,10 +238,15 @@ def trunk(figure, hem, ease, flare, folds):
     front = [body[0, 1], body[0, 1], min(hips[1], body[0, 1]), body[0, 1], body[1, 1], body[2, 1], body[2, 1] * 0.55, bone('neck_01').y - 0.07]
     back = [body[0, 2], body[0, 2], max(hips[2], body[0, 2]), body[0, 2], body[1, 2], body[2, 2], body[2, 2] * 0.85, bone('neck_01').y + 0.075]
     room = [0.0, 0.0, ease + 0.03, ease + 0.02, ease, ease * 0.8, 0.02, 0.0]
+    waves = [folds, folds, folds * 0.8, folds * 0.35, 0, 0, 0, 0]
+    if raised:
+        belly = min(((*rings(at, figure.trunk, [z])[0], z) for z in np.linspace(hip, waist, 9)[1:-1]), key=lambda ring: ring[1])
+        for line, value in ((level, belly[3]), (half, max(belly[0], body[0, 0]) + ease + 0.02), (front, belly[1]), (back, belly[2]), (room, ease + 0.02), (waves, folds * 0.5)):
+            line.insert(3, value)
     middle = [(f + b) / 2 for f, b in zip(front, back)]
     deep = [(b - f) / 2 + e for f, b, e in zip(front, back, room)]
     deep[0], deep[1] = flare * 0.85, flare * 0.8
-    return oval(level, half, middle, deep, [folds, folds, folds * 0.8, folds * 0.35, 0, 0, 0, 0]), waist
+    return oval(level, half, middle, deep, waves), waist
 
 
 def tunic(name, figure, material, hem=0.16, voxel=0.019, ease=0.035, sleeve=(0.068, 0.080, 0.100), flare=0.31, folds=0.085):

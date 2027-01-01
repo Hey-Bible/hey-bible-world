@@ -15,8 +15,8 @@ import annunciation  # noqa: E402
 
 # On the stage, in metres right of and forward from the viewpoint.
 YARD = (-5.6, -0.4, 5.6, 8.2)  # left, front, right, back, with its walls
-GATE = (5.2, 3.0, 5.6, 4.5)  # the gap in the wall on the right
-PATH = (5.6, 2.6, 14.8, 4.9)  # the level ground outside the gate, where Mary comes up
+GATE = (5.2, 3.35, 5.6, 4.95)  # the gap in the wall on the right
+PATH = (5.6, 2.9, 14.8, 5.2)  # the level ground outside the gate, where Mary comes up
 HOUSE_AT = (-3.9, 10.85)  # on the left, so that the hills can be seen beside it
 
 
