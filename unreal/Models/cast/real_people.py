@@ -292,6 +292,8 @@ class Figure:
         wool = self.material(f'tunic_{name}', {**weave, 'kind': 'shining'} if look.get('shines') else weave)
         leather = self.material('leather', paint.grain(self.folder, 'leather', (0.24, 0.145, 0.085), 40, 0.6, 'leather', 30, 20, 1.5))
         self.core = cloth.plain_copy(self.body, 0.16)
+        if look.get('light_hands'):
+            self._without_hands(self.core)
         self._bones(self.core)
         cloth.solid(self.core, 0.012, 8.0 * self.GRIP)
         self.floor_parts = self._ground()
@@ -330,12 +332,17 @@ class Figure:
         if self.staff:
             self._staff()
 
+    def _without_hands(self, obj):
+        """For somebody whose hands lie on her own clothes: the cloth would cling to them and be pulled along."""
+        hands = {g.index for g in obj.vertex_groups if g.name.startswith(('hand_', 'thumb_', 'index_', 'middle_', 'ring_', 'pinky_'))}
+        keep_points(obj, np.array([sum(e.weight for e in v.groups if e.group in hands) < 0.3 for v in obj.data.vertices]))
+
     def _cuffs(self, p):
         """1 at the ends of the sleeves: they are held a little, so that the sleeves do not ride up."""
-        out = np.zeros(len(p))
+        out, near = np.zeros(len(p)), 0.13 if self.look.get('light_hands') else 0.2  # a wide skirt comes close to the wrists
         for s in 'lr':
             t, far = cloth.along(p, self.joint(f'lowerarm_{s}'), self.joint(f'hand_{s}'))
-            out = np.maximum(out, (far < 0.2) * np.clip((t - 0.55) / 0.2, 0, 1))
+            out = np.maximum(out, (far < near) * np.clip((t - 0.55) / 0.2, 0, 1))
         return out
 
     def _sleeves(self, p):

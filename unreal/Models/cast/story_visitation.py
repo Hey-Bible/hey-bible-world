@@ -10,7 +10,7 @@ from .story_temple import HANGING, RISING, SWINGING, Person, Thankful, both, sha
 from .timeline import lerp, smoothstep
 
 story.LOOKS['elizabeth'] = {
-    'robe': 'terracotta', 'fold': 'terracotta-deep', 'under': 'cream', 'sash': 'wheat', 'cloth': 'cream', 'band': None,
+    'robe': 'terracotta', 'fold': 'terracotta-deep', 'under': 'cream', 'sash': 'cream', 'cloth': 'wheat', 'band': None,
     'hair': 'grey-hair', 'beard': None, 'height': 0.92, 'nod': 14, 'brow': 0.006, 'kind': 0.007,
 }
 BOW_DEG = 7  # how far a figure who has arrived leans ahead
@@ -89,7 +89,7 @@ class Welcoming(Thankful):
             for v, at in zip(fold.vertices, rounded(([tuple(v.co) for v in fold.vertices], []))[0]):
                 v.co = at
         girdle = g.tube([(0.224 * math.sin(a), 0.187 * math.cos(a), 1.045, 0.021) for a in (math.tau * k / 48 for k in range(49))], 10, 1)
-        kit.mesh(name + '-girdle', rounded(girdle), 'wheat', self.body)
+        kit.mesh(name + '-girdle', rounded(girdle), look['sash'], self.body)
 
     def reach(self, m):
         held, sings = joined(m), smoothstep((m.praise - 0.15) / 0.6)

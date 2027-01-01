@@ -101,8 +101,8 @@ shots:
     key_frame_at: 3
     shows: [mary]
     camera:
-      from: { at: [-0.9, 0.9, 1.75], look_at: [6.6, 4.3, 1.0], lens_mm: 27 }
-      to: { at: [-0.7, 1.1, 1.7], look_at: [6.2, 4.3, 1.0], lens_mm: 27 }
+      from: { at: [-0.6, 3.6, 1.7], look_at: [6.6, 4.0, 1.15], lens_mm: 30 }
+      to: { at: [-0.3, 3.62, 1.65], look_at: [6.6, 4.05, 1.1], lens_mm: 30 }
     cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0, 0.5] }
   - id: greeting
     verses: ["Luke 1:40-41"]

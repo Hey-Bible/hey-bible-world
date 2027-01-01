@@ -14,7 +14,7 @@ LOOKS = {
     'mary': TEMPLE['mary'],
     'elizabeth': {
         **TEMPLE['anna'], 'macro': {'gender': 0.0, 'age': 0.80, 'muscle': 0.40, 'weight': 0.50, 'height': 0.42, 'cupsize': 0.45},
-        'shape': {'stomach/stomach-pregnant-incr': 1.0}, 'belt_up': 0.11, 'tunic': (0.44, 0.25, 0.17), 'veil': (0.76, 0.71, 0.60), 'hem': 0.07, 'flare': 0.34,
+        'shape': {'stomach/stomach-pregnant-incr': 1.0}, 'belt_up': 0.11, 'light_hands': True, 'tunic': (0.35, 0.21, 0.15), 'veil': (0.46, 0.37, 0.25), 'hem': 0.07, 'flare': 0.34,
     },
 }
 
@@ -66,11 +66,12 @@ class Welcoming(Meeting):
             at = self.points[self.trunk & (np.abs(self.points[:, 0]) < 0.03)]
             self.front = Vector(at[np.argmin(np.where((at[:, 2] > 0.75) & (at[:, 2] < 1.2), at[:, 1], 9.0))]) - self.joint('pelvis')
             print(f'{self.name}: her belly is {-self.front.y:.3f} m before her hips and {self.front.z:.3f} m above them')
-        return self.bones.head('pelvis') + self.front + Vector((side * 0.150, -0.012, up))
+        return self.bones.head('pelvis') + self.front + Vector((side * 0.140, 0.016, up))
 
     def grip(self, m, s, side, chest, breath, swing):
-        on = (self.belly(side, 0.060 + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.22, -0.16)), Vector((-side * 0.22, 1, -0.05)), 20)
-        under = (self.belly(side, -0.030 + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.22, -0.05)), Vector((-side * 0.22, 1, 0.15)), 20)
+        # One hand lies a little higher than the other, both flat and with the fingers round her.
+        on = (self.belly(side, (0.055 if s == 'r' else -0.045) + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.34, -0.20 if s == 'r' else 0.02)), Vector((-side * 0.34, 1, -0.05 if s == 'r' else 0.25)), 6)
+        under = (self.belly(side, -0.060 + 0.003 * breath), Vector((side * 0.85, 0.45, -0.3)), Vector((-side, -0.34, 0.02)), Vector((-side * 0.34, 1, 0.30)), 6)
         rest = self.hanging(s, side, breath, swing) if s == 'r' else under
         held, sings = joined(m), smoothstep((m.praise - 0.15) / 0.6)
         felt = m.amazed * (1 - held)

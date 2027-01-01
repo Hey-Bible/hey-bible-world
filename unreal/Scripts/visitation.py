@@ -32,7 +32,7 @@ def light(look, spots):
     """What the bright ground and the walls throw back at the two. Without it their faces are dark under their veils."""
     if look == 'Story':
         return
-    part = lamp('Light from the walls', spots['faces'], 0.0, 40.0, BOUNCED, 7.0, '', size=60)
+    part = lamp('Light from the walls', spots['faces'], 0.0, 14.0, BOUNCED, 7.0, '', size=60)
     part.get_owner().tags = []  # it is there all the time
     put(part, cast_shadows=False)
 

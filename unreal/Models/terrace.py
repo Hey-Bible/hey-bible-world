@@ -88,7 +88,7 @@ def vine(rng):
     at = np.concatenate(at)
     count = len(at)
     # Broad leaves with five points. They lie flat to the light, a little tipped, and the shoots' leaves hang.
-    turn, long = rng.uniform(0, math.tau, count), rng.uniform(0.065, 0.105, count)
+    turn, long = rng.uniform(0, math.tau, count), rng.uniform(0.095, 0.150, count)
     rim = np.array([(0, -0.55), (0.62, -0.72), (0.55, -0.12), (1.0, 0.20), (0.42, 0.36), (0, 1.1), (-0.42, 0.36), (-1.0, 0.20), (-0.55, -0.12), (-0.62, -0.72)])
     up = rng.normal(size=(count, 3)) * 0.38 + [0, -0.12, 1]
     up /= np.linalg.norm(up, axis=1, keepdims=True)
