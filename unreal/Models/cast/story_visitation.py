@@ -88,7 +88,7 @@ class Welcoming(Thankful):
             fold = bpy.data.objects[f'{name}-fold{k}'].data
             for v, at in zip(fold.vertices, rounded(([tuple(v.co) for v in fold.vertices], []))[0]):
                 v.co = at
-        girdle = g.tube([(0.224 * math.sin(a), 0.187 * math.cos(a), 1.045, 0.021) for a in (math.tau * k / 48 for k in range(49))], 10, 1)
+        girdle = g.tube([(0.211 * math.sin(a), 0.173 * math.cos(a), 1.045, 0.021) for a in (math.tau * k / 48 for k in range(49))], 10, 1)
         kit.mesh(name + '-girdle', rounded(girdle), look['sash'], self.body)
 
     def reach(self, m):

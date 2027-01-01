@@ -23,7 +23,8 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 - **Elizabeth's belly first looked like a ball** stuck onto her robe in the storybook look. The robe is pushed out from inside now, and falls from there.
 - **Her lifelike robe tangled.** The belt ran across her belly, and her hands caught the cloth. The belt is tied above the belly now, and there is room under her hands.
 - **Her veil looked like long white hair,** and after that like blond hair. It is green now.
-- **Mary's hands hid Elizabeth's face** when she lifted them to sing. She holds them wider now.
+- **Mary's hands hid Elizabeth's face** when she lifted them to sing. She holds them wider and lower now.
+- **A jar stood at Mary's face.** In one picture it looked like a third arm, and in the next as if she drank from it. It is gone.
 
 ## Cost
 
