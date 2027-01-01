@@ -48,7 +48,7 @@ class Visiting(Meeting):
         loose, held = self.hanging(s, side, breath, swing), joined(m)
         wrist, *others = between(loose, self.clasped(side, breath), held)
         hand = wrist + Vector((side * 0.02, -0.08, 0)) * math.sin(math.pi * held), *others
-        lifted = (chest + Vector((side * 0.34, -0.17, 0.15 + 0.006 * breath)), Vector((side * 0.8, 0.1, -0.8)), Vector((side * 0.16, -0.12, 1)), Vector((-side * 0.35, -0.9, 0.15)), 3)
+        lifted = (chest + Vector((side * 0.36, -0.20, 0.055 + 0.006 * breath)), Vector((side * 0.8, 0.1, -0.8)), Vector((side * 0.16, -0.12, 1)), Vector((-side * 0.35, -0.9, 0.15)), 3)
         wrist, *others = between(hand, lifted, m.praise)
         return wrist + Vector((side * 0.06, -0.04, 0)) * math.sin(math.pi * m.praise), *others
 

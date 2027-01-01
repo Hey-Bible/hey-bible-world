@@ -22,6 +22,7 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 - **The new village moved every tree in the land.** All villages and trees drew from one row of random numbers, so one more village changed what came after it. It has its own numbers now, and nothing else has moved.
 - **Elizabeth's belly first looked like a ball** stuck onto her robe in the storybook look. The robe is pushed out from inside now, and falls from there.
 - **Her lifelike robe tangled.** The belt ran across her belly, and her hands caught the cloth. The belt is tied above the belly now, and there is room under her hands.
+- **Her veil looked like long white hair,** and after that like blond hair. It is green now.
 - **Mary's hands hid Elizabeth's face** when she lifted them to sing. She holds them wider now.
 
 ## Cost
