@@ -37,7 +37,7 @@ Most of this picture is staging, and the page in the app says so. Luke says that
 
 ## Decided
 
-Bobby turned down the first version because of the face and the seats. He liked the faces of the second one "a lot better", and asked for less hair on the storybook boy and for smiles that come at the end and not all the time while people talk.
+Bobby turned down the first version because of the face and the seats. He liked the faces of the second one "a lot better", and asked for less hair on the storybook boy and for smiles that come at the end and not all the time while people talk. He said yes to the third version on January 1, 2027, and to Gabriel and Mary in Nazareth as the next scene.
 
 ## Cost
 
