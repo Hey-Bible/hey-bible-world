@@ -95,7 +95,7 @@ def grave(name, who, m, speaks):
     if speaks > 0.05:
         return True
     if name == 'annunciation':  # "she was greatly troubled" (Luke 1:29): both smile only when she has said yes
-        return m.turning > 0.3 and m.time < face_life.CONSENTED_S
+        return m.time < face_life.CONSENTED_S
     if name == 'visitation':  # she who speaks is earnest, and she who hears it is glad
         return m.praise > 0.02 and m.time < face_life.SUNG_S if who == 'mary' else m.telling > 0.02 and m.praise < 0.02
     if name != 'teachers':

@@ -75,6 +75,16 @@ def import_cast(data, game, wanted=('story', 'real')):
                 heads.import_motion(os.path.join(folder, file), target)
 
 
+def import_shared(data, game, names):
+    """Recordings that a look takes from the folder of the other one, such as 'Story/glow'. They are needed also when only one look is built."""
+    for name in names:
+        look, file = name.split('/')
+        path = os.path.join(data, look.lower(), f'{file}.abc')
+        if not os.path.exists(path):
+            raise RuntimeError(f'{path} is missing, and both looks need it: run cast_story.py first')
+        import_cache(path, f'{game}/{look}')
+
+
 # ---- Materials ----
 
 def cues():
@@ -338,7 +348,10 @@ def put_cast(look, stage, heading):
     """The cast is animated in stage metres, so one actor at the viewpoint, turned to the heading, sets it all down."""
     x, y, z = stage
     for name, material_of in look.cast().items():
-        asset = unreal.load_asset(f'{look.GAME}/{name}' if '/' in name else f'{look.GAME}/{look.CAST}/{name}')
+        path = f'{look.GAME}/{name}' if '/' in name else f'{look.GAME}/{look.CAST}/{name}'
+        if not assets.does_asset_exist(path):
+            raise RuntimeError(f'{path} is missing: run the cast step first')
+        asset = unreal.load_asset(path)
         actor = scene.actors.spawn_actor_from_class(unreal.GeometryCacheActor, unreal.Vector(x * 100, -y * 100, z * 100), unreal.Rotator(0, 0, heading))
         actor.set_actor_label(f'cast_{name}')
         actor.tags = ['clock']
@@ -393,15 +406,16 @@ def run(words, data, game, story_materials, real_materials, *levels):
         layout = json.load(f)
     if 'models' in steps:
         scene.import_models(os.path.join(data, 'models'), f'{game}/Meshes')
+    skipped = {'real': 'Storybook', 'story': 'Realistic'}
+    wanted = [look for look in levels if look.NAME not in [skipped[w] for w in steps if w in skipped]]
     if 'cast' in steps:
         import_cast(data, game, [w for w in ('story', 'real') if w in steps] or ('story', 'real'))
+        import_shared(data, game, sorted({name for look in wanted for name in look.cast() if '/' in name}))
     if 'materials' in steps:
         if 'real' not in steps:
             story_materials(layout['heading_deg'])
         if 'story' not in steps:
             real_materials(layout['heading_deg'])
     if 'levels' in steps:
-        skipped = {'real': 'Storybook', 'story': 'Realistic'}
-        for look in levels:
-            if look.NAME not in [skipped[w] for w in steps if w in skipped]:
-                build_level(look, layout)
+        for look in wanted:
+            build_level(look, layout)
