@@ -131,8 +131,8 @@ shots:
     key_frame_at: 4
     shows: [elizabeth, mary]
     camera:
-      from: { at: [3.15, 2.40, 1.52], look_at: [2.38, 4.5, 1.26], lens_mm: 35 }
-      to: { at: [3.00, 2.52, 1.50], look_at: [2.34, 4.5, 1.27], lens_mm: 35 }
+      from: { at: [2.90, 2.35, 1.52], look_at: [2.42, 4.5, 1.26], lens_mm: 35 }
+      to: { at: [2.78, 2.47, 1.50], look_at: [2.38, 4.5, 1.27], lens_mm: 35 }
     cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], joining: [1, 1], giving: [1, 1], telling: [0, 1] }
   - id: my-soul-magnifies
     verses: ["Luke 1:46-55"]
