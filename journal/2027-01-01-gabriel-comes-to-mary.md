@@ -13,7 +13,11 @@ Joseph proposed to go back to where the Christmas story starts for Mary: the ang
 - **Gabriel.** He looks like a young man with dark hair, in white linen with a golden belt. In the realistic look he also has a short beard. He has no wings and no halo. A soft light comes with him, and it grows a little when he speaks of the Holy Spirit. The Holy Spirit is not shown.
 - **It plays in the app** at Nazareth, and a visitor can walk around in the yard while it does.
 
-PICTURES
+![The storybook look: in a walled yard, Mary sits on a stone beside a basket of wool and holds a hand to her heart, and Gabriel stands before her in white with a golden belt.](media/2027-01-01-gabriel-greets-mary.jpg)
+
+![The realistic look: Gabriel, a young man with dark hair and a short beard, lifts one open hand as he speaks.](media/2027-01-01-gabriel-realistic.jpg)
+
+![The storybook look: Mary looks up with a smile and holds out both hands with the palms up.](media/2027-01-01-mary-says-yes.jpg)
 
 The film on the card is 90 seconds long, with sound, and shows the scene in both looks. SPEED
 
@@ -24,9 +28,10 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 - **The first lifelike Gabriel looked like a woman.** He had a soft face and reddish hair down to his chin, with white specks in it. We put five other faces side by side in the same sunlight, and chose one that is clearly a man's and suits Galilee. Then we did the same with his hair, because the first cut looked modern. The specks came from the lamp behind his head, and it hangs in front of him now.
 - **The storybook Gabriel first looked like an old man with a bun.** His hair also hung over his brows. We tried a beard on him as well, but then he looked like Joseph.
 - **He nearly talked over Mary.** His mouth still moved when she gave her answer. Now only one of them speaks at a time.
+- **The storybook Gabriel looked angry** while he said "do not be afraid", and his sleeve fell flat while he lifted his arm. His brows are kinder now, and the sleeve keeps its shape.
 - **Hands said the wrong thing.** Mary's yes looked like a shrug, and Gabriel's greeting looked like a claw. Her hands are low now with the palms up, and his fingers are straight.
 - **The hill came up through the yard.** The floor was laid on the rough shape of the land, which lies up to half a metre lower than the ground around the village. It lies on the fine one now.
 
 ## Cost
 
-Nothing was bought, and no new account was needed. SOUNDCOST
+Nothing was bought, and no new account was needed. Three AI models on Venice listened to the sound of the film, for a few cents at most. They heard wind and birds on a quiet day outdoors.
