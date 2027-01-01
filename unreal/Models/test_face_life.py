@@ -13,6 +13,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import face_life as life  # noqa: E402
 import face_rig as rig  # noqa: E402
+from cast import story_face  # noqa: E402
+from cast.timeline import Moment  # noqa: E402
 
 COUNT = 20 * life.FPS
 
@@ -128,6 +130,94 @@ class StandardFaceTest(unittest.TestCase):
         self.assertAlmostEqual(move('FACIAL_L_Eye', eyeLookLeftL=1)[4], life.FULL['Left'], delta=1)
         self.assertAlmostEqual(-move('FACIAL_L_Eye', eyeLookUpL=1)[3], life.FULL['Up'], delta=1)
         self.assertAlmostEqual(move('FACIAL_L_Eye', eyeLookDownL=1)[3], life.FULL['Down'], delta=1)
+
+
+class Part:
+    """Stands in for an object of Blender."""
+
+    location, rotation_euler, scale = (0, 0, 0), (0, 0, 0), (1, 1, 1)
+
+
+def drawn_face(**changes):
+    """A drawn face with one frame of life, and its parts by name."""
+    parts, blends = {}, []
+
+    class Kit:
+        @staticmethod
+        def blend(obj, mesh):
+            blends.append([])
+            return blends[-1].append
+    face = story_face.Face(Kit, None, lambda name: parts.setdefault(name, Part()))
+    does = {key: np.zeros(1) for key in ('eyeBlinkL', 'eyeLookLeftL', 'eyeLookRightL', 'eyeLookUpL', 'eyeLookDownL', 'mouthCornerPullL', 'jawOpen', 'browRaiseInL')}
+    awake, speaks = changes.pop('awake', False), changes.pop('speaks', 0.0)
+    does |= {key: np.array([value]) for key, value in changes.items()}
+    face.learn(does, [awake], np.array([speaks]))
+    return face, parts, dict(zip(('smile', 'opens', 'closed', 'open'), blends))
+
+
+class DrawnFaceTest(unittest.TestCase):
+    calm = Moment('', 0.0, 0.0, 0.0, 0.0)
+
+    def test_a_blink_flattens_the_eyes_where_they_are(self):
+        for awake, eye, other in ((False, 'closed1', 'open1'), (True, 'open1', 'closed1')):
+            face, parts, _ = drawn_face(eyeBlinkL=1.0, awake=awake)
+            face.update(0, self.calm)
+            self.assertLess(parts[eye].scale[2], 0.3)
+            self.assertAlmostEqual(parts[eye].location[2] + parts[eye].scale[2] * 0.018, 0.018)
+            self.assertLess(max(parts[other].scale), 0.01)
+            self.assertLess(max(parts['glint1'].scale), 0.01)
+
+    def test_a_mouth_opens_only_for_who_speaks(self):
+        for speaks in (0.0, 1.0):
+            face, _, blends = drawn_face(jawOpen=0.24, speaks=speaks)
+            face.update(0, self.calm)
+            self.assertEqual([blends[key] for key in ('opens', 'closed', 'open')], [[speaks], [1 - speaks], [speaks]])
+
+    def test_a_startled_mouth_is_round_and_the_only_one(self):
+        face, parts, blends = drawn_face(jawOpen=0.24, speaks=1.0, awake=True)
+        face.update(0, Moment('', 0.0, 1.0, 0.0, 1.0))
+        self.assertLess(max(parts['smile'].scale), 0.01)
+        self.assertEqual((blends['closed'], blends['open']), ([0.0], [0.0]))
+
+    def test_there_is_one_mouth_at_every_opening(self):
+        """The dark part never comes out over the edge of the smile, or it would look like a second mouth."""
+        shut = np.array(story_face.stroke(story_face.SMILE, story_face.LINE_M)[0])
+        for opening in np.linspace(0, 1, 6):
+            lips = shut + opening * (story_face.open_smile() - shut)
+            dark = story_face.dark(0) + opening * (story_face.dark(1) - story_face.dark(0))
+            for x, _, z in dark:
+                near = lips[np.abs(lips[:, 0] - x) < 0.004]
+                self.assertTrue(near[:, 2].min() - 1e-3 < z < near[:, 2].max() + 1e-3, (opening, x, z))
+
+    def test_a_smile_widens_and_eyes_slide_to_their_left(self):
+        face, parts, blends = drawn_face(mouthCornerPullL=0.25, eyeLookLeftL=0.5)
+        face.update(0, self.calm)
+        self.assertEqual(blends['smile'], [0.5])
+        self.assertGreater(parts['closed1'].rotation_euler[2], 0)  # against the clock seen from above
+
+    def test_brows_stay_under_the_headband(self):
+        face, parts, _ = drawn_face(browRaiseInL=1.0, awake=True)
+        face.update(0, Moment('', 0.0, 1.0, 0.0, 1.0))
+        self.assertEqual(parts['brow1'].location[2], story_face.HIGHEST_M)
+
+    def test_eyes_open_behind_closed_lids(self):
+        awake = [False] * 20 + [True] * 20
+        lids = story_face.closing(np.zeros(40), awake)
+        self.assertEqual((lids[19], lids[20]), (1.0, 1.0))
+        self.assertEqual((lids[10], lids[30]), (0.0, 0.0))
+
+    def test_only_simeon_opens_his_eyes_as_he_praises(self):
+        praise = Moment('', 0.0, 0.0, 0.0, 0.0, praise=1.0)
+        self.assertEqual([story_face.wide_open('presentation', who, praise) for who in ('simeon', 'anna', 'mary')], [True, False, False])
+
+    def test_a_drawn_head_looks_ahead(self):
+        turn = np.sqrt(0.5)
+        for turns, ahead in (((1, 0, 0, 0), (0, 5, 1)), ((turn, 0, 0, turn), (-5, 0, 1))):  # at rest along +y, and a quarter turn to its left
+            head = life.DrawnHead([turns], [(0, 0, 1)])
+            np.testing.assert_allclose([angle[0] for angle in head.angles(np.array([ahead], float))], 0, atol=1e-6)
+
+    def test_the_child_looks_at_those_who_come(self):
+        self.assertGreater(life.interest('magi', 'jesus', self.calm)['magus1'], 0)
 
 
 if __name__ == '__main__':

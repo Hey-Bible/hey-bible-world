@@ -6,6 +6,8 @@ Needs numpy. Run it after cast_real.py. Reads <name>.head.json, where each head 
 and <name>.face.bin beside it: how far each bone of the face moves in each frame. heads.py puts that on the heads in Unreal.
 The heads may stop before the scene does (cast_real.py --frames), if all of them stop at the same frame.
 
+The drawn faces of the storybook look follow it too: see cast/story_face.py.
+
 Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon and Anna.
 """
 import json
@@ -65,6 +67,14 @@ class Head:
         return np.degrees(np.arctan2(x, -y)), np.degrees(np.arctan2(z, np.hypot(x, y)))
 
 
+class DrawnHead(Head):
+    """The same for a drawn head, from its turns and its eyes. It looks along +y at rest, so it has half a turn more."""
+
+    def __init__(self, turns, eyes):
+        w, x, y, z = np.asarray(turns, float).T
+        self.turn, self.eyes = np.stack([-z, y, -x, w], -1), np.asarray(eyes, float)
+
+
 def places(scene, name, heads, now):
     """The things that can be looked at, by name: a point for every frame. `now` has a Moment for each."""
     count = len(now)
@@ -100,6 +110,8 @@ def interest(name, who, m):
             return {'child': 2, 'elder': 2, 'younger': 1, 'youth': 1} if 0.55 < m.arrival and m.time < 18 else {'child': 4, other: 1}
         return {'child': 5, 'mary': 1, 'joseph': 1}
     if name == 'magi':
+        if who == 'jesus':
+            return {'magus1': 2, 'magus2': 2, 'magus3': 2, 'mary': 1}
         return {'child': 3, 'magus1': 1, 'magus2': 1, 'magus3': 1} if who == 'mary' else {'child': 5, 'mary': 1}
     if who == 'simeon':
         return {'sky': 1} if m.praise > 0.45 else {'child': 4, 'mary': 1 if m.giving < 0.9 else 0}

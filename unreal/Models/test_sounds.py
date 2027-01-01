@@ -98,6 +98,15 @@ class SoundTest(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(folder)), ['raw', 'wind.wav'])
             self.assertEqual(os.listdir(os.path.join(folder, 'raw')), ['wind-b.mp3'])
 
+    def test_nobody_shouts_over_a_calmed_crowd(self):
+        murmur = np.random.default_rng(1).normal(0, 0.05, 4 * sounds.RATE)
+        loud = murmur.copy()
+        loud[2 * sounds.RATE:int(2.5 * sounds.RATE)] *= 10
+        calmed = sounds.calm(loud)
+        usual = np.median(sounds.level(loud))
+        self.assertLess(sounds.level(calmed).max(), 1.15 * sounds.OVER * usual)
+        np.testing.assert_allclose(calmed[:sounds.RATE], murmur[:sounds.RATE])
+
     def test_every_scene_with_a_sound_is_there(self):
         with open(os.path.join(moments.OUT, 'moments.json')) as f:
             text = f.read()

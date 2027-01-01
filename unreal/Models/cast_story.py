@@ -9,11 +9,13 @@ import sys
 
 import bpy
 import numpy as np
+from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from cast import story, story_magi, story_temple  # noqa: E402
+import face_life  # noqa: E402
+from cast import story, story_face, story_magi, story_temple  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
@@ -24,7 +26,7 @@ def moves(root):
     return [root, *root.children_recursive]
 
 
-def record(actors, kit, scene, total):
+def record(actors, faces, kit, scene, total):
     """One key per frame for everything that moves: the Alembic writer skips objects without keys."""
     parts = [o for o in bpy.data.objects if o.type in ('MESH', 'EMPTY')]
     tracks = {}
@@ -32,6 +34,8 @@ def record(actors, kit, scene, total):
         m = moment(scene, frame)
         for actor in actors:
             actor.update(m)
+        for face in faces:
+            face.update(frame, m)
         for obj in parts:
             for path in ('location', 'rotation_euler', 'scale'):
                 tracks.setdefault((obj, path), []).append(tuple(getattr(obj, path)))
@@ -52,6 +56,29 @@ def record(actors, kit, scene, total):
             curve.keyframe_points.foreach_set('co', flat)
             curve.keyframe_points.foreach_set('interpolation', [1] * total)
             curve.update()
+
+
+def faces_of(name, people, kit, scene, total):
+    """The faces of everybody who is awake, and what they do in every frame. People look at each other, so first it takes where all heads are."""
+    who_has = {person.root.name: person for person in people if isinstance(person, story.Figure)}
+    now, held = [moment(scene, frame) for frame in range(total)], {who: ([], []) for who in who_has}
+    for m in now:
+        for person in who_has.values():
+            person.update(m)
+        bpy.context.view_layer.update()
+        for who, (turns, eyes) in held.items():
+            at = who_has[who].neck.matrix_world
+            turns.append(tuple(at.normalized().to_quaternion()))
+            eyes.append(tuple(at @ Vector((0, story.HEAD_R[1], 0.018))))
+    heads = {who: face_life.DrawnHead(*lists) for who, lists in held.items()}
+    seen, faces = face_life.places(scene, name, heads, now), []
+    for who, person in who_has.items():
+        face = story_face.Face(kit, person, lambda part, who=who: bpy.data.objects[f'{who}-{part}'])
+        does = face_life.controls(name, who, heads[who], seen, now)
+        face.learn(does, [story_face.wide_open(name, who, m) for m in now], face_life.feelings(name, who, now)[2])
+        faces.append(face)
+        print(f'[face] {name}/{who}: {int((np.diff(face.lids) > 0.3).sum())} blinks, speaks in {int((face.says > 0.08).sum())} frames, open eyes in {int(face.awake.sum())}')
+    return faces
 
 
 def curves_of(owner):
@@ -126,7 +153,8 @@ def main():
     beasts = [props[kind] for kind in story.BEASTS if kind in props]
     if beasts:
         files['beasts'] = cast_of(lambda pair: story.Beast(kit, *pair), *[(prop, i) for prop in beasts for i in range(len(prop['placements']))])
-    record([actor for actors, _ in files.values() for actor in actors], kit, scene, total)
+    faces = faces_of(words[0], files['people'][0], kit, scene, total)
+    record([actor for actors, _ in files.values() for actor in actors], faces, kit, scene, total)
     for name, (_, roots) in files.items():
         export(folder, name, roots, total)
     for name in files:
