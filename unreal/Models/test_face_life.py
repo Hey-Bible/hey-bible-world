@@ -149,10 +149,10 @@ def drawn_face(**changes):
             return blends[-1].append
     face = story_face.Face(Kit, None, lambda name: parts.setdefault(name, Part()))
     does = {key: np.zeros(1) for key in ('eyeBlinkL', 'eyeLookLeftL', 'eyeLookRightL', 'eyeLookUpL', 'eyeLookDownL', 'mouthCornerPullL', 'jawOpen', 'browRaiseInL')}
-    awake, speaks = changes.pop('awake', False), changes.pop('speaks', 0.0)
+    awake, speaks, gravely = changes.pop('awake', False), changes.pop('speaks', 0.0), changes.pop('gravely', False)
     does |= {key: np.array([value]) for key, value in changes.items()}
-    face.learn(does, [awake], np.array([speaks]))
-    return face, parts, dict(zip(('smile', 'opens', 'closed', 'open'), blends))
+    face.learn(does, [awake], np.array([speaks]), [gravely or speaks > 0])
+    return face, parts, dict(zip(('smile', 'flat', 'opens', 'closed', 'shut', 'open'), blends))
 
 
 class DrawnFaceTest(unittest.TestCase):
@@ -171,23 +171,43 @@ class DrawnFaceTest(unittest.TestCase):
         for speaks in (0.0, 1.0):
             face, _, blends = drawn_face(jawOpen=0.24, speaks=speaks)
             face.update(0, self.calm)
-            self.assertEqual([blends[key] for key in ('opens', 'closed', 'open')], [[speaks], [1 - speaks], [speaks]])
+            np.testing.assert_allclose([blends[key][0] for key in ('flat', 'opens', 'closed', 'shut', 'open')], [speaks, speaks, 1 - speaks, 0, speaks])
 
     def test_a_startled_mouth_is_round_and_the_only_one(self):
         face, parts, blends = drawn_face(jawOpen=0.24, speaks=1.0, awake=True)
         face.update(0, Moment('', 0.0, 1.0, 0.0, 1.0))
         self.assertLess(max(parts['smile'].scale), 0.01)
-        self.assertEqual((blends['closed'], blends['open']), ([0.0], [0.0]))
+        self.assertEqual((blends['closed'], blends['shut'], blends['open']), ([0.0], [0.0], [0.0]))
 
     def test_there_is_one_mouth_at_every_opening(self):
         """The dark part never comes out over the edge of the smile, or it would look like a second mouth."""
-        shut = np.array(story_face.stroke(story_face.SMILE, story_face.LINE_M)[0])
-        for opening in np.linspace(0, 1, 6):
-            lips = shut + opening * (story_face.open_smile() - shut)
-            dark = story_face.dark(0) + opening * (story_face.dark(1) - story_face.dark(0))
-            for x, _, z in dark:
-                near = lips[np.abs(lips[:, 0] - x) < 0.004]
-                self.assertTrue(near[:, 2].min() - 1e-3 < z < near[:, 2].max() + 1e-3, (opening, x, z))
+        for line, wide in ((story_face.SMILE, 1.0), (story_face.LEVEL, story_face.SMALLER)):
+            shut = np.array(story_face.stroke(line, story_face.LINE_M)[0])
+            for opening in np.linspace(0, 1, 6):
+                lips = shut + opening * (story_face.open_smile(line, wide) - shut)
+                closed = story_face.dark(0, line, wide)
+                for x, _, z in closed + opening * (story_face.dark(1, line, wide) - closed):
+                    near = lips[np.abs(lips[:, 0] - x) < 0.004]
+                    self.assertTrue(near[:, 2].min() - 1e-3 < z < near[:, 2].max() + 1e-3, (line, opening, x, z))
+
+    def test_nobody_smiles_while_speaking(self):
+        face, _, blends = drawn_face(mouthCornerPullL=0.5, speaks=1.0)
+        face.update(0, self.calm)
+        self.assertAlmostEqual(blends['smile'][0], 0)
+        self.assertTrue(all(story_face.grave(name, 'simeon', self.calm, 1.0) for name in ('presentation', 'teachers')))
+
+    def test_a_smile_comes_back_a_moment_after_the_last_word(self):
+        talks = [False] * 30 + [True] * 60 + [False] * 60
+        level = story_face.levels(talks)
+        self.assertEqual(len(level), len(talks))
+        self.assertTrue((level[30:90] > 0.99).all() and level[95] > 0.99, 'level at every word and a little longer')
+        self.assertEqual((round(level[10], 6), round(level[130], 6)), (0, 0))
+        self.assertLess(np.abs(np.diff(level)).max(), 0.25, 'it comes and goes softly')
+
+    def test_his_parents_are_grave_and_the_scene_ends_with_his_smile(self):
+        asks, end = Moment('', 23.0, 0.0, 0.0, 0.0, turning=1.0, amazed=1.0), Moment('', 32.0, 0.0, 0.0, 0.0, turning=1.0, amazed=1.0, answer=1.0)
+        self.assertEqual([story_face.grave('teachers', who, asks, 0.0) for who in ('jesus', 'mary', 'teacher-old')], [True, True, True])
+        self.assertEqual([story_face.grave('teachers', who, end, 0.0) for who in ('jesus', 'mary', 'teacher-old')], [False, True, False])
 
     def test_a_smile_widens_and_eyes_slide_to_their_left(self):
         face, parts, blends = drawn_face(mouthCornerPullL=0.25, eyeLookLeftL=0.5)

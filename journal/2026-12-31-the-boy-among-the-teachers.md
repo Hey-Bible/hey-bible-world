@@ -32,10 +32,12 @@ Most of this picture is staging, and the page in the app says so. Luke says that
 - **His skin showed through his robe.** The lifelike heads come with a piece of chest, and it came through the cloth when he leaned forward. His robe has more room there now. Mary also held both arms straight out in front of her, and bends them now.
 - **The boy had the wrong face.** There are no children among the ready-made lifelike faces. Joseph took the most boyish of the grown-up ones and did not ask where such a face comes from. Bobby saw it at once: in the realistic look, Jesus looked like an African American woman, and not like a Jewish boy from Galilee. Mixing several of the faces and making them younger did not help: he looked like a young man, and in the sun of the scene like a pale one. Now he has a simpler face from MakeHuman, the program that his body and the people of the crowd come from, because it does have children. It is twelve years old, with an olive skin and dark hair, and it blinks, speaks and looks around like the others. Two of the teachers had the same fault and have other faces too. Nobody knows what Jesus looked like. Look at a new face from close by, and ask whether it suits the place and the time.
 - **In the storybook look the people sat in their seats and not on them.** They were drawn with crossed legs on the ground, and the block of stone went right through them. Now they sit on top of it with their feet on the ground. The new legs were missing in Unreal at first: when it reads a changed file over an old one, it leaves out every part whose name is new. Our script deletes the old one first now.
+- **The storybook people smiled while they talked.** Their mouths opened out of a smile, so even Mary, who had looked for her son for three days, asked him with a smile. Who talks has a level mouth now, in this scene and in the one with Simeon and Anna. In the ring they also listen with a calm face. Smiles come when something good has been said, and the boy smiles when he has given his answer. Mary and Joseph stay serious.
+- **The boy's storybook hair was too thick.** The first try at less hair left him with the hairline of an old man. It is short now, and lies closer to his head.
 
 ## Decided
 
-Bobby turned down the first version for these two faults, the face and the seats.
+Bobby turned down the first version because of the face and the seats. He liked the faces of the second one "a lot better", and asked for less hair on the storybook boy and for smiles that come at the end and not all the time while people talk.
 
 ## Cost
 

@@ -33,6 +33,7 @@ DART_S = 0.07  # how long the eyes need from one thing to the next
 BLINK_S, CLOSED = (2.4, 6.0), (0.35, 0.8, 1.0, 1.0, 0.75, 0.45, 0.2, 0.06)  # from one blink to the next, and how far the lids are closed in its frames
 SYLLABLES = (3.6, 5.2)  # a second
 SKY_UP, REST_UP = 13.0, -3.0  # degrees: who looks to the sky has lifted the head already, and who looks at nothing looks down a little
+ANSWERED_S = 31.0  # when the boy Jesus has said all to his mother: the scene ends with a smile, and not in the middle of a word
 SEEN = 45.0  # further round than this, somebody would have to turn the head
 ASIDE = {'gold': 80.0}  # but the child looks out of the corner of his eyes at the chest, which is held out close beside him
 
@@ -257,7 +258,7 @@ def feelings(name, who, now):
 def ring_feelings(who, m):
     """How much somebody around the boy Jesus smiles, marvels and speaks (Luke 2:46-49)."""
     if who == 'jesus':
-        return 0.30 + 0.10 * m.answer, 0.05, m.asking > 0.5 or m.answer > 0.4
+        return 0.30 + 0.10 * m.answer + (0.15 if m.time > ANSWERED_S else 0), 0.05, m.asking > 0.5 or 0.4 < m.answer and m.time < ANSWERED_S
     if who == 'mary':  # "in great distress"
         return 0.05, 0.45 * m.joining, m.pleading > 0.4 and m.answer < 0.05
     if who == 'joseph':

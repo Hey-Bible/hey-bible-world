@@ -75,7 +75,9 @@ def faces_of(name, people, kit, scene, total):
     for who, person in who_has.items():
         face = story_face.Face(kit, person, lambda part, who=who: bpy.data.objects[f'{who}-{part}'])
         does = face_life.controls(name, who, heads[who], seen, now)
-        face.learn(does, [story_face.wide_open(name, who, m) for m in now], face_life.feelings(name, who, now)[2])
+        speaks = face_life.feelings(name, who, now)[2]
+        gravely = [story_face.grave(name, who, m, loud) for m, loud in zip(now, speaks, strict=True)]
+        face.learn(does, [story_face.wide_open(name, who, m) for m in now], speaks, gravely)
         faces.append(face)
         print(f'[face] {name}/{who}: {int((np.diff(face.lids) > 0.3).sum())} blinks, speaks in {int((face.says > 0.08).sum())} frames, open eyes in {int(face.awake.sum())}')
     return faces

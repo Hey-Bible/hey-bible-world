@@ -68,6 +68,7 @@ class Kit:
 
 # People. A figure is about 1.65 m tall, faces +y and stands on z = 0.
 
+CURLS = (0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44  # where hair is, how large, and how lumpy
 LOOKS = {
     "shepherd-elder": {
         "robe": "sage", "fold": "sage-deep", "under": "cream", "sash": "terracotta", "cloth": "cream", "band": "brown",
@@ -249,8 +250,7 @@ class Figure:
                 tuck(band.data)
                 band.rotation_euler = (math.radians(6), 0, 0)
         else:
-            hair = g.puff((0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44)
-            kit.mesh(name + "-hair", hair, look["hair"], neck)
+            kit.mesh(name + "-hair", g.puff(*look.get("curls", CURLS)), look["hair"], neck)
             for side in (-1, 1):
                 kit.mesh(f"{name}-ear{side}", g.ellipsoid((side * 0.152, 0.01, -0.01), (0.022, 0.03, 0.038), 12, 8), "skin", neck)
 

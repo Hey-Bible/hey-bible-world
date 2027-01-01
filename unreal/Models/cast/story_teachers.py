@@ -10,6 +10,7 @@ story.LOOKS.update({
     'boy': {
         'robe': 'cream', 'fold': 'wheat-deep', 'under': 'white', 'sash': 'blue-pale', 'cloth': None, 'band': None,
         'hair': 'hair', 'beard': None, 'height': 0.82, 'nod': 0, 'brow': 0.007,
+        'curls': ((0, -0.030, 0.066), (0.160, 0.152, 0.126), 34, 0.12, 5, 72, 44),  # short hair
     },
     'teacher-old': {
         'robe': 'paper-shade', 'fold': 'stone', 'under': 'white', 'sash': 'blue-deep', 'cloth': 'white', 'band': 'blue-deep',
