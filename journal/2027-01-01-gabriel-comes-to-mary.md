@@ -35,7 +35,7 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 
 ## Decided
 
-Bobby turned down the first version on January 1, 2027, because nothing set the angel apart from people.
+Bobby turned down the first version on January 1, 2027, because nothing set the angel apart from people. He said yes to the second one the same day, and to Mary's visit to Elizabeth as the next scene.
 
 ## Cost
 
