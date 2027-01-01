@@ -239,6 +239,28 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 MetaHuman has no children, so the boy keeps the MakeHuman head that came with his body, which is twelve years old. `'face': 'own'` on his look makes it blink, speak, smile and look around: `cast/real_face.py` takes the times from `face_life.py` and the moves from `cast/face_rows.py`. He looks at the others, so they are recorded before him; after recording one of them again, record him again too. Where his head is goes to `jesus.look.json`, so that they can look at him. He is dressed 1.14 times as large, since the clothes are cut for grown people, and made small again when he is recorded (`GROWN` in `cast/real_teachers.py`).
 
+## Build Gabriel and Mary in Nazareth
+
+This scene needs the land, and the shared materials of the shepherds and the wise men. It plays by day, so it needs no night sky. The plan is [`scenes/nativity/annunciation.yaml`](../scenes/nativity/annunciation.yaml).
+
+```sh
+bun run unreal:scene nativity/annunciation
+
+<Blender's own python3> unreal/Models/annunciation.py
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/yard.py
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- annunciation
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- annunciation
+<Blender's own python3> unreal/Models/face_life.py annunciation
+UnrealEditor unreal/HeyBibleWorld.uproject -ExecutePythonScript="$PWD/unreal/Scripts/faces.py gabriel" -unattended   # his head, once
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/annunciation.py -unattended -AllowCommandletRendering
+```
+
+The courtyard is a level floor laid over the slope, and `annunciation.py` clears away what the land has there. It takes its heights from the fine ground around the village (`Patch` in `country.py`), not from the mesh of the whole country, which lies up to half a metre lower. The house is one of the village houses, and `yard.py` builds the rest.
+
+Mary sits as the people in the ring do. The cues say how far Gabriel has walked in (`arrival`), how far she has turned to him (`turning`), how troubled she is (`amazed`), how far he has lifted his hand to speak (`telling`), and how far she has lifted one hand to ask (`asking`) and opened both to say yes (`answer`). `glory` is how strongly he shines.
+
+The light around Gabriel is a hull that walks with him, recorded once by `cast_story.py` (`story/glow.abc`) for both looks. Only its far side is drawn, so he stands before the light from wherever a visitor looks. `story_aura.hlsl` and `real_aura.hlsl` paint it. His robe gives light by itself: in the storybook look with a colour that ends in `_glow`, in the realistic one because his look says `shines`. `test_annunciation.py` checks that only one of them speaks at a time, and only where Luke has them speak.
+
 ## Build the people in the temple and in Bethlehem
 
 Build Bethlehem and the land with the temple first. Then record the people, import them and say where they are:

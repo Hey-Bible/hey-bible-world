@@ -54,10 +54,10 @@ def near(items, x0, y0):
     return {name: some for name, some in kept.items() if some}
 
 
-def layout(court, land, built):
+def layout(court, land, built, spots=None):
     stage = court.stage
     out = {'note': 'As in the layout.json of the journey.', 'stage': [stage.x0, stage.y0, float(court.height(stage.x0, stage.y0))], 'heading_deg': stage.heading,
-           'land': land['land'], 'items': near(land['items'], stage.x0, stage.y0) | built['items'], 'spots': {}}
+           'land': land['land'], 'items': near(land['items'], stage.x0, stage.y0) | built['items'], 'spots': spots or {}}
     with open(os.path.join(stage.folder, 'layout.json'), 'w') as f:
         json.dump(out, f)
     print(f'{sum(map(len, out["items"].values()))} things in {len(out["items"])} kinds')

@@ -80,6 +80,8 @@ def dark(opening, line=SMILE, wide=1.0):
 def wide_open(name, who, m):
     """Whether somebody has open eyes. Most smile with curved ones; "my eyes have seen your salvation" (Luke 2:30) needs open ones,
     and so do a boy who listens and those who marvel at him."""
+    if name == 'annunciation':
+        return who == 'gabriel' or m.turning > SEES
     if name == 'teachers':
         return who in ('jesus', 'mary') or m.amazed > SEES
     return m.awe > STARTLED or name == 'magi' and who == 'jesus' or name == 'presentation' and who == 'simeon' and m.praise > SEES
@@ -90,6 +92,8 @@ def grave(name, who, m, speaks):
     face, and smile when something good has been said. His parents do not: they had looked for him for three days."""
     if speaks > 0.05:
         return True
+    if name == 'annunciation':  # "she was greatly troubled" (Luke 1:29): both smile only when she has said yes
+        return m.time < face_life.CONSENTED_S
     if name != 'teachers':
         return False
     if who in ('mary', 'joseph'):

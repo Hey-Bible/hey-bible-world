@@ -35,6 +35,7 @@ SCENES = {
     'birth': {'at': (-0.9, -6.4), 'to': (0.1, 1.0), 'up': 0, 'solid': ('stable_rock', 'stable_house', 'shelter', 'manger')},
     'shepherds': {'at': (0.3, -7.6), 'to': (-0.7, 2.0), 'up': 3, 'solid': ()},
     'magi': {'at': (-3.5, 2.3), 'to': (1.6, 4.4), 'up': 6, 'solid': ('stable_rock', 'magi_house', 'shelter', 'room_things')},
+    'annunciation': {'at': (0.9, 1.5), 'to': (-0.5, 5.6), 'up': 2, 'solid': ('yard', 'house_1')},
     'teachers': {'at': (0.4, -0.6), 'to': (-0.3, 5.0), 'up': 4, 'solid': (), 'crowd': 'teachers'},
     'presentation': {'at': (2.3, 0.2), 'to': (0.2, 4.6), 'up': 6, 'solid': (), 'crowd': 'presentation'},  # the app knows the walls of the temple itself
 }
@@ -201,7 +202,7 @@ def write_floor(path, floor, room, cell=CELL_M):
 
 def main():
     out = {}
-    models = {os.path.basename(f)[:-4]: f for name in SCENES for f in glob.glob(os.path.join(BUILD, name, 'models', '*.glb'))}
+    models = {os.path.basename(f)[:-4]: f for name in ('bethlehem-judah', *SCENES) for f in glob.glob(os.path.join(BUILD, name, 'models', '*.glb'))}
     for name, about in SCENES.items():
         stage = Stage(name)
         with open(os.path.join(stage.folder, 'layout.json')) as f:

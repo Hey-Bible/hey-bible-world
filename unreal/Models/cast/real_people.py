@@ -26,7 +26,7 @@ UP = Vector((0, 0, 1))
 AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
         'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
 TRUNK = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'neck_01')
-SEATED = ('seated', 'holding-child', 'on-lap', 'asking', 'teaching', 'marvelling')  # the poses of those who do not stand
+SEATED = ('seated', 'holding-child', 'on-lap', 'asking', 'teaching', 'marvelling', 'hearing')  # the poses of those who do not stand
 LIMBS = tuple(f'{n}_{s}' for n in ('upperarm', 'lowerarm', 'thigh', 'calf') for s in 'lr')
 
 NECK = ('spine_03', 'neck_01', 'head')  # the bones that a MetaHuman head follows
@@ -286,7 +286,8 @@ class Figure:
 
     def _clothes(self):
         look, name = self.look, self.name
-        wool = self.material(f'tunic_{name}', paint.weave(self.folder, f'tunic_{name}', look['tunic'], seed=len(name)))
+        weave = paint.weave(self.folder, f'tunic_{name}', look['tunic'], seed=len(name))
+        wool = self.material(f'tunic_{name}', {**weave, 'kind': 'shining'} if look.get('shines') else weave)
         leather = self.material('leather', paint.grain(self.folder, 'leather', (0.24, 0.145, 0.085), 40, 0.6, 'leather', 30, 20, 1.5))
         self.core = cloth.plain_copy(self.body, 0.16)
         self._bones(self.core)
@@ -313,7 +314,8 @@ class Figure:
         self.layers.append((tunic, self.skin, 0.004, 0.03))
 
         a, m, d = cloth.belt_line(self, waist, 0.020)
-        belt = cloth.cord(f'{name}-belt', (a, m, d), waist, 0.006, leather, tall=3.4)
+        girdle = self.material(f'belt_{name}', paint.weave(self.folder, f'belt_{name}', look['belt'], seed=5)) if 'belt' in look else leather
+        belt = cloth.cord(f'{name}-belt', (a, m, d), waist, 0.006, girdle, tall=3.4)
         cloth.flat_uv(belt, 0.1)
         cloth.share_weights(belt, self.body, TRUNK)
         self._bones(belt)

@@ -1,8 +1,8 @@
 """Animates the storybook people and animals of a scene, and writes them as Alembic files.
 
-    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi | presentation | teachers>
+    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi | presentation | teachers | annunciation>
 
-Reads what shepherds.py, birth.py, magi.py, presentation.py or teachers.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
+Reads what shepherds.py, birth.py, magi.py, presentation.py, teachers.py or annunciation.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
 """
 import os
 import sys
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import face_life  # noqa: E402
-from cast import story, story_face, story_magi, story_teachers, story_temple  # noqa: E402
+from cast import story, story_annunciation, story_face, story_magi, story_teachers, story_temple  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
@@ -89,11 +89,17 @@ def curves_of(owner):
     return bag.fcurves
 
 
-def export(folder, name, roots, total):
+def parts_of(roots):
+    """Everything that belongs to some actors. The light around an angel goes into a file of its own, because both looks use it."""
+    parts = [obj for root in roots for obj in moves(root)]
+    light = [obj for obj in parts if obj.name.endswith('-aura')]
+    return [obj for obj in parts if obj not in light], light
+
+
+def export(folder, name, parts, total):
     bpy.ops.object.select_all(action='DESELECT')
-    for root in roots:
-        for obj in moves(root):
-            obj.select_set(True)
+    for obj in parts:
+        obj.select_set(True)
     path = os.path.join(folder, f'{name}.abc')
     # Every frame needs the same triangles. By default a face is cut along its shorter side, which changes as a sleeve bends.
     # Unreal then takes each frame for a new mesh: it moves in steps of a thirtieth of a second, and it smears in the app.
@@ -121,7 +127,7 @@ def check(folder, name, total):
 def main():
     words = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if len(words) != 1:
-        raise SystemExit('Say which scene: -- shepherds, -- birth, -- magi, -- presentation or -- teachers.')
+        raise SystemExit('Say which scene: -- shepherds, -- birth, -- magi, -- presentation, -- teachers or -- annunciation.')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage = Stage(words[0])
     scene, folder = stage.scene, os.path.join(stage.folder, 'story')
@@ -147,6 +153,8 @@ def main():
             return story_temple.POSES[member['pose']](kit, member, stage)
         if member['pose'] in story_teachers.POSES:
             return story_teachers.POSES[member['pose']](kit, member, stage)
+        if member['pose'] in story_annunciation.POSES:
+            return story_annunciation.POSES[member['pose']](kit, member, stage)
         return story.Figure(kit, member, stage.focus())
 
     files = {'people': cast_of(person, *stage.figures())}
@@ -159,9 +167,13 @@ def main():
         files['beasts'] = cast_of(lambda pair: story.Beast(kit, *pair), *[(prop, i) for prop in beasts for i in range(len(prop['placements']))])
     faces = faces_of(words[0], files['people'][0], kit, scene, total)
     record([actor for actors, _ in files.values() for actor in actors], faces, kit, scene, total)
-    for name, (_, roots) in files.items():
-        export(folder, name, roots, total)
-    for name in files:
+    parts = {name: parts_of(roots)[0] for name, (_, roots) in files.items()}
+    light = parts_of(files['people'][1])[1]
+    if light:
+        parts['glow'] = light
+    for name, objects in parts.items():
+        export(folder, name, objects, total)
+    for name in parts:
         check(folder, name, total)
 
 

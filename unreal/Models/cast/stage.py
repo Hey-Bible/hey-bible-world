@@ -22,16 +22,16 @@ class Stage:
                 info = json.load(f)
         except FileNotFoundError:
             raise SystemExit(f'Unknown scene {name!r}: no {self.folder}/scene.json. Build it with bun run unreal:scene <story>/{name}, '
-                             'and name the scene first: -- shepherds, -- birth, -- magi, -- presentation or -- teachers.') from None
+                             'and name the scene first: -- shepherds, -- birth, -- magi, -- presentation, -- teachers or -- annunciation.') from None
         self.scene = info['scene']
         self.x0, self.y0 = info['viewpoint_m']['x'], info['viewpoint_m']['y']
         self.heading = self.scene['staging']['viewpoint']['heading_deg']
         self.sin, self.cos = math.sin(math.radians(self.heading)), math.cos(math.radians(self.heading))
 
     def focus(self):
-        """What the people of the scene turn to: the light, or a child on a lap or in somebody's arms, or the boy among the teachers, or else the first of the props to be a manger."""
+        """What the people of the scene turn to: the light, or a child on a lap or in somebody's arms, or the boy among the teachers, or Mary before the angel, or else the first of the props to be a manger."""
         light = next((tuple(c['at']) for c in self.scene['cast'] if c['depict'] == 'light'), None)
-        child = next((tuple(m['at']) for m in self.figures() if m.get('pose') in ('on-lap', 'in-arms', 'asking')), None)
+        child = next((tuple(m['at']) for m in self.figures() if m.get('pose') in ('on-lap', 'in-arms', 'asking', 'hearing')), None)
         return light or child or next(tuple(p['placements'][0]['at']) for p in self.scene['props'] if p['kind'] == 'manger')
 
     def figures(self):
