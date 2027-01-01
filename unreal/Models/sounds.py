@@ -29,7 +29,7 @@ FADE_S = 2.0  # over which the end of a loop turns into its start
 # What goes into each loop.
 LOOPS = {'wind': ('wind-b', 'wind-2'), 'birds': ('birds-b', 'birds-2'), 'village': ('court-son', 'lane-3'), 'temple': ('court-2', 'court-son'),
          'sheep': ('sheep-b', 'sheep-2'), 'night': ('night',), 'fire': ('fire',), 'stable': ('stable-2',)}
-CALMED, OVER = ('temple',), 1.8  # somebody shouts in it; and how far above the usual loudness one voice may come
+CALMED, OVER = ('court-2', 'court-son'), 1.8  # the takes of the crowd of the temple, where somebody shouts; and how far above the usual loudness one voice may come
 # A group says something and then pauses. Each of these is a few seconds of one take. Small groups with men in them came out as growls,
 # so all but the women are cut from the crowd of the temple.
 TURNS, TURNS_EACH, TURN_S = {'women': 'chat-women', 'mixed': 'court-2'}, 3, (3.0, 5.0)
@@ -102,6 +102,12 @@ def trimmed(sound):
     parts = level(sound)
     there = np.flatnonzero(parts > 0.02 * parts.max())
     return sound[there[0] * (RATE // 20):(there[-1] + 1) * (RATE // 20)]
+
+
+def take(name, low=0.0):
+    """A recording without what lies below a pitch, and without shouts where somebody shouts in it."""
+    sound = filtered(read(name), low) if low else read(name)
+    return calm(trimmed(sound)) if name in CALMED else sound
 
 
 def joined(one, other, long):
@@ -179,15 +185,14 @@ def clear(made):
 
 def files():
     for name, takes in LOOPS.items():
-        parts = [filtered(read(take), 40) for take in takes]
-        yield name, loop([calm(trimmed(part)) for part in parts] if name in CALMED else parts)
-    for name, take in TURNS.items():
-        for k, turn in enumerate(turns(trimmed(read(take)), TURNS_EACH)):
+        yield name, loop([take(each, 40) for each in takes])
+    for name, each in TURNS.items():
+        for k, turn in enumerate(turns(trimmed(take(each)), TURNS_EACH)):
             yield f'turn_{name}_{k + 1}', said(turn)
-    for name, take in ONCE.items():
-        yield name, even(trimmed(filtered(read(take), 60)))
-    for name, take in STEPS.items():
-        for k, step in enumerate(footfalls(read(take), STEPS_EACH)):
+    for name, each in ONCE.items():
+        yield name, even(trimmed(take(each, 60)))
+    for name, each in STEPS.items():
+        for k, step in enumerate(footfalls(take(each), STEPS_EACH)):
             yield f'step_{name}_{k + 1}', step
 
 

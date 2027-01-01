@@ -12,8 +12,8 @@ now: An app for the Mac to walk from Nazareth to Bethlehem, through the temple a
 parts:
   - name: Data
     goal: Every person, place and event in Matthew 1–2 and Luke 1–2, with citations and confidence levels.
-    status: in-progress
-    note: The people, places and events of both accounts are in, except the visit of Jesus to the temple when he was twelve (Luke 2:41–52), which was overlooked. Each one is tied to a verse or a source and has passed a validator. A second AI model has checked the first Nativity data, but not the places and claims added since.
+    status: done
+    note: The people, places and events of both accounts are in. Each one is tied to a verse or a source and has passed a validator. A second AI model has checked the first Nativity data, but not the places and claims added since.
     entry: 2026-12-13-data-foundation
 
   - name: World

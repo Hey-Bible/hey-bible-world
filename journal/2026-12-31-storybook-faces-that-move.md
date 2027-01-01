@@ -38,7 +38,7 @@ The speed has not changed: from one place in each scene the middle frame took 16
 - **Only one open eye had its white glint.** In the other it was buried in the eye. Both show it now.
 - **A dark speck sat on top of the head cloths.** It was a tiny hole. It is closed, for the people in the crowd too.
 - **A headband came through the back of the old shepherd's cloth** as a dark line. The people in the crowd already had the cure for that. The people of the scenes have it now too.
-- **Somebody shouted when Simeon began to praise.** The shout was in the recording of the crowd that plays in the temple. It is turned down now, so that no voice stands out there.
+- **Somebody shouted when Simeon began to praise.** The shout was in the recording of the crowd that plays in the temple. It is turned down now wherever that recording is used, so that no voice stands out.
 
 The newborn in the manger and the baby in Simeon's arms sleep, so their faces stay still.
 
