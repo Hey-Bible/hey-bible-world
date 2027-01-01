@@ -1,6 +1,6 @@
 # Mary visits Elizabeth
 
-2027-01-01 · [pull request 59](https://github.com/Hey-Bible/hey-bible-world/pull/59)
+2027-01-01 · [pull request 59](https://github.com/Hey-Bible/hey-bible-world/pull/59) · [card](https://automate.it.com/app/hey-bible-world/review?task=eaac74a3-7d21-46f9-9732-3fa53c8769ca)
 
 ## Asked
 
