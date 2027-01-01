@@ -14,7 +14,7 @@ LOOKS = {
     'mary': TEMPLE['mary'],
     'elizabeth': {
         **TEMPLE['anna'], 'macro': {'gender': 0.0, 'age': 0.80, 'muscle': 0.40, 'weight': 0.50, 'height': 0.42, 'cupsize': 0.45},
-        'shape': {'stomach/stomach-pregnant-incr': 1.0}, 'belt_up': 0.11, 'light_hands': True, 'tunic': (0.35, 0.21, 0.15), 'veil': (0.46, 0.37, 0.25), 'hem': 0.07, 'flare': 0.34,
+        'shape': {'stomach/stomach-pregnant-incr': 1.0}, 'belt_up': 0.11, 'light_hands': True, 'tunic': (0.35, 0.21, 0.15), 'veil': (0.36, 0.39, 0.30), 'hem': 0.07, 'flare': 0.34,
     },
 }
 
@@ -48,7 +48,7 @@ class Visiting(Meeting):
         loose, held = self.hanging(s, side, breath, swing), joined(m)
         wrist, *others = between(loose, self.clasped(side, breath), held)
         hand = wrist + Vector((side * 0.02, -0.08, 0)) * math.sin(math.pi * held), *others
-        lifted = (chest + Vector((side * 0.34, -0.17, 0.04 + 0.006 * breath)), Vector((side * 0.8, 0.2, -0.8)), Vector((side * 0.22, -0.30, 1)), Vector((-side * 0.25, -0.8, 0.35)), 12)
+        lifted = (chest + Vector((side * 0.34, -0.17, 0.15 + 0.006 * breath)), Vector((side * 0.8, 0.1, -0.8)), Vector((side * 0.16, -0.12, 1)), Vector((-side * 0.35, -0.9, 0.15)), 3)
         wrist, *others = between(hand, lifted, m.praise)
         return wrist + Vector((side * 0.06, -0.04, 0)) * math.sin(math.pi * m.praise), *others
 

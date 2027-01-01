@@ -120,7 +120,7 @@ def main():
     rng = np.random.default_rng(7)
     stems, (leaves, leaf_faces, lit, shade) = vine(rng)
     bowl = stable.triangle_mesh(g.moved(g.lathe([(0.05, 0), (0.08, 0.005), (0.16, 0.075), (0.148, 0.075), (0.05, 0.014)], 32), (MILL[0] + 0.48, MILL[1] - 0.12, 0.0)))
-    clay = merge([bowl, jar(0.35, 7.55, 0.76, 0.23), jar(0.86, 7.40, 0.50, 0.16, 0.7), jar(4.55, 7.25, 0.62, 0.19, 0.4), jar(-0.62, 7.80, 0.44, 0.145, 1.9)])
+    clay = merge([bowl, jar(0.35, 7.55, 0.76, 0.23), jar(0.86, 7.40, 0.50, 0.16, 0.7), jar(2.0, 7.45, 0.62, 0.19, 0.4), jar(-0.62, 7.80, 0.44, 0.145, 1.9)])
     handle = stable.crooked(rng, (MILL[0] + 0.14, MILL[1], 0.16), (MILL[0] + 0.145, MILL[1], 0.36), 0.016, 0.003)
     parts = [(slot, *mesh, normals(*mesh)) for slot, mesh in (('Stone', merge([walls(), mill()])), ('Earth', floor()), ('Clay', clay), ('Straw', mat(-4.35, 5.65, -2.95, 7.35)),
                                                               ('Wood', merge([frame(rng), stems, handle])))]

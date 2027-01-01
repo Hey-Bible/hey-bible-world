@@ -10,7 +10,7 @@ from .story_temple import HANGING, RISING, SWINGING, Person, Thankful, both, sha
 from .timeline import lerp, smoothstep
 
 story.LOOKS['elizabeth'] = {
-    'robe': 'terracotta', 'fold': 'terracotta-deep', 'under': 'cream', 'sash': 'cream', 'cloth': 'wheat', 'band': None,
+    'robe': 'terracotta', 'fold': 'terracotta-deep', 'under': 'cream', 'sash': 'wheat', 'cloth': 'sage', 'band': None,
     'hair': 'grey-hair', 'beard': None, 'height': 0.92, 'nod': 14, 'brow': 0.006, 'kind': 0.007,
 }
 BOW_DEG = 7  # how far a figure who has arrived leans ahead
