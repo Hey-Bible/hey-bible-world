@@ -6,7 +6,8 @@ names_original:
   - { lang: greek, text: "ὀρεινή", transliteration: oreinē, strongs: G3714 }
 summary: >-
   The highlands of Judea, where Zechariah and Elizabeth lived in an unnamed town and where news of
-  John's birth spread. Luke does not name the town.
+  John's birth spread. Luke does not name the town. Since the sixth century pilgrims have been shown
+  a place a few miles west of Jerusalem, now called Ein Karem.
 claims:
   - id: zechariahs-town
     claim: Mary went to a town of Judah in the hill country, where Zechariah and Elizabeth lived
@@ -18,3 +19,27 @@ claims:
     basis: scripture-explicit
     evidence:
       - { type: scripture, ref: "Luke 1:65" }
+  - id: location
+    claim: The home of Zechariah and Elizabeth was at Ein Karem, about five miles (8 km) west of Jerusalem
+    basis: tradition
+    location: { lat: 31.764483, lon: 35.159454 }
+    evidence:
+      - type: source
+        source: theodosius-bernard
+        section: "35-36"
+        quote: "From Jerusalem to the place where S. Elizabeth,"
+      - type: source
+        source: theodosius-bernard
+        section: "translator's note to 34-35"
+        quote: "home of S. Elizabeth at 'Ain Karim"
+      - { type: source, source: openbible-geocoding, record: "Ein Karim" }
+    alternatives:
+      - claim: It was at Juttah, a town of priests in the hill country south of Hebron
+        basis: single-source
+        location: { lat: 31.45, lon: 35.083333 }
+        evidence:
+          - type: source
+            source: theographic
+            section: "Easton's Bible Dictionary, Mary"
+            quote: "probably at Juttah"
+          - { type: source, source: theographic, record: juttah_659 }

@@ -371,7 +371,7 @@ def furnish(country, patch, ground, items, rng):
     size = np.clip(rng.lognormal(-0.8, 0.55, len(x)), 0.15, 1.9)
     items.spread(rng, [f'rock_{k}' for k in range(4)], x, y, height(x, y) - 0.12 * size, size)
 
-    if stop['place'] in ('place.nazareth', 'place.bethlehem-judah'):  # the two villages seen from the ground
+    if stop['place'] in ('place.nazareth', 'place.bethlehem-judah', 'place.hill-country-of-judea'):  # the villages seen from the ground
         n = 40000
         x, y = cx + rng.normal(size=n) * 150, cy + rng.normal(size=n) * 120
         keep = (fbm(x / 6, y / 6, 50, 2) > 0.40) & (patch.village(x, y) < rng.uniform(0.1, 1.4, n) ** 2)
@@ -409,7 +409,7 @@ def clear_site(country, items):
 
 def countryside(country, items, rng):
     """Trees and scrub along both roads and the river, thinner the further away."""
-    hub = [(p.x0, p.y0) for p in patches(country)]
+    hub = [(p.x0, p.y0) for p in patches(country) if 'seed' not in p.stop]  # `off_later` sees to the others
     paths = [p[::6] for p in country.roads.values()]
 
     def near(paths, count, spread, gap):
@@ -444,6 +444,13 @@ def countryside(country, items, rng):
     z = country.on_mesh(x, y)
     items.spread(rng, ['shrub_0', 'shrub_1', 'olive_1'], x, y, z, rng.uniform(1.2, 2.6, len(x)))
     print(f'{len(x)} by the river')
+
+
+def off_later(country, items):
+    """Takes the countryside off the ground of villages that were added later. Left out while it is drawn, they would move every tree after them."""
+    for patch in (p for p in patches(country) if 'seed' in p.stop):
+        items.of = {kind: [rows[np.maximum(np.abs(rows[:, 0] - patch.x0), np.abs(rows[:, 1] - patch.y0)) > HALF_M + 4] for rows in parts] for kind, parts in items.of.items()}
+    return items
 
 
 def resolve(country, shots):
@@ -494,7 +501,8 @@ def main():
                 name, x, y = village_land(country, patch, ground)
                 pivots[name] = [float(x), float(y)]
             if 'layout' in only:
-                furnish(country, patch, ground, items, rng)
+                seed = patch.stop.get('seed')
+                furnish(country, patch, ground, items, rng if seed is None else np.random.default_rng(seed))
     if pivots:
         text = json.dumps(pivots)
         with open(pivots_file, 'w') as f:
@@ -506,7 +514,10 @@ def main():
             json.dump(shots, f)
     if 'layout' not in only:
         return
-    countryside(country, items, rng)
+    wild = Items()
+    countryside(country, wild, rng)
+    for kind, parts in off_later(country, wild).of.items():
+        items.of.setdefault(kind, []).extend(parts)
     home = country.info['stops'][0]
     x, y = home['x'] + 30, home['y'] - 60
     with open(os.path.join(DATA, 'layout.json'), 'w') as f:

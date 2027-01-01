@@ -44,7 +44,7 @@ roads:
       - { to: place.bethlehem-judah }
 
 # Villages to build. `houses`, `size_m` (half width east and north) and `off_m` (middle of the village, from
-# the cited point) are staging. `oasis_m` is how far the springs of Jericho keep the ground green.
+# the cited point) are staging. A stop with a `seed` was added later, and draws its own lots, so that all others stay as they are. `oasis_m` is how far the springs of Jericho keep the ground green.
 stops:
   - { place: place.nazareth, houses: 60, size_m: [110, 70] }
   - { place: place.nain, houses: 35, size_m: [80, 55] }
@@ -57,3 +57,4 @@ stops:
   - { place: place.jericho, houses: 260, size_m: [190, 140], oasis_m: 900 }
   - { place: place.jerusalem, houses: 2800, size_m: [400, 470], off_m: [-190, -150] }
   - { place: place.bethlehem-judah, houses: 105, size_m: [150, 66], off_m: [18, -58] }
+  - { place: place.hill-country-of-judea, houses: 40, size_m: [95, 60], seed: 11 }
