@@ -36,6 +36,11 @@ class Moment:
     praise: float = 0.0  # how far the one who took him has lifted his face
     joining: float = 0.0  # how far those who come up later have come
     thanks: float = 0.0  # how far somebody has lifted their hands
+    asking: float = 0.0  # how far the boy has lifted his hand to speak
+    amazed: float = 0.0  # how far those who hear him marvel
+    turning: float = 0.0  # how far he has turned to the one who finds him
+    pleading: float = 0.0  # how far she holds out her hands to him
+    answer: float = 0.0  # how far he has opened his hands to answer her
 
 
 def frames_of(shot):
@@ -66,11 +71,18 @@ def moment(scene, frame):
         """A cue that a shot may leave out."""
         return lerp(*shot['cues'].get(name, (0, 0)), course)
 
+    def lifted(name, begin, end):
+        """The same for somebody who lifts their hands in the middle of a shot, but lets them sink as soon as the next one starts."""
+        first, last = shot['cues'].get(name, (0, 0))
+        return lerp(first, last, smoothstep(part(t, 0.0, 0.16) if last < first else part(t, begin, end)))
+
     walk = shot['cues'].get('arrival', (0, 0))
     steps = stroll(t / 0.86) if walk[1] == 1 else t  # who is still under way when the shot ends does not slow down
     return Moment(shot['id'], frame / FPS, cue('glory', 0.12, 0.5), cue('host', 0.05, 0.85), cue('awe', 0.22, 0.6),
                   lerp(*walk, steps), walk[1] > 0, later('worship', part(t, 0.05, 0.80)), later('giving', part(t, 0.02, 0.95)),
-                  later('praise', smoothstep(part(t, 0.05, 0.55))), later('joining', amble(part(t, 0.03, 0.66))), later('thanks', smoothstep(part(t, 0.65, 0.89))))
+                  later('praise', smoothstep(part(t, 0.05, 0.55))), later('joining', amble(part(t, 0.03, 0.66))), later('thanks', smoothstep(part(t, 0.65, 0.89))),
+                  lifted('asking', 0.06, 0.24), lifted('amazed', 0.50, 0.75), later('turning', smoothstep(part(t, 0.42, 0.62))),
+                  lifted('pleading', 0.62, 0.78), later('answer', smoothstep(part(t, 0.12, 0.30))))
 
 
 def part(t, begin, end):

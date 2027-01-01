@@ -1,8 +1,8 @@
 """Animates the storybook people and animals of a scene, and writes them as Alembic files.
 
-    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi | presentation>
+    Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- <shepherds | birth | magi | presentation | teachers>
 
-Reads what shepherds.py, birth.py, magi.py or presentation.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
+Reads what shepherds.py, birth.py, magi.py, presentation.py or teachers.py wrote; run its `ground` step first. Stage coordinates, metres, 30 frames a second.
 """
 import os
 import sys
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import face_life  # noqa: E402
-from cast import story, story_face, story_magi, story_temple  # noqa: E402
+from cast import story, story_face, story_magi, story_teachers, story_temple  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
@@ -119,7 +119,7 @@ def check(folder, name, total):
 def main():
     words = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     if len(words) != 1:
-        raise SystemExit('Say which scene: -- shepherds, -- birth, -- magi or -- presentation.')
+        raise SystemExit('Say which scene: -- shepherds, -- birth, -- magi, -- presentation or -- teachers.')
     bpy.ops.wm.read_factory_settings(use_empty=True)
     stage = Stage(words[0])
     scene, folder = stage.scene, os.path.join(stage.folder, 'story')
@@ -143,6 +143,8 @@ def main():
             return story_magi.POSES[member['pose']](kit, member)
         if member['pose'] in story_temple.POSES:
             return story_temple.POSES[member['pose']](kit, member, stage)
+        if member['pose'] in story_teachers.POSES:
+            return story_teachers.POSES[member['pose']](kit, member, stage)
         return story.Figure(kit, member, stage.focus())
 
     files = {'people': cast_of(person, *stage.figures())}

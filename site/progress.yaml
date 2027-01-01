@@ -13,20 +13,20 @@ parts:
   - name: Data
     goal: Every person, place and event in Matthew 1–2 and Luke 1–2, with citations and confidence levels.
     status: done
-    note: The people, places and events of both accounts are in. Each one is tied to a verse or a source and has passed a validator. A second AI model has checked the first Nativity data, but not the places and claims added since.
+    note: The people, places and events of both accounts are in. The last one to be added was the visit of Jesus to the temple when he was twelve (Luke 2:41–52). Each one is tied to a verse or a source and has passed a validator. A second AI model has checked the first Nativity data, but not the places and claims added since.
     entry: 2026-12-13-data-foundation
 
   - name: World
     goal: An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem.
     status: in-progress
-    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. You can walk among the people of Bethlehem and through the courts of Herod's temple in Jerusalem, and stand inside four scenes while they play. People look up when you come close, and their faces move. You hear wind, birds, steps and people talking. The land comes from NASA heights. The houses, trees, fields, people and sounds are staging. It runs only on the project's own Mac so far.
+    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about twelve places. You can walk among the people of Bethlehem and through the courts of Herod's temple in Jerusalem, and stand inside five scenes while they play. People look up when you come close, and their faces move. You hear wind, birds, steps and people talking. The land comes from NASA heights. The houses, trees, fields, people and sounds are staging. It runs only on the project's own Mac so far.
     entry: 2026-12-31-faces-in-the-crowd
 
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
     status: in-progress
-    note: Four scenes are filmed in a storybook look and a realistic look, the shepherds' field, the birth, Simeon and Anna in the temple, and the wise men at the house. The people blink, look around and smile in both looks, and Simeon and Anna speak without words. In the realistic look the grown-ups have lifelike faces. In the temple, other people fill the court around Simeon and Anna.
-    entry: 2026-12-31-storybook-faces-that-move
+    note: Five scenes are filmed in a storybook look and a realistic look, the shepherds' field, the birth, Simeon and Anna in the temple, the wise men at the house, and Jesus at twelve among the teachers. The people blink, look around and smile in both looks, and those speak without words whom the text lets speak. In the realistic look the grown-ups have lifelike faces. In the temple, other people stand and walk around both scenes.
+    entry: 2026-12-31-the-boy-among-the-teachers
 
   - name: Maps
     goal: A journey map generated from the same data.

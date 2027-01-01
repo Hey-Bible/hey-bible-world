@@ -11,7 +11,7 @@ from .handover import Handover, lying
 from .real_bake import Take
 from .real_infant import Infant
 from .real_people import LOOKS as FAMILY
-from .real_people import Figure
+from .real_people import UP, Figure
 from .timeline import lerp, smoothstep
 
 ACROSS = Vector((1, 0, 0))
@@ -49,12 +49,17 @@ class Person(Figure):
     STRIDE_M, GRIP = 0.9, 0.1  # short steps and smooth cloth, or a long skirt catches on a knee
     ASIDE_M = 0.17  # how far from the shoulder a hanging hand is: a mantle has to hang behind it
 
+    LOOKS = LOOKS
+
     def __init__(self, member, stage, floor, folder):
-        self.hold = Handover(stage.figures(), AHEAD_M, UP_M)
-        super().__init__(member, stage.focus(), floor, LOOKS[member['look']], folder)
+        super().__init__(member, stage.focus(), floor, self.LOOKS[member['look']], folder)
 
     def tilts(self, m):
         """Bones that turn more than in walking and standing: how far they bend forward, in degrees."""
+        return {}
+
+    def twists(self, m):
+        """Bones that turn aside: how far to the left, in degrees."""
         return {}
 
     def pose(self, m):
@@ -62,6 +67,8 @@ class Person(Figure):
         super().pose(m)
         for bone, degrees in self.tilts(m).items():
             self.bones.turn(bone, ACROSS, degrees)
+        for bone, degrees in self.twists(m).items():
+            self.bones.turn(bone, UP, degrees)
         stride, pace = self.walk.step(m)
         self._arms(0.0, math.sin(1.7 * m.time + self.phase), pace * math.sin(math.tau * stride))
 
@@ -88,6 +95,14 @@ class Person(Figure):
         return (self.bones.head(f'upperarm_{s}') + Vector((side * self.ASIDE_M, -0.09 + 0.004 * breath + 0.10 * swing, -0.49 + 0.03 * abs(swing))), Vector((side * 0.7, 0.7, -0.2)),
                 Vector((side * 0.02, -0.28, -1)), Vector((-side, 0.25, 0)), 14)
 
+
+class Holder(Person):
+    """One of the two who hold the child."""
+
+    def __init__(self, member, stage, floor, folder):
+        self.hold = Handover(stage.figures(), AHEAD_M, UP_M)
+        super().__init__(member, stage, floor, folder)
+
     def around_child(self, m, side):
         """The arm at his head lies under him along his back. The other hand is under his legs."""
         right, ahead, (cx, cy) = self.hold.seen_by(self.walk, m)
@@ -105,7 +120,7 @@ def between(a, b, t):
     return tuple(lerp(p, q, t) if isinstance(p, (int, float)) else p.lerp(q, t) for p, q in zip(a, b))
 
 
-class Giver(Person):
+class Giver(Holder):
     BOW, NOD = 6, 30
 
     def tilts(self, m):
@@ -116,7 +131,7 @@ class Giver(Person):
         return between(self.around_child(m, side), self.folded(side, chest, breath), self.hold.gives(m))
 
 
-class Taker(Person):
+class Taker(Holder):
     BOW, NOD = 10, 18
 
     def tilts(self, m):

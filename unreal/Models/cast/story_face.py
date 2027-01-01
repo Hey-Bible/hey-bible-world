@@ -70,7 +70,10 @@ def dark(opening):
 
 
 def wide_open(name, who, m):
-    """Whether somebody has open eyes. Most smile with curved ones; "my eyes have seen your salvation" (Luke 2:30) needs open ones."""
+    """Whether somebody has open eyes. Most smile with curved ones; "my eyes have seen your salvation" (Luke 2:30) needs open ones,
+    and so do a boy who listens and those who marvel at him."""
+    if name == 'teachers':
+        return who in ('jesus', 'mary') or m.amazed > SEES
     return m.awe > STARTLED or name == 'magi' and who == 'jesus' or name == 'presentation' and who == 'simeon' and m.praise > SEES
 
 

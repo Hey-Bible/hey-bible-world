@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import face_life as life  # noqa: E402
 import face_rig as rig  # noqa: E402
-from cast import story_face  # noqa: E402
+from cast import real_face, story_face  # noqa: E402
 from cast.timeline import Moment  # noqa: E402
 
 COUNT = 20 * life.FPS
@@ -232,6 +232,28 @@ class DrawnFaceTest(unittest.TestCase):
         side, up, _ = life.gaze('magi', 'jesus', heads['jesus'], seen, now, np.random.default_rng(1))
         self.assertGreater(side.min(), 15)
         self.assertLess(up.max(), -10)
+
+
+class OwnFaceTest(unittest.TestCase):
+    """A realistic head that is not one of Epic's: see cast/real_face.py."""
+
+    def lines(self, speaks=1.0, **does):
+        names = ('eyeBlinkL', 'jawOpen', 'mouthCornerPullL', 'eyeLookLeftL', 'eyeLookRightL')
+        return real_face.lines({name: np.array([does.get(name, 0.0)]) for name in names}, np.array([speaks]))
+
+    def test_the_mouth_opens_only_for_who_speaks(self):
+        self.assertEqual(self.lines(jawOpen=0.3)['speak'][0], real_face.OPENS)
+        self.assertEqual(self.lines(jawOpen=0.3, speaks=0.0)['speak'][0], 0)
+        self.assertEqual(self.lines(jawOpen=0.05)['speak'][0], 0)
+
+    def test_the_eyes_turn_to_both_sides_but_never_bulge(self):
+        self.assertAlmostEqual(self.lines(eyeLookLeftL=0.2)['gaze'][0], np.radians(0.2 * life.FULL['Left']))
+        self.assertEqual(self.lines(eyeLookRightL=1.0)['gaze'][0], -real_face.FURTHEST)
+
+    def test_brows_go_with_the_skin_under_them(self):
+        skin, off = np.array([[0, 0, 0], [1, 0, 0]], float), np.array([[0, 0, 0.1], [0, 0, 0.5]])
+        np.testing.assert_allclose(real_face.along(np.array([[0.9, 0, 0], [0.1, 0, 0]]), skin, off)[:, 2], [0.5, 0.1])
+
 
 
 if __name__ == '__main__':

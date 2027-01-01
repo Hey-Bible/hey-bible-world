@@ -10,6 +10,7 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 from . import geometry as g
+from . import face_rows, real_face
 from . import real_cloth as cloth
 from . import real_textures as paint
 from . import steady
@@ -25,11 +26,13 @@ UP = Vector((0, 0, 1))
 AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
         'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
 TRUNK = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'neck_01')
+SEATED = ('seated', 'holding-child', 'on-lap', 'asking', 'teaching', 'marvelling')  # the poses of those who do not stand
 LIMBS = tuple(f'{n}_{s}' for n in ('upperarm', 'lowerarm', 'thigh', 'calf') for s in 'lr')
 
 NECK = ('spine_03', 'neck_01', 'head')  # the bones that a MetaHuman head follows
 
-# 'face': 'metahuman' leaves the head to Unreal: see unreal/Scripts/heads.py. Without it the MakeHuman head is worn.
+# 'face': 'metahuman' leaves the head to Unreal: see unreal/Scripts/heads.py. Without it the MakeHuman head is worn, and 'own' lets that one blink,
+# speak and look around: see real_face.py.
 LOOKS = {
     'shepherd-elder': {
         'face': 'metahuman',
@@ -154,7 +157,7 @@ class Figure:
 
     def __init__(self, member, light_at, floor, look, folder):
         self.member, self.look, self.folder, self.name = member, look, folder, member['id']
-        self.floor, self.seated = floor, member['pose'] in ('seated', 'holding-child', 'on-lap')
+        self.floor, self.seated = floor, member['pose'] in SEATED
         self.holds_child = member['pose'] == 'holding-child'
         self.staff = member['pose'] == 'leaning-on-staff'
         self.yaw = -math.radians(turn(0, bearing(member['at'], light_at) - member['facing_deg'], 1))
@@ -211,6 +214,7 @@ class Figure:
             self.wear(hair, self.material(f'hair_{self.name}', paint.tinted(paint_, f'hair_{self.name}', assets('hair', folder, picture), tint, 'hair', 0.7, alpha=True, gray=1.0, gain=2.4)))
         features = list(self.worn)
         wonder, calm = expression(targets, body, AWED), expression(targets, body, self.look.get('calm', {}))
+        moves = {name: expression(targets, body, shapes) * self.GROWN for name, shapes in face_rows.SHAPES.items()} if self.look.get('face') == 'own' else {}
         real = strip(body)
         if self.GROWN != 1:
             wonder, calm = wonder * self.GROWN, calm * self.GROWN
@@ -233,6 +237,8 @@ class Figure:
         self.wonder_key = skin.shape_key_add(name='wonder')
         self.wonder_key.data.foreach_set('co', (base + wonder[real][self.bare]).ravel())
         self.skin = self.wear(skin, self.material(f'skin_{self.name}', paint.tinted(paint_, f'skin_{self.name}', assets('skins', *picture.split('/')), tint, 'skin', 0.55)))
+        if moves:
+            self.face_keys = real_face.add_keys(self.skin, brows, eyes, {name: off[real][self.bare] for name, off in moves.items()})
         if self.look.get('face') == 'metahuman':
             self._leave_head_to_unreal(features)
 
@@ -627,6 +633,7 @@ class Figure:
             self._note(moment(scene, frame))
             self.wonder_key.value = self.awe(moment(scene, frame))
             self.wonder_key.keyframe_insert('value', frame=PRE + 1 + frame)
+        self._live(total)
         self.belt_key.value = 0
         self.belt_key.keyframe_insert('value', frame=4)
         self.belt_key.value = 1
@@ -666,6 +673,9 @@ class Figure:
             if unrest > CALM_M:
                 raise ValueError(f'{take.obj.name} shakes {unrest * 1000:.2f} mm a frame at rest, more than {CALM_M * 1000:.2f}')
 
+    def _live(self, total):
+        """For a face of his own that moves: called once, when he is posed in every frame."""
+
     def _note(self, m):
         """For who carries something: called at every frame, when the pose is set."""
 
@@ -683,8 +693,8 @@ class Figure:
         return out
 
     def head(self):
-        """What Unreal needs to put another head in place of this one, or None when he wears his own. Metres, facing -y."""
-        if self.look.get('face') != 'metahuman':
+        """Where his head is in every frame, for whoever looks at it and for the one that Unreal may put in its place. None without a face that moves. Metres, facing -y."""
+        if 'face' not in self.look:
             return None
         skull = self.points[self.skull]
         brow = skull[np.abs(skull[:, 2] - self.eyes - 0.065) < 0.012]

@@ -133,13 +133,10 @@ class Figure:
         if self.seated:
             robe = [(0.30, 0.0), (0.335, 0.05), (0.33, 0.16), (0.27, 0.32), (0.215, 0.46), (0.2, 0.60), (0.165, 0.71), (0.075, 0.775)]
             kit.mesh(name + "-robe", g.lathe(robe, 48, 0.9, 7, 0.05), look["robe"], self.body)
-            knees = [(-0.27, 0.10, 0.12, 0.13), (-0.2, 0.33, 0.2, 0.125), (0, 0.39, 0.2, 0.12), (0.2, 0.33, 0.2, 0.125), (0.27, 0.10, 0.12, 0.13)]
-            kit.mesh(name + "-knees", g.tube(knees, 18), look["robe"], self.body)
+            self._lap(kit, name, look)
             for k, (deg, top, foot) in enumerate(((60, 0.62, 0.42), (88, 0.6, 0.36), (118, 0.63, 0.44), (200, 0.5, 0.12), (232, 0.56, 0.08), (268, 0.52, 0.12), (305, 0.56, 0.08), (340, 0.5, 0.12))):
                 path = [(*g.lathe_point(robe, math.radians(deg), top + (foot - top) * i / 4, 0.9, 7, 0.05, 0.001), 0.006 * math.sin(math.pi * (0.12 + 0.2 * i))) for i in range(5)]
                 kit.mesh(f"{name}-fold{k}", g.tube(path, 6, 4), look["fold"], self.body)
-            for side in (-1, 1):
-                kit.mesh(f"{name}-foot{side}", g.ellipsoid((side * 0.1, 0.5, 0.06), (0.11, 0.055, 0.045), 16, 10), "skin", self.body)
         else:
             under = [(0.255, 0.05), (0.262, 0.07), (0.235, 0.3)]
             kit.mesh(name + "-under", g.lathe(under, 72, 0.82, 9, 0.085), look["under"], self.body)
@@ -193,6 +190,13 @@ class Figure:
 
         self.neck = kit.empty(name + "-neck", (0, 0.015, 1.4 + drop), self.body)
         self._head(kit, name, look)
+
+    def _lap(self, kit, name, look):
+        """The legs of somebody who sits cross-legged on the ground."""
+        knees = [(-0.27, 0.10, 0.12, 0.13), (-0.2, 0.33, 0.2, 0.125), (0, 0.39, 0.2, 0.12), (0.2, 0.33, 0.2, 0.125), (0.27, 0.10, 0.12, 0.13)]
+        kit.mesh(name + "-knees", g.tube(knees, 18), look["robe"], self.body)
+        for side in (-1, 1):
+            kit.mesh(f"{name}-foot{side}", g.ellipsoid((side * 0.1, 0.5, 0.06), (0.11, 0.055, 0.045), 16, 10), "skin", self.body)
 
     def _head(self, kit, name, look):
         neck = self.neck

@@ -63,18 +63,19 @@ def layout(court, land, built):
     print(f'{sum(map(len, out["items"].values()))} things in {len(out["items"])} kinds')
 
 
-def main():
+def build(name, only):
+    """Builds the stage of a scene in the courts: `name` is its folder in build/unreal."""
     steps = ('layout', 'shots')
-    only = sys.argv[1:] or steps
+    only = only or steps
     unknown = set(only) - set(steps)
     if unknown:
         raise SystemExit(f'Unknown: {", ".join(sorted(unknown))}. Choose from {", ".join(steps)}.')
-    court = Court(Country(journey.DATA), Stage('presentation'))
+    court = Court(Country(journey.DATA), Stage(name))
     if 'layout' in only:
         court.write_floor()
         found = []
-        for name in ('layout', 'temple'):
-            with open(os.path.join(journey.DATA, f'{name}.json')) as f:
+        for file in ('layout', 'temple'):
+            with open(os.path.join(journey.DATA, f'{file}.json')) as f:
                 found.append(json.load(f))
         layout(court, *found)
     if 'shots' in only:
@@ -82,4 +83,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    build('presentation', sys.argv[1:])

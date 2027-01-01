@@ -11,7 +11,7 @@ import type { Stop } from './journey.js';
 const root = process.cwd();
 const TEMPLE = 'place.jerusalem-temple';
 /** The scenes that play in the app, in the order of the story. */
-const MOMENTS = ['nativity/birth', 'nativity/shepherds', 'nativity/presentation', 'nativity/magi'];
+const MOMENTS = ['nativity/birth', 'nativity/shepherds', 'nativity/presentation', 'nativity/magi', 'childhood/teachers'];
 /** The app has no page for the fields, so that scene is found at the village beside them. */
 const SHOWN_AT: Record<string, string> = { 'place.shepherds-fields': 'place.bethlehem-judah' };
 

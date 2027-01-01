@@ -47,6 +47,7 @@ BEDS = [
     {'sound': 'night', 'loud': 0.07, 'scene': 'nativity/birth'}, {'sound': 'stable', 'loud': 0.10, 'scene': 'nativity/birth'},
     {'sound': 'night', 'loud': 0.12, 'scene': 'nativity/magi'},
     {'sound': 'temple', 'loud': 0.20, 'scene': 'nativity/presentation'}, {'sound': 'wind', 'loud': 0.08, 'scene': 'nativity/presentation'},
+    {'sound': 'temple', 'loud': 0.16, 'scene': 'childhood/teachers'}, {'sound': 'wind', 'loud': 0.08, 'scene': 'childhood/teachers'},
 ]
 # Sounds that come from one spot: how loud beside it, full within so many metres, and gone at so many.
 CHAT = {'loud': 0.24, 'full': 2.0, 'gone': 14, 'pause': [2.0, 6.0]}  # only the group you stand by
@@ -244,7 +245,7 @@ def main():
         print(f'[sound] {name}: {len(sound) / RATE:.1f} s, {20 * np.log10(np.sqrt((sound ** 2).mean())):.0f} dB')
     clear(made)
     heard, middle = [], None
-    for place, scene in (('temple', ''), ('bethlehem', ''), ('presentation', 'nativity/presentation')):
+    for place, scene in (('temple', ''), ('bethlehem', ''), ('presentation', 'nativity/presentation'), ('teachers', 'childhood/teachers')):
         with open(os.path.join(moments.OUT, f'crowd_{place}.json')) as f:
             crowd = json.load(f)
         middle = crowd['at'][:2] if place == 'temple' else middle

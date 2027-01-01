@@ -1,9 +1,10 @@
 """Makes the MetaHuman heads of the realistic people.
 
-    UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [names]"
+    UnrealEditor unreal/HeyBibleWorld.uproject -ExecutePythonScript="<this file> [names]" -unattended
 
-Needs "MetaHuman Creator Core Data", which the Epic launcher installs under Options of Unreal 5.9. Works from Epic's
-ready-made people and without their servers: the skin is the 1K one that the editor paints itself.
+Needs the full editor, since saving a picture opens one of its windows, and "MetaHuman Creator Core Data", which the Epic
+launcher installs under Options of Unreal 5.9. Works from Epic's ready-made people and without their servers: the skin is
+the 1K one that the editor paints itself.
 Makes /Game/People/<name>/: the head, its materials and pictures, and build/unreal/people/<name>.json: its size, its
 bones at rest and where its hair goes. heads.py puts it on the person in a scene.
 """
@@ -33,6 +34,21 @@ def fresh(path):
     return path
 
 
+def blended(system, shares):
+    """The numbers of a face between those of several of Epic's people."""
+    total = None
+    for preset, share in shares.items():
+        other = unreal.load_asset(f'{OPTIONAL}/Presets/{preset}')
+        if not other or not system.try_add_object_to_edit(other):
+            raise RuntimeError(f'{preset} cannot be read')
+        try:
+            own = system.get_face_model_coefficients(other)
+        finally:
+            system.remove_object_to_edit(other)
+        total = [share * n for n in own] if total is None else [t + share * n for t, n in zip(total, own, strict=True)]
+    return total
+
+
 def dressed(name, look):
     """A copy of one of Epic's people, with the hair and skin of ours, open for editing."""
     path = f'{people.GAME}/{name}/{name}'
@@ -41,6 +57,9 @@ def dressed(name, look):
     system = unreal.get_editor_subsystem(unreal.MetaHumanCharacterEditorSubsystem)
     if not system.try_add_object_to_edit(character):
         raise RuntimeError(f'{path} cannot be edited')
+    if 'blend' in look:
+        system.set_face_model_coefficients(character, blended(system, look['blend']))
+        system.commit_face_state(character)
     if 'skin' in look:
         settings = character.skin_settings
         skin = settings.skin
@@ -154,11 +173,11 @@ def measured(head, look):
     ours, rest = points(head), bones_at_rest(head)
     eyes = rest['FACIAL_L_Eye'][1][2]
     brow = [y for _, y, z in ours if abs(z - eyes - BROW_CM) < 1.3]
-    return {'eyes': eyes, 'front': max(brow), 'back': min(brow), 'bones': rest, 'hair': fit_hair(ours, look['hair'])}
+    return {'eyes': eyes, 'front': max(brow), 'back': min(brow), 'bones': rest, 'hair': fit_hair(ours, look['hair'], look.get('brows', 0.0))}
 
 
-def fit_hair(ours, pieces):
-    """What to place on the head, and with which scale and shift."""
+def fit_hair(ours, pieces, brows):
+    """What to place on the head, and with which scale and shift. `brows` is how far the brows lie in front of where they fit, in centimetres."""
     standard = points(unreal.load_asset(people.STANDARD_HEAD))
     fitted = []
     for kind, piece in pieces.items():
@@ -167,6 +186,8 @@ def fit_hair(ours, pieces):
             raise RuntimeError(f'There is no {kind} called {piece}')
         combed_on = points(binding.get_editor_property('source_skeletal_mesh'))
         scale, shift = headfit.fit(kind, standard, combed_on, ours)
+        if kind == 'Eyebrows':
+            shift = shift[0], shift[1] + brows, shift[2]
         fitted.append({'groom': people.groom(kind, piece), 'scale': scale, 'shift': shift})
     return fitted
 
@@ -196,8 +217,15 @@ def make(name, look):
         system.remove_object_to_edit(character)
 
 
-unknown = set(sys.argv[1:]) - set(people.PEOPLE)
-if unknown:
-    raise RuntimeError(f'Nobody is called {", ".join(sorted(unknown))}')
-for person in sys.argv[1:] or people.PEOPLE:
-    make(person, people.PEOPLE[person])
+def main(names):
+    # A script can start before Unreal has listed all of Epic's assets, and then it does not find them.
+    unreal.AssetRegistryHelpers.get_asset_registry().scan_paths_synchronous([OPTIONAL], True)
+    unknown = set(names) - set(people.PEOPLE)
+    if unknown:
+        raise RuntimeError(f'Nobody is called {", ".join(sorted(unknown))}')
+    for person in names or people.PEOPLE:
+        make(person, people.PEOPLE[person])
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
