@@ -1,6 +1,6 @@
 """What the lifelike faces do in a scene: they blink, look at something, smile, marvel and speak.
 
-    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation]
+    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation teachers]
 
 Needs numpy. Run it after cast_real.py. Reads <name>.head.json, where each head is, and the cues of the scene. Writes <name>.face.json
 and <name>.face.bin beside it: how far each bone of the face moves in each frame. heads.py puts that on the heads in Unreal.
@@ -8,7 +8,8 @@ The heads may stop before the scene does (cast_real.py --frames), if all of them
 
 The drawn faces of the storybook look follow it too: see cast/story_face.py.
 
-Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon and Anna.
+Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon,
+Anna, and in the ring of the teachers the boy Jesus, a teacher and Mary.
 """
 import json
 import os
@@ -24,7 +25,7 @@ import facefile  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
 BUILD = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal')
-SCENES = ('shepherds', 'birth', 'magi', 'presentation')
+SCENES = ('shepherds', 'birth', 'magi', 'presentation', 'teachers')
 FULL = {'Left': 42.0, 'Right': 42.0, 'Up': 30.0, 'Down': 40.0}  # degrees that an eye turns when its control is at 1
 WIDEST = {'side': 24.0, 'up': 16.0, 'down': 26.0}  # nobody turns the eyes further than this: the head would follow
 STAY_S = (1.1, 3.4)  # how long somebody looks at one thing
@@ -32,6 +33,7 @@ DART_S = 0.07  # how long the eyes need from one thing to the next
 BLINK_S, CLOSED = (2.4, 6.0), (0.35, 0.8, 1.0, 1.0, 0.75, 0.45, 0.2, 0.06)  # from one blink to the next, and how far the lids are closed in its frames
 SYLLABLES = (3.6, 5.2)  # a second
 SKY_UP, REST_UP = 13.0, -3.0  # degrees: who looks to the sky has lifted the head already, and who looks at nothing looks down a little
+ANSWERED_S = 31.0  # when the boy Jesus has said all to his mother: the scene ends with a smile, and not in the middle of a word
 SEEN = 45.0  # further round than this, somebody would have to turn the head
 ASIDE = {'gold': 80.0}  # but the child looks out of the corner of his eyes at the chest, which is held out close beside him
 
@@ -119,6 +121,8 @@ def interest(name, who, m):
                 return {'gold': 1}  # the other gifts are further off and higher than his eyes, and his head bows
             return {'magus1': 2, 'magus2': 2, 'magus3': 2, 'mary': 1}
         return {'child': 3, 'magus1': 1, 'magus2': 1, 'magus3': 1} if who == 'mary' else {'child': 5, 'mary': 1}
+    if name == 'teachers':
+        return in_the_ring(who, m)
     if who == 'simeon':
         return {'sky': 1} if m.praise > 0.45 else {'child': 4, 'mary': 1 if m.giving < 0.9 else 0}
     if who == 'anna':
@@ -126,6 +130,21 @@ def interest(name, who, m):
     if m.giving > 0.8:
         return {'child': 3, 'simeon': 3, 'anna': 2 if m.joining > 0.3 else 0}
     return {'child': 3, 'simeon': 2}
+
+
+def in_the_ring(who, m):
+    """The same for Jesus at twelve: he looks at those he talks with, and they look at him, and at his mother when she speaks."""
+    if who == 'jesus':
+        if m.turning > 0.3:
+            return {'mary': 5, 'joseph': 1}
+        return {'teacher-old': 3, 'teacher-young': 1} if m.asking > 0.3 else {'teacher-old': 5}
+    if who in ('mary', 'joseph'):
+        return {'jesus': 1}
+    if m.pleading > 0.3:
+        return {'mary': 2, 'jesus': 2}
+    if m.asking > 0.3 or m.answer > 0.3:
+        return {'jesus': 1}
+    return {'jesus': 3, **{other: 2 for other in ('teacher-old', 'teacher-grey', 'teacher-young') if other != who}}
 
 
 def chosen(head, seen, draws, at, rng):
@@ -225,6 +244,8 @@ def feelings(name, who, now):
         elif name == 'magi':
             smile[k] = 0.35 if who == 'mary' else 0.25 * m.arrival + 0.2 * m.worship
             marvel[k] = 0.25 * m.arrival * (1 - m.worship) if who != 'mary' else 0.1
+        elif name == 'teachers':
+            smile[k], marvel[k], speak[k] = ring_feelings(who, m)
         elif who == 'simeon':
             smile[k], marvel[k], speak[k] = 0.3 + 0.4 * m.giving, 0.25 * m.praise, m.praise > 0.5
         elif who == 'anna':
@@ -232,6 +253,17 @@ def feelings(name, who, now):
         else:
             smile[k], marvel[k] = 0.25 + 0.1 * m.giving, 0.3 * m.praise
     return soft(marvel, 0.4), soft(smile, 0.5), soft(speak, 0.15)
+
+
+def ring_feelings(who, m):
+    """How much somebody around the boy Jesus smiles, marvels and speaks (Luke 2:46-49)."""
+    if who == 'jesus':
+        return 0.30 + 0.10 * m.answer + (0.15 if m.time > ANSWERED_S else 0), 0.05, m.asking > 0.5 or 0.4 < m.answer and m.time < ANSWERED_S
+    if who == 'mary':  # "in great distress"
+        return 0.05, 0.45 * m.joining, m.pleading > 0.4 and m.answer < 0.05
+    if who == 'joseph':
+        return 0.10, 0.35 * m.joining, False
+    return 0.20 + 0.15 * m.amazed, 0.55 * m.amazed, who == 'teacher-old' and m.time > 0.5 and m.asking + m.amazed < 0.1
 
 
 def both(name, line):
@@ -278,9 +310,9 @@ def read(name):
         scene = json.load(f)['scene']
     heads = {}
     for file in sorted(os.listdir(folder)):
-        if file.endswith('.head.json'):
+        if file.endswith(('.head.json', '.look.json')):
             with open(os.path.join(folder, file)) as f:
-                heads[file.removesuffix('.head.json')] = Head(json.load(f))
+                heads[file.split('.')[0]] = Head(json.load(f))
     return folder, scene, heads, moments(scene, {who: len(head.eyes) for who, head in heads.items()})
 
 
@@ -300,6 +332,8 @@ def main(names):
         folder, scene, heads, now = read(name)
         seen, stamps = places(scene, name, heads, now), facefile.stamps(folder)
         for who, head in heads.items():
+            if not os.path.exists(os.path.join(folder, f'{who}.head.json')):
+                continue  # he keeps his own head, and cast/real_face.py moves it
             frames = controls(name, who, head, seen, now)
             count = write(folder, who, rig, frames, stamps)
             print(f'[face] {name}/{who}: {len(now)} frames, {count} bones, {int((np.diff(frames["eyeBlinkL"]) > 0.3).sum())} blinks, '

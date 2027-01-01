@@ -47,7 +47,7 @@ class StepTest(unittest.TestCase):
 
 
 class CrowdTest(unittest.TestCase):
-    SCENE = False
+    SCENE = ''
 
     @classmethod
     def setUpClass(cls):
@@ -109,7 +109,7 @@ class CrowdTest(unittest.TestCase):
 
 class SceneCrowdTest(CrowdTest):
     """The same for the crowd around Simeon and Anna."""
-    SCENE = True
+    SCENE = 'presentation'
     # In metres from the middle of the temple: the ways of the five, from where the scene plan has them, and where the cameras and the visitor stand.
     WAYS = {'mary': ((20.0, 38.6), (13.9, 39.0)), 'joseph': ((20.2, 37.5), (13.5, 38.0)), 'simeon': ((10.1, 42.2), (13.9, 40.0)), 'anna': ((12.1, 44.7), (13.5, 41.1))}
     CAMERAS = ((24.1, 41.4), (21.9, 41.1), (17.2, 39.8), (16.4, 39.1), (18.3, 38.4), (18.3, 41.8))
@@ -137,7 +137,7 @@ class SceneCrowdTest(CrowdTest):
         self.assertEqual(len(waiting), len(crowd.WAITING))
 
     def test_the_sun_is_on_their_faces(self):
-        slope, turn = np.radians(26), np.radians(16)  # the light of MORNING in presentation.py: down, and from the east-southeast
+        slope, turn = np.radians(26), np.radians(16)  # the light of MORNING in courts.py: down, and from the east-southeast
         to_sun = np.array([np.cos(slope) * np.cos(turn), -np.cos(slope) * np.sin(turn), np.sin(slope)])
         corners = np.array([[low, high] for _, low, high in self.floor.boxes])
         for x, y, who, _ in crowd.WAITING:

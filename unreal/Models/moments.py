@@ -35,6 +35,7 @@ SCENES = {
     'birth': {'at': (-0.9, -6.4), 'to': (0.1, 1.0), 'up': 0, 'solid': ('stable_rock', 'stable_house', 'shelter', 'manger')},
     'shepherds': {'at': (0.3, -7.6), 'to': (-0.7, 2.0), 'up': 3, 'solid': ()},
     'magi': {'at': (-3.5, 2.3), 'to': (1.6, 4.4), 'up': 6, 'solid': ('stable_rock', 'magi_house', 'shelter', 'room_things')},
+    'teachers': {'at': (0.4, -0.6), 'to': (-0.3, 5.0), 'up': 4, 'solid': (), 'crowd': 'teachers'},
     'presentation': {'at': (2.3, 0.2), 'to': (0.2, 4.6), 'up': 6, 'solid': (), 'crowd': 'presentation'},  # the app knows the walls of the temple itself
 }
 WIDTHS = {'campfire': 0.55, 'sheep': 0.45, 'donkey': 0.7, 'ox': 0.8, 'olive-tree': 0.35, 'rock': 0.5}  # as circles

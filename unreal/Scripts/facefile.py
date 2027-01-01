@@ -8,10 +8,10 @@ NUMBERS = 7  # for each bone of a face: its shift and its turn, w first
 
 
 def stamps(folder):
-    """A checksum of every <name>.head.json in a folder. People look at each other, so a face depends on all the heads of its scene."""
+    """A checksum of every <name>.head.json in a folder, and of every <name>.look.json, for who keeps his own head. People look at each other, so a face depends on all the heads of its scene."""
     out = {}
     for file in sorted(os.listdir(folder)):
-        if file.endswith('.head.json'):
+        if file.endswith(('.head.json', '.look.json')):
             with open(os.path.join(folder, file), 'rb') as source:
                 out[file] = zlib.crc32(source.read())
     return out

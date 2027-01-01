@@ -61,7 +61,7 @@ export interface Shot {
   action?: string;
   shows: string[];
   camera: { from: CameraState; to?: CameraState };
-  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue };
+  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue; asking?: Cue; amazed?: Cue; turning?: Cue; pleading?: Cue; answer?: Cue };
 }
 
 export interface SceneSpec {
@@ -170,6 +170,9 @@ const MAX_VIEWPOINT_KM = 0.1;
 /** The poses of the people who are built around the child's way from one person to another. */
 const HANDOVER_POSES = new Set(['carrying-child', 'taking-child', 'in-arms', 'carrying-birds', 'giving-thanks']);
 
+/** The poses of the people who are built around the boy among the teachers. */
+const RING_POSES = new Set(['asking', 'teaching', 'marvelling', 'finding']);
+
 /**
  * Checks that every `verses` entry parses and falls inside one of the `allowed` passages. Whether the
  * verses exist needs the Bible index: see missingVerses.
@@ -268,15 +271,22 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   };
   const members = spec.cast.flatMap((c) => (c.depict === 'figures' ? c.members : []));
   const needsCue = (cue: keyof Shot['cues'], who: FigureMember[], what: string) => {
-    if (who.length > 0 && !spec.shots.some((s) => s.cues[cue])) say(`${who.map((m) => m.id).join(', ')} ${what}, but no shot has ${cue === 'arrival' ? 'an' : 'a'} ${cue} cue`);
+    if (who.length > 0 && !spec.shots.some((s) => s.cues[cue])) say(`${who.map((m) => m.id).join(', ')} ${what}, but no shot has ${/^[aeiou]/.test(cue) ? 'an' : 'a'} ${cue} cue`);
   };
   needsCue('arrival', members.filter((m) => m.from && !m.joins), 'walk in');
   needsCue('joining', members.filter((m) => m.joins), 'join later');
   needsCue('giving', members.filter((m) => m.pose === 'taking-child'), 'take the child');
+  needsCue('asking', members.filter((m) => m.pose === 'asking'), 'ask questions');
   // Everybody in one of these poses is built around the hand-over (unreal/Models/cast/handover.py), so it needs both its people.
   const handover = members.filter((m) => HANDOVER_POSES.has(m.pose));
   if (handover.length > 0 && !['carrying-child', 'taking-child'].every((pose) => handover.some((m) => m.pose === pose))) {
     say(`${handover.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be carrying-child and someone taking-child`);
+  }
+
+  // Everybody in the ring looks at the boy, and he turns to the one who finds him (unreal/Models/cast/*_teachers.py).
+  const ring = members.filter((m) => RING_POSES.has(m.pose));
+  if (ring.length > 0 && !['asking', 'finding'].every((pose) => ring.some((m) => m.pose === pose))) {
+    say(`${ring.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be asking and someone finding`);
   }
 
   duplicates(ids, 'cast or prop');

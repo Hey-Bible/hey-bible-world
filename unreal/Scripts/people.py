@@ -7,7 +7,8 @@ GROOMS = '/MetaHumanCharacter/Optional/Grooms'
 HAIR = '/MetaHumanCharacter/Materials/MI_Hair'
 STANDARD_HEAD = f'{GROOMS}/GroomMesh/SKM_Groom_Head_Legacy02'  # headfit.AREAS are places on this one
 
-# preset: the one of Epic's people we start from. skin: changes to theirs, mostly another tone, where u goes from light to dark and v from pale to
+# preset: the one of Epic's people we start from. blend: whose faces to mix, and how much of each.
+# brows: how many centimetres the brows come forward. skin: changes to theirs, mostly another tone, where u goes from light to dark and v from pale to
 # warm. hair: piece by piece. hair_colour: settings of Epic's hair material.
 # size and chest: less than 1 where the head pushes through the head cloth, or its shoulders through the clothes.
 PEOPLE = {
@@ -49,6 +50,20 @@ PEOPLE = {
         'preset': 'Walter', 'size': 0.95, 'chest': 0.80, 'skin': {'u': 0.50, 'v': 0.60},
         'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Unruly', 'Eyelashes': 'Eyelashes_S_Sparse'},
         'hair_colour': {'WhiteAmount': 0.95, 'hairMelanin': 0.25},
+    },
+    'teacher-old': {
+        'preset': 'Bruce', 'size': 0.95, 'chest': 0.80, 'skin': {'u': 0.50, 'v': 0.60},
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Unruly', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.9, 'hairMelanin': 0.3},
+    },
+    'teacher-grey': {
+        'preset': 'Lorenzo', 'blend': {'Lorenzo': 0.5, 'Orlando': 0.5}, 'size': 0.95, 'chest': 0.80, 'skin': {'u': 0.40, 'v': 0.55}, 'brows': 0.2,
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Thick', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.4, 'hairMelanin': 0.7},
+    },
+    'teacher-young': {
+        'preset': 'Trey', 'blend': {'Victor': 0.6, 'Trey': 0.4}, 'size': 0.95, 'chest': 0.80, 'skin': {'u': 0.42, 'v': 0.55, 'face_texture_index': 85}, 'brows': 0.2,
+        'hair': {'Beards': 'Beard_M_Curly', 'Mustaches': 'Mustache_M_Curly', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
     },
     'anna': {
         'preset': 'Grace', 'size': 0.93, 'chest': 0.85, 'skin': {'u': 0.52, 'v': 0.60, 'show_top_underwear': False},

@@ -162,6 +162,10 @@ class FaceFileTest(unittest.TestCase):
         self.put('joseph.head.json', b'{"frames": 3}')
         self.refused('other head movements')
 
+    def test_a_face_is_refused_when_somebody_with_a_head_of_his_own_moves_differently(self):
+        self.put('jesus.look.json', b'{}')
+        self.refused('other head movements')
+
     def test_a_face_that_does_not_say_which_heads_it_is_for_is_refused(self):
         self.put('mary.face.json', b'{"bones": ["jaw"], "frames": 2}')
         self.refused('other head movements')

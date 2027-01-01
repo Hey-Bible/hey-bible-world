@@ -55,9 +55,7 @@ story.POSES.update({
 
 class Person(story.Figure):
     def __init__(self, kit, member, stage):
-        self.hold = Meeting(stage.figures(), AHEAD_M, UP_M)
         super().__init__(kit, member, stage.focus())
-
 
     def swing(self, m):
         """How far each of the two shapes in SWINGING is reached, in time with the steps."""
@@ -72,6 +70,10 @@ class Handing(Person):
     STEPS = 36
     BOW_DEG = 7  # how far a figure who has arrived leans ahead
     GIVES = True
+
+    def __init__(self, kit, member, stage):
+        self.hold = Meeting(stage.figures(), AHEAD_M, UP_M)
+        super().__init__(kit, member, stage)
 
     def free(self, m):
         """0 while the hands are with the child, 1 while they are not."""

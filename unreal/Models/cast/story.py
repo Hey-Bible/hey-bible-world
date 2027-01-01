@@ -68,6 +68,7 @@ class Kit:
 
 # People. A figure is about 1.65 m tall, faces +y and stands on z = 0.
 
+CURLS = (0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44  # where hair is, how large, and how lumpy
 LOOKS = {
     "shepherd-elder": {
         "robe": "sage", "fold": "sage-deep", "under": "cream", "sash": "terracotta", "cloth": "cream", "band": "brown",
@@ -133,13 +134,10 @@ class Figure:
         if self.seated:
             robe = [(0.30, 0.0), (0.335, 0.05), (0.33, 0.16), (0.27, 0.32), (0.215, 0.46), (0.2, 0.60), (0.165, 0.71), (0.075, 0.775)]
             kit.mesh(name + "-robe", g.lathe(robe, 48, 0.9, 7, 0.05), look["robe"], self.body)
-            knees = [(-0.27, 0.10, 0.12, 0.13), (-0.2, 0.33, 0.2, 0.125), (0, 0.39, 0.2, 0.12), (0.2, 0.33, 0.2, 0.125), (0.27, 0.10, 0.12, 0.13)]
-            kit.mesh(name + "-knees", g.tube(knees, 18), look["robe"], self.body)
+            self._lap(kit, name, look)
             for k, (deg, top, foot) in enumerate(((60, 0.62, 0.42), (88, 0.6, 0.36), (118, 0.63, 0.44), (200, 0.5, 0.12), (232, 0.56, 0.08), (268, 0.52, 0.12), (305, 0.56, 0.08), (340, 0.5, 0.12))):
                 path = [(*g.lathe_point(robe, math.radians(deg), top + (foot - top) * i / 4, 0.9, 7, 0.05, 0.001), 0.006 * math.sin(math.pi * (0.12 + 0.2 * i))) for i in range(5)]
                 kit.mesh(f"{name}-fold{k}", g.tube(path, 6, 4), look["fold"], self.body)
-            for side in (-1, 1):
-                kit.mesh(f"{name}-foot{side}", g.ellipsoid((side * 0.1, 0.5, 0.06), (0.11, 0.055, 0.045), 16, 10), "skin", self.body)
         else:
             under = [(0.255, 0.05), (0.262, 0.07), (0.235, 0.3)]
             kit.mesh(name + "-under", g.lathe(under, 72, 0.82, 9, 0.085), look["under"], self.body)
@@ -194,6 +192,13 @@ class Figure:
         self.neck = kit.empty(name + "-neck", (0, 0.015, 1.4 + drop), self.body)
         self._head(kit, name, look)
 
+    def _lap(self, kit, name, look):
+        """The legs of somebody who sits cross-legged on the ground."""
+        knees = [(-0.27, 0.10, 0.12, 0.13), (-0.2, 0.33, 0.2, 0.125), (0, 0.39, 0.2, 0.12), (0.2, 0.33, 0.2, 0.125), (0.27, 0.10, 0.12, 0.13)]
+        kit.mesh(name + "-knees", g.tube(knees, 18), look["robe"], self.body)
+        for side in (-1, 1):
+            kit.mesh(f"{name}-foot{side}", g.ellipsoid((side * 0.1, 0.5, 0.06), (0.11, 0.055, 0.045), 16, 10), "skin", self.body)
+
     def _head(self, kit, name, look):
         neck = self.neck
         kit.mesh(name + "-head", g.ellipsoid(HEAD, HEAD_R, 32, 20), "skin", neck)
@@ -210,7 +215,8 @@ class Figure:
             self.awed.append(kit.mesh(f"{name}-open{side}", g.ellipsoid(spot, (0.0165, 0.011, 0.0235), 14, 10), "ink", neck))
             glint = (spot[0] + 0.004, spot[1] + 0.0095, spot[2] + 0.008)  # on the eye, not on the head: that hid it in one eye
             self.awed.append(kit.mesh(f"{name}-glint{side}", g.ellipsoid(glint, (0.005, 0.0038, 0.006), 8, 6), "white", neck))
-            brow = [(ex - 0.03, 0.062 + side * 0.003), (ex, 0.074), (ex + 0.03, 0.062 - side * 0.003)]
+            half, high = look.get("brows", (0.03, 0.062))  # how long they are, and how high their ends
+            brow = [(ex - half, high + side * 0.003), (ex, high + 0.4 * half), (ex + half, high - side * 0.003)]
             obj = kit.mesh(f"{name}-brow{side}", stroke(brow, look.get("brow", 0.0105)), look["hair"], neck)
             self.awed.append(None)
             setattr(self, f"brow{side}", obj)
@@ -245,8 +251,7 @@ class Figure:
                 tuck(band.data)
                 band.rotation_euler = (math.radians(6), 0, 0)
         else:
-            hair = g.puff((0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44)
-            kit.mesh(name + "-hair", hair, look["hair"], neck)
+            kit.mesh(name + "-hair", g.puff(*look.get("curls", CURLS)), look["hair"], neck)
             for side in (-1, 1):
                 kit.mesh(f"{name}-ear{side}", g.ellipsoid((side * 0.152, 0.01, -0.01), (0.022, 0.03, 0.038), 12, 8), "skin", neck)
 

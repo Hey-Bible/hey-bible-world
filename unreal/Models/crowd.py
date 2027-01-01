@@ -2,10 +2,10 @@
 
     <Blender's own python3> unreal/Models/crowd.py
 
-Needs numpy only. Run temple.py and `bun run unreal:scene nativity/presentation` first: this reads temple.json and temple.floor from
-unreal/Content/Explore, and from the scene when Anna speaks. It writes
-crowd_temple.json next to them, which HbwCrowd.cpp reads, and crowd_presentation.json for the scene with Simeon and Anna: the
-same people, but others in the court where the scene plays. villagers.py does the same for Bethlehem. Where everybody is, is ours. What is known: people went round on the right
+Needs numpy only. Run temple.py and `bun run unreal:scene` for nativity/presentation and childhood/teachers first: this reads temple.json and
+temple.floor from unreal/Content/Explore, and from the scenes who speaks when. It writes crowd_temple.json next to them, which
+HbwCrowd.cpp reads, crowd_presentation.json for the scene with Simeon and Anna, and crowd_teachers.json for Jesus at twelve: the
+same people, but others where the scene plays. villagers.py does the same for Bethlehem. Where everybody is, is ours. What is known: people went round on the right
 (Mishnah, Middot 2.2) and without shoes, staff or purse (Berakhot 9.5), and only Israel passed the stone barrier.
 
 Metres from the middle of the platform, x east and y north, as in temple.py.
@@ -105,6 +105,15 @@ WAITING = [(8.8, 44.1, 'elder', 42), (7.6, 43.8, 'woman', -40), (6.8, 44.8, 'man
 # Anna stands here as she speaks, and whoever is within so many metres turns to her as soon as her hands go up.
 ANNA, CALL_M, SPEAKS_AT = (13.5, 41.1), 14.0, 0.02
 
+# The scene with Jesus at twelve takes the place of the teacher here. Around the ring stand those who hear him (Luke 2:47): who, and where on
+# the stage, metres right of and forward from its viewpoint, and the dyes of robe and wrap: nobody wears blue, or a visitor takes them for Mary. The way of his parents, from the right, stays free, and so does the visitor's.
+RING = (87.0, -90.0)
+HEARERS = [
+    ('man', -3.3, 4.0, 'rust', 'cream'), ('youth', -3.6, 5.3, 'sand', 'cream'), ('matron', -2.9, 6.5, 'grey', 'cream'), ('elder', -2.1, 7.3, 'cream', 'olive'), ('merchant', 0.3, 8.4, 'wheat', 'sand'),
+    ('youth', 3.3, 3.9, 'olive', 'cream'), ('man', 3.5, 5.0, 'brown', 'sand'), ('woman', 4.3, 4.2, 'rose', 'cream'), ('woman', 4.0, 2.8, 'olive', 'wheat'), ('elder', -3.9, 2.8, 'grey', 'brown'),
+]
+HEARS_M, HE_SPEAKS_AT, SHE_SPEAKS_AT = 6.0, 0.3, 0.4
+
 # Wool as sheep give it, and what madder, weld, walnut and woad make of it. For each: the realistic look, and the storybook one.
 DYES = {
     'cream': ('#D9CCB4', '#ECE3D3'), 'sand': ('#B79E7A', '#E0CBA6'), 'brown': ('#6E523B', '#8A5540'), 'dark': ('#463A33', '#574133'), 'grey': ('#8B857C', '#A79C8C'),
@@ -176,15 +185,15 @@ def in_court(x, y):
 
 
 def who_is_there(scene):
-    """The rounds, walks, circles and prayers of the whole temple, or with the court as it is in the scene."""
-    if not scene:
+    """The rounds, walks, circles and prayers of the whole temple, or with the Court of the Women as it is in the scene with Simeon and Anna."""
+    if scene != 'presentation':
         return ROUNDS, WALKS, CIRCLES, PRAYERS
     rounds = {name: way for name, way in ROUNDS.items() if name != WOMEN} | {f'{WOMEN}-{name}': way for name, way in SCENE_ROUNDS.items()}
     walks = [walk for walk in WALKS if walk[0] != WOMEN] + [(f'{WOMEN}-{name}', *rest) for name, *rest in SCENE_WALKS]
     return rounds, walks, [c for c in CIRCLES if not in_court(*c[:2])] + SCENE_CIRCLES, [p for p in PRAYERS if not in_court(*p[:2])] + SCENE_PRAYERS
 
 
-def standing(chance, circles, prayers):
+def standing(chance, circles, prayers, teachers=TEACHERS):
     """Everybody who stays where they are: who does what, x, y and the compass direction they look in. `chance` is as in people()."""
     out = []
     for x, y, reach, people in circles:
@@ -194,7 +203,7 @@ def standing(chance, circles, prayers):
             a = start + math.tau * k / len(people) + rng.uniform(-0.12, 0.12)
             at = x + reach * math.cos(a), y + reach * math.sin(a)
             out.append((f'{who}_{"listen" if k else "talk"}', *at, bearing(*at, (x, y))))
-    for x, y, looks, people in TEACHERS:
+    for x, y, looks, people in teachers:
         out.append(('elder_talk', x, y, looks))
         for k, who in enumerate(people):
             a = math.radians(looks + 130 * (k / (len(people) - 1) - 0.5))
@@ -220,8 +229,8 @@ class Wardrobe:
                 'size': round(float(rng.uniform(0.95, 1.04)), 3)}
 
 
-def people(floor, scene=False):
-    """The rounds, and everybody, for the app."""
+def people(floor, scene='', hearers=()):
+    """The rounds, and everybody, for the app. `hearers` are those around the ring of the teachers: who, x, y, where they look and their dyes."""
     chance = {False: np.random.default_rng(7), True: np.random.default_rng(8)}  # the court has its own, so who is there changes nobody outside it
     wardrobes = {court: Wardrobe(rng) for court, rng in chance.items()}
     ways, walks, circles, prayers = who_is_there(scene)
@@ -233,14 +242,36 @@ def people(floor, scene=False):
     for name, along, places, who in walks:
         for (aside, behind), one in zip(places, who, strict=True):
             out.append(wardrobes[name.startswith(WOMEN)].dressed(f'{one}_walk') | {'round': names.index(name), 'along': round(along * lengths[name] - behind, 2), 'aside': aside})
-    stand = standing(chance, circles, prayers)
-    if scene:
+    stand = standing(chance, circles, prayers, [t for t in TEACHERS if scene != 'teachers' or t[:2] != RING])
+    if scene == 'presentation':
         stand += [(f'{who}_listen', x, y, (bearing(x, y, ANNA) + aside) % 360) for x, y, who, aside in WAITING]
     for name, x, y, looks in stand:
         court = in_court(x, y)
         up = float(floor.height(x, y)) + (temple.SKIN if court else 0)
         out.append(wardrobes[court].dressed(name) | {'at': [round(x, 3), round(y, 3), round(up, 3)], 'looks': round(looks, 1)})
+    for who, x, y, looks, robe, wrap in hearers:
+        out.append(wardrobes[False].dressed(f'{who}_listen') | {'robe': robe, 'wrap': wrap, 'at': [round(x, 3), round(y, 3), round(float(floor.height(x, y)), 3)], 'looks': round(looks, 1)})
     return rounds, out
+
+
+def around(stage, middle):
+    """Those who stand around the ring of the teachers, turned to the boy: who, x, y, where they look and their dyes. `middle` is that of the platform."""
+    def at(right, ahead):
+        x, y = stage.to_map(right, ahead)
+        return x - middle[0], y - middle[1]
+    boy = at(*stage.focus())
+    return [(who, *at(right, ahead), bearing(*at(right, ahead), boy), *dyes) for who, right, ahead, *dyes in HEARERS]
+
+
+def spoken(stage, middle):
+    """When the boy speaks and when his mother does, and from where: those around them turn to them."""
+    now, out = [moment(stage.scene, k) for k in range(starts(stage.scene)[1])], []
+    spots = {m['pose']: m['at'] for m in stage.figures()}
+    for pose, speaks in (('asking', [m.asking > HE_SPEAKS_AT for m in now]), ('finding', [m.pleading > SHE_SPEAKS_AT for m in now]), ('asking', [m.answer > HE_SPEAKS_AT for m in now])):
+        x, y = stage.to_map(*spots[pose])
+        frames = [k for k, loud in enumerate(speaks) if loud]
+        out.append({'at': [round(x - middle[0], 2), round(y - middle[1], 2)], 'from': round(frames[0] / FPS, 2), 'to': round(frames[-1] / FPS, 2), 'within': HEARS_M})
+    return out
 
 
 def calls(scene):
@@ -266,12 +297,13 @@ def save(place, at, on_land, rounds, everybody, called=()):
 
 
 def main():
-    called = calls(Stage('presentation').scene)  # stops here if the scene is not built, before anything is written
+    called, ring = calls(Stage('presentation').scene), Stage('teachers')  # stops here if a scene is not built, before anything is written
     floor = Floor(os.path.join(moments.OUT, 'temple.floor'))
     with open(os.path.join(moments.OUT, 'temple.json')) as f:
         at = json.load(f)['at']
     save('temple', at, False, *people(floor))
-    save('presentation', at, False, *people(floor, scene=True), called)
+    save('presentation', at, False, *people(floor, 'presentation'), called)
+    save('teachers', at, False, *people(floor, 'teachers', around(ring, at)), spoken(ring, at))
 
 
 if __name__ == '__main__':

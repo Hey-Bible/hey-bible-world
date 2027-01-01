@@ -31,6 +31,8 @@ def import_cache(file, target):
     path, stamp = f'{target}/{name}', f'{scene.digest(file)} {CACHE_SETTINGS}'
     if assets.does_asset_exist(path) and assets.get_metadata_tag(unreal.load_asset(path), 'SourceStamp') == stamp:
         return
+    if assets.does_asset_exist(path) and not assets.delete_asset(path):  # over an old one, Unreal leaves out every part whose name is new, and says nothing
+        raise RuntimeError(f'could not delete {path}')
     options = unreal.AbcImportSettings()
     options.import_type = unreal.AlembicImportType.GEOMETRY_CACHE
     cache = options.geometry_cache_settings

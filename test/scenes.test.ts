@@ -266,6 +266,36 @@ describe('the scene of the wise men', () => {
   });
 });
 
+describe('the scene of Jesus among the teachers', () => {
+  const path = 'scenes/childhood/teachers.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('needs the cue with which he asks, and the one that brings his parents', async () => {
+    const without = (cue: string) => after((s) => s.shots.forEach((shot: any) => delete shot.cues[cue]));
+    expect(await without('asking')).toEqual(['jesus ask questions, but no shot has an asking cue']);
+    expect(await without('joining')).toEqual(['mary, joseph join later, but no shot has a joining cue']);
+  });
+
+  it('needs somebody who finds him', async () => {
+    const errors = await after((s) => s.cast.flatMap((c: any) => c.members).forEach((m: any) => m.pose === 'finding' && (m.pose = 'following')));
+    expect(errors).toEqual([expect.stringContaining('so someone must be asking and someone finding')]);
+  });
+
+  it('says that the number of teachers, the place and the clothes are our choice', async () => {
+    const { staging } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(staging.viewpoint.basis).toBe('staging-choice');
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['three-teachers', 'low-benches', 'listeners', 'how-he-looks', 'teachers-clothes']));
+  });
+});
+
 describe('the scene of Simeon and Anna', () => {
   const path = 'scenes/nativity/presentation.yaml';
   const after = async (edit: (spec: any) => void) => {

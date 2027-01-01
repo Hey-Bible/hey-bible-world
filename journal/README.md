@@ -37,6 +37,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2026-12-31 | [People who take notice](2026-12-31-people-who-take-notice.md) |
 | 2026-12-31 | [Faces in the crowd](2026-12-31-faces-in-the-crowd.md) |
 | 2026-12-31 | [Storybook faces that move](2026-12-31-storybook-faces-that-move.md) |
+| 2026-12-31 | [The boy among the teachers](2026-12-31-the-boy-among-the-teachers.md) |
 
 ## Writing an entry
 

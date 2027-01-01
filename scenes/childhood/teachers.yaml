@@ -1,0 +1,144 @@
+id: childhood/teachers
+name: Among the teachers
+event: event.jesus-among-the-teachers
+verses: ["Luke 2:46-49"]
+place: place.jerusalem-temple
+time_of_day: day
+summary: >-
+  Jesus is twelve. He stayed behind in Jerusalem after the Passover, and for three days his parents did not
+  know where he was. Now they find him in the temple. He sits among the teachers, listens to them and asks
+  them questions.
+
+staging:
+  viewpoint:
+    lat: 31.776936
+    lon: 35.236507
+    heading_deg: 320
+    basis: staging-choice
+    reason: >-
+      Luke says that he was in the temple, but not where. We chose the wide outer court, where teachers
+      taught by the covered walks. We moved them a little way out into the light, to a spot where the front of
+      the house of God stands behind them. The spot is ours.
+  choices:
+    - id: morning
+      choice: It is morning
+      reason: Luke does not give an hour. In the morning the sun lights up the front of the house, and the faces of those who sit here.
+    - id: three-teachers
+      choice: Three teachers sit with him
+      reason: Luke says that he sat among the teachers, and gives no number and no names.
+    - id: teachers-ages
+      choice: One teacher is old, one is going grey, and one is younger
+      reason: The text does not say how old they were.
+    - id: low-benches
+      choice: Everybody in the ring sits on a low bench of stone, and Jesus on one like theirs
+      reason: Luke says that he was sitting among them. What they sat on is ours.
+    - id: listeners
+      choice: Ten people stand around them and listen
+      reason: Luke says that all who heard him were amazed. He does not say who they were or how many.
+    - id: how-he-looks
+      choice: Jesus is a boy with short dark hair, in a tunic of undyed wool
+      reason: The text does not describe him. The clothing is a simple stand-in and has not been checked against archaeology yet.
+    - id: teachers-clothes
+      choice: The teachers wear pale tunics, and cloths with stripes on their heads
+      reason: The text does not describe them. The stripes are only there to tell them from the others.
+    - id: his-hand
+      choice: Jesus lifts one hand as he speaks, and the teachers lift theirs in wonder
+      reason: Luke tells of questions, answers and amazement. How they moved is ours.
+    - id: parents-from-the-side
+      choice: Mary and Joseph come up from the east side of the court, Mary first
+      reason: Luke says that they found him there, and that his mother spoke. Where they came from is ours.
+    - id: marys-clothes
+      choice: Mary and Joseph wear the same clothes as twelve years before
+      reason: The text does not describe them. It lets a visitor know them again from the other scenes.
+    - id: finished-temple
+      choice: The temple stands finished
+      reason: Work on it went on for decades, so parts of it may still have been a building site.
+    - id: moments-left-out
+      choice: The feast, the three days of looking for him and the way home are not shown
+      reason: The scene is short. It begins when his parents are about to find him, and ends with his answer.
+
+positions:
+  - claim: event.jesus-among-the-teachers#twelve-years-old
+    position: default
+    effect: Jesus is a boy of twelve, a head shorter than the grown people.
+  - claim: event.jesus-among-the-teachers#among-the-teachers
+    position: default
+    effect: He sits in one ring with the teachers, and both he and they speak.
+  - claim: event.jesus-among-the-teachers#amazed
+    position: default
+    effect: The teachers and the people around them marvel when he speaks.
+  - claim: event.jesus-among-the-teachers#his-mothers-question
+    position: default
+    effect: Mary holds out her hands to him and speaks.
+  - claim: event.jesus-among-the-teachers#his-answer
+    position: default
+    effect: Jesus looks up at his mother and answers her.
+  - claim: event.jesus-among-the-teachers#where-in-the-temple
+    position: default
+    effect: They sit in the outer court, with the covered walks behind the visitor and the house before them.
+
+cast:
+  - entity: person.jesus
+    depict: figures
+    members:
+      - { id: jesus, look: boy, pose: asking, at: [-0.6, 5.1], facing_deg: 140 }
+  - entity: person.teachers-in-the-temple
+    depict: figures
+    members:
+      - { id: teacher-old, look: teacher-old, pose: teaching, at: [1.35, 4.6], facing_deg: 264 }
+      - { id: teacher-grey, look: teacher-grey, pose: marvelling, at: [-2.05, 4.75], facing_deg: 104 }
+      - { id: teacher-young, look: teacher-young, pose: marvelling, at: [2.05, 3.15], facing_deg: 298 }
+  - entity: person.mary
+    depict: figures
+    members:
+      - { id: mary, look: mary, pose: finding, joins: true, from: [6.0, 7.4], at: [0.6, 5.8], facing_deg: 240 }
+  - entity: person.joseph
+    depict: figures
+    members:
+      - { id: joseph, look: joseph, pose: following, joins: true, from: [6.9, 8.3], at: [1.2, 6.75], facing_deg: 228 }
+
+props: []
+
+shots:
+  - id: among-the-teachers
+    verses: ["Luke 2:46"]
+    action: The boy Jesus sits among the teachers in the temple and listens to them.
+    seconds: 7
+    key_frame_at: 4
+    shows: [jesus, teacher-old, teacher-grey, teacher-young]
+    camera:
+      from: { at: [0.3, -1.9, 1.75], look_at: [-0.2, 6, 2.3], lens_mm: 27 }
+      to: { at: [0.2, -0.6, 1.65], look_at: [-0.2, 6, 2.0], lens_mm: 27 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0] }
+  - id: questions-and-answers
+    verses: ["Luke 2:46-47"]
+    action: He asks them questions, and all who hear him are amazed at his answers.
+    seconds: 8
+    key_frame_at: 5
+    shows: [jesus, teacher-grey, teacher-old]
+    camera:
+      from: { at: [0.35, 1.9, 1.4], look_at: [-0.65, 5.0, 1.0], lens_mm: 36 }
+      to: { at: [0.25, 2.3, 1.35], look_at: [-0.65, 5.0, 1.0], lens_mm: 36 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], asking: [0, 1], amazed: [0, 1] }
+  - id: they-found-him
+    verses: ["Luke 2:48"]
+    action: Mary and Joseph have found him. His mother asks him why he did this to them.
+    seconds: 10
+    key_frame_at: 9
+    shows: [jesus, mary, joseph, teacher-old]
+    camera:
+      from: { at: [-0.75, 0.7, 1.7], look_at: [0.35, 5.6, 1.3], lens_mm: 31 }
+      to: { at: [-0.65, 1.0, 1.65], look_at: [0.25, 5.6, 1.25], lens_mm: 31 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], asking: [1, 0], amazed: [1, 1], joining: [0, 1], turning: [0, 1], pleading: [0, 1] }
+  - id: my-fathers-house
+    verses: ["Luke 2:49"]
+    action: Jesus looks up at her and answers. Did they not know that he had to be in his Father's house?
+    seconds: 8
+    key_frame_at: 5
+    shows: [jesus, mary, joseph]
+    camera:
+      from: { at: [2.35, 5.6, 1.4], look_at: [-0.6, 5.2, 1.0], lens_mm: 34 }
+      to: { at: [2.1, 5.55, 1.36], look_at: [-0.6, 5.2, 1.0], lens_mm: 34 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], amazed: [1, 1], joining: [1, 1], turning: [1, 1], pleading: [1, 0], answer: [0, 1] }
+
+render: { width: 1920, height: 1080, fps: 30 }

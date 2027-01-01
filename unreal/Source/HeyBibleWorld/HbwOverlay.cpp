@@ -632,8 +632,8 @@ void SHbwOverlay::FillPage()
 			About(2, Words(FText::FromString(Choice.Reason), "Regular", 11, InkSoft));
 		}
 		About(10, Words(LOCTEXT("StagingSceneFaces", "The faces"), "Bold", 12, Ink));
-		// Both looks smile, but only the realistic faces speak, and only where the text lets somebody speak: see feelings() in face_life.py.
-		const bool bSpeaks = !Explorer->IsStorybook() && Moment->Level == TEXT("Presentation");
+		// Faces speak only where the text lets somebody speak: see feelings() in face_life.py.
+		const bool bSpeaks = Moment->Level == TEXT("Presentation") || Moment->Level == TEXT("Teachers");
 		const FText Faces = bSpeaks ? LOCTEXT("StagingSceneFacesSpeak", "Nobody knows what these people looked like. Their looks, smiles and moving lips are ours.")
 			: LOCTEXT("StagingSceneFacesSmile", "Nobody knows what these people looked like. Their looks and smiles are ours.");
 		About(2, Words(Faces, "Regular", 11, InkSoft));
