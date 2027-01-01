@@ -9,16 +9,17 @@ from .timeline import lerp, smoothstep
 
 story.LOOKS['gabriel'] = {
     'robe': 'white', 'fold': 'paper-shade', 'under': 'cream', 'sash': 'wheat', 'cloth': None, 'band': None,
-    'hair': 'hair', 'beard': None, 'height': 1.06, 'nod': 8, 'brow': 0.007, 'brows': (0.022, 0.052),
+    'hair': 'hair', 'beard': None, 'height': 1.06, 'nod': 8, 'brow': 0.007, 'brows': (0.021, 0.058), 'kind': 0.009,
     'curls': ((0, -0.043, 0.068), (0.164, 0.151, 0.129), 32, 0.16, 9, 72, 44),  # it leaves his brows free
 }
 AT_WORK = both((0.28, 0.10, 0.44), (0.070, 0.33, 0.43), 78, -28)
 TO_HEART = {**AT_WORK, 'east': ((0.28, 0.15, 0.46), (0.045, 0.215, 0.645), 22, -52), 'west': ON_KNEES['west']}
 GIVEN = both((0.30, 0.12, 0.43), (0.175, 0.40, 0.445), 102, 180)  # both hands held out low, with the palms up
+RISING = {**HANGING, 'east': ((0.34, 0.12, 0.94), (0.32, 0.43, 0.98), 98, 4, -30)}  # on the way up the hand goes round in front
 SPEAKS = {**HANGING, 'east': ((0.34, 0.15, 1.00), (0.33, 0.33, 1.24), 14, 8)}  # one open hand, lifted beside him
 story.POSES.update({
     'hearing': {**shapes(AT_WORK, TO_HEART, GIVEN), 'seated': True},
-    'telling': shapes(HANGING, SPEAKS, *SWINGING),
+    'telling': shapes(HANGING, RISING, SPEAKS, *SWINGING),
 })
 
 
@@ -70,7 +71,8 @@ class Telling(Person):
         kit.mesh(member['id'] + '-locks', g.puff((0, -0.050, -0.012), (0.160, 0.138, 0.152), 30, 0.10, 4, 64, 40), 'hair', self.neck)  # down to his collar
 
     def reach(self, m):
-        return m.telling * (0.90 + 0.10 * math.sin(1.9 * m.time)), *self.swing(m)
+        up = 2 * m.telling * (0.90 + 0.10 * math.sin(1.9 * m.time))
+        return 1 - abs(1 - up), max(0.0, up - 1), *self.swing(m)
 
     def look_up(self, m):
         return -6 * smoothstep(m.arrival)  # down to her, who sits
