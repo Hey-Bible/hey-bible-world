@@ -18,7 +18,7 @@ Joseph had found that one event of Luke 1–2 was missing from the data: Jesus a
 
 ![The realistic look: Mary stands before the boy and holds out her hands, Joseph is behind her, and the teachers look on.](media/2026-12-31-teachers-found.jpg)
 
-![The realistic look, over the shoulder of Mary: the boy, about twelve years old with dark hair and an olive skin, looks up at her and speaks, with both hands open.](media/2026-12-31-teachers-answer.jpg)
+![The storybook look, over the shoulder of Mary: the boy, with short hair, has answered her and looks up at her with a smile, both hands open.](media/2026-12-31-teachers-answer.jpg)
 
 The film on the card is 66 seconds long, with sound, and shows the scene in both looks. In the app the scene runs at 58 to 59 pictures a second in the storybook look, and at about 36 in the realistic one.
 
