@@ -1,6 +1,6 @@
 # Gabriel comes to Mary
 
-2027-01-01 · [pull request 58](https://github.com/Hey-Bible/hey-bible-world/pull/58)
+2027-01-01 · [pull request 58](https://github.com/Hey-Bible/hey-bible-world/pull/58) · [card](https://automate.it.com/app/hey-bible-world/task/99123913-842f-4eaf-97e9-b9b3d0ca5a77)
 
 ## Asked
 
