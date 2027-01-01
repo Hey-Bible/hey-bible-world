@@ -9,9 +9,16 @@ import random
 import bpy
 
 from . import geometry as g
+from .story_face import HEAD, HEAD_R, HIDDEN, LINE_M, ROUND, SMILE, stroke
 from .timeline import Walk, bearing, flicker, lerp, turn
 
-HIDDEN = 1e-4  # the scale of a part that is not to be seen; Alembic files keep no other switch
+
+def tuck(band):
+    """Draws the back of a headband in, so that it does not come out through the head cloth over it."""
+    for v in band.vertices:
+        behind = min(1.0, max(0.0, (0.03 - v.co.y) / 0.08))
+        v.co.x *= 1 - 0.07 * behind
+        v.co.y *= 1 - 0.07 * behind
 
 
 class Kit:
@@ -60,9 +67,6 @@ class Kit:
 
 
 # People. A figure is about 1.65 m tall, faces +y and stands on z = 0.
-
-HEAD = (0, 0, 0)
-HEAD_R = (0.15, 0.148, 0.172)
 
 LOOKS = {
     "shepherd-elder": {
@@ -195,13 +199,6 @@ class Figure:
         kit.mesh(name + "-head", g.ellipsoid(HEAD, HEAD_R, 32, 20), "skin", neck)
         kit.mesh(name + "-throat", g.lathe([(0.07, -0.24), (0.065, -0.1)], 16), "skin", neck)
         kit.mesh(name + "-nose", g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.02), (0.024, 0.032, 0.025), 16, 10), "skin", neck)
-        under_nose = [(-0.021, -0.03), (-0.008, -0.045), (0.01, -0.045), (0.022, -0.031)]
-        path = [(px, g.on_ellipsoid(HEAD, HEAD_R, px, pz)[1] + 0.019, pz, 0.0045) for px, pz in under_nose]
-        kit.mesh(name + "-nostrils", g.tube(path, 6, 4), "skin-deep", neck)
-
-        def stroke(points, radius):
-            path = [(*g.on_ellipsoid(HEAD, HEAD_R, px, pz, 0.002), radius) for px, pz in points]
-            return g.tube(path, 8, 4)
 
         self.calm, self.awed = [], []
         for side in (-1, 1):
@@ -211,15 +208,14 @@ class Figure:
             self.calm.append(kit.mesh(f"{name}-closed{side}", closed, "ink", neck))
             spot = g.on_ellipsoid(HEAD, HEAD_R, ex, 0.018, -0.003)
             self.awed.append(kit.mesh(f"{name}-open{side}", g.ellipsoid(spot, (0.0165, 0.011, 0.0235), 14, 10), "ink", neck))
-            glint = g.on_ellipsoid(HEAD, HEAD_R, ex + 0.004, 0.026, 0.0045)
+            glint = (spot[0] + 0.004, spot[1] + 0.0095, spot[2] + 0.008)  # on the eye, not on the head: that hid it in one eye
             self.awed.append(kit.mesh(f"{name}-glint{side}", g.ellipsoid(glint, (0.005, 0.0038, 0.006), 8, 6), "white", neck))
             brow = [(ex - 0.03, 0.062 + side * 0.003), (ex, 0.074), (ex + 0.03, 0.062 - side * 0.003)]
             obj = kit.mesh(f"{name}-brow{side}", stroke(brow, look.get("brow", 0.0105)), look["hair"], neck)
             self.awed.append(None)
             setattr(self, f"brow{side}", obj)
-        smile = stroke([(-0.028, -0.068), (-0.011, -0.077), (0.011, -0.077), (0.028, -0.068)], 0.0042)
-        self.calm.append(kit.mesh(name + "-smile", smile, "terracotta-deep", neck))  # a dark line looks like a moustache from the side
-        mouth = g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.078, -0.002), (0.015, 0.01, 0.019), 12, 8)
+        self.calm.append(kit.mesh(name + "-smile", stroke(SMILE, LINE_M), "terracotta-deep", neck))  # a dark line looks like a moustache from the side
+        mouth = g.ellipsoid(g.on_ellipsoid(HEAD, HEAD_R, 0, -0.078, -0.002), (0.015, 0.01, 0.019), *ROUND)
         self.awed.append(kit.mesh(name + "-gasp", mouth, "ink", neck))
         self.awed = [o for o in self.awed if o]
 
@@ -236,7 +232,7 @@ class Figure:
             k = 1.13
             rx, ry = HEAD_R[0] * k, HEAD_R[1] * k
             rows = []
-            for phi, opening in ((88, 0), (70, 0), (52, 0), (38, 0), (29, 30), (22, 44)):
+            for phi, opening in ((89.9, 0), (70, 0), (52, 0), (38, 0), (29, 30), (22, 44)):
                 a = math.radians(phi)
                 rows.append((rx * math.cos(a), ry * math.cos(a), 0, 0.172 * 1.16 * math.sin(a), opening))
             rows += [(rx, ry, -0.004, 0.0, 50), (rx * 1.0, ry * 1.02, -0.01, -0.1, 52), (rx * 1.12, ry * 1.1, -0.02, -0.19, 56), (rx * 1.42, ry * 1.28, -0.035, -0.28, 66)]
@@ -246,6 +242,7 @@ class Figure:
             ring = g.lathe([(0.158, 0.068), (0.168, 0.082), (0.158, 0.096)], 40, HEAD_R[1] / HEAD_R[0])
             if look["band"]:
                 band = kit.mesh(name + "-band", ring, look["band"], neck)
+                tuck(band.data)
                 band.rotation_euler = (math.radians(6), 0, 0)
         else:
             hair = g.puff((0, -0.04, 0.074), (0.166, 0.15, 0.134), 34, 0.22, 5, 72, 44)
@@ -254,14 +251,15 @@ class Figure:
                 kit.mesh(f"{name}-ear{side}", g.ellipsoid((side * 0.152, 0.01, -0.01), (0.022, 0.03, 0.038), 12, 8), "skin", neck)
 
     def _cap(self, kit, name, look):
-        """A soft cap whose point falls forward, with a flap over ears and neck."""
+        """A soft cap whose point falls forward, with a flap over ears and neck. It sits high enough to show his eyes."""
+        cap = kit.empty(name + "-headwear", (0, 0, 0.024), self.neck)
         crown = [(0, -0.006, 0.055, 0.170), (0, -0.008, 0.12, 0.168), (0, -0.012, 0.19, 0.142), (0, 0.0, 0.255, 0.108), (0, 0.05, 0.30, 0.080), (0, 0.11, 0.295, 0.062), (0, 0.15, 0.262, 0.042)]
-        kit.mesh(name + "-cap", g.tube(crown, 36), look["cap"], self.neck)
+        kit.mesh(name + "-cap", g.tube(crown, 36), look["cap"], cap)
         rows = [(0.170, 0.168, -0.006, 0.036, 68), (0.172, 0.170, -0.008, 0.0, 72), (0.178, 0.176, -0.012, -0.09, 78), (0.192, 0.188, -0.022, -0.19, 84)]
-        flap = kit.mesh(name + "-flap", g.arc_sheet(rows, 36), look["cap"], self.neck)
+        flap = kit.mesh(name + "-flap", g.arc_sheet(rows, 36), look["cap"], cap)
         thick = flap.modifiers.new("cloth", "SOLIDIFY")
         thick.thickness, thick.offset = 0.014, 1
-        kit.mesh(name + "-band", g.lathe([(0.172, 0.026), (0.190, 0.034), (0.192, 0.066), (0.172, 0.078)], 40, 0.985), look["trim"], self.neck)
+        kit.mesh(name + "-band", g.lathe([(0.172, 0.026), (0.190, 0.034), (0.192, 0.066), (0.172, 0.078)], 40, 0.985), look["trim"], cap)
 
     @staticmethod
     def _cheek(side):

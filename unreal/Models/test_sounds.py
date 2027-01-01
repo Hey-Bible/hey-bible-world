@@ -98,6 +98,34 @@ class SoundTest(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(folder)), ['raw', 'wind.wav'])
             self.assertEqual(os.listdir(os.path.join(folder, 'raw')), ['wind-b.mp3'])
 
+    def test_nobody_shouts_over_a_calmed_crowd(self):
+        murmur = np.random.default_rng(1).normal(0, 0.05, 4 * sounds.RATE)
+        loud = murmur.copy()
+        loud[2 * sounds.RATE:int(2.5 * sounds.RATE)] *= 10
+        calmed = sounds.calm(loud)
+        usual = np.median(sounds.level(loud))
+        self.assertLess(sounds.level(calmed).max(), 1.15 * sounds.OVER * usual)
+        np.testing.assert_allclose(calmed[:sounds.RATE], murmur[:sounds.RATE])
+
+    def test_a_shout_is_turned_down_wherever_its_take_is_used(self):
+        def read(name):
+            sound = np.random.default_rng(1).normal(0, 0.05, 30 * sounds.RATE)
+            sound[10 * sounds.RATE:int(10.5 * sounds.RATE)] *= 10
+            return sound
+        with mock.patch.object(sounds, 'read', read), mock.patch.object(sounds, 'STEPS', {}):
+            made = dict(sounds.files())
+
+        def stands_out(name):
+            # The softened ends of a turn are left out.
+            parts = sounds.level(made[name])[20:-20]
+            return parts.max() / np.median(parts)
+        for name in ('temple', *[f'turn_mixed_{k + 1}' for k in range(sounds.TURNS_EACH)]):
+            self.assertLess(stands_out(name), 1.3 * sounds.OVER, name)
+        half = len(made['village']) // 2  # the first half is the crowd of the temple, the second another take
+        parts = sounds.level(made['village'][:half])
+        self.assertLess(parts.max() / np.median(parts), 1.3 * sounds.OVER)
+        self.assertGreater(stands_out('wind'), 3)  # what nobody asked to calm stays as it is
+
     def test_every_scene_with_a_sound_is_there(self):
         with open(os.path.join(moments.OUT, 'moments.json')) as f:
             text = f.read()

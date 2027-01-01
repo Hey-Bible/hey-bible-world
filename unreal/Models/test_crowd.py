@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import crowd  # noqa: E402
 import necks  # noqa: E402
 import temple  # noqa: E402
-from cast import face_rows, looped  # noqa: E402
+from cast import face_rows, looped, story_face  # noqa: E402
 from cast.crowd import NOTICES, PEOPLE, STRIKES, step_of  # noqa: E402
 from cast.timeline import FPS  # noqa: E402
 
@@ -189,9 +189,10 @@ class NoticeTest(unittest.TestCase):
 def drawn_face():
     """A few points of a storybook face that faces -y: two eyes, a mouth, brows and a smile."""
     eyes = [(side * x, -0.14, z) for side in (-1, 1) for x, z in ((0.025, 1.40), (0.06, 1.42), (0.095, 1.40))]
-    return {'ink': np.array([*eyes, (-0.02, -0.12, 1.31), (0.0, -0.12, 1.315), (0.02, -0.12, 1.31), (0.0, -0.12, 1.305)]),
+    line, inside = (np.array(at) * (-1, -1, 1) + (0, 0, 1.40) for at in (story_face.stroke(story_face.SMILE, story_face.LINE_M)[0], story_face.dark(0)))
+    return {'ink': np.array([*eyes, *inside]),
             'hair': np.array([(-0.06, -0.13, 1.46), (0.06, -0.13, 1.46), (0.0, 0.15, 1.46)]),
-            'terracotta-deep': np.array([(-0.03, -0.13, 1.33), (0.0, -0.13, 1.32), (0.03, -0.13, 1.33)]), 'robe': np.zeros((2, 3))}
+            'terracotta-deep': line, 'robe': np.zeros((2, 3))}
 
 
 class FaceTest(unittest.TestCase):
@@ -218,10 +219,17 @@ class FaceTest(unittest.TestCase):
         shut = face['ink'][:6] + blink[:6]
         self.assertLess(np.ptp(shut[:, 2]), 0.4 * np.ptp(face['ink'][:6, 2]))
         self.assertFalse(blink[6:].any() or speak[:6].any() or smile.any() or gaze[6:].any())
-        self.assertTrue((speak[6:, 1] < 0).all(), 'the mouth comes out of the face')
+        self.assertTrue(np.allclose(face['ink'][6:] + speak[6:], story_face.dark(1) * (-1, -1, 1) + (0, 0, 1.40)), 'the dark part opens')
+        self.assertTrue(np.allclose(face['terracotta-deep'] + moves['terracotta-deep'][1], story_face.open_smile() * (-1, -1, 1) + (0, 0, 1.40)), 'and the smile around it')
         self.assertTrue((moves['hair'][2][:2, 2] > 0).all() and not moves['hair'][2][2].any(), 'brows go up, and the back of the head stays')
-        self.assertGreater(moves['terracotta-deep'][2][2, 0], 0)
+        self.assertGreater(moves['terracotta-deep'][2][face['terracotta-deep'][:, 0].argmax(), 0], 0)
         self.assertFalse(moves['robe'].any())
+
+    def test_a_mouth_with_other_points_is_refused(self):
+        face = drawn_face()
+        for changed in ({'terracotta-deep': face['terracotta-deep'][:-1]}, {'ink': face['ink'] - np.arange(len(face['ink']))[:, None] * (0, 1e-4, 0)}):
+            with self.assertRaises(ValueError):
+                face_rows.drawn({**face, **changed}, 'hair')
 
     def test_a_headband_stays_when_the_brows_go_up(self):
         face = drawn_face()

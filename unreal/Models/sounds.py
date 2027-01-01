@@ -29,6 +29,7 @@ FADE_S = 2.0  # over which the end of a loop turns into its start
 # What goes into each loop.
 LOOPS = {'wind': ('wind-b', 'wind-2'), 'birds': ('birds-b', 'birds-2'), 'village': ('court-son', 'lane-3'), 'temple': ('court-2', 'court-son'),
          'sheep': ('sheep-b', 'sheep-2'), 'night': ('night',), 'fire': ('fire',), 'stable': ('stable-2',)}
+CALMED, OVER = ('court-2', 'court-son'), 1.8  # the takes of the crowd of the temple, where somebody shouts; and how far above the usual loudness one voice may come
 # A group says something and then pauses. Each of these is a few seconds of one take. Small groups with men in them came out as growls,
 # so all but the women are cut from the crowd of the temple.
 TURNS, TURNS_EACH, TURN_S = {'women': 'chat-women', 'mixed': 'court-2'}, 3, (3.0, 5.0)
@@ -85,11 +86,28 @@ def even(sound):
     return np.tanh(sound * LOUD / max(loud, 1e-6) / 0.9) * 0.9
 
 
+def calm(sound, over=OVER):
+    """Turns down whoever shouts, so that no voice stands out from the others. The rest stays as it is."""
+    window = RATE // 20
+    parts = level(sound, window)
+    turned = np.minimum(1, over * np.median(parts) / np.maximum(parts, 1e-9))
+    padded = np.pad(turned, 2, 'edge')
+    lowest = np.lib.stride_tricks.sliding_window_view(padded, 5).min(1)  # it goes down a tenth of a second before the shout
+    soft = np.convolve(np.pad(lowest, 1, 'edge'), np.ones(3) / 3, 'valid')
+    return sound * np.interp(np.arange(len(sound)), (np.arange(len(soft)) + 0.5) * window, soft)
+
+
 def trimmed(sound):
     """Without the silence at both ends."""
     parts = level(sound)
     there = np.flatnonzero(parts > 0.02 * parts.max())
     return sound[there[0] * (RATE // 20):(there[-1] + 1) * (RATE // 20)]
+
+
+def take(name, low=0.0):
+    """A recording without what lies below a pitch, and without shouts where somebody shouts in it."""
+    sound = filtered(read(name), low) if low else read(name)
+    return calm(trimmed(sound)) if name in CALMED else sound
 
 
 def joined(one, other, long):
@@ -167,14 +185,14 @@ def clear(made):
 
 def files():
     for name, takes in LOOPS.items():
-        yield name, loop([filtered(read(take), 40) for take in takes])
-    for name, take in TURNS.items():
-        for k, turn in enumerate(turns(trimmed(read(take)), TURNS_EACH)):
+        yield name, loop([take(each, 40) for each in takes])
+    for name, each in TURNS.items():
+        for k, turn in enumerate(turns(trimmed(take(each)), TURNS_EACH)):
             yield f'turn_{name}_{k + 1}', said(turn)
-    for name, take in ONCE.items():
-        yield name, even(trimmed(filtered(read(take), 60)))
-    for name, take in STEPS.items():
-        for k, step in enumerate(footfalls(read(take), STEPS_EACH)):
+    for name, each in ONCE.items():
+        yield name, even(trimmed(take(each, 60)))
+    for name, each in STEPS.items():
+        for k, step in enumerate(footfalls(take(each), STEPS_EACH)):
             yield f'step_{name}_{k + 1}', step
 
 

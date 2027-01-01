@@ -25,8 +25,8 @@ parts:
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
     status: in-progress
-    note: Four scenes are filmed in a storybook look and a realistic look, the shepherds' field, the birth, Simeon and Anna in the temple, and the wise men at the house. In the realistic look the grown-ups have lifelike faces that blink, look around, smile and speak without words. In the temple, other people fill the court around Simeon and Anna.
-    entry: 2026-12-31-people-around-simeon-and-anna
+    note: Four scenes are filmed in a storybook look and a realistic look, the shepherds' field, the birth, Simeon and Anna in the temple, and the wise men at the house. The people blink, look around and smile in both looks, and Simeon and Anna speak without words. In the realistic look the grown-ups have lifelike faces. In the temple, other people fill the court around Simeon and Anna.
+    entry: 2026-12-31-storybook-faces-that-move
 
   - name: Maps
     goal: A journey map generated from the same data.
