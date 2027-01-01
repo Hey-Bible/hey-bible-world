@@ -82,6 +82,8 @@ def wide_open(name, who, m):
     and so do a boy who listens and those who marvel at him."""
     if name == 'annunciation':
         return who == 'gabriel' or m.turning > SEES
+    if name == 'visitation':
+        return who == 'mary' or m.turning > SEES
     if name == 'teachers':
         return who in ('jesus', 'mary') or m.amazed > SEES
     return m.awe > STARTLED or name == 'magi' and who == 'jesus' or name == 'presentation' and who == 'simeon' and m.praise > SEES
@@ -94,6 +96,8 @@ def grave(name, who, m, speaks):
         return True
     if name == 'annunciation':  # "she was greatly troubled" (Luke 1:29): both smile only when she has said yes
         return m.turning > 0.3 and m.time < face_life.CONSENTED_S
+    if name == 'visitation':  # what they say is too great for a smile; it comes when they meet, and after the song
+        return m.telling > 0.02 or m.praise > 0.02 and m.time < face_life.SUNG_S
     if name != 'teachers':
         return False
     if who in ('mary', 'joseph'):

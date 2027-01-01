@@ -38,10 +38,10 @@ class Moment:
     thanks: float = 0.0  # how far somebody has lifted their hands
     asking: float = 0.0  # how far the boy has lifted his hand to speak
     amazed: float = 0.0  # how far those who hear him marvel
-    turning: float = 0.0  # how far he has turned to the one who finds him
+    turning: float = 0.0  # how far he has turned to the one who finds him, or she to the one who comes
     pleading: float = 0.0  # how far she holds out her hands to him
     answer: float = 0.0  # how far he has opened his hands to answer her, or Mary hers to answer the angel
-    telling: float = 0.0  # how far the angel has lifted his hand to speak
+    telling: float = 0.0  # how far the angel has lifted his hand to speak, or Elizabeth has begun to
 
 
 def frames_of(shot):
@@ -129,6 +129,7 @@ class Walk:
         self.long = self.first + math.dist(corner, self.end)
         self.way = bearing(self.start, corner) if self.long else self.facing
         self.then = bearing(corner, self.end) if corner != self.end else self.way
+        self.waits = member.get('waits_deg', self.way)
 
     def come(self, m):
         """How much of the way lies behind them, 0 to 1."""
@@ -149,7 +150,7 @@ class Walk:
         """Which way they face: along the way, and at the end to what they came for."""
         if not self.long:
             return self.facing
-        way = turn(self.way, self.then, smoothstep((self.come(m) * self.long - self.first) / TURN_M + 0.5))
+        way = turn(turn(self.waits, self.way, m.turning), self.then, smoothstep((self.come(m) * self.long - self.first) / TURN_M + 0.5))
         return turn(way, self.facing, smoothstep((self.come(m) - 0.82) / 0.18))
 
     def step(self, m):

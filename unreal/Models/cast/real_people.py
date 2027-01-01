@@ -189,6 +189,8 @@ class Figure:
         macro.update({'gender': 1.0, **self.look['macro']})
         macro['race'] = dict(zip(('caucasian', 'african', 'asian'), self.look['mix']))
         body = human.create_human(macro_detail_dict=macro)
+        for shape, share in self.look.get('shape', {}).items():
+            targets.load_target(body, os.path.join(os.path.dirname(importlib.import_module(MPFB).__file__), 'data', 'targets', f'{shape}.target.gz'), weight=share, name=os.path.basename(shape))
         targets.bake_targets(body)
         rig = human.add_builtin_rig(body, 'game_engine')
 

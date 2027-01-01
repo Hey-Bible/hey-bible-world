@@ -38,10 +38,12 @@ def inside(right, ahead, box, rim=0.0):
 class Yard(presentation.Court):
     """The level floor of the courtyard and of the path to its gate, and the land around them."""
 
+    YARD, PATH, HOUSE_AT, HOUSE, MODEL = YARD, PATH, HOUSE_AT, 'house_1', 'yard'
+
     def __init__(self, country, stage):
         self.stage = stage
         self.patch = Patch(country, next(s for s in country.info['stops'] if s['place'] == stage.scene['place']))
-        right, ahead = np.meshgrid(np.arange(YARD[0], PATH[2] + 0.1, 0.25), np.arange(YARD[1], HOUSE_AT[1] + 3.0, 0.25))
+        right, ahead = np.meshgrid(np.arange(self.YARD[0], self.PATH[2] + 0.1, 0.25), np.arange(self.YARD[1], self.HOUSE_AT[1] + 3.0, 0.25))
         under = self.land(*stage.to_map(right, ahead))
         self.top = float(under.max()) + ABOVE_M
         print(f'the ground under the yard differs by {np.ptp(under):.2f} m')
@@ -53,55 +55,62 @@ class Yard(presentation.Court):
     def standing(self, right, ahead):
         right, ahead = np.asarray(right, float), np.asarray(ahead, float)
         land = self.land(*self.stage.to_map(right, ahead))
-        return np.where(inside(right, ahead, YARD) | inside(right, ahead, PATH), self.top, land)
+        return np.where(inside(right, ahead, self.YARD) | inside(right, ahead, self.PATH), self.top, land)
 
     def height(self, x, y):
         return self.standing(*self.stage.to_stage(np.asarray(x, float), np.asarray(y, float)))
 
 
-def cleared(stage, kind, rows):
+def cleared(yard, kind, rows):
     """The things of the land that stay: nothing grows or stands in the yard, in the house or before the gate."""
-    right, ahead = stage.to_stage(rows[:, 0], rows[:, 1])
+    right, ahead = yard.stage.to_stage(rows[:, 0], rows[:, 1])
+    (x, y), path = yard.HOUSE_AT, yard.PATH
     if kind.startswith(('house', 'tower')):
-        return rows[(np.hypot(right, ahead - 4.0) > ROOM_M) & (np.hypot(right, ahead - HOUSE_AT[1]) > ROOM_M) & (np.hypot(right - PATH[2], ahead - PATH[1]) > GATE_ROOM_M)]
+        return rows[(np.hypot(right, ahead - 4.0) > ROOM_M) & (np.hypot(right - x, ahead - y) > ROOM_M) & (np.hypot(right - path[2], ahead - path[1]) > GATE_ROOM_M)]
     rim = 2.5 if kind.startswith(('olive', 'palm')) else 0.4
-    return rows[~(inside(right, ahead, YARD, rim) | inside(right, ahead, PATH, rim) | inside(right, ahead, (-5.6, 8, 5.9, 14.2), rim))]
+    return rows[~(inside(right, ahead, yard.YARD, rim) | inside(right, ahead, path, rim) | inside(right, ahead, (x - 5.6, y - 3.05, x + 5.9, y + 3.15), rim))]
 
 
-def layout(yard):
+def layout(yard, lamps):
+    """Writes what stands where. `lamps` gives the lamps of the scene by name: right, ahead and up from the floor."""
     stage = yard.stage
     with open(os.path.join(journey.DATA, 'layout.json')) as f:
         land = json.load(f)
     near = presentation.near(land['items'], stage.x0, stage.y0)
-    kept = {kind: cleared(stage, kind, np.array(rows, float)).tolist() for kind, rows in near.items()}
+    kept = {kind: cleared(yard, kind, np.array(rows, float)).tolist() for kind, rows in near.items()}
 
     def put(kind, right, ahead, up, scale=1.0, facing=0.0):
         x, y = stage.to_map(right, ahead)
         kept.setdefault(kind, []).append([float(x), float(y), float(up), -stage.heading - facing, scale])
 
-    put('yard', 0, 0, yard.top)
-    put('house_1', *HOUSE_AT, yard.top)
+    put(yard.MODEL, 0, 0, yard.top)
+    put(yard.HOUSE, *yard.HOUSE_AT, yard.top)
     for k, place in enumerate(next(p['placements'] for p in stage.scene['props'] if p['kind'] == 'olive-tree')):
         put(f'olive_{k % 2}', *place['at'], yard.standing(*place['at']), place.get('scale', 1.0), place.get('facing_deg', 0.0))
-    angel = next(m['at'] for m in stage.figures() if m['pose'] == 'telling')
-    # Between the two and above them. Close behind his head it makes the strands of his hair shine red.
-    spots = {'angel': [*map(float, stage.to_map(angel[0] - 1.1, angel[1] - 1.0)), yard.top + 2.6]}
+    spots = {name: [*map(float, stage.to_map(right, ahead)), yard.top + up] for name, (right, ahead, up) in lamps.items()}
     presentation.layout(yard, {**land, 'items': {kind: rows for kind, rows in kept.items() if rows}}, {'items': {}}, spots)
 
 
-def main():
+def build(kind, name, lamps, only):
+    """Builds the stage of a scene in a yard of the given `kind`: `name` is its folder in build/unreal."""
     steps = ('layout', 'shots')
-    only = sys.argv[1:] or steps
+    only = only or steps
     unknown = set(only) - set(steps)
     if unknown:
         raise SystemExit(f'Unknown: {", ".join(sorted(unknown))}. Choose from {", ".join(steps)}.')
-    yard = Yard(Country(journey.DATA), Stage('annunciation'))
+    yard = kind(Country(journey.DATA), Stage(name))
     if 'layout' in only:
         yard.write_floor()
-        layout(yard)
+        layout(yard, lamps(yard.stage))
     if 'shots' in only:
         shots(yard)
 
 
+def lamps(stage):
+    """Between the two and above them. Close behind his head it makes the strands of his hair shine red."""
+    right, ahead = next(m['at'] for m in stage.figures() if m['pose'] == 'telling')
+    return {'angel': (right - 1.1, ahead - 1.0, 2.6)}
+
+
 if __name__ == '__main__':
-    main()
+    build(Yard, 'annunciation', lamps, sys.argv[1:])

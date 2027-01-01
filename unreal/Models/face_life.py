@@ -1,6 +1,6 @@
 """What the lifelike faces do in a scene: they blink, look at something, smile, marvel and speak.
 
-    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation teachers annunciation]
+    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation teachers annunciation visitation]
 
 Needs numpy. Run it after cast_real.py. Reads <name>.head.json, where each head is, and the cues of the scene. Writes <name>.face.json
 and <name>.face.bin beside it: how far each bone of the face moves in each frame. heads.py puts that on the heads in Unreal.
@@ -9,7 +9,8 @@ The heads may stop before the scene does (cast_real.py --frames), if all of them
 The drawn faces of the storybook look follow it too: see cast/story_face.py.
 
 Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon,
-Anna, in the ring of the teachers the boy Jesus, a teacher and Mary, and in Nazareth Gabriel and Mary.
+Anna, in the ring of the teachers the boy Jesus, a teacher and Mary, in Nazareth Gabriel and Mary, and in the
+hill country Mary and Elizabeth.
 """
 import json
 import os
@@ -25,7 +26,7 @@ import facefile  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
 BUILD = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal')
-SCENES = ('shepherds', 'birth', 'magi', 'presentation', 'teachers', 'annunciation')
+SCENES = ('shepherds', 'birth', 'magi', 'presentation', 'teachers', 'annunciation', 'visitation')
 FULL = {'Left': 42.0, 'Right': 42.0, 'Up': 30.0, 'Down': 40.0}  # degrees that an eye turns when its control is at 1
 WIDEST = {'side': 24.0, 'up': 16.0, 'down': 26.0}  # nobody turns the eyes further than this: the head would follow
 STAY_S = (1.1, 3.4)  # how long somebody looks at one thing
@@ -34,6 +35,7 @@ BLINK_S, CLOSED = (2.4, 6.0), (0.35, 0.8, 1.0, 1.0, 0.75, 0.45, 0.2, 0.06)  # fr
 SYLLABLES = (3.6, 5.2)  # a second
 SKY_UP, REST_UP = 13.0, -3.0  # degrees: who looks to the sky has lifted the head already, and who looks at nothing looks down a little
 GREETED_S, CONSENTED_S = 14.0, 43.0  # when the angel has greeted Mary, and when she has said all to him
+CALLS_S, SUNG_S = (7.0, 9.6), 36.0  # when Mary calls her greeting to Elizabeth, and when her song is over
 ANSWERED_S = 31.0  # when the boy Jesus has said all to his mother: the scene ends with a smile, and not in the middle of a word
 SEEN = 45.0  # further round than this, somebody would have to turn the head
 ASIDE = {'gold': 80.0}  # but the child looks out of the corner of his eyes at the chest, which is held out close beside him
@@ -99,6 +101,8 @@ def places(scene, name, heads, now):
                 out['gold'] = heads[member['id']].ahead(0.23, 0.37)  # where he holds it out when he kneels
     if name == 'annunciation':
         out['wool'] = heads['mary'].ahead(0.24, 0.50)
+    if name == 'visitation':
+        out['belly'] = heads['elizabeth'].ahead(0.26, 0.50)
     if name == 'presentation':
         gone = np.array([m.giving for m in now])[:, None]
         out['child'] = heads['mary'].ahead(0.27, 0.42) * (1 - gone) + heads['simeon'].ahead(0.27, 0.42) * gone
@@ -130,6 +134,10 @@ def interest(name, who, m):
         if who == 'gabriel':
             return {'mary': 1}
         return {'gabriel': 1} if m.turning > 0.3 else {'wool': 1}
+    if name == 'visitation':
+        if who == 'mary':
+            return {'sky': 1} if m.praise > 0.45 else {'elizabeth': 1}
+        return {'belly': 1} if m.turning < 0.3 or 0.4 < m.amazed and m.joining < 0.02 else {'mary': 1}
     if who == 'simeon':
         return {'sky': 1} if m.praise > 0.45 else {'child': 4, 'mary': 1 if m.giving < 0.9 else 0}
     if who == 'anna':
@@ -255,6 +263,8 @@ def feelings(name, who, now):
             smile[k], marvel[k], speak[k] = ring_feelings(who, m)
         elif name == 'annunciation':
             smile[k], marvel[k], speak[k] = message_feelings(who, m)
+        elif name == 'visitation':
+            smile[k], marvel[k], speak[k] = visit_feelings(who, m)
         elif who == 'simeon':
             smile[k], marvel[k], speak[k] = 0.3 + 0.4 * m.giving, 0.25 * m.praise, m.praise > 0.5
         elif who == 'anna':
@@ -282,6 +292,14 @@ def message_feelings(who, m):
         return 0.22 + 0.15 * m.answer, 0.0, (greets or m.telling > 0.6) and m.answer < 0.05 and m.asking < 0.9
     asks, consents = m.asking > 0.5 and m.telling < 0.3, 0.4 < m.answer and m.time < CONSENTED_S
     return 0.12 + 0.10 * (1 - m.turning) + (0.30 if m.time > CONSENTED_S else 0), 0.75 * m.amazed + 0.15 * m.asking, asks or consents
+
+
+def visit_feelings(who, m):
+    """The same for Mary and Elizabeth (Luke 1:40-55). Mary calls a greeting, Elizabeth blesses her, and Mary sings."""
+    if who == 'mary':
+        sings = m.praise > 0.35 and m.telling < 0.3 and m.time < SUNG_S
+        return 0.35 + (0.25 if m.time > SUNG_S else 0), 0.10 * m.praise, CALLS_S[0] < m.time < CALLS_S[1] or sings
+    return 0.15 + 0.30 * m.giving + (0.15 if m.time > SUNG_S else 0), 0.75 * m.amazed, m.telling > 0.6 and m.praise < 0.02
 
 
 def both(name, line):
