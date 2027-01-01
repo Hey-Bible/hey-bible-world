@@ -46,7 +46,7 @@ class MessageTest(unittest.TestCase):
 
     def test_nobody_smiles_until_she_has_said_yes(self):
         for who in self.who:
-            self.assertTrue(all(grave('annunciation', who, m, 0.0) for m in self.all[self.during('do-not-be-afraid')]))
+            self.assertTrue(all(grave('annunciation', who, m, 0.0) for m in self.all if m.time < face_life.CONSENTED_S))
             self.assertFalse(grave('annunciation', who, self.all[-1], 0.0))
 
     def test_she_looks_up_from_her_wool(self):
