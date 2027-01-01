@@ -61,7 +61,7 @@ export interface Shot {
   action?: string;
   shows: string[];
   camera: { from: CameraState; to?: CameraState };
-  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue; asking?: Cue; amazed?: Cue; turning?: Cue; pleading?: Cue; answer?: Cue };
+  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue; asking?: Cue; amazed?: Cue; turning?: Cue; pleading?: Cue; answer?: Cue; telling?: Cue };
 }
 
 export interface SceneSpec {
@@ -173,6 +173,9 @@ const HANDOVER_POSES = new Set(['carrying-child', 'taking-child', 'in-arms', 'ca
 /** The poses of the people who are built around the boy among the teachers. */
 const RING_POSES = new Set(['asking', 'teaching', 'marvelling', 'finding']);
 
+/** The poses of an angel who brings a message and of the one who hears it. */
+const MESSAGE_POSES = new Set(['hearing', 'telling']);
+
 /**
  * Checks that every `verses` entry parses and falls inside one of the `allowed` passages. Whether the
  * verses exist needs the Bible index: see missingVerses.
@@ -277,6 +280,7 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   needsCue('joining', members.filter((m) => m.joins), 'join later');
   needsCue('giving', members.filter((m) => m.pose === 'taking-child'), 'take the child');
   needsCue('asking', members.filter((m) => m.pose === 'asking'), 'ask questions');
+  needsCue('telling', members.filter((m) => m.pose === 'telling'), 'bring a message');
   // Everybody in one of these poses is built around the hand-over (unreal/Models/cast/handover.py), so it needs both its people.
   const handover = members.filter((m) => HANDOVER_POSES.has(m.pose));
   if (handover.length > 0 && !['carrying-child', 'taking-child'].every((pose) => handover.some((m) => m.pose === pose))) {
@@ -287,6 +291,12 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   const ring = members.filter((m) => RING_POSES.has(m.pose));
   if (ring.length > 0 && !['asking', 'finding'].every((pose) => ring.some((m) => m.pose === pose))) {
     say(`${ring.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be asking and someone finding`);
+  }
+
+  // She turns to him and he speaks to her (unreal/Models/cast/*_annunciation.py).
+  const message = members.filter((m) => MESSAGE_POSES.has(m.pose));
+  if (message.length > 0 && ![...MESSAGE_POSES].every((pose) => message.some((m) => m.pose === pose))) {
+    say(`${message.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be hearing and someone telling`);
   }
 
   duplicates(ids, 'cast or prop');

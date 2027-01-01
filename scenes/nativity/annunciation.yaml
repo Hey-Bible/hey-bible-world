@@ -1,0 +1,161 @@
+id: nativity/annunciation
+name: Gabriel and Mary
+event: event.annunciation-to-mary
+verses: ["Luke 1:26-38"]
+place: place.nazareth
+time_of_day: day
+summary: >-
+  God sends the angel Gabriel to Mary in Nazareth, a small village in Galilee. He greets her and tells her that she
+  will have a son, and that she is to name him Jesus. She asks how this can be, and then she says yes.
+
+staging:
+  viewpoint:
+    lat: 32.702590
+    lon: 35.297140
+    heading_deg: 42
+    basis: staging-choice
+    reason: >-
+      Luke names the village, but not the house. This is a level spot among the houses on the western slope,
+      since one source in our data says that the old village lay higher on that hill. It does not identify the place.
+  choices:
+    - id: courtyard
+      choice: They meet in the small walled courtyard of a house
+      reason: Luke says that the angel came in to her. He does not say into what. A courtyard is part of a home, and it has daylight.
+    - id: the-house
+      choice: The house has one floor, and the yard has an oven, jars and a low wall
+      reason: No source describes her home. We made it small and plain, because Nazareth was a small village.
+    - id: afternoon
+      choice: It is a late afternoon
+      reason: Luke does not give an hour. It is the same light as in the rest of Galilee in the app.
+    - id: wool
+      choice: Mary sits on a low stone bench and pulls wool apart for spinning
+      reason: Luke does not say what she was doing. Working wool was everyday work at home.
+    - id: marys-clothes
+      choice: Mary wears blue with a pale veil, as in the other scenes
+      reason: >-
+        The text does not describe her. Blue for Mary comes from Christian art. The clothing is a simple
+        stand-in and has not been checked against archaeology yet.
+    - id: how-gabriel-looks
+      choice: Gabriel looks like a young man with dark hair and no beard, in white with a golden belt
+      reason: >-
+        Luke does not describe him. In the book of Daniel, Gabriel looked like a man (Daniel 8:15 and 9:21). His age, his face
+        and his clothes are ours.
+    - id: no-wings
+      choice: He has no wings and no halo
+      reason: The Bible never says that Gabriel has wings. They come from later art. Once, in Daniel 9:21, he comes in swift flight, and it does not say how.
+    - id: soft-light
+      choice: A soft light comes with him, and grows a little when he speaks of the Holy Spirit
+      reason: Luke does not mention light here. It tells a visitor that this is no ordinary guest. It is not a picture of the Holy Spirit.
+    - id: he-walks-in
+      choice: He comes in on foot through the gate, and stops a few steps away from her
+      reason: Luke says that he came in to her. How he came is ours.
+    - id: she-stays-seated
+      choice: Mary stays on her bench, and opens her hands when she says yes
+      reason: Luke tells what she said, and not how she moved.
+    - id: joseph-not-there
+      choice: Nobody else is there
+      reason: Luke names only Gabriel and Mary.
+    - id: moments-left-out
+      choice: The scene ends with Mary's answer, before the angel leaves
+      reason: The scene is short. Luke says right after it that the angel left her.
+
+positions:
+  - claim: event.annunciation-to-mary#sixth-month
+    position: default
+    effect: Gabriel comes to Mary in Nazareth, in Galilee.
+  - claim: event.annunciation-to-mary#message
+    position: default
+    effect: Gabriel lifts a hand and speaks for a long while, and Mary listens.
+  - claim: event.annunciation-to-mary#holy-spirit
+    position: default
+    effect: The light around them grows a little. The Holy Spirit is not shown.
+  - claim: event.annunciation-to-mary#marys-consent
+    position: default
+    effect: Mary opens her hands, bows her head and speaks.
+  - claim: person.gabriel#appearance
+    position: default
+    effect: Gabriel looks like a man, as in Daniel.
+  - claim: place.nazareth#small-and-off-the-main-road
+    position: default
+    effect: Only small houses stand around the courtyard.
+
+cast:
+  - entity: person.mary
+    depict: figures
+    members:
+      - { id: mary, look: mary, pose: hearing, at: [-1.35, 5.75], facing_deg: 128 }
+  - entity: person.gabriel
+    depict: figures
+    members:
+      - { id: gabriel, look: gabriel, pose: telling, from: [6.6, 4.2], via: [2.7, 4.2], at: [1.0, 5.55], facing_deg: 268 }
+
+props:
+  - id: trees
+    kind: olive-tree
+    placements:
+      - { at: [-7.4, 6.2], scale: 1.0 }
+      - { at: [8.6, 7.6], facing_deg: 70, scale: 0.9 }
+
+shots:
+  - id: nazareth
+    verses: ["Luke 1:26-27"]
+    action: A courtyard in Nazareth. Mary sits by the house and pulls wool apart.
+    seconds: 6
+    key_frame_at: 4
+    shows: [mary]
+    camera:
+      from: { at: [2.9, 0.7, 1.75], look_at: [-1.2, 6.4, 1.35], lens_mm: 24 }
+      to: { at: [2.4, 1.3, 1.65], look_at: [-1.2, 6.2, 1.2], lens_mm: 24 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0] }
+  - id: greeting
+    verses: ["Luke 1:28-29"]
+    action: Gabriel comes in to her and greets her. She is troubled, and wonders what this greeting means.
+    seconds: 8
+    key_frame_at: 7.2
+    shows: [mary, gabriel]
+    camera:
+      from: { at: [-2.5, 1.3, 1.65], look_at: [0.7, 5.3, 1.05], lens_mm: 25 }
+      to: { at: [-1.9, 1.5, 1.6], look_at: [0.15, 5.5, 1.0], lens_mm: 25 }
+    cues: { glory: [0, 0.5], host: [0, 0], awe: [0, 0], arrival: [0, 1], turning: [0, 1], amazed: [0, 1] }
+  - id: do-not-be-afraid
+    verses: ["Luke 1:30-33"]
+    action: Gabriel tells her not to be afraid. She will have a son, and she is to name him Jesus.
+    seconds: 9
+    key_frame_at: 4
+    shows: [gabriel, mary]
+    camera:
+      from: { at: [-1.25, 3.55, 1.5], look_at: [0.75, 5.6, 1.32], lens_mm: 34 }
+      to: { at: [-1.05, 3.65, 1.47], look_at: [0.75, 5.6, 1.34], lens_mm: 34 }
+    cues: { glory: [0.5, 0.5], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], amazed: [1, 1], telling: [0, 1] }
+  - id: how-will-this-be
+    verses: ["Luke 1:34"]
+    action: Mary asks him how this can be.
+    seconds: 5
+    key_frame_at: 2.5
+    shows: [mary]
+    camera:
+      from: { at: [0.55, 3.75, 1.3], look_at: [-1.3, 5.75, 0.95], lens_mm: 38 }
+      to: { at: [0.45, 3.85, 1.28], look_at: [-1.3, 5.75, 0.95], lens_mm: 38 }
+    cues: { glory: [0.5, 0.5], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], amazed: [1, 0], telling: [1, 0], asking: [0, 1] }
+  - id: the-power-of-the-most-high
+    verses: ["Luke 1:35-37"]
+    action: The Holy Spirit will come upon her, Gabriel says. Nothing is impossible for God.
+    seconds: 8
+    key_frame_at: 4
+    shows: [mary, gabriel]
+    camera:
+      from: { at: [-0.1, 1.7, 1.55], look_at: [-0.15, 5.6, 1.05], lens_mm: 30 }
+      to: { at: [-0.1, 2.15, 1.5], look_at: [-0.15, 5.6, 1.05], lens_mm: 30 }
+    cues: { glory: [0.5, 1], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], asking: [1, 0], telling: [0, 1] }
+  - id: let-it-be
+    verses: ["Luke 1:38"]
+    action: Mary says that she is the servant of the Lord. Let it be as he has said.
+    seconds: 9
+    key_frame_at: 7.8
+    shows: [mary, gabriel]
+    camera:
+      from: { at: [0.75, 3.35, 1.35], look_at: [-1.15, 5.75, 0.95], lens_mm: 34 }
+      to: { at: [0.45, 3.6, 1.28], look_at: [-1.25, 5.75, 0.93], lens_mm: 34 }
+    cues: { glory: [1, 0.6], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], telling: [1, 0], answer: [0, 1] }
+
+render: { width: 1920, height: 1080, fps: 30 }

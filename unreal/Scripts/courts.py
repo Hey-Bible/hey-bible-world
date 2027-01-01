@@ -1,6 +1,7 @@
-"""What the scenes in the courts of the temple share in Unreal: they play by day, on the land and in the temple of the journey.
+"""What the scenes by day share in Unreal: they play on the land of the journey.
 
-presentation.py and teachers.py call `run`. The sun stands where the app puts it near the temple.
+presentation.py, teachers.py and annunciation.py call `run`. In the courts of the temple the sun stands where the app puts it there, and
+elsewhere where it stands for the whole land.
 """
 import importlib
 import os
@@ -26,8 +27,14 @@ def morning():
             actor.set_actor_rotation(MORNING, False)
 
 
-def run(words, name, people):
-    """Makes /Game/<Name>/Realistic and /Game/<Name>/Storybook from build/unreal/<name>. `people` have a recording each in the realistic look."""
+def nothing(*_):
+    """No further surfaces, and no further light."""
+    return {}
+
+
+def run(words, name, people, sun=morning, surfaces=nothing, light=nothing):
+    """Makes /Game/<Name>/Realistic and /Game/<Name>/Storybook from build/unreal/<name>. `people` have a recording each in the realistic look.
+    `surfaces` gives the materials of a scene's own models by look, and `light` adds to the daylight: both get 'Story' or 'Real' first."""
     data, game = os.path.join(BUILD, name), f'/Game/{name.capitalize()}'
 
     class StoryDay(night.StoryNight):
@@ -35,7 +42,7 @@ def run(words, name, people):
 
         @classmethod
         def surfaces(cls):
-            return super().surfaces() | looks.temple_materials('Story')
+            return super().surfaces() | looks.temple_materials('Story') | surfaces('Story')
 
         @classmethod
         def cast(cls):
@@ -44,14 +51,15 @@ def run(words, name, people):
         @staticmethod
         def light(spots, heading):
             looks.Storybook.light(scene.actors, wide=True)
-            morning()
+            sun()
+            light('Story', spots)
 
     class RealDay(night.RealNight):
         GAME = game
 
         @classmethod
         def surfaces(cls):
-            return super().surfaces() | looks.temple_materials('Real')
+            return super().surfaces() | looks.temple_materials('Real') | surfaces('Real')
 
         @classmethod
         def cast(cls):
@@ -60,6 +68,7 @@ def run(words, name, people):
         @staticmethod
         def light(spots, heading):
             looks.Realistic.light(scene.actors, wide=True)
-            morning()
+            sun()
+            light('Real', spots)
 
     night.run(words, data, game, lambda heading: night.story_colours(game, 'people'), lambda heading: night.real_clothes(data, game), RealDay, StoryDay)

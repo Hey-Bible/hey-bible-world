@@ -296,6 +296,37 @@ describe('the scene of Jesus among the teachers', () => {
   });
 });
 
+describe('the scene of Gabriel and Mary', () => {
+  const path = 'scenes/nativity/annunciation.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('needs the cues with which he comes in and speaks', async () => {
+    const without = (cue: string) => after((s) => s.shots.forEach((shot: any) => delete shot.cues[cue]));
+    expect(await without('arrival')).toEqual(['gabriel walk in, but no shot has an arrival cue']);
+    expect(await without('telling')).toEqual(['gabriel bring a message, but no shot has a telling cue']);
+  });
+
+  it('needs somebody who hears him', async () => {
+    const errors = await after((s) => (s.cast[0].members[0].pose = 'seated'));
+    expect(errors).toEqual(['gabriel is telling, so someone must be hearing and someone telling']);
+  });
+
+  it('says that his looks, the light and the place are our choice, and does not show the Holy Spirit', async () => {
+    const { staging, cast } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(staging.viewpoint.basis).toBe('staging-choice');
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['courtyard', 'how-gabriel-looks', 'no-wings', 'soft-light', 'wool']));
+    expect(cast.map((c) => c.entity)).toEqual(['person.mary', 'person.gabriel']);
+  });
+});
+
 describe('the scene of Simeon and Anna', () => {
   const path = 'scenes/nativity/presentation.yaml';
   const after = async (edit: (spec: any) => void) => {

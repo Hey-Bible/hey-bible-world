@@ -65,6 +65,10 @@ PEOPLE = {
         'preset': 'Trey', 'blend': {'Victor': 0.6, 'Trey': 0.4}, 'size': 0.95, 'chest': 0.80, 'skin': {'u': 0.42, 'v': 0.55, 'face_texture_index': 85}, 'brows': 0.2,
         'hair': {'Beards': 'Beard_M_Curly', 'Mustaches': 'Mustache_M_Curly', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
     },
+    'gabriel': {
+        'preset': 'Mateo', 'blend': {'Mateo': 0.45, 'Trey': 0.55}, 'size': 0.97, 'chest': 0.80, 'skin': {'u': 0.40, 'v': 0.55, 'face_texture_index': 85}, 'brows': 0.1,
+        'hair': {'Hair': 'Hair_M_Layered', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Fine'},
+    },
     'anna': {
         'preset': 'Grace', 'size': 0.93, 'chest': 0.85, 'skin': {'u': 0.52, 'v': 0.60, 'show_top_underwear': False},
         'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},

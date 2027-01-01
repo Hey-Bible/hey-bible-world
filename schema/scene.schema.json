@@ -152,8 +152,8 @@
                   "required": ["id", "look", "pose", "at", "facing_deg"],
                   "properties": {
                     "id": { "$ref": "common.schema.json#/$defs/slug" },
-                    "look": { "enum": ["shepherd-elder", "shepherd-adult", "shepherd-youth", "mary", "joseph", "newborn", "small-child", "magus-old", "magus-middle", "magus-young", "simeon", "anna", "boy", "teacher-old", "teacher-grey", "teacher-young"] },
-                    "pose": { "enum": ["leaning-on-staff", "standing", "seated", "in-manger", "holding-child", "on-lap", "bringing-gift", "carrying-child", "taking-child", "in-arms", "carrying-birds", "giving-thanks", "asking", "teaching", "marvelling", "finding", "following"] },
+                    "look": { "enum": ["shepherd-elder", "shepherd-adult", "shepherd-youth", "mary", "joseph", "newborn", "small-child", "magus-old", "magus-middle", "magus-young", "simeon", "anna", "boy", "teacher-old", "teacher-grey", "teacher-young", "gabriel"] },
+                    "pose": { "enum": ["leaning-on-staff", "standing", "seated", "in-manger", "holding-child", "on-lap", "bringing-gift", "carrying-child", "taking-child", "in-arms", "carrying-birds", "giving-thanks", "asking", "teaching", "marvelling", "finding", "following", "hearing", "telling"] },
                     "gift": { "enum": ["gold", "frankincense", "myrrh"], "description": "What someone with the pose bringing-gift holds." },
                     "at": { "$ref": "#/$defs/point" },
                     "from": { "$ref": "#/$defs/point", "description": "Where someone walks in from while the arrival cue runs. Before that they are not in the picture." },
@@ -274,11 +274,12 @@
               "praise": { "$ref": "#/$defs/cue", "description": "How far the one who took the child has lifted his face to bless God." },
               "joining": { "$ref": "#/$defs/cue", "description": "How far those who join later have come, from their `from` to their `at`." },
               "thanks": { "$ref": "#/$defs/cue", "description": "How far those who are giving-thanks have lifted their hands." },
-              "asking": { "$ref": "#/$defs/cue", "description": "How far the boy who is asking has lifted his hand to speak." },
-              "amazed": { "$ref": "#/$defs/cue", "description": "How far those who listen to him show that they marvel." },
-              "turning": { "$ref": "#/$defs/cue", "description": "How far the boy has turned to the one who is finding him." },
+              "asking": { "$ref": "#/$defs/cue", "description": "How far the one who asks has lifted a hand to speak: the boy among the teachers, or Mary before the angel." },
+              "amazed": { "$ref": "#/$defs/cue", "description": "How far those who listen show that they marvel, or that they are troubled." },
+              "turning": { "$ref": "#/$defs/cue", "description": "How far the one who sits has turned to the one who comes." },
               "pleading": { "$ref": "#/$defs/cue", "description": "How far the one who is finding him holds out her hands as she speaks." },
-              "answer": { "$ref": "#/$defs/cue", "description": "How far the boy has opened his hands to answer her." }
+              "answer": { "$ref": "#/$defs/cue", "description": "How far the one who sits has opened both hands to answer." },
+              "telling": { "$ref": "#/$defs/cue", "description": "How far the angel has lifted a hand to speak." }
             }
           }
         }
