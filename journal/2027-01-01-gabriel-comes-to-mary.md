@@ -19,7 +19,7 @@ Joseph proposed to go back to where the Christmas story starts for Mary: the ang
 
 ![The storybook look: Mary looks up with a smile and holds out both hands with the palms up.](media/2027-01-01-mary-says-yes.jpg)
 
-The film on the card is 90 seconds long, with sound, and shows the scene in both looks. SPEED
+The film on the card is 90 seconds long, with sound, and shows the scene in both looks. In the app the scene runs at about 60 pictures a second in the storybook look, and at 54 to 60 in the realistic one.
 
 Most of this picture is staging, and the page in the app says so. Luke gives the village, the two people and what they said. He does not say where in Nazareth they met, what Mary was doing, or what Gabriel looked like. In the book of Daniel, Gabriel looked like a man, so he does here too. His age, his face and his clothes are ours.
 
