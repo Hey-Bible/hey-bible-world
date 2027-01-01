@@ -1,0 +1,32 @@
+# Gabriel comes to Mary
+
+2027-01-01 · [pull request 58](https://github.com/Hey-Bible/hey-bible-world/pull/58)
+
+## Asked
+
+Joseph proposed to go back to where the Christmas story starts for Mary: the angel Gabriel comes to her in Nazareth (Luke 1:26–38). Bobby [said yes](2026-12-31-the-boy-among-the-teachers.md).
+
+## Built
+
+- **The sixth scene, in both looks.** It is 45 seconds long and has six parts. Mary sits by a house and pulls wool apart. Gabriel comes in and greets her, and she is troubled. He tells her that she will have a son, and that she is to name him Jesus. She asks how this can be. He answers her. She says yes.
+- **A courtyard in Nazareth,** with a low wall, an oven for bread, jars and a basket of wool. It is the first place in the village that a visitor can step into.
+- **Gabriel.** He looks like a young man with short dark hair, in white linen with a golden belt. In the realistic look he also has a short beard. He has no wings and no halo. A soft light comes with him, and it grows a little when he speaks of the Holy Spirit. The Holy Spirit is not shown.
+- **It plays in the app** at Nazareth, and a visitor can walk around in the yard while it does.
+
+PICTURES
+
+The film on the card is 90 seconds long, with sound, and shows the scene in both looks. SPEED
+
+Most of this picture is staging, and the page in the app says so. Luke gives the village, the two people and what they said. He does not say where in Nazareth they met, what Mary was doing, or what Gabriel looked like. In the book of Daniel, Gabriel looked like a man, so he does here too. His age, his face and his clothes are ours.
+
+## Went wrong
+
+- **The first lifelike Gabriel looked like a woman.** He had a soft face and reddish hair down to his chin, with white specks in it. We put five other faces side by side in the same sunlight, and chose one that is clearly a man's and suits Galilee.
+- **The storybook Gabriel first looked like an old man with a bun.** His hair also hung over his brows. We tried a beard on him as well, but then he looked like Joseph.
+- **He nearly talked over Mary.** His mouth still moved when she gave her answer. Now only one of them speaks at a time.
+- **Hands said the wrong thing.** Mary's yes looked like a shrug, and Gabriel's greeting looked like a claw. Her hands are low now with the palms up, and his fingers are straight.
+- **The hill came up through the yard.** The floor was laid on the rough shape of the land, which lies up to half a metre lower than the ground around the village. It lies on the fine one now.
+
+## Cost
+
+Nothing was bought, and no new account was needed. SOUNDCOST

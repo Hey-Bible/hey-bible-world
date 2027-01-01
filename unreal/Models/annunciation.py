@@ -84,7 +84,8 @@ def layout(yard):
     for k, place in enumerate(next(p['placements'] for p in stage.scene['props'] if p['kind'] == 'olive-tree')):
         put(f'olive_{k % 2}', *place['at'], yard.standing(*place['at']), place.get('scale', 1.0), place.get('facing_deg', 0.0))
     angel = next(m['at'] for m in stage.figures() if m['pose'] == 'telling')
-    spots = {'angel': [*map(float, stage.to_map(angel[0] - 0.15, angel[1] + 0.55)), yard.top + 1.75]}
+    # Between the two and above them. Close behind his head it makes the strands of his hair shine red.
+    spots = {'angel': [*map(float, stage.to_map(angel[0] - 1.1, angel[1] - 1.0)), yard.top + 2.6]}
     presentation.layout(yard, {**land, 'items': {kind: rows for kind, rows in kept.items() if rows}}, {'items': {}}, spots)
 
 
