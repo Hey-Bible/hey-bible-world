@@ -17,7 +17,7 @@ import courts  # noqa: E402
 
 importlib.reload(courts)  # a live editor keeps the old module between runs
 from looks import put  # noqa: E402
-from night import Blend, cue_inputs, glowing, lamp  # noqa: E402
+from night import F3, Blend, cue_inputs, glowing, lamp  # noqa: E402
 
 SLOTS = ('Straw', 'Clay', 'Plaster', 'Earth')
 FLEECE = {'Story': 'M_Story_cream', 'Real': 'M_Real_fleece'}  # the wool in her basket is the wool in her hands
@@ -41,7 +41,9 @@ def light(look, spots):
 
 def aura_inputs(g):
     near = g.node('DepthFade', opacity_default=1.0, fade_distance_default=110.0)  # it has no hard edge where it meets the ground
-    return {'VN': g.node('VertexNormalWS'), 'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'Side': g.node('TwoSidedSign'), 'Near': near,
+    facing, place, middle = g.node('VertexNormalWS'), g.node('WorldPosition'), g.node('VertexInterpolator')
+    g.link(g.code('aura_middle', F3, {'VN': facing, 'WP': place}), middle)  # reckoned at the corners: in between, a flat face would bend the rays
+    return {'VN': facing, 'WP': place, 'Middle': middle, 'Cam': g.node('CameraPositionWS'), 'Side': g.node('TwoSidedSign'), 'Near': near,
             **cue_inputs(g, 'Glory', 'Clock')}
 
 

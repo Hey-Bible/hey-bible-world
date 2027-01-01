@@ -70,7 +70,10 @@ class Telling(Person):
     def __init__(self, kit, member, stage):
         super().__init__(kit, member, stage)
         kit.mesh(member['id'] + '-locks', g.puff((0, -0.050, -0.012), (0.160, 0.138, 0.152), 30, 0.10, 4, 64, 40), 'hair', self.neck)  # down to his collar
-        kit.mesh(member['id'] + '-aura', g.ellipsoid((0, 0, 0.96), AURA_M, 64, 40), 'aura', self.body)
+        hull = g.ellipsoid((0, 0, 0), AURA_M, 64, 40)
+        ways = [[c / r ** 2 for c, r in zip(corner, AURA_M, strict=True)] for corner in hull[0]]  # the shader finds his middle from these
+        aura = kit.mesh(member['id'] + '-aura', hull, 'aura', self.body, normals=[[c / math.hypot(*way) for c in way] for way in ways])
+        aura.location = (0, 0, 0.96)
 
     def reach(self, m):
         up = 2 * m.telling * (0.90 + 0.10 * math.sin(1.9 * m.time))
