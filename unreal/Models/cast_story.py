@@ -89,11 +89,17 @@ def curves_of(owner):
     return bag.fcurves
 
 
-def export(folder, name, roots, total):
+def parts_of(roots):
+    """Everything that belongs to some actors. The light around an angel goes into a file of its own, because both looks use it."""
+    parts = [obj for root in roots for obj in moves(root)]
+    light = [obj for obj in parts if obj.name.endswith('-aura')]
+    return [obj for obj in parts if obj not in light], light
+
+
+def export(folder, name, parts, total):
     bpy.ops.object.select_all(action='DESELECT')
-    for root in roots:
-        for obj in moves(root):
-            obj.select_set(True)
+    for obj in parts:
+        obj.select_set(True)
     path = os.path.join(folder, f'{name}.abc')
     # Every frame needs the same triangles. By default a face is cut along its shorter side, which changes as a sleeve bends.
     # Unreal then takes each frame for a new mesh: it moves in steps of a thirtieth of a second, and it smears in the app.
@@ -161,9 +167,13 @@ def main():
         files['beasts'] = cast_of(lambda pair: story.Beast(kit, *pair), *[(prop, i) for prop in beasts for i in range(len(prop['placements']))])
     faces = faces_of(words[0], files['people'][0], kit, scene, total)
     record([actor for actors, _ in files.values() for actor in actors], faces, kit, scene, total)
-    for name, (_, roots) in files.items():
-        export(folder, name, roots, total)
-    for name in files:
+    parts = {name: parts_of(roots)[0] for name, (_, roots) in files.items()}
+    light = parts_of(files['people'][1])[1]
+    if light:
+        parts['glow'] = light
+    for name, objects in parts.items():
+        export(folder, name, objects, total)
+    for name in parts:
         check(folder, name, total)
 
 

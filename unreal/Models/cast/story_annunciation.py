@@ -8,10 +8,11 @@ from .story_temple import HANGING, SWINGING, Person, both, shapes
 from .timeline import lerp, smoothstep
 
 story.LOOKS['gabriel'] = {
-    'robe': 'white', 'fold': 'paper-shade', 'under': 'cream', 'sash': 'wheat', 'cloth': None, 'band': None,
+    'robe': 'light-core_glow', 'fold': 'paper-shade', 'under': 'cream', 'sash': 'wheat', 'cloth': None, 'band': None,
     'hair': 'hair', 'beard': None, 'height': 1.06, 'nod': 8, 'brow': 0.007, 'brows': (0.021, 0.058), 'kind': 0.009,
     'curls': ((0, -0.043, 0.068), (0.164, 0.151, 0.129), 32, 0.16, 9, 72, 44),  # it leaves his brows free
 }
+AURA_M = (0.98, 0.98, 1.34)  # half of how wide and how tall the light around him is
 AT_WORK = both((0.28, 0.10, 0.44), (0.070, 0.33, 0.43), 78, -28)
 TO_HEART = {**AT_WORK, 'east': ((0.28, 0.15, 0.46), (0.045, 0.215, 0.645), 22, -52), 'west': ON_KNEES['west']}
 GIVEN = both((0.30, 0.12, 0.43), (0.175, 0.40, 0.445), 102, 180)  # both hands held out low, with the palms up
@@ -69,6 +70,7 @@ class Telling(Person):
     def __init__(self, kit, member, stage):
         super().__init__(kit, member, stage)
         kit.mesh(member['id'] + '-locks', g.puff((0, -0.050, -0.012), (0.160, 0.138, 0.152), 30, 0.10, 4, 64, 40), 'hair', self.neck)  # down to his collar
+        kit.mesh(member['id'] + '-aura', g.ellipsoid((0, 0, 0.96), AURA_M, 64, 40), 'aura', self.body)
 
     def reach(self, m):
         up = 2 * m.telling * (0.90 + 0.10 * math.sin(1.9 * m.time))

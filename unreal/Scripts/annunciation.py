@@ -17,16 +17,17 @@ import courts  # noqa: E402
 
 importlib.reload(courts)  # a live editor keeps the old module between runs
 from looks import put  # noqa: E402
-from night import lamp  # noqa: E402
+from night import Blend, cue_inputs, glowing, lamp  # noqa: E402
 
 SLOTS = ('Straw', 'Clay', 'Plaster', 'Earth')
 FLEECE = {'Story': 'M_Story_cream', 'Real': 'M_Real_fleece'}  # the wool in her basket is the wool in her hands
+OURS = '/Game/Annunciation/Materials'
 WARM = unreal.Color(r=255, g=232, b=196)
 
 
 def surfaces(look):
     """What the yard is made of: the materials of the house of the wise men, and the wool."""
-    return {slot: unreal.load_asset(f'/Game/Magi/Materials/M_{look}_{slot}') for slot in SLOTS} | {'Fleece': unreal.load_asset(f'/Game/Annunciation/Materials/{FLEECE[look]}')}
+    return {slot: unreal.load_asset(f'/Game/Magi/Materials/M_{look}_{slot}') for slot in SLOTS} | {'Fleece': unreal.load_asset(f'{OURS}/{FLEECE[look]}')}
 
 
 def light(look, spots):
@@ -38,4 +39,21 @@ def light(look, spots):
     put(part, cast_shadows=False)
 
 
-courts.run(sys.argv[1:], 'annunciation', ('mary', 'gabriel'), sun=courts.nothing, surfaces=surfaces, light=light)
+def aura_inputs(g):
+    near = g.node('DepthFade', opacity_default=1.0, fade_distance_default=110.0)  # it has no hard edge where it meets the ground
+    return {'VN': g.node('VertexNormalWS'), 'WP': g.node('WorldPosition'), 'Cam': g.node('CameraPositionWS'), 'Side': g.node('TwoSidedSign'), 'Near': near,
+            **cue_inputs(g, 'Glory', 'Clock')}
+
+
+def materials(look):
+    """The light that goes with Gabriel wherever he walks."""
+    blend = Blend.BLEND_TRANSLUCENT if look == 'Story' else Blend.BLEND_ADDITIVE
+    glowing(f'M_{look}_Aura', f'{look.lower()}_aura', aura_inputs, cover=True, folder=OURS, blend_mode=blend, used_with_geometry_cache=True)
+
+
+def more(look):
+    """One recording of the hull around him serves both looks."""
+    return {'Story/glow': lambda slot: unreal.load_asset(f'{OURS}/M_{look}_Aura')}
+
+
+courts.run(sys.argv[1:], 'annunciation', ('mary', 'gabriel'), sun=courts.nothing, surfaces=surfaces, light=light, more=more, materials=materials)

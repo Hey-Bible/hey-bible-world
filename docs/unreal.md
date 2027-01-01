@@ -257,7 +257,9 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 The courtyard is a level floor laid over the slope, and `annunciation.py` clears away what the land has there. It takes its heights from the fine ground around the village (`Patch` in `country.py`), not from the mesh of the whole country, which lies up to half a metre lower. The house is one of the village houses, and `yard.py` builds the rest.
 
-Mary sits as the people in the ring do. The cues say how far Gabriel has walked in (`arrival`), how far she has turned to him (`turning`), how troubled she is (`amazed`), how far he has lifted his hand to speak (`telling`), and how far she has lifted one hand to ask (`asking`) and opened both to say yes (`answer`). `glory` is the soft light that comes with him. `test_annunciation.py` checks that only one of them speaks at a time, and only where Luke has them speak.
+Mary sits as the people in the ring do. The cues say how far Gabriel has walked in (`arrival`), how far she has turned to him (`turning`), how troubled she is (`amazed`), how far he has lifted his hand to speak (`telling`), and how far she has lifted one hand to ask (`asking`) and opened both to say yes (`answer`). `glory` is how strongly he shines.
+
+The light around Gabriel is a hull that walks with him, recorded once by `cast_story.py` (`story/glow.abc`) for both looks. Only its far side is drawn, so he stands before the light from wherever a visitor looks. `story_aura.hlsl` and `real_aura.hlsl` paint it. His robe gives light by itself: in the storybook look with a colour that ends in `_glow`, in the realistic one because his look says `shines`. `test_annunciation.py` checks that only one of them speaks at a time, and only where Luke has them speak.
 
 ## Build the people in the temple and in Bethlehem
 

@@ -16,7 +16,7 @@ LOOKS = {
     'mary': {**TEMPLE['mary'], 'stoop': 8, 'nod': 20},
     'gabriel': {
         'face': 'metahuman', 'macro': {'age': 0.40, 'muscle': 0.56, 'weight': 0.45, 'height': 0.62}, 'mix': (0.68, 0.18, 0.14), 'skin': (GROWN_UP, (0.76, 0.65, 0.54)), 'brow': (0.10, 0.07, 0.06),
-        'tunic': (0.86, 0.84, 0.78), 'trim': (0.66, 0.52, 0.28), 'belt': (0.74, 0.55, 0.22), 'hem': 0.07, 'flare': 0.33, 'slender': True, 'throat': 0.012,
+        'tunic': (0.86, 0.84, 0.78), 'trim': (0.66, 0.52, 0.28), 'belt': (0.74, 0.55, 0.22), 'shines': True, 'hem': 0.07, 'flare': 0.33, 'slender': True, 'throat': 0.012,
         'late': 0.0, 'lift': (0.36, 0.20, -0.33, (-0.25, 0.45, 0.85), (-0.1, 0.9, -0.35)),
     },
 }

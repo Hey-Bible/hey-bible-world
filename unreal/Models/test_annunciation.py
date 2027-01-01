@@ -55,6 +55,12 @@ class MessageTest(unittest.TestCase):
         self.assertFalse(wide_open('annunciation', 'mary', self.all[0]))
         self.assertTrue(wide_open('annunciation', 'mary', self.all[-1]))
 
+    def test_gabriel_shines_brightest_when_he_speaks_of_the_spirit(self):
+        glory = [m.glory for m in self.all]
+        self.assertEqual(max(glory[:self.during('the-power-of-the-most-high').start]), 0.5)
+        self.assertEqual(max(glory[self.during('the-power-of-the-most-high')]), 1.0)
+        self.assertGreater(min(glory[self.during('let-it-be')]), 0.5)
+
     def test_gabriel_comes_through_the_gate(self):
         walk = timeline.Walk(self.who['gabriel'])
         self.assertFalse(any(walk.seen(m) for m in self.all[self.during('nazareth')]))

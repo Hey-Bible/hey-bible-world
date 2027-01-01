@@ -32,9 +32,10 @@ def nothing(*_):
     return {}
 
 
-def run(words, name, people, sun=morning, surfaces=nothing, light=nothing):
+def run(words, name, people, sun=morning, surfaces=nothing, light=nothing, more=nothing, materials=nothing):
     """Makes /Game/<Name>/Realistic and /Game/<Name>/Storybook from build/unreal/<name>. `people` have a recording each in the realistic look.
-    `surfaces` gives the materials of a scene's own models by look, and `light` adds to the daylight: both get 'Story' or 'Real' first."""
+    `surfaces` gives the materials of a scene's own models by look, `light` adds to the daylight, `more`
+    gives further recordings with what finds their materials, and `materials` makes what these need: all get 'Story' or 'Real' first."""
     data, game = os.path.join(BUILD, name), f'/Game/{name.capitalize()}'
 
     class StoryDay(night.StoryNight):
@@ -46,7 +47,7 @@ def run(words, name, people, sun=morning, surfaces=nothing, light=nothing):
 
         @classmethod
         def cast(cls):
-            return {'people': cls.cloth}
+            return {'people': cls.cloth} | more('Story')
 
         @staticmethod
         def light(spots, heading):
@@ -63,7 +64,7 @@ def run(words, name, people, sun=morning, surfaces=nothing, light=nothing):
 
         @classmethod
         def cast(cls):
-            return {name: cls.cloth for name in people}
+            return {name: cls.cloth for name in people} | more('Real')
 
         @staticmethod
         def light(spots, heading):
@@ -71,4 +72,12 @@ def run(words, name, people, sun=morning, surfaces=nothing, light=nothing):
             sun()
             light('Real', spots)
 
-    night.run(words, data, game, lambda heading: night.story_colours(game, 'people'), lambda heading: night.real_clothes(data, game), RealDay, StoryDay)
+    def story_materials(heading):
+        night.story_colours(game, 'people')
+        materials('Story')
+
+    def real_materials(heading):
+        night.real_clothes(data, game)
+        materials('Real')
+
+    night.run(words, data, game, story_materials, real_materials, RealDay, StoryDay)

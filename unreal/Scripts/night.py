@@ -17,7 +17,8 @@ from looks import F1, F3, Graph, Property, linear, picture, put, spawn
 MATERIALS = '/Game/Shepherds/Materials'
 ROADS = {'Realistic': 'road', 'Storybook': 'road_story'}
 CACHE_SETTINGS = 1  # raise this when import_cache changes, so unchanged files are imported again
-GLOWS = ('flame', 'flame-core', 'wheat')  # colours of the storybook fire that shine by themselves
+GLOWS = ('flame', 'flame-core', 'wheat', 'light-core')  # storybook colours that shine by themselves: of the fire, and of an angel's robe
+SHINE = 0.9  # how much light a shining cloth gives by itself
 
 assets = unreal.EditorAssetLibrary
 Shading, Blend = unreal.MaterialShadingModel, unreal.BlendMode
@@ -138,7 +139,7 @@ def variant(name, parent, colours, numbers=None, textures=None, folder=MATERIALS
 
 def roles_of(game, *names):
     """The colours that the storybook cast of a scene is made of."""
-    return sorted({str(s) for n in names for s in unreal.load_asset(f'{game}/Story/{n}').get_editor_property('material_slot_names')})
+    return sorted({str(s) for n in names for s in unreal.load_asset(f'{game}/Story/{n}').get_editor_property('material_slot_names') if not str(s).endswith('_glow')})
 
 
 def on_card(g):
@@ -181,8 +182,8 @@ def import_pictures(folder, looks_of):
     return {file: unreal.load_asset(f'{folder}/{name}') for file, name in names.items()}
 
 
-def cast_material(name, **properties):
-    """One material for everything the realistic cast is made of; its variants bring the pictures."""
+def cast_material(name, shine=0.0, **properties):
+    """One material for everything the realistic cast is made of; its variants bring the pictures. With `shine` it gives light as well."""
     g = Graph(name, MATERIALS, two_sided=True, used_with_geometry_cache=True, **properties)
     kind = unreal.MaterialSamplerType
     colour = g.node('TextureSampleParameter2D', parameter_name='Colour', texture=unreal.load_asset('/Engine/EngineResources/WhiteSquareTexture'), sampler_type=kind.SAMPLERTYPE_COLOR)
@@ -191,6 +192,10 @@ def cast_material(name, **properties):
     g.link(colour, tinted, 'A', 'RGB')
     g.link(g.node('VectorParameter', parameter_name='Tint', default_value=unreal.LinearColor(1, 1, 1)), tinted, 'B')
     g.out(tinted, Property.MP_BASE_COLOR)
+    if shine:
+        lit = g.node('Multiply', const_b=shine)
+        g.link(tinted, lit, 'A')
+        g.out(lit, Property.MP_EMISSIVE_COLOR)
     g.out(bumps, Property.MP_NORMAL, 'RGB')
     g.out(g.node('ScalarParameter', parameter_name='Rough', default_value=0.8), Property.MP_ROUGHNESS)
     g.out(g.node('Constant', r=0.3), Property.MP_SPECULAR)
@@ -213,6 +218,8 @@ def real_clothes(data, game):
     parents = {'hair': unreal.load_asset(f'{MATERIALS}/M_Real_CastHair'), 'skin': unreal.load_asset(f'{MATERIALS}/M_Real_CastSkin')}
     with open(os.path.join(data, 'real', 'materials.json')) as f:
         parts = json.load(f)
+    if any(part['kind'] == 'shining' for part in parts.values()):
+        parents['shining'] = cast_material('M_Real_CastShining', shine=SHINE)
     pictures = import_pictures(f'{game}/Real/Pictures', parts)
     for name, part in parts.items():
         colour = part['colour']

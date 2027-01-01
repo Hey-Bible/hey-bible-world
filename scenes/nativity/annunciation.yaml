@@ -44,8 +44,11 @@ staging:
       choice: He has no wings and no halo
       reason: The Bible never says that Gabriel has wings. They come from later art. Once, in Daniel 9:21, he comes in swift flight, and it does not say how.
     - id: soft-light
-      choice: A soft light comes with him, and grows a little when he speaks of the Holy Spirit
-      reason: Luke does not mention light here. It tells a visitor that this is no ordinary guest. It is not a picture of the Holy Spirit.
+      choice: Light surrounds him and his robe shines, and both grow a little when he speaks of the Holy Spirit
+      reason: >-
+        Luke does not mention light here. Elsewhere angels come with it: the glory of the Lord shines around the shepherds
+        (Luke 2:9), and at the tomb angels wear dazzling clothes (Luke 24:4). It sets him apart from people. It is not a
+        picture of the Holy Spirit.
     - id: he-walks-in
       choice: He comes in on foot through the gate, and stops a few steps away from her
       reason: Luke says that he came in to her. How he came is ours.
