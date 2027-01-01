@@ -13,7 +13,13 @@ Joseph proposed the next step in Mary's story: she hurries to the hill country a
 - **Elizabeth.** She has grey hair and a lined face, and one can see that she is with child. In the realistic look she shares half of her face with Mary's, because Luke calls them relatives.
 - **Where it was.** Luke says only "a town of Judah" in the hill country. We chose Ein Karem, west of Jerusalem. A pilgrim's guide from about the year 530 puts Elizabeth's home five miles from Jerusalem, and its translator names Ein Karem. Others have thought of Juttah, south of Hebron. The page in the app names both, and says that nobody knows.
 
-PICTURES
+![The storybook look: on a walled terrace above green hills, Elizabeth holds both of Mary's hands beside a house with jars at its wall.](media/2027-01-01-visit-they-meet.jpg)
+
+![The realistic look: Elizabeth, an older woman with a green veil and a dark red robe, holds Mary's hands and looks at her. Mary stands with her back to us in a pale veil.](media/2027-01-01-visit-elizabeth-blesses-mary.jpg)
+
+![The storybook look: Mary lifts her face and both open hands and sings, and Elizabeth listens. Behind them are hills with olive trees.](media/2027-01-01-visit-mary-sings.jpg)
+
+The film on the card is 88 seconds long, with sound, and shows the scene in both looks. In the app the scene runs at 60 pictures a second in the storybook look, and at about 41 in the realistic one.
 
 Most of this picture is staging, and the page in the app says so. Luke gives the two women, what they said, and that the child leaped. He does not say what the house looked like, whether Mary came alone, or that they took hands. The Holy Spirit is not shown. Zechariah is not there, because Luke does not mention him here.
 
@@ -28,4 +34,4 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 
 ## Cost
 
-COST
+Nothing was bought, and no new account was needed. Three AI models on Venice listened to the sound of the film, for a few cents at most. They heard birds and wind, or flowing water, on a peaceful day outdoors.
