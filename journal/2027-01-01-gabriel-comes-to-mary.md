@@ -13,11 +13,11 @@ Joseph proposed to go back to where the Christmas story starts for Mary: the ang
 - **Gabriel.** He looks like a young man with dark hair, in white linen with a golden belt. In the realistic look he also has a short beard. Light surrounds him wherever he goes, and his robe shines. He has no wings and no halo. The light grows a little when he speaks of the Holy Spirit. The Holy Spirit is not shown.
 - **It plays in the app** at Nazareth, and a visitor can walk around in the yard while it does.
 
-![The storybook look: in a walled yard, Mary sits on a stone beside a basket of wool and holds a hand to her heart, and Gabriel stands before her in white with a golden belt.](media/2027-01-01-gabriel-greets-mary.jpg)
+![The storybook look, close: Gabriel in white with a golden belt lifts an open hand, and a warm glow with long rays surrounds him.](media/2027-01-01-gabriel-greets-mary.jpg)
 
-![The realistic look: Gabriel, a young man with dark hair and a short beard, lifts one open hand as he speaks.](media/2027-01-01-gabriel-realistic.jpg)
+![The realistic look: Gabriel, a young man with dark hair and a short beard, lifts one open hand as he speaks. His white robe shines, and a soft light lies around him.](media/2027-01-01-gabriel-realistic.jpg)
 
-![The storybook look: Mary looks up with a smile and holds out both hands with the palms up.](media/2027-01-01-mary-says-yes.jpg)
+![The storybook look: in a walled yard, Mary sits on a stone beside a basket of wool and looks up at Gabriel, who stands before her in his light.](media/2027-01-01-mary-and-gabriel.jpg)
 
 The film on the card is 90 seconds long, with sound, and shows the scene in both looks. In the app the scene runs at about 60 pictures a second in the storybook look, and at 54 to 60 in the realistic one.
 
@@ -32,6 +32,10 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 - **The storybook Gabriel looked angry** while he said "do not be afraid", and his sleeve fell flat while he lifted his arm. His brows are kinder now, and the sleeve keeps its shape.
 - **Hands said the wrong thing.** Mary's yes looked like a shrug, and Gabriel's greeting looked like a claw. Her hands are low now with the palms up, and his fingers are straight.
 - **The hill came up through the yard.** The floor was laid on the rough shape of the land, which lies up to half a metre lower than the ground around the village. It lies on the fine one now.
+
+## Decided
+
+Bobby turned down the first version on January 1, 2027, because nothing set the angel apart from people.
 
 ## Cost
 
