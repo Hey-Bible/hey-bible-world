@@ -67,7 +67,7 @@ PEOPLE = {
     },
     'gabriel': {
         'preset': 'Mateo', 'blend': {'Mateo': 0.6, 'Orlando': 0.4}, 'size': 0.97, 'chest': 0.80, 'skin': {'u': 0.42, 'v': 0.55, 'face_texture_index': 85}, 'brows': 0.2,
-        'hair': {'Hair': 'Hair_S_Messy', 'Beards': 'Beard_S_Curly', 'Mustaches': 'Mustache_S_Curly', 'Eyebrows': 'Eyebrows_M_Thick', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair': {'Hair': 'Hair_S_BobLayered', 'Beards': 'Beard_S_Curly', 'Mustaches': 'Mustache_S_Curly', 'Eyebrows': 'Eyebrows_M_Thick', 'Eyelashes': 'Eyelashes_S_Sparse'},
         'hair_colour': {'hairMelanin': 1.0},
     },
     'anna': {

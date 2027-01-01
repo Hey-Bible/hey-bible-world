@@ -34,7 +34,7 @@ def light(look, spots):
     if look == 'Story':
         part = lamp('Gabriel light', spots['angel'], 0.0, 1.5, WARM, 5.5, 'Glory', falloff=1.5)
     else:
-        part = lamp('Gabriel light', spots['angel'], 0.0, 30.0, WARM, 9.0, 'Glory', size=40)
+        part = lamp('Gabriel light', spots['angel'], 0.0, 60.0, WARM, 9.0, 'Glory', size=40)
     put(part, cast_shadows=False)
 
 

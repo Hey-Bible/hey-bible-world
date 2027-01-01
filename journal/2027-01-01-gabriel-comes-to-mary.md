@@ -10,7 +10,7 @@ Joseph proposed to go back to where the Christmas story starts for Mary: the ang
 
 - **The sixth scene, in both looks.** It is 45 seconds long and has six parts. Mary sits by a house and pulls wool apart. Gabriel comes in and greets her, and she is troubled. He tells her that she will have a son, and that she is to name him Jesus. She asks how this can be. He answers her. She says yes.
 - **A courtyard in Nazareth,** with a low wall, an oven for bread, jars and a basket of wool. It is the first place in the village that a visitor can step into.
-- **Gabriel.** He looks like a young man with short dark hair, in white linen with a golden belt. In the realistic look he also has a short beard. He has no wings and no halo. A soft light comes with him, and it grows a little when he speaks of the Holy Spirit. The Holy Spirit is not shown.
+- **Gabriel.** He looks like a young man with dark hair, in white linen with a golden belt. In the realistic look he also has a short beard. He has no wings and no halo. A soft light comes with him, and it grows a little when he speaks of the Holy Spirit. The Holy Spirit is not shown.
 - **It plays in the app** at Nazareth, and a visitor can walk around in the yard while it does.
 
 PICTURES
@@ -21,7 +21,7 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 
 ## Went wrong
 
-- **The first lifelike Gabriel looked like a woman.** He had a soft face and reddish hair down to his chin, with white specks in it. We put five other faces side by side in the same sunlight, and chose one that is clearly a man's and suits Galilee.
+- **The first lifelike Gabriel looked like a woman.** He had a soft face and reddish hair down to his chin, with white specks in it. We put five other faces side by side in the same sunlight, and chose one that is clearly a man's and suits Galilee. Then we did the same with his hair, because the first cut looked modern. The specks came from the lamp behind his head, and it hangs in front of him now.
 - **The storybook Gabriel first looked like an old man with a bun.** His hair also hung over his brows. We tried a beard on him as well, but then he looked like Joseph.
 - **He nearly talked over Mary.** His mouth still moved when she gave her answer. Now only one of them speaks at a time.
 - **Hands said the wrong thing.** Mary's yes looked like a shrug, and Gabriel's greeting looked like a claw. Her hands are low now with the palms up, and his fingers are straight.
