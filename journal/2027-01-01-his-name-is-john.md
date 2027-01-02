@@ -1,0 +1,34 @@
+# His name is John
+
+2027-01-01 · [pull request 60](https://github.com/Hey-Bible/hey-bible-world/pull/60) · [card](CARD)
+
+## Asked
+
+Joseph proposed the next scene in Luke: Elizabeth's son is born, and his father writes his name on a tablet (Luke 1:57–66). Bobby [said yes](2027-01-01-mary-visits-elizabeth.md).
+
+## Built
+
+- **The eighth scene, in both looks.** It is one minute long and has ten parts. The neighbors are glad with Elizabeth, who holds her son. A kinsman asks whether he will be called Zechariah, and she shakes her head. They make signs to his father. He shows with his hands that he wants to write, and a woman brings him a tablet. He writes, turns it round for the others, and they marvel. Then he lifts his hands and praises God.
+- **Words that appear as he writes them.** They are two words in Hebrew letters, יוחנן שמו, "John is his name". Each stroke comes up under the point of his stick. Luke tells the story in Greek, so the Hebrew is our choice.
+- **Zechariah stays silent until then.** A test checks that his mouth does not open to speak before he has written the name and the others have marveled.
+- **Five new people:** Zechariah, the newborn John, a kinsman and two women. Luke gives no names for the neighbors and relatives, so they are now one group in the data, with what Luke says of them.
+- **The same yard** as in [Mary's visit](2027-01-01-mary-visits-elizabeth.md), and the same Elizabeth, no longer with child.
+
+PICTURES
+
+The film on the card is LONG seconds long, with sound, and shows the scene in both looks. SPEED
+
+Much of this is staging, and the page in the app says so: the yard, who came and how many, the signs they make, who brings the tablet, and the bench he sits on. Luke says that they came on the eighth day to circumcise the child. The scene does not show that.
+
+## Went wrong
+
+- **The woman with the tablet stood in the way.** She came between Zechariah and everybody who was looking at him. She comes to his other side now.
+- **His own head hid the writing.** The camera looks straight down at the tablet now. That needed a camera on a stand, because the app pushes a visitor away from people.
+- **The letters looked like dashes.** They ran into each other, and the stick covered them. They are smaller now, stand apart, and the stick moves on.
+- **Lifelike fingers went through the board.** The hands now hold it by its edges.
+- **The realistic cuffs looked torn.** Their edges went up and down by about 4 mm, which shows when the camera is this close. The edges of all clothes are evened out now. The people in the older scenes still have the old edges. They get the new ones when they are recorded again.
+- **Nobody could see the child's face.** He lay turned to his mother. Now he lies turned a little to the others.
+
+## Cost
+
+COST

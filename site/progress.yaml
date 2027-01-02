@@ -19,14 +19,14 @@ parts:
   - name: World
     goal: An explorable slice of first-century Galilee and Judea, from Nazareth to Bethlehem.
     status: in-progress
-    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about thirteen places. You can walk among the people of Bethlehem and through the courts of Herod's temple in Jerusalem, and stand inside seven scenes while they play. People look up when you come close, and their faces move. You hear wind, birds, steps and people talking. The land comes from NASA heights. The houses, trees, fields, people and sounds are staging. It runs only on the project's own Mac so far.
-    entry: 2027-01-01-mary-visits-elizabeth
+    note: An app for the Mac lets you walk, fly or follow the road from Nazareth to Bethlehem, in two looks, and read what is known about thirteen places. You can walk among the people of Bethlehem and through the courts of Herod's temple in Jerusalem, and stand inside eight scenes while they play. People look up when you come close, and their faces move. You hear wind, birds, steps and people talking. The land comes from NASA heights. The houses, trees, fields, people and sounds are staging. It runs only on the project's own Mac so far.
+    entry: 2027-01-01-his-name-is-john
 
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
     status: in-progress
-    note: Seven scenes are filmed in a storybook look and a realistic look, Gabriel's visit to Mary in Nazareth, Mary's visit to Elizabeth, the shepherds' field, the birth, Simeon and Anna in the temple, the wise men at the house, and Jesus at twelve among the teachers. The people blink, look around and smile in both looks, and those speak without words whom the text lets speak. In the realistic look the grown-ups have lifelike faces. In the temple, other people stand and walk around both scenes.
-    entry: 2027-01-01-mary-visits-elizabeth
+    note: Eight scenes are filmed in a storybook look and a realistic look, Gabriel's visit to Mary in Nazareth, Mary's visit to Elizabeth, the naming of John, the shepherds' field, the birth, Simeon and Anna in the temple, the wise men at the house, and Jesus at twelve among the teachers. The people blink, look around and smile in both looks, and those speak without words whom the text lets speak. In the realistic look the grown-ups have lifelike faces. In the temple, other people stand and walk around both scenes.
+    entry: 2027-01-01-his-name-is-john
 
   - name: Maps
     goal: A journey map generated from the same data.

@@ -93,7 +93,7 @@ class Bringing(WithTablet, Person):
         met = (*self.board.met[:2], self.board.met[2] + ground, *self.board.met[3:])
         for name, side in (('east', 1), ('west', -1)):  # his right is her left
             edge = -side * (self.board.wide / 2 + 0.01), 0.01
-            out[name] = [self.holding(at_rest, mine, *edge, side), self.holding(inside, met, *edge, side), FOLDED[name], WONDER[name]]
+            out[name] = [self.holding(at_rest, mine, *edge, side), self.holding(inside, met, *edge, side), FOLDED[name], TO_MOUTH[name]]
         return out
 
     def reach(self, m):

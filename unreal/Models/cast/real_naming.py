@@ -67,13 +67,16 @@ class WithTablet(Person):
         home = np.array((*at[:2], at[2] + self.floor(x, y)))
         return lambda right, up, out=0.0: Vector(spin.T @ (home + spun @ np.array((right, up, out)) - shift)), [Vector(spin.T @ spun[:, k]) for k in range(3)]
 
-    def holding(self, m, side, edge, upright=0.0):
-        """A hand under the edge of the board, with the thumb on top. When the board stands upright, the hand is at its side."""
+    def holding(self, m, side, edge, lies=0.0, upright=0.0):
+        """A hand under the edge of the board. When the board lies on his knees, the hand lies on its frame, and when it stands upright, at its side."""
         on, (_, _, out) = self.near(m)
         at, middle = on(*edge), on(0, edge[1])
         inward = (middle - at).normalized() if (middle - at).length > 0.03 else Vector((-side, 0, 0))
-        flat = at - inward * 0.012 - AHEAD * 0.100 - out * 0.034, Vector((side * 0.8, 0.4, -0.5)), inward * 0.45 + AHEAD + Vector((0, 0, 0.12)), out, 24
-        stands = at + Vector((side * 0.022, 0.055, -0.085)), Vector((side * 0.9, 0.3, -0.5)), Vector((-side * 0.10, -0.55, 0.85)), Vector((-side, -0.25, 0.1)), 30
+        under = at + inward * 0.010 - AHEAD * 0.100 - out * 0.066, Vector((side * 0.8, 0.4, -0.5)), inward * 0.35 + AHEAD - out * 0.17, out + AHEAD * 0.17, 4
+        rests = at - inward * 0.030 - AHEAD * 0.085 + out * 0.044, Vector((side * 0.85, 0.4, -0.3)), inward * 0.30 + AHEAD - out * 0.22, inward * 0.25 - out, 12
+        wrist, *others = between(under, rests, lies)
+        flat = wrist - inward * 0.070 * math.sin(math.pi * lies), *others  # round the edge, not through the board
+        stands = at + Vector((side * 0.034, 0.058, -0.085)), Vector((side * 0.9, 0.3, -0.5)), Vector((-side * 0.10, -0.55, 0.85)), Vector((-side, -0.25, 0.1)), 30
         return between(flat, stands, upright)
 
 
@@ -88,7 +91,7 @@ class Bringing(WithTablet):
 
     def grip(self, m, s, side, chest, breath, swing):
         free = self.board.leaves(m)
-        edge = own_side(side) * -(self.board.wide / 2), 0.0  # his right is her left
+        edge = own_side(side) * -(self.board.wide / 2), 0.28 * self.board.high  # his right is her left
         held = self.holding(m, side, edge) if free < 1 else None
         loose = between(self.folded(side, chest, breath), wondering(side, chest, breath), m.amazed * (1 if s == 'r' else 0.5))
         return loose if held is None else between(held, loose, free)
@@ -142,7 +145,8 @@ class Writing(WithTablet, real_teachers.InTheRing):
         free = between(self.on_knee(s, side, breath), self.signing(m, s, side, chest, breath), m.pleading * (1 - takes))
         if takes == 0:
             return free
-        held = self.holding(m, side, board.edge(m, right), m.answer)
+        across, up = board.edge(m, right)
+        held = self.holding(m, side, (across, up - 0.20 * board.high * (1 - board.goes(m))), smoothstep((board.goes(m) - 0.55) / 0.45), m.answer)
         if s == 'r':
             held = between(held, self.writing(m), board.words.in_hand(m))
         wrist, *others = between(free, held, takes)
@@ -176,7 +180,7 @@ class Writing(WithTablet, real_teachers.InTheRing):
         }
         takes = []
         for name, (kind, spec, mesh) in parts.items():
-            obj = cloth.mesh_object(f'tablet-{name}', mesh if name in ('words', 'stick') else hard(mesh), self.material(kind, spec))
+            obj = cloth.mesh_object(f'tablet-{name}', mesh if name == 'stick' else hard(mesh), self.material(kind, spec))
             obj.data.polygons.foreach_set('use_smooth', [name == 'stick'] * len(obj.data.polygons))
             cloth.flat_uv(obj, 0.25)
             take, at = Take(obj), cloth.points(obj)
@@ -192,7 +196,7 @@ class Writing(WithTablet, real_teachers.InTheRing):
     def _now(self, name, at, m):
         """The points of a part in the board's own directions. What is not yet written lies inside the wood."""
         if name == 'words':
-            there = np.repeat(self.board.words.written(m), 8)
+            there = np.repeat(self.board.words.written(m), 24)
             return np.where(there[:, None], at, (0, 0, -0.9 * self.board.thick))
         if name != 'stick':
             return at

@@ -29,9 +29,9 @@ LIFTED_M = 0.018  # how high its point is between two strokes
 
 def letters(wide, high):
     """Every stroke as points on the board, right and up from its middle, in the order in which they are written."""
-    size = 0.29 * high
+    size = 0.25 * high
     out = []
-    for word, base in zip(WORDS, (0.10 * high, -0.33 * high)):
+    for word, base in zip(WORDS, (0.08 * high, -0.33 * high)):
         long = sum(w for w, _ in word) + GAP * (len(word) - 1)
         at = long / 2
         for w, strokes in word:

@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from cast.steady import eased, edges, in_patches, outward, steadied, unrest  # noqa: E402
+from cast.steady import eased, edges, even_rims, in_patches, outward, rims, steadied, unrest  # noqa: E402
 
 
 def shaking(a):
@@ -34,6 +34,33 @@ class Steady(unittest.TestCase):
         cloth = self.bones.copy()
         cloth[100, 7] = 0.4
         self.assertEqual(np.abs(steadied(cloth, self.bones)).max(), 0)
+
+
+def tube(around=24, rings=5):
+    """An open sleeve out of squares: its points, and the corners and sizes of its faces."""
+    turn = np.arange(around) * 2 * np.pi / around
+    at = np.array([(0.1 * np.cos(t), 0.1 * np.sin(t), 0.02 * r) for r in range(rings) for t in turn])
+    faces = [(r * around + k, r * around + (k + 1) % around, (r + 1) * around + (k + 1) % around, (r + 1) * around + k)
+             for r in range(rings - 1) for k in range(around)]
+    return at, np.array(faces).ravel(), np.full(len(faces), 4)
+
+
+class Rims(unittest.TestCase):
+    def setUp(self):
+        self.at, self.loops, self.sizes = tube()
+
+    def test_only_the_two_ends_of_a_sleeve_are_open(self):
+        rim, left, right = rims(self.loops, self.sizes)
+        self.assertEqual(rim.tolist(), [*range(24), *range(96, 120)])
+        self.assertEqual({left[0], right[0]}, {1, 23})
+
+    def test_a_torn_cuff_becomes_even_and_the_rest_stays(self):
+        torn = self.at.copy()
+        torn[:24:2, 2] -= 0.008
+        out = even_rims(np.array([torn, torn]), self.loops, self.sizes)
+        self.assertLess(np.ptp(out[1, :24, 2]), 0.0005)
+        self.assertEqual(np.abs(out[:, 24:96] - torn[24:96]).max(), 0)
+        self.assertGreater(np.hypot(*out[0, :24, :2].T).min(), 0.085)  # and it does not draw together
 
 
 class Lifts(unittest.TestCase):

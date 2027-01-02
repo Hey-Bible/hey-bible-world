@@ -80,6 +80,8 @@ def tidy(takes, guides, layers, room):
     for outer, inner, *how in layers:
         up = steady.eased(lifts(takes[outer], takes[inner], *how))
         takes[outer].frames = [at + lift for at, lift in zip(takes[outer].frames, up)]
+    for name in guides:
+        takes[name].frames = list(steady.even_rims(np.array(takes[name].frames), *takes[name].shape[:2]))
 
 
 def write_points(path, frames):
