@@ -1,6 +1,6 @@
 # His name is John
 
-2027-01-01 · [pull request 60](https://github.com/Hey-Bible/hey-bible-world/pull/60) · [card](CARD)
+2027-01-01 · [pull request 60](https://github.com/Hey-Bible/hey-bible-world/pull/60) · [card](https://automate.it.com/app/hey-bible-world/task/a6208a72-4c14-4725-bd76-c82b358d2fa8)
 
 ## Asked
 
@@ -14,9 +14,13 @@ Joseph proposed the next scene in Luke: Elizabeth's son is born, and his father 
 - **Five new people:** Zechariah, the newborn John, a kinsman and two women. Luke gives no names for the neighbors and relatives, so they are now one group in the data, with what Luke says of them.
 - **The same yard** as in [Mary's visit](2027-01-01-mary-visits-elizabeth.md), and the same Elizabeth, no longer with child.
 
-PICTURES
+![The storybook look: Zechariah sits before his door and holds up a tablet with two Hebrew words. Elizabeth with her child, two women and a man look on.](media/2027-01-01-naming-the-tablet.jpg)
 
-The film on the card is 120 seconds long, with sound, and shows the scene in both looks. SPEED
+![The realistic look, from above: a hand with a stick writes Hebrew letters on a dark tablet that lies on Zechariah's knees.](media/2027-01-01-naming-he-writes.jpg)
+
+![The realistic look: Zechariah, an old man with a white beard, lifts his face and both hands. The tablet lies on his knees, and Elizabeth stands beside him with the child.](media/2027-01-01-naming-he-praises-god.jpg)
+
+The film on the card is 120 seconds long, with sound, and shows the scene in both looks. In the app the scene runs at 60 pictures a second in the storybook look, and at about 40 in the realistic one.
 
 Much of this is staging, and the page in the app says so: the yard, who came and how many, the signs they make, who brings the tablet, and the bench he sits on. Luke says that they came on the eighth day to circumcise the child. The scene does not show that.
 
@@ -34,4 +38,4 @@ Much of this is staging, and the page in the app says so: the yard, who came and
 
 ## Cost
 
-Nothing was bought, and no new account was needed. SOUNDCOST
+Nothing was bought, and no new account was needed. Three AI models on Venice listened to the sound of the scene twice, for a few cents at most. The second time, all three heard wind and birds or water, in a calm place outdoors.
