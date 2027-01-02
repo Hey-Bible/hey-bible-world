@@ -176,6 +176,9 @@ const RING_POSES = new Set(['asking', 'teaching', 'marvelling', 'finding']);
 /** The poses of an angel who brings a message and of the one who hears it. */
 const MESSAGE_POSES = new Set(['hearing', 'telling']);
 
+/** The poses of a guest and of the one who goes to meet her. */
+const VISIT_POSES = new Set(['visiting', 'welcoming']);
+
 /**
  * Checks that every `verses` entry parses and falls inside one of the `allowed` passages. Whether the
  * verses exist needs the Bible index: see missingVerses.
@@ -298,6 +301,13 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
   if (message.length > 0 && ![...MESSAGE_POSES].every((pose) => message.some((m) => m.pose === pose))) {
     say(`${message.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be hearing and someone telling`);
   }
+
+  // They take each other's hands (unreal/Models/cast/*_visitation.py).
+  const visit = members.filter((m) => VISIT_POSES.has(m.pose));
+  if (visit.length > 0 && ![...VISIT_POSES].every((pose) => visit.some((m) => m.pose === pose))) {
+    say(`${visit.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be visiting and someone welcoming`);
+  }
+  needsCue('giving', visit, 'take each other by the hand');
 
   duplicates(ids, 'cast or prop');
   duplicates(spec.shots.map((s) => s.id), 'shot');

@@ -16,10 +16,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import courts  # noqa: E402
 
 importlib.reload(courts)  # a live editor keeps the old module between runs
-from looks import put  # noqa: E402
+from looks import earth, put  # noqa: E402
 from night import F3, Blend, cue_inputs, glowing, lamp  # noqa: E402
 
-SLOTS = ('Straw', 'Clay', 'Plaster', 'Earth')
+SLOTS = ('Straw', 'Clay', 'Plaster')
 FLEECE = {'Story': 'M_Story_cream', 'Real': 'M_Real_fleece'}  # the wool in her basket is the wool in her hands
 OURS = '/Game/Annunciation/Materials'
 WARM = unreal.Color(r=255, g=232, b=196)
@@ -27,7 +27,7 @@ WARM = unreal.Color(r=255, g=232, b=196)
 
 def surfaces(look):
     """What the yard is made of: the materials of the house of the wise men, and the wool."""
-    return {slot: unreal.load_asset(f'/Game/Magi/Materials/M_{look}_{slot}') for slot in SLOTS} | {'Fleece': unreal.load_asset(f'{OURS}/{FLEECE[look]}')}
+    return {slot: unreal.load_asset(f'/Game/Magi/Materials/M_{look}_{slot}') for slot in SLOTS} | earth(look) | {'Fleece': unreal.load_asset(f'{OURS}/{FLEECE[look]}')}
 
 
 def light(look, spots):

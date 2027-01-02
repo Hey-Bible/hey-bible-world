@@ -53,6 +53,14 @@ claims:
     evidence:
       - { type: scripture, ref: "Luke 1:39-40" }
     alternatives:
+      - claim: Zechariah's home was at Ein Karem, west of Jerusalem, where pilgrims have been shown it since the sixth century
+        basis: tradition
+        location: { lat: 31.764483, lon: 35.159454 }
+        evidence:
+          - type: source
+            source: theodosius-bernard
+            section: "translator's note to 34-35"
+            quote: "home of S. Elizabeth at 'Ain Karim"
       - claim: Zechariah's home was probably at Juttah, a Levitical town in the hill country of Judah south of Hebron
         basis: single-source
         location: { lat: 31.45, lon: 35.083333 }

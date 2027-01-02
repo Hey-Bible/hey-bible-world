@@ -1,0 +1,158 @@
+id: nativity/visitation
+name: Mary visits Elizabeth
+event: event.visitation
+verses: ["Luke 1:39-56"]
+place: place.hill-country-of-judea
+time_of_day: day
+summary: >-
+  Mary hurries to the hill country of Judea, to her relative Elizabeth, who is old and expects a child at last. When Mary
+  greets her, the child leaps in her womb. Elizabeth blesses Mary, and Mary answers with a song of praise.
+
+staging:
+  viewpoint:
+    lat: 31.763931
+    lon: 35.159225
+    heading_deg: 30
+    basis: staging-choice
+    reason: >-
+      Luke says only that it was a town of Judah in the hill country. We chose Ein Karem, because pilgrims have been shown
+      Elizabeth's home there since the sixth century. Nobody knows whether they were right. The spot in the village is ours.
+  choices:
+    - id: terrace
+      choice: They meet on the terrace before the house, with a view over the hills
+      reason: Luke says that Mary went into the house of Zechariah and greeted Elizabeth. The walled yard is part of the home, and it has daylight.
+    - id: the-house
+      choice: The house has a room on its roof, and vines grow over a frame of poles beside the door
+      reason: No source describes the home. Houses on a slope and vines on terraces suit the hill country, but these are ours.
+    - id: afternoon
+      choice: It is a late afternoon
+      reason: Luke does not give an hour. It is the same light as in the rest of the land in the app.
+    - id: mary-alone
+      choice: Mary comes alone and on foot
+      reason: >-
+        Luke names nobody who went with her. It was a journey of several days, so she may well have travelled with others.
+    - id: marys-clothes
+      choice: Mary wears blue with a pale veil, as in the other scenes
+      reason: The text does not describe her. Blue for Mary comes from Christian art.
+    - id: how-elizabeth-looks
+      choice: Elizabeth has grey hair and a lined face, and one can see that she expects a child
+      reason: Luke says that she was old (Luke 1:7), and that she was in her sixth month when Gabriel came to Mary (Luke 1:36). Her face and her clothes are ours.
+    - id: the-child-leaps
+      choice: Elizabeth puts both hands on her belly when she hears Mary
+      reason: Luke says that the child leaped in her womb. Only she could feel it, so her hands and her face tell it.
+    - id: hands
+      choice: Elizabeth goes to meet Mary and takes her hands
+      reason: Luke tells what they said, and not how they moved.
+    - id: lifted-hands
+      choice: Mary lifts her face and her hands for her song
+      reason: Luke gives only the words. People of the Bible often lift their hands to pray.
+    - id: holy-spirit-not-shown
+      choice: The Holy Spirit is not shown
+      reason: Luke says that Elizabeth was filled with the Holy Spirit. He does not say that anything was seen.
+    - id: zechariah-not-there
+      choice: Zechariah is not in the picture
+      reason: It was his house, but Luke does not mention him here. He could not speak until his son had been named (Luke 1:20 and 1:64).
+    - id: words-not-heard
+      choice: They speak without words
+      reason: The page gives the verses. Mary's song has ten of them, more than a short scene can hold.
+
+positions:
+  - claim: place.hill-country-of-judea#location
+    position: default
+    effect: The scene plays at Ein Karem, west of Jerusalem.
+  - claim: event.visitation#journey
+    position: default
+    effect: Mary comes up the path with quick steps and through the gate.
+  - claim: event.visitation#greeting
+    position: default
+    effect: Mary calls a greeting, Elizabeth puts her hands on her belly, and then she goes to her and blesses her.
+  - claim: event.visitation#magnificat
+    position: default
+    effect: Mary lifts her face and her hands and speaks for a long while.
+  - claim: event.visitation#three-months
+    position: default
+    effect: The scene ends with the two together, and nobody leaves.
+  - claim: person.elizabeth#barren-and-old
+    position: default
+    effect: Elizabeth is an old woman.
+
+cast:
+  - entity: person.mary
+    depict: figures
+    members:
+      - { id: mary, look: mary, pose: visiting, from: [13.0, 3.75], at: [2.85, 4.30], facing_deg: 285 }
+  - entity: person.elizabeth
+    depict: figures
+    members:
+      - { id: elizabeth, look: elizabeth, pose: welcoming, joins: true, from: [-0.75, 5.5], waits_deg: 212, at: [2.10, 4.50], facing_deg: 105 }
+
+props:
+  - id: trees
+    kind: olive-tree
+    placements:
+      - { at: [7.6, 9.6], scale: 0.85 }
+      - { at: [9.8, -1.6], facing_deg: 70, scale: 0.9 }
+
+shots:
+  - id: hill-country
+    verses: ["Luke 1:39"]
+    action: Mary hurries up to a house in the hill country of Judea.
+    seconds: 5.5
+    key_frame_at: 3
+    shows: [mary]
+    camera:
+      from: { at: [-0.6, 3.6, 1.7], look_at: [6.6, 4.0, 1.15], lens_mm: 30 }
+      to: { at: [-0.3, 3.62, 1.65], look_at: [6.6, 4.05, 1.1], lens_mm: 30 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0, 0.5] }
+  - id: greeting
+    verses: ["Luke 1:40-41"]
+    action: She comes in and greets Elizabeth. Elizabeth hears her, and the child leaps in her womb.
+    seconds: 7.5
+    key_frame_at: 6.6
+    shows: [mary, elizabeth]
+    camera:
+      from: { at: [0.35, 0.3, 1.65], look_at: [1.35, 5.2, 1.0], lens_mm: 24 }
+      to: { at: [0.55, 0.9, 1.6], look_at: [1.15, 5.2, 1.0], lens_mm: 24 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [0.5, 1], turning: [0, 1], amazed: [0, 1] }
+  - id: she-goes-to-meet-her
+    verses: ["Luke 1:41-42"]
+    action: Elizabeth, filled with the Holy Spirit, goes to meet Mary and takes her hands.
+    seconds: 7
+    key_frame_at: 6
+    shows: [elizabeth, mary]
+    camera:
+      from: { at: [0.5, 0.9, 1.6], look_at: [1.0, 5.0, 1.0], lens_mm: 26 }
+      to: { at: [0.9, 1.3, 1.55], look_at: [1.9, 4.8, 1.05], lens_mm: 26 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], amazed: [1, 0], joining: [0, 1], giving: [0, 1] }
+  - id: blessed-are-you
+    verses: ["Luke 1:42-45"]
+    action: Blessed are you among women, says Elizabeth. She calls Mary the mother of her Lord.
+    seconds: 8
+    key_frame_at: 4
+    shows: [elizabeth, mary]
+    camera:
+      from: { at: [2.90, 2.35, 1.52], look_at: [2.42, 4.5, 1.26], lens_mm: 35 }
+      to: { at: [2.78, 2.47, 1.50], look_at: [2.38, 4.5, 1.27], lens_mm: 35 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], joining: [1, 1], giving: [1, 1], telling: [0, 1] }
+  - id: my-soul-magnifies
+    verses: ["Luke 1:46-55"]
+    action: Mary praises God with a song. He has done great things for her, and he remembers his mercy.
+    seconds: 9
+    key_frame_at: 6
+    shows: [mary, elizabeth]
+    camera:
+      from: { at: [1.25, 2.35, 1.5], look_at: [2.65, 4.45, 1.32], lens_mm: 32 }
+      to: { at: [1.45, 2.45, 1.48], look_at: [2.65, 4.45, 1.36], lens_mm: 32 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], joining: [1, 1], giving: [1, 1], telling: [1, 0], praise: [0, 1] }
+  - id: three-months
+    verses: ["Luke 1:56"]
+    action: Mary stays with Elizabeth for about three months.
+    seconds: 7
+    key_frame_at: 5.5
+    shows: [mary, elizabeth]
+    camera:
+      from: { at: [1.3, 1.5, 1.6], look_at: [2.5, 4.6, 1.08], lens_mm: 30 }
+      to: { at: [0.9, 0.5, 1.7], look_at: [2.4, 4.8, 1.1], lens_mm: 27 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], arrival: [1, 1], turning: [1, 1], joining: [1, 1], giving: [1, 1], praise: [1, 0] }
+
+render: { width: 1920, height: 1080, fps: 30 }

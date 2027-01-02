@@ -27,6 +27,8 @@ export interface Stop {
   off_m?: [number, number];
   /** How far a spring keeps dry land green. */
   oasis_m?: number;
+  /** For its houses and trees, where it was added after the others: without one, they would all move. */
+  seed?: number;
 }
 
 export interface Road {

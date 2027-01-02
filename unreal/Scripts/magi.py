@@ -28,7 +28,7 @@ from night import MATERIALS, Blend, card, cue_inputs, flat, glowing, lamp, on_ca
 DATA = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal', 'magi')
 GAME = '/Game/Magi'
 OURS = f'{GAME}/Materials'
-SLOTS = ('Straw', 'Clay', 'Window', 'Plaster', 'Earth', 'Wool')
+SLOTS = ('Straw', 'Clay', 'Window', 'Plaster', 'Wool')
 PEOPLE = ('mary', 'jesus', 'magus1', 'magus2', 'magus3')
 
 
@@ -48,7 +48,7 @@ def real_materials(heading):
     glowing('M_Real_Star', 'real_star', lambda g: {**on_card(g), **cue_inputs(g, 'Clock')}, folder=OURS, blend_mode=Blend.BLEND_ADDITIVE)
     solid = unreal.load_asset(f'{MATERIALS}/M_Real_Cast')
     for slot, tint, rough in (('Straw', (0.36, 0.27, 0.14), 0.8), ('Clay', (0.30, 0.15, 0.08), 0.75), ('Plaster', (0.46, 0.41, 0.33), 0.95),
-                              ('Earth', (0.25, 0.18, 0.12), 0.95), ('Wool', (0.24, 0.20, 0.15), 0.95)):
+                              ('Wool', (0.24, 0.20, 0.15), 0.95)):
         variant(f'M_Real_{slot}', solid, {'Tint': tint}, {'Rough': rough}, folder=OURS)
     flat('M_Real_Window', (1.0, 0.50, 0.17), 0.9, OURS)
     real_clothes(DATA, GAME)
@@ -68,7 +68,7 @@ class StoryNight(night.StoryNight):
 
     @classmethod
     def surfaces(cls):
-        return super().surfaces() | ours('Story', *SLOTS)
+        return super().surfaces() | ours('Story', *SLOTS) | looks.earth('Story')
 
     @classmethod
     def cast(cls):
@@ -94,7 +94,7 @@ class RealNight(night.RealNight):
 
     @classmethod
     def surfaces(cls):
-        return super().surfaces() | ours('Real', *SLOTS)
+        return super().surfaces() | ours('Real', *SLOTS) | looks.earth('Real')
 
     @classmethod
     def cast(cls):

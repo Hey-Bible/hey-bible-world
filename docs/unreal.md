@@ -35,7 +35,7 @@ bun run unreal:journey                                  # heights, water, river 
 UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/journey.py -unattended -AllowCommandletRendering
 ```
 
-This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journey/Map` (both roads on bare land, seen from high up). They hold 104 by 178 km of land, 41 million triangles, eleven villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
+This makes `/Game/Journey/Realistic`, `/Game/Journey/Storybook` and `/Game/Journey/Map` (both roads on bare land, seen from high up). They hold 104 by 178 km of land, 41 million triangles, twelve villages and both roads. `unreal/journey.yaml` says which places the roads join and how big each village is.
 
 ## Build the app
 
@@ -260,6 +260,32 @@ The courtyard is a level floor laid over the slope, and `annunciation.py` clears
 Mary sits as the people in the ring do. The cues say how far Gabriel has walked in (`arrival`), how far she has turned to him (`turning`), how troubled she is (`amazed`), how far he has lifted his hand to speak (`telling`), and how far she has lifted one hand to ask (`asking`) and opened both to say yes (`answer`). `glory` is how strongly he shines.
 
 The light around Gabriel is a hull that walks with him, recorded once by `cast_story.py` (`story/glow.abc`) for both looks. Only its far side is drawn, so he stands before the light from wherever a visitor looks. `story_aura.hlsl` and `real_aura.hlsl` paint it. His robe gives light by itself: in the storybook look with a colour that ends in `_glow`, in the realistic one because his look says `shines`. `test_annunciation.py` checks that only one of them speaks at a time, and only where Luke has them speak.
+
+## Build Mary and Elizabeth in the hill country
+
+This scene needs the same as the one before it. The plan is [`scenes/nativity/visitation.yaml`](../scenes/nativity/visitation.yaml).
+
+```sh
+bun run unreal:scene nativity/visitation
+
+<Blender's own python3> unreal/Models/visitation.py
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/terrace.py
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- visitation
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- visitation
+<Blender's own python3> unreal/Models/face_life.py visitation
+UnrealEditor unreal/HeyBibleWorld.uproject -ExecutePythonScript="$PWD/unreal/Scripts/faces.py elizabeth" -unattended   # her head, once
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/visitation.py -unattended -AllowCommandletRendering
+```
+
+`visitation.py` uses the code of `annunciation.py` with another yard and another house. The slope falls more than three metres under this yard, so `terrace.py` gives it walls that go down 3.6 metres.
+
+The village was added to `unreal/journey.yaml` after the others. Its `seed` gives it random numbers of its own. Without that, every tree in the land would stand somewhere else. The ground of a later village is cleared after the countryside has been drawn (`off_later` in `journey.py`).
+
+Elizabeth waits turned away from the gate (`waits_deg` in the scene). The cues say how far Mary has walked in (`arrival`), how far Elizabeth has turned to her (`turning`), how strongly she feels the child leap (`amazed`), how far she has gone to Mary (`joining`), and how far they have taken hands (`giving`, whose last third it is). `telling` is how long Elizabeth speaks, and `praise` how far Mary has lifted her face and her hands. Their hands meet half way between them, so both looks keep the distance between them in `APART_M`.
+
+The realistic floor is `real_earth.hlsl`: photographs of soil and small stones, in the floor's own space. `bethlehem.py real` makes it, and `looks.earth` gives it to this yard, to the one in Nazareth and to the house of the wise men.
+
+`'shape'` on a realistic look adds MakeHuman's own body shapes, here that of a pregnant belly. `'belt_up'` ties the belt above it. `'light_hands'` keeps the cloth from resting on her hands, which lie on her own robe and would pull it up. The storybook robe is pushed out in front for it (`rounded` in `cast/story_visitation.py`).
 
 ## Build the people in the temple and in Bethlehem
 

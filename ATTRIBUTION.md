@@ -129,6 +129,16 @@ Versification data from STEP Bible (www.STEPBible.org), CC BY 4.0.
 - License: CC BY 4.0
 - Used for: Mapping between English and Hebrew verse numbering where they differ.
 
+## Theodosius, On the Topography of the Holy Land (trans. J. H. Bernard)
+
+Theodosius (about AD 530), translated by J. H. Bernard (London: Palestine Pilgrims' Text Society, 1893; public domain), via the Internet Archive.
+
+- Publisher: Palestine Pilgrims' Text Society, London; scanned by Cornell University Library for the Internet Archive
+- Source: <https://archive.org/details/cu31924028534216>
+- License: Public domain
+- Used for: Where pilgrims of the sixth century were shown the home of Elizabeth.
+- Notes: Outside Scripture, and five centuries after the events: it tells what pilgrims were shown. The text is a machine reading of the scan, with some misread letters: where it has 'S miles' for the home of Elizabeth, the page has 5 miles. Notes at the foot of a page are the translator's. Sections give the numbers in the margin.
+
 ## Theographic Bible Metadata
 
 Theographic Bible Metadata by Robert Rouse (theographic.net), CC BY-SA 4.0.

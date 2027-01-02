@@ -346,3 +346,19 @@ sources:
         url: "https://archive.org/download/thetalmud00barcuoft/thetalmud00barcuoft_djvu.txt"
         sha256: b1d337d34f013565e1868b88fa3807fbf117d2f7f22ee36ffb652b979cce7bed
         bytes: 907327
+
+  - id: theodosius-bernard
+    title: "Theodosius, On the Topography of the Holy Land (trans. J. H. Bernard)"
+    publisher: "Palestine Pilgrims' Text Society, London; scanned by Cornell University Library for the Internet Archive"
+    url: "https://archive.org/details/cu31924028534216"
+    status: imported
+    license: public-domain
+    license_verified: "Published in 1893 by a translator who died in 1927; the scan says 'There are no known copyright restrictions in the United States on the use of the text'; checked 2027-01-01"
+    attribution: "Theodosius (about AD 530), translated by J. H. Bernard (London: Palestine Pilgrims' Text Society, 1893; public domain), via the Internet Archive."
+    used_for: "Where pilgrims of the sixth century were shown the home of Elizabeth."
+    notes: "Outside Scripture, and five centuries after the events: it tells what pilgrims were shown. The text is a machine reading of the scan, with some misread letters: where it has 'S miles' for the home of Elizabeth, the page has 5 miles. Notes at the foot of a page are the translator's. Sections give the numbers in the margin."
+    files:
+      - name: theodosius-bernard.txt
+        url: "https://archive.org/download/cu31924028534216/cu31924028534216_djvu.txt"
+        sha256: ad323ed9fb275ee99babb4f7dfed1df15509b38643ae7da0fb282afbc0646ac9
+        bytes: 40528

@@ -230,11 +230,21 @@ def build_real(textures):
     real('Ashlar', 'real_ashlar', (), textures, True)
     real('Stone', 'real_house', ('Wall', 'Sand'), textures, True)
     real('Rock', 'real_rock', ('Boulder',), textures, True)
+    real_earth(textures)
     real('Wood', 'real_wood', (), textures)
     real('Bark', 'real_bark', (), textures)
     real('Leaf', 'real_leaf', (), textures, **leafy)
     real('Shrub', 'real_shrub', (), textures, **leafy)
     real('Grass', 'real_grass', (), textures, **leafy)
+
+
+def real_earth(textures):
+    real('Earth', 'real_earth', ('Trail', 'Sand'), textures, True)
+
+
+def earth(look):
+    """The trodden floor of a yard or a house. The storybook look has one plain colour for it, which magi.py makes."""
+    return {'Earth': unreal.load_asset(f'{FOLDER}/M_Real_Earth' if look == 'Real' else '/Game/Magi/Materials/M_Story_Earth')}
 
 
 def build_story():

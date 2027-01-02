@@ -327,6 +327,37 @@ describe('the scene of Gabriel and Mary', () => {
   });
 });
 
+describe('the scene of Mary and Elizabeth', () => {
+  const path = 'scenes/nativity/visitation.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('needs the cue with which they take hands', async () => {
+    const errors = await after((s) => s.shots.forEach((shot: any) => delete shot.cues.giving));
+    expect(errors).toEqual(['mary, elizabeth take each other by the hand, but no shot has a giving cue']);
+  });
+
+  it('needs somebody who welcomes her', async () => {
+    const errors = await after((s) => (s.cast[1].members[0].pose = 'standing'));
+    expect(errors).toEqual(['mary is visiting, so someone must be visiting and someone welcoming']);
+  });
+
+  it('says that the town, the house and their looks are our choice, and does not show the Holy Spirit', async () => {
+    const { staging, cast } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(staging.viewpoint.basis).toBe('staging-choice');
+    expect(staging.viewpoint.reason).toContain('Nobody knows');
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['the-house', 'how-elizabeth-looks', 'hands', 'mary-alone', 'holy-spirit-not-shown']));
+    expect(cast.map((c) => c.entity)).toEqual(['person.mary', 'person.elizabeth']);
+  });
+});
+
 describe('the scene of Simeon and Anna', () => {
   const path = 'scenes/nativity/presentation.yaml';
   const after = async (edit: (spec: any) => void) => {
