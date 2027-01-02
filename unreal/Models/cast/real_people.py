@@ -667,6 +667,7 @@ class Figure:
         by_object = {take.obj.name: take for take in takes}
         tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers], self.room)
         self._check_calm([(by_object[name], guide) for name, guide in guides.items()])
+        self._clear(by_object)
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:
@@ -689,6 +690,9 @@ class Figure:
 
     def _note(self, m):
         """For who carries something: called at every frame, when the pose is set."""
+
+    def _clear(self, takes):
+        """For who carries something: moves the points of his body, in takes by the name of the thing, that would go through it."""
 
     def _carried(self):
         """Takes of what somebody carries, as seen from his mark."""

@@ -113,6 +113,13 @@ class NamingTest(unittest.TestCase):
             hers, his = 1 - self.board.leaves(m), self.board.takes(m)
             self.assertGreater(max(hers, his), 0.99)
 
+    def test_what_comes_through_the_tablet_stays_at_its_back(self):
+        board = (0.24, 0.17, 0.01)
+        at = np.array([(0.0, 0.0, 0.002), (0.0, 0.0, -0.005), (0.0, 0.0, -0.05), (0.13, 0.0, 0.002), (0.0, 0.0, 0.2)])
+        out = tablet.behind(at, board)
+        self.assertTrue((out[:2, 2] < -0.01).all(), 'a tip in front, and one inside')
+        self.assertEqual(np.abs(out[2:] - at[2:]).max(), 0, 'behind it, beside it, and far in front')
+
     def test_he_reads_it_first_and_then_the_others_do(self):
         writes = self.all[self.first['they-marvel']]
         shown = self.all[self.first['his-mouth-is-opened']]

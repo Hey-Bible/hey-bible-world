@@ -111,6 +111,15 @@ def between(a, b, t):
     return (*lerp(a[:4], b[:4], t), turn(a[4], b[4], t))
 
 
+def behind(at, board):
+    """Points in the board's own directions. What comes through it from behind, away from its edges, stays at its back."""
+    wide, high, thick = board
+    through = (np.abs(at[:, 0]) < wide / 2 - 0.004) & (np.abs(at[:, 1]) < high / 2 - 0.004) & (at[:, 2] > -thick - 0.002) & (at[:, 2] < 0.03)
+    out = at.copy()
+    out[through, 2] = -thick - 0.002
+    return out
+
+
 def attention(m):
     """How far Zechariah has turned to the child, from -1 to 1: to it and the kinsman beside it, to the woman who brings the tablet on
     his other side, down to his knees, and at the end to the child again."""

@@ -13,7 +13,7 @@ from .real_bake import Take
 from .real_people import LOOKS as FAMILY
 from .real_temple import Carried, Holder, Person, between
 from .real_visitation import LOOKS as VISIT
-from .tablet import Tablet, attention, frame_of, shakes
+from .tablet import Tablet, attention, behind, frame_of, shakes
 from .timeline import lerp, smoothstep
 
 GROWN_UP_WOMAN = 'middleage_caucasian_female/middleage_lightskinned_female_diffuse.png'
@@ -162,6 +162,21 @@ class Writing(WithTablet, real_teachers.InTheRing):
 
     def _note(self, m):
         self.when = [*getattr(self, 'when', []), m]
+
+    def _clear(self, takes):
+        """While he turns the board, his thumbs are behind it. Without this their tips come out of the wax."""
+        limbs = next(obj for obj in self.worn if obj.data.materials[0] == self.skin.data.materials[0])
+        groups, board = {g.index for g in limbs.vertex_groups if g.name.startswith('thumb_')}, (self.board.wide, self.board.high, self.board.thick)
+        thumbs = np.array([v.index for v in limbs.data.vertices if sum(e.weight for e in v.groups if e.group in groups) > 0.5])
+        frames = takes[limbs.name].frames
+        for k, m in enumerate(self.when):
+            share = smoothstep((m.answer - 0.25) / 0.35)
+            if share == 0:
+                continue
+            on, ways = self.near(m)
+            origin, turned, now = np.array(on(0, 0)), np.array(ways), frames[k][thumbs]
+            kept = behind((now - origin) @ turned.T, board) @ turned + origin
+            frames[k][thumbs] = now + share * (kept - now)
 
     def _carried(self):
         b = self.board
