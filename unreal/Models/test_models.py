@@ -4,6 +4,7 @@
 """
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -89,6 +90,32 @@ class ShapesTest(unittest.TestCase):
         doc = json.loads(data[20:20 + length])
         self.assertEqual(doc['accessors'][0]['max'], [1, 3, 0])
         self.assertEqual(doc['accessors'][0]['min'], [0, 0, -2])
+
+
+class ShaderTest(unittest.TestCase):
+    SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Scripts')
+
+    def read(self, *path):
+        with open(os.path.join(self.SCRIPTS, *path)) as f:
+            return f.read()
+
+    def given(self):
+        """Every realistic material of looks.py that has a name of its own: its shader, and the photographs it hands to it."""
+        found = re.findall(r"real\('\w+', '(\w+)', \(([^)]*)\)", self.read('looks.py'))
+        return {shader: set(re.findall(r'\w+', names)) for shader, names in found}
+
+    def test_a_shader_uses_the_photographs_it_is_given_and_no_others(self):
+        given = self.given()
+        self.assertIn('real_earth', given)
+        for shader, names in given.items():
+            used = set(re.findall(r'(\w+)_(?:colour|normal|arm)Sampler', self.read('shaders', f'{shader}.hlsl')))
+            self.assertLessEqual(used, names, shader)
+
+    def test_the_floor_of_a_yard_or_a_house_is_never_one_plain_colour(self):
+        self.assertEqual(self.given()['real_earth'], {'Trail', 'Sand'})
+        for script in ('magi.py', 'annunciation.py', 'visitation.py'):
+            self.assertRegex(self.read(script), r'\bearth\(', script)
+        self.assertNotIn("('Earth', (", self.read('magi.py'), 'a tint without a picture')
 
 
 if __name__ == '__main__':

@@ -283,6 +283,8 @@ The village was added to `unreal/journey.yaml` after the others. Its `seed` give
 
 Elizabeth waits turned away from the gate (`waits_deg` in the scene). The cues say how far Mary has walked in (`arrival`), how far Elizabeth has turned to her (`turning`), how strongly she feels the child leap (`amazed`), how far she has gone to Mary (`joining`), and how far they have taken hands (`giving`, whose last third it is). `telling` is how long Elizabeth speaks, and `praise` how far Mary has lifted her face and her hands. Their hands meet half way between them, so both looks keep the distance between them in `APART_M`.
 
+The realistic floor is `real_earth.hlsl`: photographs of soil and small stones, in the floor's own space. `bethlehem.py real` makes it, and `looks.earth` gives it to this yard, to the one in Nazareth and to the house of the wise men.
+
 `'shape'` on a realistic look adds MakeHuman's own body shapes, here that of a pregnant belly. `'belt_up'` ties the belt above it. `'light_hands'` keeps the cloth from resting on her hands, which lie on her own robe and would pull it up. The storybook robe is pushed out in front for it (`rounded` in `cast/story_visitation.py`).
 
 ## Build the people in the temple and in Bethlehem

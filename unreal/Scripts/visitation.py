@@ -3,7 +3,7 @@
     UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script="<this file> [models] [cast] [materials] [levels] [real | story]"
 
 Run journey.py, shepherds.py and magi.py first: the land comes from the first, what the cast's materials are made from comes from
-the second, and clay, straw and earth from the third. Then unreal/Models/visitation.py, terrace.py and cast_story.py (and
+the second, and clay and straw from the third. Then unreal/Models/visitation.py, terrace.py and cast_story.py (and
 cast_real.py). The realistic look also needs faces.py. Makes /Game/Visitation/Realistic and /Game/Visitation/Storybook.
 """
 import importlib
@@ -16,16 +16,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import courts  # noqa: E402
 
 importlib.reload(courts)  # a live editor keeps the old module between runs
-from looks import put  # noqa: E402
+from looks import earth, put  # noqa: E402
 from night import lamp  # noqa: E402
 
-SLOTS = ('Straw', 'Clay', 'Earth')
+SLOTS = ('Straw', 'Clay')
 BOUNCED = unreal.Color(r=255, g=236, b=210)
 
 
 def surfaces(look):
     """What the yard is made of: the materials of the house of the wise men. Stone, wood and leaves are those of the land."""
-    return {slot: unreal.load_asset(f'/Game/Magi/Materials/M_{look}_{slot}') for slot in SLOTS}
+    return {slot: unreal.load_asset(f'/Game/Magi/Materials/M_{look}_{slot}') for slot in SLOTS} | earth(look)
 
 
 def light(look, spots):

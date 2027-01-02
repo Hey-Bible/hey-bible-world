@@ -31,6 +31,11 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 - **Her veil looked like long white hair,** and after that like blond hair. It is green now.
 - **Mary's hands hid Elizabeth's face** when she lifted them to sing. She holds them wider and lower now.
 - **A jar stood at Mary's face.** In one picture it looked like a third arm, and in the next as if she drank from it. It is gone.
+- **The realistic ground was one plain brown.** It had a colour and nothing else, and we did not see it in the film. Bobby did. Now it is trodden earth with dust and small stones, made from the same photographs of soil as the land outside. Gabriel's yard in Nazareth and the floor of the wise men's house had the same fault, and they have the new ground too.
+
+## Decided
+
+Bobby turned down the first version on January 1, 2027, because of that ground. The rest looked good to him.
 
 ## Cost
 
