@@ -12,7 +12,8 @@ from .real_bake import Take
 from .real_naming import LOOKS as NAMING
 from .real_temple import Person, between
 from .real_temple import LOOKS as TEMPLE
-from .story_incense import Turning, angel, lifted, span, strewing
+from .story_incense import Turning, angel, lifted
+from .timeline import span, strewing
 
 SOLE_M = 0.014  # bare feet stand so much lower than feet in sandals
 PRIEST = {key: value for key, value in NAMING['zechariah'].items() if not key.startswith(('veil', 'mantle')) and key not in ('cord', 'long')}
@@ -40,8 +41,8 @@ class Burning(Person):
         heap = []
         for _ in range(240):
             q, a, size = math.sqrt(rng.random()), rng.uniform(0, math.tau), rng.uniform(0.0035, 0.0075)
-            heap.append(g.ellipsoid((0.80 * r * q * math.cos(a), 0.80 * r * q * math.sin(a), 0.018 + 0.012 * (1 - q * q) + rng.uniform(0, 0.003)), (size, size * rng.uniform(0.6, 1), size * rng.uniform(0.6, 1)), 6, 4))
-        self.things = [cloth.mesh_object(f'{self.name}-bowl', shell, gold), cloth.mesh_object(f'{self.name}-incense', g.merge(g.ellipsoid((0, 0, 0.010), (0.82 * r, 0.82 * r, 0.014), 24, 8), *heap), grains)]
+            heap.append(g.ellipsoid((0.74 * r * q * math.cos(a), 0.74 * r * q * math.sin(a), 0.018 + 0.012 * (1 - q * q) + rng.uniform(0, 0.003)), (size, size * rng.uniform(0.6, 1), size * rng.uniform(0.6, 1)), 6, 4))
+        self.things = [cloth.mesh_object(f'{self.name}-bowl', shell, gold), cloth.mesh_object(f'{self.name}-incense', g.merge(g.ellipsoid((0, 0, 0.014), (0.72 * r, 0.72 * r, 0.010), 24, 8), *heap), grains)]
         for thing in self.things:
             cloth.flat_uv(thing, 0.1)
 
@@ -84,10 +85,34 @@ class Burning(Person):
                     flat = out * math.cos(lie) - high * math.sin(lie)
                     ring.append((x + flat * math.cos(u), mid + y + flat * math.sin(u) + 0.10 * up, brow + z + high * math.cos(lie) + out * math.sin(lie)))
             parts.append((ring, [(i * around + n, ((i + 1) % columns) * around + n, ((i + 1) % columns) * around + (n + 1) % around, i * around + (n + 1) % around) for i in range(columns) for n in range(around)]))
+        parts.append(self._under_cap(mid, brow))
         turban = cloth.mesh_object(f'{name}-turban', g.merge(*parts), linen)
         cloth.flat_uv(turban, 0.2)
         self._on_head(turban)
         self.worn.append(turban)
+
+    def _under_cap(self, mid, brow):
+        """A close cap under the turban, down to his nape: the head itself has short brown hair there, and he is gray."""
+        columns, rows, lies = 96, 14, 0.006
+        skull = self.points - (0, mid, brow)  # with his neck
+        skull = skull[(np.hypot(skull[:, 0], skull[:, 1]) < 0.15) & (np.abs(skull[:, 2] + 0.05) < 0.14)]
+        around, far = np.arctan2(skull[:, 1], skull[:, 0]), np.hypot(skull[:, 0], skull[:, 1])
+        out = np.zeros((rows, columns))
+        u = math.tau * np.arange(columns) / columns
+        behind = np.clip((np.sin(u) - 0.22) / 0.30, 0, 1)
+        down = 0.004 + 0.098 * behind * behind * (3 - 2 * behind)  # above his ears, and low behind them
+        up = np.array([0.03 - (0.03 + down) * j / (rows - 1) for j in range(rows)])
+        for j in range(rows):
+            for i in range(columns):
+                aside = np.abs((around - u[i] + math.pi) % math.tau - math.pi)
+                near = np.exp(-(aside / 0.13) ** 2 - ((skull[:, 2] - up[j, i]) / 0.012) ** 2 + far / 0.008)  # the outermost count, and not his ears from inside
+                out[j, i] = (near * far).sum() / near.sum()
+        for _ in range(3):
+            out = (np.roll(out, 1, 1) + 2 * out + np.roll(out, -1, 1)) / 4
+            out[1:-1] = (out[:-2] + 2 * out[1:-1] + out[2:]) / 4
+        out += lies
+        verts = [(out[j, i] * math.cos(u[i]), mid + out[j, i] * math.sin(u[i]), brow + up[j, i]) for j in range(rows) for i in range(columns)]
+        return verts, [(j * columns + i, (j + 1) * columns + i, (j + 1) * columns + (i + 1) % columns, j * columns + (i + 1) % columns) for j in range(rows - 1) for i in range(columns)]
 
     # -- what he does ------------------------------------------------------------------------
 

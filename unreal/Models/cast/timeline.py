@@ -176,3 +176,17 @@ def bearing(a, b):
 def turn(start_deg, end_deg, t):
     """Turns the short way round."""
     return start_deg + ((end_deg - start_deg + 180) % 360 - 180) * t
+
+
+def span(t, begin, end):
+    return smoothstep((t - begin) / (end - begin))
+
+
+def strewing(m):
+    """What the right hand of Zechariah does with the incense: how far it is in the bowl, over the coals, back before
+    his chest, so that it does not go down through the altar, and done."""
+    t = m.giving
+    takes = span(t, 0.03, 0.20) * (1 - span(t, 0.28, 0.48))
+    strews = span(t, 0.28, 0.48) * (1 - span(t, 0.72, 0.85))
+    done = span(t, 0.85, 0.99)
+    return takes, strews, span(t, 0.72, 0.85) * (1 - done), done

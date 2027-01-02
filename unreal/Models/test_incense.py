@@ -1,6 +1,7 @@
 """Tests for Gabriel's visit to Zechariah: who speaks when, where they stand, and the holy room. Run them like test_models.py."""
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -57,6 +58,21 @@ class AltarTest(unittest.TestCase):
         self.assertTrue(seen[appears:].all())
         self.assertGreater(self.all[appears - 1].glory, 0.5)
         self.assertEqual(self.all[appears].arrival, 1.0)
+
+    def test_the_first_light_goes_out_when_the_angel_brings_his_own(self):
+        seen = np.array([timeline.Walk(self.who['gabriel']).seen(m) for m in self.all])
+        glory = np.array([m.glory for m in self.all])
+        for look in ('story', 'real'):
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Scripts', 'shaders', f'{look}_dawning.hlsl')) as f:
+                limit = float(re.search(r'step\(Glory, ([\d.]+)\)', f.read()).group(1))
+            np.testing.assert_array_equal(glory > limit, seen, look)
+
+    def test_his_hand_goes_to_the_bowl_then_the_coals_and_comes_back_before_it_goes_down(self):
+        ways = np.array([timeline.strewing(timeline.Moment('', 0, 0, 0, 0, giving=t)) for t in np.linspace(0, 1, 101)])
+        peaks = ways[:, :3].argmax(axis=0)
+        self.assertTrue((np.diff(peaks) > 0).all())
+        self.assertEqual(list(ways[-1]), [0, 0, 0, 1])
+        self.assertFalse(((ways[:, 1] > 0) & (ways[:, 3] > 0)).any())
 
     def test_he_stands_at_the_right_side_of_the_altar(self):
         """As Zechariah sees it, who faces it."""

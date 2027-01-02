@@ -4,7 +4,7 @@ import math
 from . import geometry as g
 from . import story
 from .story_temple import HANGING, Person, shapes
-from .timeline import Walk, bearing, smoothstep, turn
+from .timeline import Walk, bearing, span, strewing, turn
 
 story.LOOKS['priest'] = {
     'robe': 'white', 'fold': 'paper-shade', 'under': 'cream', 'sash': 'terracotta', 'cloth': None, 'band': None, 'cap': 'white', 'trim': 'paper-shade',
@@ -22,20 +22,6 @@ RISING = ((0.34, 0.15, 0.96), (0.300, 0.400, 1.02), 90, 4, -20)  # on the way up
 RIGHT = (CARRIES, TAKES, STREWS, HANGING['east'], RISING, AFRAID, OLD, TO_MOUTH)
 story.POSES['burning-incense'] = {'east': list(RIGHT), 'west': [LEFT] * len(RIGHT)}
 FULL_TURN = 0.86  # how much of the way to the angel his body turns: his head does the rest
-
-
-def span(t, begin, end):
-    return smoothstep((t - begin) / (end - begin))
-
-
-def strewing(m):
-    """What his right hand does with the incense: how far it is in the bowl, over the coals, back before
-    his chest, so that it does not go down through the altar, and done."""
-    t = m.giving
-    takes = span(t, 0.03, 0.20) * (1 - span(t, 0.28, 0.48))
-    strews = span(t, 0.28, 0.48) * (1 - span(t, 0.72, 0.85))
-    done = span(t, 0.85, 0.99)
-    return takes, strews, span(t, 0.72, 0.85) * (1 - done), done
 
 
 def lifted(m):

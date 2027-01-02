@@ -15,9 +15,13 @@ Joseph proposed to go back to where Luke begins: Gabriel tells Zechariah in the 
 - **Smoke, coals and lamp flames,** drawn for each look.
 - **No word from him at the end.** A test checks that he does not speak again after Gabriel has silenced him.
 
-PICTURES
+![The storybook look: Zechariah in white with a turban lifts a hand before the golden altar with its smoke. Gabriel stands beside it, with rays of light around him.](media/2027-01-02-incense-gabriel-beside-the-altar.jpg)
 
-The film on the card is 120 seconds long, with sound, and shows the scene in both looks. SPEED
+![The realistic look: Gabriel, in shining white, lifts a hand and speaks. Zechariah stands at the altar with a golden bowl, before a tall curtain in red, purple and blue.](media/2027-01-02-incense-i-am-gabriel.jpg)
+
+![The realistic look: Zechariah, an old man with a white beard, a white turban and white linen, lays his fingers on his lips.](media/2027-01-02-incense-he-cannot-speak.jpg)
+
+The film on the card is 117 seconds long, with sound, and shows the scene in both looks. SPEED
 
 Much of this is staging, and the page in the app says so: the pattern of the walls, the shapes of the lampstand and the loaves, the golden bowl, and the light around Gabriel. Luke says that many people were praying outside. The scene does not show them.
 
@@ -28,9 +32,12 @@ Much of this is staging, and the page in the app says so: the pattern of the wal
 - **Gabriel's light hid Zechariah.** It is a shell of light around him, and the camera for the close views of Zechariah stands inside it. The light now fades for somebody who comes close to Gabriel.
 - **Zechariah turned to a light that was not there.** The light belonged to Gabriel, and he only appears in the next part. The single pictures we looked at did not show it, but a sheet of film frames did. A light of its own now grows beside the altar first.
 - **His hand went through the altar and into the coals** in the storybook look, and in the realistic look it did not reach them. He stands a little further back now, strews from above, and takes his hand back before he lowers it. The smoke rises only after that, and not before.
+- **Smoke rose out of Zechariah's turban,** or so it looked, because the altar was right behind him. And Gabriel's hand seemed to touch his cheek. Both cameras stand further to the side now.
+- **His hair was brown under the turban,** and his beard is white. A close linen cap covers it now.
+- **The scene was almost silent.** The fire is louder now.
 - **Gabriel was too bright** in the realistic look, in a room that is this dark. His light is a quarter of what it was at first.
 - **Zechariah's first turban was too tall,** the loaves looked like plates, and the coals looked like popcorn. All three were made again.
 
 ## Cost
 
-COST
+Nothing was bought, and no new account was needed. Three AI models on Venice listened to the sound, for a few cents at most. In 14 of 15 answers they heard something calm: a small fire, rain or a breeze. One answer heard eerie whispers that are not in our sounds, and the same model heard only rain when it got the same recording again.
