@@ -44,6 +44,7 @@ class Moment:
     telling: float = 0.0  # how far the angel has lifted his hand to speak, or Elizabeth has begun to
     signing: float = 0.0  # how far somebody talks with his hands
     writing: float = 0.0  # how much of the words on the tablet is written
+    silenced: float = 0.0  # how far the one who cannot speak has lifted a hand to his mouth
 
 
 def frames_of(shot):
@@ -86,7 +87,7 @@ def moment(scene, frame):
                   later('praise', smoothstep(part(t, 0.05, 0.55))), later('joining', amble(part(t, 0.03, 0.66))), later('thanks', smoothstep(part(t, 0.65, 0.89))),
                   lifted('asking', 0.06, 0.24), lifted('amazed', 0.50, 0.75), later('turning', smoothstep(part(t, 0.42, 0.62))),
                   lifted('pleading', 0.62, 0.78), later('answer', smoothstep(part(t, 0.12, 0.30))),
-                  lifted('telling', 0.04, 0.18), lifted('signing', 0.05, 0.20), later('writing', part(t, 0.04, 0.94)))
+                  lifted('telling', 0.04, 0.18), lifted('signing', 0.05, 0.20), later('writing', part(t, 0.04, 0.94)), lifted('silenced', 0.28, 0.46))
 
 
 def part(t, begin, end):
