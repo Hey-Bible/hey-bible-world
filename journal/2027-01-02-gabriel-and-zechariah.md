@@ -21,7 +21,7 @@ Joseph proposed to go back to where Luke begins: Gabriel tells Zechariah in the 
 
 ![The realistic look: Zechariah, an old man with a white beard, a white turban and white linen, lays his fingers on his lips.](media/2027-01-02-incense-he-cannot-speak.jpg)
 
-The film on the card is 117 seconds long, with sound, and shows the scene in both looks. SPEED
+The film on the card is 117 seconds long, with sound, and shows the scene in both looks. In the app the scene runs at 60 pictures a second in the storybook look, and at about 56 in the realistic one.
 
 Much of this is staging, and the page in the app says so: the pattern of the walls, the shapes of the lampstand and the loaves, the golden bowl, and the light around Gabriel. Luke says that many people were praying outside. The scene does not show them.
 
