@@ -41,6 +41,8 @@ Much of this is staging, and the page in the app says so: the yard, who came and
 
 Bobby asked: "Is this John the Baptist? Which John?" and sent the card back. It is John the Baptist, and the app says so now. The scene is called "The birth of John the Baptist", and its page tells that he later preaches by the Jordan and baptizes Jesus. The page of Mary's visit names him too. Joseph filmed the scene again with the new name in the bar.
 
+Bobby then said yes to the scene, and to the next one: Gabriel comes to Zechariah in the temple (Luke 1:5–25).
+
 ## Cost
 
 Nothing was bought, and no new account was needed. Three AI models on Venice listened to the sound of the scene twice, for a few cents at most. The second time, all three heard wind and birds or water, in a calm place outdoors.
