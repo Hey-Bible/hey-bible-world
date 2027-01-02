@@ -28,7 +28,7 @@ Much of this is staging, and the page in the app says so: the yard, who came and
 - **Lifelike fingers went through the board,** and once more while he turned it round. The hands now hold it by its edges, and go round them.
 - **The realistic cuffs looked torn.** Their edges went up and down by about 4 mm, which shows when the camera is this close. The edges of all clothes are evened out now. The people in the older scenes still have the old edges. They get the new ones when they are recorded again.
 - **Zechariah's hands were redder than his face** in the realistic look, and a patch of his chest showed through his robe. Both are gone.
-- **The same house did not look the same.** Unreal drew a new random number each time a scene was built, and the plaster on the walls follows that number. In one build it had lost most of the plaster that it has when Mary visits. The number is fixed now.
+- **The same house did not look the same.** Unreal draws new random numbers each time a scene is built, and the plaster on the walls follows them. In one build the house had lost most of the plaster that it has when Mary visits. It has its own fixed walls now, in both scenes.
 - **The first recording was silent,** because the new scene was missing from the list of sounds in the app. The models that listen for us did not say so. They made up murmurs and echoes. Our script now refuses a silent recording.
 - **Nobody could see the child's face.** He lay turned to his mother. Now he lies turned a little to the others.
 

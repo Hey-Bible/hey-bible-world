@@ -135,9 +135,12 @@ def common_inputs(g, masks=False):
             'UV0': g.node('TextureCoordinate', coordinate_index=0), 'UV1': g.node('TextureCoordinate', coordinate_index=1)}
 
 
-def real(name, file, textures, folder, local_normal=False, masks=False, metal=False, **properties):
+def real(name, file, textures, folder, local_normal=False, masks=False, metal=False, fixed=None, **properties):
+    """`fixed` makes inputs that take the place of those that differ from copy to copy and from build to build."""
     g = Graph(f'M_Real_{name}', tangent_space_normal=False, **properties)
     inputs = common_inputs(g, masks)
+    if fixed:
+        inputs |= fixed(g)
     for surface in textures:
         for part in ('colour', 'normal', 'arm'):
             inputs[f'{surface}_{part}'] = g.texture(f'{folder}/{TEXTURE_NAMES[surface]}_{part}')
@@ -231,6 +234,7 @@ def build_real(textures):
     real('Stone', 'real_house', ('Wall', 'Sand'), textures, True)
     real('Rock', 'real_rock', ('Boulder',), textures, True)
     real_earth(textures)
+    real_home(textures)
     real('Wood', 'real_wood', (), textures)
     real('Bark', 'real_bark', (), textures)
     real('Leaf', 'real_leaf', (), textures, **leafy)
@@ -240,6 +244,36 @@ def build_real(textures):
 
 def real_earth(textures):
     real('Earth', 'real_earth', ('Trail', 'Sand'), textures, True)
+
+
+HOME = unreal.Vector(-458004, -663000, 67095), 30.0  # where the house of Zechariah and Elizabeth stands, in centimetres, and how far it is turned
+
+
+def real_home(textures):
+    """The walls of a house in which more than one scene plays. Unreal draws a new number for each copy whenever a level is
+    built, so the same house would have its plaster in other spots. These have one number, and are measured from a place in
+    the world, so that other copies of the house still differ."""
+    def fixed(g):
+        spot, turned = HOME
+        away = g.node('Subtract')
+        g.link(g.node('WorldPosition'), away, 'A')
+        g.link(g.node('Constant3Vector', constant=unreal.LinearColor(spot.x, spot.y, spot.z)), away, 'B')
+        place = g.node('Custom', code=f'float2 s; sincos(radians({turned}), s.x, s.y); return float3(P.x * s.y + P.y * s.x, P.y * s.y - P.x * s.x, P.z);', output_type=F3)
+        nodes.add_custom_input(place, 'P')
+        g.link(away, place, 'P')
+        return {'Rnd': g.node('Constant', r=0.75), 'LP': place}
+
+    real('Home', 'real_house', ('Wall', 'Sand'), textures, True, fixed=fixed)
+
+
+def at_home(part):
+    """Gives a house its own walls."""
+    walls = unreal.load_asset(f'{FOLDER}/M_Real_Home')
+    if not walls:
+        raise RuntimeError('there is no M_Real_Home: run bethlehem.py real')
+    for index, slot in enumerate(part.static_mesh.static_materials):
+        if str(slot.material_slot_name) == 'Stone':
+            part.set_material(index, walls)
 
 
 def earth(look):

@@ -81,7 +81,7 @@ PEOPLE = {
         'hair_colour': {'WhiteAmount': 0.7, 'hairMelanin': 0.45},
     },
     'zechariah': {
-        'preset': 'Walter', 'blend': {'Walter': 0.5, 'Jorge': 0.5}, 'size': 0.95, 'chest': 0.68, 'skin': {'u': 0.48, 'v': 0.58}, 'brows': 0.1,
+        'preset': 'Walter', 'blend': {'Walter': 0.5, 'Jorge': 0.5}, 'size': 0.95, 'chest': 0.64, 'skin': {'u': 0.48, 'v': 0.58}, 'brows': 0.1,
         'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Unruly', 'Eyelashes': 'Eyelashes_S_Sparse'},
         'hair_colour': {'WhiteAmount': 0.85, 'hairMelanin': 0.35},
     },
