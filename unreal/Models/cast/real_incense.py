@@ -93,14 +93,14 @@ class Burning(Person):
 
     def _under_cap(self, mid, brow):
         """A close cap under the turban, down to his nape: the head itself has short brown hair there, and he is gray."""
-        columns, rows, lies = 96, 14, 0.006
+        columns, rows, lies = 96, 14, 0.016  # the head that he wears in Unreal is a little wider than this one
         skull = self.points - (0, mid, brow)  # with his neck
         skull = skull[(np.hypot(skull[:, 0], skull[:, 1]) < 0.15) & (np.abs(skull[:, 2] + 0.05) < 0.14)]
         around, far = np.arctan2(skull[:, 1], skull[:, 0]), np.hypot(skull[:, 0], skull[:, 1])
         out = np.zeros((rows, columns))
         u = math.tau * np.arange(columns) / columns
-        behind = np.clip((np.sin(u) - 0.22) / 0.30, 0, 1)
-        down = 0.004 + 0.098 * behind * behind * (3 - 2 * behind)  # above his ears, and low behind them
+        temples, behind = (np.clip((np.sin(u) - low) / 0.24, 0, 1) for low in (-0.72, 0.20))
+        down = 0.004 + 0.036 * temples ** 2 * (3 - 2 * temples) + 0.070 * behind ** 2 * (3 - 2 * behind)  # to above his ears, and low behind them
         up = np.array([0.03 - (0.03 + down) * j / (rows - 1) for j in range(rows)])
         for j in range(rows):
             for i in range(columns):
