@@ -1,6 +1,6 @@
 """What the lifelike faces do in a scene: they blink, look at something, smile, marvel and speak.
 
-    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation teachers annunciation visitation naming]
+    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation teachers annunciation visitation naming incense]
 
 Needs numpy. Run it after cast_real.py. Reads <name>.head.json, where each head is, and the cues of the scene. Writes <name>.face.json
 and <name>.face.bin beside it: how far each bone of the face moves in each frame. heads.py puts that on the heads in Unreal.
@@ -11,6 +11,7 @@ The drawn faces of the storybook look follow it too: see cast/story_face.py.
 Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon,
 Anna, in the ring of the teachers the boy Jesus, a teacher and Mary, in Nazareth Gabriel and Mary, and in the
 hill country Mary and Elizabeth, and at the naming of John a kinsman, Elizabeth, Zechariah and at last a neighbor.
+In the temple Gabriel and Zechariah speak, until Zechariah cannot.
 """
 import json
 import os
@@ -26,7 +27,7 @@ import facefile  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
 BUILD = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal')
-SCENES = ('shepherds', 'birth', 'magi', 'presentation', 'teachers', 'annunciation', 'visitation', 'naming')
+SCENES = ('shepherds', 'birth', 'magi', 'presentation', 'teachers', 'annunciation', 'visitation', 'naming', 'incense')
 FULL = {'Left': 42.0, 'Right': 42.0, 'Up': 30.0, 'Down': 40.0}  # degrees that an eye turns when its control is at 1
 WIDEST = {'side': 24.0, 'up': 16.0, 'down': 26.0}  # nobody turns the eyes further than this: the head would follow
 STAY_S = (1.1, 3.4)  # how long somebody looks at one thing
@@ -106,6 +107,8 @@ def places(scene, name, heads, now):
         out['belly'] = heads['elizabeth'].ahead(0.26, 0.50)
     if name == 'naming':
         out |= {'child': heads['elizabeth'].ahead(0.28, 0.42), 'tablet': heads['zechariah'].ahead(0.40, 0.58)}
+    if name == 'incense':
+        out['altar'] = fixed(0.0, 5.0, 0.95)
     if name == 'presentation':
         gone = np.array([m.giving for m in now])[:, None]
         out['child'] = heads['mary'].ahead(0.27, 0.42) * (1 - gone) + heads['simeon'].ahead(0.27, 0.42) * gone
@@ -143,6 +146,10 @@ def interest(name, who, m):
         return {'belly': 1} if m.turning < 0.3 or 0.4 < m.amazed and m.joining < 0.02 else {'mary': 1}
     if name == 'naming':
         return at_the_naming(who, m)
+    if name == 'incense':
+        if who == 'gabriel':
+            return {'zechariah': 1}
+        return {'gabriel': 1} if m.turning > 0.3 else {'altar': 1}
     if who == 'simeon':
         return {'sky': 1} if m.praise > 0.45 else {'child': 4, 'mary': 1 if m.giving < 0.9 else 0}
     if who == 'anna':
@@ -297,6 +304,8 @@ def feelings(name, who, now):
             smile[k], marvel[k], speak[k] = visit_feelings(who, m)
         elif name == 'naming':
             smile[k], marvel[k], speak[k] = naming_feelings(who, m)
+        elif name == 'incense':
+            smile[k], marvel[k], speak[k] = altar_feelings(who, m)
         elif who == 'simeon':
             smile[k], marvel[k], speak[k] = 0.3 + 0.4 * m.giving, 0.25 * m.praise, m.praise > 0.5
         elif who == 'anna':
@@ -344,6 +353,13 @@ def naming_feelings(who, m):
     if who == 'kinsman':
         return 0.25 + glad, marvel, m.asking > 0.5
     return 0.30 + glad, marvel, who == 'neighbor' and WONDERS_S[0] < m.time < WONDERS_S[1]
+
+
+def altar_feelings(who, m):
+    """The same for Gabriel and Zechariah (Luke 1:12-20). He is afraid, he asks, and then he opens his mouth and no word comes."""
+    if who == 'gabriel':
+        return 0.16, 0.0, m.telling > 0.6 and m.asking < 0.9
+    return 0.0, 0.9 * m.amazed + 0.2 * m.asking + 0.75 * m.silenced, m.asking > 0.5 and m.telling < 0.3
 
 
 def both(name, line):

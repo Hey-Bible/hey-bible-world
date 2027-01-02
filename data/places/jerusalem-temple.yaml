@@ -303,3 +303,45 @@ claims:
     basis: scripture-explicit
     evidence:
       - { type: scripture, ref: "Luke 2:46" }
+  - id: holy-room
+    claim: >-
+      The outer room inside the temple building was forty cubits long and twenty cubits wide. The candlestick, the table of
+      shew-bread and the altar of incense stood in it, and a veil separated it from the inner room
+    basis: scholarly-consensus
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.5"
+        quote: "the first part of it was cut off at forty cubits, and had in it three things that were very wonderful and famous among all mankind, the candlestick, the table [of shew-bread], and the altar of incense"
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.5"
+        quote: "This was also separated from the outer part by a veil. In this there was nothing at all."
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 4.7"
+        quote: "and the interior forty, and the partition space (between the Vails) one, and the Holy of Holies twenty cubits"
+  - id: holy-room-height
+    claim: The rooms inside the temple building were sixty cubits high
+    basis: divided
+    evidence:
+      - type: source
+        source: josephus-jewish-war
+        section: "5.5.5"
+        quote: "This part of the temple therefore was in height sixty cubits, and its length the same; whereas its breadth was but twenty cubits"
+    alternatives:
+      - claim: They were forty cubits high
+        basis: single-source
+        evidence:
+          - type: source
+            source: mishnah-middot-barclay
+            section: "Measurements 4.6"
+            quote: "the height (of the wall) forty cubits"
+  - id: gold-inside
+    claim: The inside of the temple building was overlaid with gold
+    basis: single-source
+    evidence:
+      - type: source
+        source: mishnah-middot-barclay
+        section: "Measurements 4.1"
+        quote: "because the whole house was overlaid with gold"

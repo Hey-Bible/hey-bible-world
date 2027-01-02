@@ -47,6 +47,7 @@ BEDS = [
     {'sound': 'night', 'loud': 0.07, 'scene': 'nativity/birth'}, {'sound': 'stable', 'loud': 0.10, 'scene': 'nativity/birth'},
     {'sound': 'night', 'loud': 0.12, 'scene': 'nativity/magi'},
     {'sound': 'temple', 'loud': 0.20, 'scene': 'nativity/presentation'}, {'sound': 'wind', 'loud': 0.08, 'scene': 'nativity/presentation'},
+    {'sound': 'fire', 'loud': 0.14, 'scene': 'nativity/incense'}, {'sound': 'wind', 'loud': 0.07, 'scene': 'nativity/incense'},  # lamps and coals, and the day outside
     {'sound': 'wind', 'loud': 0.12, 'scene': 'nativity/annunciation'}, {'sound': 'birds', 'loud': 0.10, 'scene': 'nativity/annunciation'},
     {'sound': 'wind', 'loud': 0.14, 'scene': 'nativity/visitation'}, {'sound': 'birds', 'loud': 0.11, 'scene': 'nativity/visitation'},
     {'sound': 'wind', 'loud': 0.12, 'scene': 'nativity/naming'}, {'sound': 'birds', 'loud': 0.11, 'scene': 'nativity/naming'},

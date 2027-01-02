@@ -15,4 +15,5 @@ float wide = 0.065 * saturate(1 - edge / reach), across = abs(w - k) * r * 6.283
 float ray = smoothstep(wide + 0.016, wide - 0.016, across) * smoothstep(reach, reach - 0.25, edge);  // soft, because the middle is a centimetre off here and there
 float ground = smoothstep(-90, -25, WP.z - Middle.z);  // it fades toward the floor, or the hull would cut a hard line into it
 Cover = (Side < 0 ? 1 : 0) * ground * saturate(max(glow, ray * 0.80)) * smoothstep(1.0, 0.9, edge) * (0.75 + 0.25 * Glory);
+Cover *= smoothstep(125, 190, length(Cam.xy - Middle.xy));  // somebody who stands in his light still sees the others
 return $light-core$;

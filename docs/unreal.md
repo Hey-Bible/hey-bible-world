@@ -309,6 +309,26 @@ UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/
 
 Elizabeth holds her son all the time (`cradling` and `cradled`), with the arms of Mary in the temple. In the realistic look the tablet is recorded with Zechariah.
 
+## Build Gabriel and Zechariah in the temple
+
+It needs the land with the temple, and the night scenes and Gabriel's visit to Mary before it. The plan is [`scenes/nativity/incense.yaml`](../scenes/nativity/incense.yaml).
+
+```sh
+bun run unreal:scene nativity/incense
+
+<Blender's own python3> unreal/Models/incense.py
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- incense
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- incense
+<Blender's own python3> unreal/Models/face_life.py incense
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/incense.py -unattended -AllowCommandletRendering
+```
+
+The temple of the land is a solid block. This scene has a hollow one, `holy_house`, in its place, and only the land around it. `indoors` in `moments.py` tells the app that the scene plays inside, so that `HbwGround` does not push a visitor out of the block. No sunlight comes in: the seven lamps, the coals and Gabriel light the room.
+
+Zechariah holds the bowl in his left hand all the time, and his right hand does everything else. The cues say how far he has come to the altar (`joining`), how far he has put the incense on the coals (`giving`), how far he has turned to the angel (`turning`), and how far his hand is lifted in fear (`amazed`), to ask (`asking`) and to his mouth when he cannot speak (`silenced`). Here `host` is how much smoke rises. Gabriel does not walk in: his `from` is beside his `at`, so he is there from the first shot with an `arrival`. Before it the light grows with `glory`, on a card of its own (`card_dawning`). That card goes out when `glory` passes 0.575, because from there on the angel brings his own light. So `glory` has to end below that in the last shot without him, and start above it in the first shot with him.
+
+The light around Gabriel fades for a camera that is less than 1.9 m away from him, because a shell of light cannot be looked through from inside.
+
 ## Build the people in the temple and in Bethlehem
 
 Build Bethlehem and the land with the temple first. Then record the people, import them and say where they are:

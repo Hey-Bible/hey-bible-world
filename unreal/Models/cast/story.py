@@ -153,6 +153,8 @@ class Figure:
             for side in (-1, 1):
                 foot = g.ellipsoid((side * 0.1, 0.17, 0.045), (0.062, 0.125, 0.045), 16, 10)
                 kit.mesh(f"{name}-foot{side}", foot, "skin", self.body)
+                if look.get("barefoot"):
+                    continue
                 strap = g.tube([(side * 0.1 - 0.062, 0.17, 0.03, 0.013), (side * 0.1, 0.18, 0.1, 0.013), (side * 0.1 + 0.062, 0.17, 0.03, 0.013)], 8)
                 kit.mesh(f"{name}-strap{side}", strap, "brown", self.body)
         waist = 0.86 + drop

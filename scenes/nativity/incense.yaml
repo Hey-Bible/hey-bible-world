@@ -1,0 +1,198 @@
+id: nativity/incense
+name: Gabriel and Zechariah
+event: event.annunciation-to-zechariah
+verses: ["Luke 1:8-20"]
+place: place.jerusalem-temple
+time_of_day: day
+summary: >-
+  Zechariah is a priest. He burns incense in the temple in Jerusalem, and the angel Gabriel appears to him. He and
+  Elizabeth are old, but they will have a son: John the Baptist. Zechariah does not believe it, and so he cannot speak
+  until the child is born and named.
+
+staging:
+  viewpoint:
+    lat: 31.778137
+    lon: 35.234882
+    heading_deg: 270
+    basis: staging-choice
+    reason: >-
+      Luke says that he was in the sanctuary, so the scene plays in the outer room of the temple building. We put the
+      building on our own model of the temple, and that is not a claim about the exact spot.
+  choices:
+    - id: the-room
+      choice: The room has walls of golden plates, flat pillars, a wooden ceiling and a stone floor
+      reason: >-
+        Its length, its width and its height come from Josephus, and the gold from the Mishnah. The pattern of the walls,
+        the floor and the ceiling are ours.
+    - id: curtains
+      choice: A curtain hangs before the inner room, and another one in the doorway. Daylight shines past that one
+      reason: Josephus mentions both. How they were woven here is the same as on the front of our temple. The daylight is ours.
+    - id: altar
+      choice: The altar of incense stands in the middle before the curtain, a cubit wide and two cubits high, with four horns
+      reason: This is how Exodus describes the one in the tent of meeting (Exodus 30:1-10). No source gives the size of the one in the days of Herod.
+    - id: lampstand
+      choice: The lampstand is as tall as a man, with round branches, and all of its seven lamps burn
+      reason: >-
+        Exodus gives seven lamps and six branches, and a place on the south side (Exodus 25:31-37 and 40:24). It gives no height,
+        and the shape is ours.
+    - id: table
+      choice: Twelve loaves lie on the golden table in two piles, on the north side
+      reason: Exodus and Leviticus say so (Exodus 40:22 and Leviticus 24:5-6). The shape of the loaves is ours.
+    - id: priests-clothes
+      choice: Zechariah wears white linen with a colored sash and a wound cap, and he is barefoot
+      reason: >-
+        Exodus gives priests tunics, sashes and caps of linen (Exodus 28:40 and 39:27-29). It does not mention shoes. How the cap
+        was wound is ours.
+    - id: golden-bowl
+      choice: He carries the incense in a small golden bowl, and puts it on the coals with his hand
+      reason: Luke says only that he burned incense. How he did it is ours.
+    - id: right-side
+      choice: The angel stands on the right as Zechariah faces the altar
+      reason: Luke says that he stood at the right side of the altar. It can also be counted from the altar itself, and then it would be the other side.
+    - id: how-gabriel-looks
+      choice: Gabriel looks as he does when he comes to Mary, like a young man in white with a golden belt
+      reason: Luke does not describe him. In the book of Daniel, Gabriel looked like a man (Daniel 8:15 and 9:21). His age, his face and his clothes are ours.
+    - id: no-wings
+      choice: He has no wings and no halo
+      reason: The Bible never says that Gabriel has wings. They come from later art.
+    - id: soft-light
+      choice: Light surrounds him. It grows when he says who he is
+      reason: >-
+        Luke does not mention light here. Elsewhere angels come with it (Luke 2:9 and 24:4). It sets him apart from people.
+    - id: how-he-appears
+      choice: First there is light beside the altar, and then he stands there
+      reason: Luke says that he appeared, and not how.
+    - id: words-not-heard
+      choice: Nobody hears words. Lips and hands show who speaks
+      reason: The words are in Luke, and the text in the app names the verses.
+    - id: hand-to-his-mouth
+      choice: At the end Zechariah tries to speak and lays a hand on his mouth
+      reason: Luke says that he could not speak. How he noticed it is ours.
+    - id: people-outside
+      choice: The people who pray outside are not shown
+      reason: The scene stays inside. Luke says that they were praying outside at the hour of incense.
+    - id: moments-left-out
+      choice: The scene ends before he comes out and makes signs to the people
+      reason: The scene is short. Luke tells it right after this, and also that Elizabeth then expected a child.
+
+positions:
+  - claim: event.annunciation-to-zechariah#in-the-sanctuary
+    position: default
+    effect: Zechariah burns incense, and the angel stands at the right side of the altar.
+  - claim: event.annunciation-to-zechariah#angel-was-gabriel
+    position: default
+    effect: The angel is Gabriel, and the light around him grows when he says so.
+  - claim: event.annunciation-to-zechariah#message
+    position: default
+    effect: Gabriel lifts a hand and speaks for a long while, and Zechariah listens.
+  - claim: event.annunciation-to-zechariah#silenced
+    position: default
+    effect: Zechariah opens his mouth, and no word comes out.
+  - claim: person.gabriel#appearance
+    position: default
+    effect: Gabriel looks like a man, as in Daniel.
+  - claim: place.jerusalem-temple#holy-room
+    position: default
+    effect: The room is forty cubits long and twenty wide, with the lampstand, the table and the altar in it.
+  - claim: place.jerusalem-temple#holy-room-height
+    position: default
+    effect: The ceiling is about 27 meters up and lies in the dark.
+  - claim: place.jerusalem-temple#gold-inside
+    position: default
+    effect: The walls are covered with golden plates.
+
+cast:
+  - entity: person.zechariah
+    depict: figures
+    members:
+      - { id: zechariah, look: priest, pose: burning-incense, joins: true, from: [-0.3, 0.3], at: [0, 4.17], facing_deg: 0 }
+  - entity: person.gabriel
+    depict: figures
+    members:
+      - { id: gabriel, look: gabriel, pose: telling, from: [1.2, 5.3], at: [1.15, 5.2], facing_deg: 230 }
+
+props: []
+
+shots:
+  - id: the-holy-room
+    verses: ["Luke 1:8-9"]
+    action: Zechariah walks through the holy room of the temple to the altar of incense, with a golden bowl.
+    seconds: 8
+    key_frame_at: 4
+    shows: [zechariah]
+    camera:
+      from: { at: [-1.5, -4.6, 1.75], look_at: [0.1, 5.0, 1.9], lens_mm: 22 }
+      to: { at: [-1.0, -3.2, 1.7], look_at: [0.1, 5.0, 1.6], lens_mm: 22 }
+    cues: { glory: [0, 0], host: [0, 0], awe: [0, 0], joining: [0, 1] }
+  - id: the-incense
+    verses: ["Luke 1:9-10"]
+    action: He puts incense on the coals, and smoke rises. All the people are praying outside.
+    seconds: 7
+    key_frame_at: 4
+    shows: [zechariah]
+    camera:
+      from: { at: [1.75, 6.0, 1.45], look_at: [-0.05, 4.55, 1.2], lens_mm: 32 }
+      to: { at: [1.6, 6.15, 1.45], look_at: [-0.05, 4.55, 1.25], lens_mm: 32 }
+    cues: { glory: [0, 0], host: [0, 0.5], awe: [0, 0], joining: [1, 1], giving: [0, 1] }
+  - id: a-light-beside-the-altar
+    verses: ["Luke 1:11"]
+    action: A light grows at the right side of the altar. Zechariah turns to it.
+    seconds: 6
+    key_frame_at: 4
+    shows: [zechariah]
+    camera:
+      from: { at: [-1.1, 1.3, 1.65], look_at: [0.35, 5.0, 1.3], lens_mm: 28 }
+      to: { at: [-1.0, 1.6, 1.62], look_at: [0.35, 5.0, 1.3], lens_mm: 28 }
+    cues: { glory: [0, 0.55], host: [0.5, 1], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [0, 1], amazed: [0, 1] }
+  - id: he-was-afraid
+    verses: ["Luke 1:11-12"]
+    action: An angel stands at the right side of the altar. Zechariah is startled and afraid.
+    seconds: 6
+    key_frame_at: 4.5
+    shows: [gabriel, zechariah]
+    camera:
+      from: { at: [1.25, 0.9, 1.6], look_at: [0.58, 4.9, 1.2], lens_mm: 29 }
+      to: { at: [1.33, 1.25, 1.58], look_at: [0.58, 4.9, 1.2], lens_mm: 29 }
+    cues: { glory: [0.6, 0.6], host: [1, 1], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], amazed: [1, 1] }
+  - id: do-not-be-afraid
+    verses: ["Luke 1:13-17"]
+    action: Gabriel tells him not to be afraid. His wife Elizabeth will have a son, and he is to name him John.
+    seconds: 10
+    key_frame_at: 4
+    shows: [gabriel]
+    camera:
+      from: { at: [0.98, 2.95, 1.55], look_at: [1.2, 5.2, 1.36], lens_mm: 32 }
+      to: { at: [0.98, 3.1, 1.54], look_at: [1.2, 5.2, 1.37], lens_mm: 32 }
+    cues: { glory: [0.6, 0.6], host: [1, 0.8], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], amazed: [1, 0], telling: [0, 1] }
+  - id: how-shall-i-know-this
+    verses: ["Luke 1:18"]
+    action: Zechariah asks how he can be sure of this. He is an old man.
+    seconds: 6
+    key_frame_at: 3
+    shows: [zechariah]
+    camera:
+      from: { at: [0.74, 5.84, 1.5], look_at: [-0.02, 4.3, 1.36], lens_mm: 28 }
+      to: { at: [0.72, 5.78, 1.5], look_at: [-0.02, 4.3, 1.37], lens_mm: 28 }
+    cues: { glory: [0.6, 0.6], host: [0.8, 0.8], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], telling: [1, 0], asking: [0, 1] }
+  - id: i-am-gabriel
+    verses: ["Luke 1:19-20"]
+    action: I am Gabriel, says the angel. I stand in the presence of God. You will be silent until this happens.
+    seconds: 8
+    key_frame_at: 4
+    shows: [zechariah, gabriel]
+    camera:
+      from: { at: [1.30, 1.45, 1.58], look_at: [0.55, 4.9, 1.25], lens_mm: 32 }
+      to: { at: [1.38, 1.75, 1.56], look_at: [0.57, 4.9, 1.27], lens_mm: 32 }
+    cues: { glory: [0.6, 1], host: [0.8, 0.7], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], asking: [1, 0], telling: [0, 1] }
+  - id: he-cannot-speak
+    verses: ["Luke 1:20"]
+    action: Zechariah wants to answer, and no word comes out. He cannot speak.
+    seconds: 9
+    key_frame_at: 6.5
+    shows: [zechariah]
+    camera:
+      from: { at: [0.74, 5.85, 1.5], look_at: [-0.02, 4.3, 1.36], lens_mm: 28 }
+      to: { at: [0.70, 5.72, 1.5], look_at: [-0.02, 4.3, 1.42], lens_mm: 28 }
+    cues: { glory: [1, 0.6], host: [0.7, 0.6], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], telling: [1, 0], silenced: [0, 1] }
+
+render: { width: 1920, height: 1080, fps: 30 }

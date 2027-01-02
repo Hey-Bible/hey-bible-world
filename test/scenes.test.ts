@@ -316,7 +316,7 @@ describe('the scene of Gabriel and Mary', () => {
 
   it('needs somebody who hears him', async () => {
     const errors = await after((s) => (s.cast[0].members[0].pose = 'seated'));
-    expect(errors).toEqual(['gabriel is telling, so someone must be hearing and someone telling']);
+    expect(errors).toEqual(['gabriel is telling, so someone must be telling, and someone hearing or burning-incense']);
   });
 
   it('says that his looks, the light and the place are our choice, and does not show the Holy Spirit', async () => {
@@ -324,6 +324,35 @@ describe('the scene of Gabriel and Mary', () => {
     expect(staging.viewpoint.basis).toBe('staging-choice');
     expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['courtyard', 'how-gabriel-looks', 'no-wings', 'soft-light', 'wool']));
     expect(cast.map((c) => c.entity)).toEqual(['person.mary', 'person.gabriel']);
+  });
+});
+
+describe('the scene of Gabriel and Zechariah', () => {
+  const path = 'scenes/nativity/incense.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('needs the cues with which he burns incense and loses his voice', async () => {
+    const errors = await after((s) => s.shots.forEach((shot: any) => { delete shot.cues.giving; delete shot.cues.silenced; }));
+    expect(errors).toEqual(['zechariah put incense on the coals, but no shot has a giving cue', 'zechariah lose their voice, but no shot has a silenced cue']);
+  });
+
+  it('needs the angel', async () => {
+    const errors = await after((s) => (s.cast[1].members[0].pose = 'standing'));
+    expect(errors).toContain('zechariah is burning-incense, so someone must be telling, and someone hearing or burning-incense');
+  });
+
+  it('says which John is meant, what we chose, and what it leaves out', async () => {
+    const { summary, staging } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(summary).toContain('John the Baptist');
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['right-side', 'no-wings', 'soft-light', 'how-he-appears', 'lampstand', 'priests-clothes', 'people-outside', 'moments-left-out']));
   });
 });
 

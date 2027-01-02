@@ -49,8 +49,9 @@ def normals(height, strength):
     return n / np.linalg.norm(n, axis=-1, keepdims=True) * 0.5 + 0.5
 
 
-def weave(folder, name, colour, stripe=None, threads=110, seed=1):
-    """Coarse hand-woven wool, one repeat. A stripe is (colour, [(from, to), ...]) up the picture, 0 to 1."""
+def weave(folder, name, colour, stripe=None, threads=110, seed=1, even=0.0):
+    """Coarse hand-woven wool, one repeat. A stripe is (colour, [(from, to), ...]) up the picture, 0 to 1.
+    `even` from 0 to 1 makes it finer cloth: its threads and its colour differ less."""
     v, u = np.meshgrid(np.arange(SIZE) / SIZE, np.arange(SIZE) / SIZE, indexing='ij')
     wander = 0.10 * noise(seed, (6, 6))
     a, b = u * threads + wander, v * threads + np.roll(wander, 200, 0)
@@ -58,12 +59,13 @@ def weave(folder, name, colour, stripe=None, threads=110, seed=1):
     round_a, round_b = np.sin(np.pi * (a % 1)), np.sin(np.pi * (b % 1))
     height = np.where(over > 0, round_a * (0.6 + 0.4 * round_b), round_b * (0.6 + 0.4 * round_a))
     slub = noise(seed + 1, (90, 5)) * over + noise(seed + 2, (5, 90)) * (1 - over)
+    slub = slub * (1 - even)
     height = height + 0.18 * slub + 0.10 * noise(seed + 3, (160, 160))
     rgb = np.ones((SIZE, SIZE, 1)) * np.array(colour)
     if stripe:
         for low, high in stripe[1]:
             rgb[(v >= low) & (v < high)] = stripe[0]
-    shade = 0.80 + 0.22 * np.clip(height, 0, 1.3) + 0.05 * slub + 0.045 * noise(seed + 4, (3, 3)) + 0.03 * noise(seed + 5, (12, 12))
+    shade = 0.80 + 0.22 * np.clip(height, 0, 1.3) + 0.05 * slub + (1 - even) * (0.045 * noise(seed + 4, (3, 3)) + 0.03 * noise(seed + 5, (12, 12)))
     return {'colour': save(os.path.join(folder, f'{name}.png'), rgb * shade[..., None]),
             'normal': save(os.path.join(folder, f'{name}_n.png'), normals(height, 1.1)), 'rough': 0.95, 'kind': 'cloth'}
 

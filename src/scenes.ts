@@ -61,7 +61,7 @@ export interface Shot {
   action?: string;
   shows: string[];
   camera: { from: CameraState; to?: CameraState };
-  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue; asking?: Cue; amazed?: Cue; turning?: Cue; pleading?: Cue; answer?: Cue; telling?: Cue; signing?: Cue; writing?: Cue };
+  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue; asking?: Cue; amazed?: Cue; turning?: Cue; pleading?: Cue; answer?: Cue; telling?: Cue; signing?: Cue; writing?: Cue; silenced?: Cue };
 }
 
 export interface SceneSpec {
@@ -173,8 +173,8 @@ const HANDOVER_POSES = new Set(['carrying-child', 'taking-child', 'in-arms', 'ca
 /** The poses of the people who are built around the boy among the teachers. */
 const RING_POSES = new Set(['asking', 'teaching', 'marvelling', 'finding']);
 
-/** The poses of an angel who brings a message and of the one who hears it. */
-const MESSAGE_POSES = new Set(['hearing', 'telling']);
+/** The poses of those to whom an angel brings a message: Mary at her work, and Zechariah at the altar of incense. */
+const HEARERS = new Set(['hearing', 'burning-incense']);
 
 /** The poses of a guest and of the one who goes to meet her. */
 const VISIT_POSES = new Set(['visiting', 'welcoming']);
@@ -299,11 +299,14 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
     say(`${ring.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be asking and someone finding`);
   }
 
-  // She turns to him and he speaks to her (unreal/Models/cast/*_annunciation.py).
-  const message = members.filter((m) => MESSAGE_POSES.has(m.pose));
-  if (message.length > 0 && ![...MESSAGE_POSES].every((pose) => message.some((m) => m.pose === pose))) {
-    say(`${message.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be hearing and someone telling`);
+  // The one who hears turns to the angel, who speaks to them (unreal/Models/cast/*_annunciation.py and *_incense.py).
+  const message = members.filter((m) => m.pose === 'telling' || HEARERS.has(m.pose));
+  if (message.length > 0 && !(message.some((m) => m.pose === 'telling') && message.some((m) => HEARERS.has(m.pose)))) {
+    say(`${message.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be telling, and someone hearing or burning-incense`);
   }
+  const atAltar = members.filter((m) => m.pose === 'burning-incense');
+  needsCue('giving', atAltar, 'put incense on the coals');
+  needsCue('silenced', atAltar, 'lose their voice');
 
   // They take each other's hands (unreal/Models/cast/*_visitation.py).
   const visit = members.filter((m) => VISIT_POSES.has(m.pose));
