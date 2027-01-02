@@ -1,0 +1,23 @@
+id: person.neighbors-of-elizabeth
+name: The neighbors and relatives of Elizabeth
+kind: group
+sex: unknown
+summary: >-
+  The people who lived near Elizabeth and those who were related to her. They rejoiced with her when her son was
+  born, wanted to name him after his father, and marveled at what Zechariah wrote. Luke gives none of their names.
+claims:
+  - id: rejoiced
+    claim: The neighbors and relatives of Elizabeth heard that the Lord had shown her great mercy, and rejoiced with her
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:58" }
+  - id: wanted-zechariah
+    claim: They would have called the child Zechariah, after his father, and made signs to his father to ask what he wanted
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:59-62" }
+  - id: marveled
+    claim: They all marveled when Zechariah wrote that the child's name was John, and fear came on all who lived around them
+    basis: scripture-explicit
+    evidence:
+      - { type: scripture, ref: "Luke 1:63-66" }

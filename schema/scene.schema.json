@@ -152,8 +152,8 @@
                   "required": ["id", "look", "pose", "at", "facing_deg"],
                   "properties": {
                     "id": { "$ref": "common.schema.json#/$defs/slug" },
-                    "look": { "enum": ["shepherd-elder", "shepherd-adult", "shepherd-youth", "mary", "joseph", "newborn", "small-child", "magus-old", "magus-middle", "magus-young", "simeon", "anna", "boy", "teacher-old", "teacher-grey", "teacher-young", "gabriel", "elizabeth"] },
-                    "pose": { "enum": ["leaning-on-staff", "standing", "seated", "in-manger", "holding-child", "on-lap", "bringing-gift", "carrying-child", "taking-child", "in-arms", "carrying-birds", "giving-thanks", "asking", "teaching", "marvelling", "finding", "following", "hearing", "telling", "visiting", "welcoming"] },
+                    "look": { "enum": ["shepherd-elder", "shepherd-adult", "shepherd-youth", "mary", "joseph", "newborn", "small-child", "magus-old", "magus-middle", "magus-young", "simeon", "anna", "boy", "teacher-old", "teacher-grey", "teacher-young", "gabriel", "elizabeth", "zechariah", "kinsman", "kinswoman", "neighbor", "infant"] },
+                    "pose": { "enum": ["leaning-on-staff", "standing", "seated", "in-manger", "holding-child", "on-lap", "bringing-gift", "carrying-child", "taking-child", "in-arms", "carrying-birds", "giving-thanks", "asking", "teaching", "marvelling", "finding", "following", "hearing", "telling", "visiting", "welcoming", "cradling", "cradled", "writing", "signing", "bringing-tablet", "rejoicing"] },
                     "gift": { "enum": ["gold", "frankincense", "myrrh"], "description": "What someone with the pose bringing-gift holds." },
                     "at": { "$ref": "#/$defs/point" },
                     "from": { "$ref": "#/$defs/point", "description": "Where someone walks in from while the arrival cue runs. Before that they are not in the picture." },
@@ -271,7 +271,7 @@
               "awe": { "$ref": "#/$defs/cue", "description": "How far the people and animals have turned to the light." },
               "arrival": { "$ref": "#/$defs/cue", "description": "How far those who walk in have come, from their `from` to their `at`. Left out, nobody walks." },
               "worship": { "$ref": "#/$defs/cue", "description": "How far those who bring gifts have knelt down. Left out, they stand." },
-              "giving": { "$ref": "#/$defs/cue", "description": "How far the child has passed from the arms of the one who is carrying-child to the one who is taking-child." },
+              "giving": { "$ref": "#/$defs/cue", "description": "How far the child has passed from the arms of the one who is carrying-child to the one who is taking-child, or the tablet from the one who brings it to the one who writes." },
               "praise": { "$ref": "#/$defs/cue", "description": "How far the one who took the child has lifted his face to bless God." },
               "joining": { "$ref": "#/$defs/cue", "description": "How far those who join later have come, from their `from` to their `at`." },
               "thanks": { "$ref": "#/$defs/cue", "description": "How far those who are giving-thanks have lifted their hands." },
@@ -280,7 +280,9 @@
               "turning": { "$ref": "#/$defs/cue", "description": "How far the one who sits or waits has turned to the one who comes." },
               "pleading": { "$ref": "#/$defs/cue", "description": "How far the one who is finding him holds out her hands as she speaks." },
               "answer": { "$ref": "#/$defs/cue", "description": "How far the one who sits has opened both hands to answer." },
-              "telling": { "$ref": "#/$defs/cue", "description": "How far the angel has lifted a hand to speak, or Elizabeth has begun to." }
+              "telling": { "$ref": "#/$defs/cue", "description": "How far the angel has lifted a hand to speak, or Elizabeth has begun to." },
+              "signing": { "$ref": "#/$defs/cue", "description": "How far the one who is signing talks with his hands." },
+              "writing": { "$ref": "#/$defs/cue", "description": "How much of the words on the tablet is written." }
             }
           }
         }

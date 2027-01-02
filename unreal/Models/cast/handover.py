@@ -25,8 +25,14 @@ class Handover:
     def __init__(self, figures, ahead, up):
         """`ahead` and `up` say how far before the body and how high the child lies in somebody's arms."""
         by_pose = {m['pose']: m for m in figures}
-        self.giver, self.taker = Walk(by_pose['carrying-child']), Walk(by_pose['taking-child'])
+        self.stays = 'cradling' in by_pose  # one person holds him all the time
+        giver = by_pose['cradling'] if self.stays else by_pose['carrying-child']
+        self.giver, self.taker = Walk(giver), Walk(giver if self.stays else by_pose['taking-child'])
         self.ahead, self.up = ahead, up
+
+    def gone(self, m):
+        """How much of the hand-over is done."""
+        return 0.0 if self.stays else m.giving
 
     def _held(self, walk, m, side):
         (x, y), facing = walk.at(m), walk.turned(m)
@@ -34,25 +40,22 @@ class Handover:
         return (x + self.ahead * math.sin(a), y + self.ahead * math.cos(a)), facing + 90 * side
 
     def child(self, m):
-        over = smoothstep(part(m.giving, 0.34, 0.72))
+        over = smoothstep(part(self.gone(m), 0.34, 0.72))
         (here, crown), (there, other) = self._held(self.giver, m, -1), self._held(self.taker, m, 1)
         x, y = lerp(here, there, over)
         return Child(x, y, self.up + 0.03 * math.sin(math.pi * over), turn(crown, other, over), over)
 
-    @staticmethod
-    def gives(m):
+    def gives(self, m):
         """How far the hands of the giver have left the child."""
-        return smoothstep(part(m.giving, 0.68, 0.98))
+        return smoothstep(part(self.gone(m), 0.68, 0.98))
 
-    @staticmethod
-    def takes(m):
+    def takes(self, m):
         """How far the hands of the taker have come under him."""
-        return smoothstep(part(m.giving, 0.0, 0.36))
+        return smoothstep(part(self.gone(m), 0.0, 0.36))
 
-    @staticmethod
-    def reaching(m):
+    def reaching(self, m):
         """1 while he is between them."""
-        return smoothstep(part(m.giving, 0.02, 0.4)) * (1 - smoothstep(part(m.giving, 0.6, 0.95)))
+        return smoothstep(part(self.gone(m), 0.02, 0.4)) * (1 - smoothstep(part(self.gone(m), 0.6, 0.95)))
 
     def seen_by(self, walk, m):
         """The child as somebody sees him: how far to their right, how far ahead, and the direction of his crown in the same two."""
@@ -70,23 +73,23 @@ class Meeting(Handover):
     FAR_M = 0.60  # no hand goes further out than this
 
     def child(self, m):
-        come, go = smoothstep(part(m.giving, 0.18, self.MEET[0])), smoothstep(part(m.giving, self.MEET[1], 0.84))
+        come, go = smoothstep(part(self.gone(m), 0.18, self.MEET[0])), smoothstep(part(self.gone(m), self.MEET[1], 0.84))
         over = (come + go) / 2
         (here, crown), (there, other) = self._held(self.giver, m, -1), self._held(self.taker, m, 1)
         x, y = lerp(here, there, over)
         return Child(x, y, self.up + 0.05 * math.sin(math.pi * over), turn(crown, other, over), over)
 
     def gives(self, m):
-        return smoothstep(part(m.giving, self.MEET[1], 0.80))
+        return smoothstep(part(self.gone(m), self.MEET[1], 0.80))
 
     def takes(self, m):
-        return smoothstep(part(m.giving, 0.06, 0.34))
+        return smoothstep(part(self.gone(m), 0.06, 0.34))
 
     def on_palms(self, m, giver):
         """1 while he lies on somebody's open hands, and less while they hold him close, with an arm under his back."""
         if giver:
-            return lerp(0.7, 1.0, smoothstep(part(m.giving, 0.04, 0.24)))
-        return lerp(1.0, 0.36, smoothstep(part(m.giving, 0.66, 0.92)))
+            return lerp(0.7, 1.0, smoothstep(part(self.gone(m), 0.04, 0.24)))
+        return lerp(1.0, 0.36, smoothstep(part(self.gone(m), 0.66, 0.92)))
 
     def hands(self, m, giver):
         """For the right (1) and the left hand (-1) of one of the two, as he or she sees it: to the right, ahead and up,

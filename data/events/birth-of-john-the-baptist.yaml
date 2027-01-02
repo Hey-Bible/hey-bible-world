@@ -1,7 +1,7 @@
 id: event.birth-of-john-the-baptist
 name: The birth and naming of John the Baptist
 passages: ["Luke 1:57-80"]
-participants: [person.elizabeth, person.zechariah, person.john-the-baptist]
+participants: [person.elizabeth, person.zechariah, person.john-the-baptist, person.neighbors-of-elizabeth]
 places: [place.hill-country-of-judea]
 period: period.reign-of-herod-the-great
 follows: [event.annunciation-to-zechariah]

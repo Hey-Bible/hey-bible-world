@@ -1,6 +1,6 @@
 """What the lifelike faces do in a scene: they blink, look at something, smile, marvel and speak.
 
-    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation teachers annunciation visitation]
+    <Blender's own python3> unreal/Models/face_life.py [shepherds birth magi presentation teachers annunciation visitation naming]
 
 Needs numpy. Run it after cast_real.py. Reads <name>.head.json, where each head is, and the cues of the scene. Writes <name>.face.json
 and <name>.face.bin beside it: how far each bone of the face moves in each frame. heads.py puts that on the heads in Unreal.
@@ -10,7 +10,7 @@ The drawn faces of the storybook look follow it too: see cast/story_face.py.
 
 Nobody knows what their faces looked like, so all of this is staging. Only those speak here whom the text lets speak: Simeon,
 Anna, in the ring of the teachers the boy Jesus, a teacher and Mary, in Nazareth Gabriel and Mary, and in the
-hill country Mary and Elizabeth.
+hill country Mary and Elizabeth, and at the naming of John a kinsman, Elizabeth, Zechariah and at last a neighbor.
 """
 import json
 import os
@@ -26,7 +26,7 @@ import facefile  # noqa: E402
 from cast.timeline import FPS, moment, starts  # noqa: E402
 
 BUILD = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'build', 'unreal')
-SCENES = ('shepherds', 'birth', 'magi', 'presentation', 'teachers', 'annunciation', 'visitation')
+SCENES = ('shepherds', 'birth', 'magi', 'presentation', 'teachers', 'annunciation', 'visitation', 'naming')
 FULL = {'Left': 42.0, 'Right': 42.0, 'Up': 30.0, 'Down': 40.0}  # degrees that an eye turns when its control is at 1
 WIDEST = {'side': 24.0, 'up': 16.0, 'down': 26.0}  # nobody turns the eyes further than this: the head would follow
 STAY_S = (1.1, 3.4)  # how long somebody looks at one thing
@@ -36,6 +36,7 @@ SYLLABLES = (3.6, 5.2)  # a second
 SKY_UP, REST_UP = 13.0, -3.0  # degrees: who looks to the sky has lifted the head already, and who looks at nothing looks down a little
 GREETED_S, CONSENTED_S = 14.0, 43.0  # when the angel has greeted Mary, and when she has said all to him
 CALLS_S, SUNG_S = (7.0, 9.6), 36.0  # when Mary calls her greeting to Elizabeth, and when her song is over
+WONDERS_S = 53.5, 55.5  # when a neighbor asks what this child will be
 ANSWERED_S = 31.0  # when the boy Jesus has said all to his mother: the scene ends with a smile, and not in the middle of a word
 SEEN = 45.0  # further round than this, somebody would have to turn the head
 ASIDE = {'gold': 80.0}  # but the child looks out of the corner of his eyes at the chest, which is held out close beside him
@@ -103,6 +104,8 @@ def places(scene, name, heads, now):
         out['wool'] = heads['mary'].ahead(0.24, 0.50)
     if name == 'visitation':
         out['belly'] = heads['elizabeth'].ahead(0.26, 0.50)
+    if name == 'naming':
+        out |= {'child': heads['elizabeth'].ahead(0.28, 0.42), 'tablet': heads['zechariah'].ahead(0.40, 0.58)}
     if name == 'presentation':
         gone = np.array([m.giving for m in now])[:, None]
         out['child'] = heads['mary'].ahead(0.27, 0.42) * (1 - gone) + heads['simeon'].ahead(0.27, 0.42) * gone
@@ -138,6 +141,8 @@ def interest(name, who, m):
         if who == 'mary':
             return {'sky': 1} if m.praise > 0.45 else {'elizabeth': 1}
         return {'belly': 1} if m.turning < 0.3 or 0.4 < m.amazed and m.joining < 0.02 else {'mary': 1}
+    if name == 'naming':
+        return at_the_naming(who, m)
     if who == 'simeon':
         return {'sky': 1} if m.praise > 0.45 else {'child': 4, 'mary': 1 if m.giving < 0.9 else 0}
     if who == 'anna':
@@ -160,6 +165,31 @@ def in_the_ring(who, m):
     if m.asking > 0.3 or m.answer > 0.3:
         return {'jesus': 1}
     return {'jesus': 3, **{other: 2 for other in ('teacher-old', 'teacher-grey', 'teacher-young') if other != who}}
+
+
+def at_the_naming(who, m):
+    """The same for the day on which John gets his name: they look at who speaks or makes signs, at the tablet, and at the child."""
+    if m.turning > 0.3:
+        return {'child': 1}
+    if who == 'zechariah':
+        if m.praise > 0.4:
+            return {'sky': 1}
+        if m.answer > 0.4:
+            return {'kinsman': 2, 'elizabeth': 2, 'neighbor': 1}
+        if m.giving > 0.6:
+            return {'tablet': 1}
+        if m.joining > 0.15:
+            return {'kinswoman': 1}
+        return {'kinsman': 1} if m.signing > 0.2 else {'child': 3, 'elizabeth': 1}
+    if m.praise > 0.02:
+        return {'zechariah': 1}
+    if m.answer > 0.2:
+        return {'tablet': 4, 'zechariah': 1}
+    if m.signing > 0.2 or m.joining > 0.02:
+        return {'zechariah': 1}
+    if who == 'elizabeth':
+        return {'kinsman': 1} if m.telling > 0.2 else {'child': 3, 'kinsman': 1 if m.arrival > 0.8 else 0}
+    return {'elizabeth': 1} if m.telling > 0.2 or m.asking > 0.2 else {'child': 3, 'elizabeth': 1}
 
 
 def chosen(head, seen, draws, at, rng):
@@ -265,6 +295,8 @@ def feelings(name, who, now):
             smile[k], marvel[k], speak[k] = message_feelings(who, m)
         elif name == 'visitation':
             smile[k], marvel[k], speak[k] = visit_feelings(who, m)
+        elif name == 'naming':
+            smile[k], marvel[k], speak[k] = naming_feelings(who, m)
         elif who == 'simeon':
             smile[k], marvel[k], speak[k] = 0.3 + 0.4 * m.giving, 0.25 * m.praise, m.praise > 0.5
         elif who == 'anna':
@@ -300,6 +332,18 @@ def visit_feelings(who, m):
         sings = m.praise > 0.35 and m.telling < 0.3 and m.time < SUNG_S
         return 0.35 + (0.25 if m.time > SUNG_S else 0), 0.10 * m.praise, CALLS_S[0] < m.time < CALLS_S[1] or sings
     return 0.15 + 0.30 * m.giving + (0.15 if m.time > SUNG_S else 0), 0.75 * m.amazed, m.telling > 0.6 and m.praise < 0.02
+
+
+def naming_feelings(who, m):
+    """The same for those who are there when John gets his name (Luke 1:57-66). His father says nothing until he has written it."""
+    marvel, glad = 0.8 * m.amazed * (1 - m.turning), 0.15 * m.turning
+    if who == 'zechariah':
+        return 0.20 + 0.25 * m.praise + glad, 0.25 * m.signing, m.praise > 0.5 and m.amazed > 0.99
+    if who == 'elizabeth':
+        return 0.32 + glad, 0.5 * marvel, m.telling > 0.6
+    if who == 'kinsman':
+        return 0.25 + glad, marvel, m.asking > 0.5
+    return 0.30 + glad, marvel, who == 'neighbor' and WONDERS_S[0] < m.time < WONDERS_S[1]
 
 
 def both(name, line):
