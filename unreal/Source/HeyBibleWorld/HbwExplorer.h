@@ -56,6 +56,8 @@ struct FHbwMoment : FHbwPlace
 	FString Floor;
 	/** The people around it: see AHbwCrowd::Place. Empty where there are none. */
 	FString Crowd;
+	/** Whether it plays inside the temple building. */
+	bool bIndoors = false;
 	/** The viewpoint in metres east, north and up, and the compass direction it looks in. */
 	FVector Stage = FVector::ZeroVector;
 	double Heading = 0;

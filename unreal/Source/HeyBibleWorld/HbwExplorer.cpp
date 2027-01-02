@@ -184,6 +184,7 @@ bool UHbwExplorer::LoadMoments(const FString& Folder)
 		Moment.Level = Stage.GetStringField(TEXT("level"));
 		Moment.Floor = Folder / Stage.GetStringField(TEXT("floor"));
 		Moment.Crowd = Stage.GetStringField(TEXT("crowd"));
+		Moment.bIndoors = Stage.GetBoolField(TEXT("indoors"));
 		Moment.At = ReadPoint(Stage, TEXT("stage"));
 		Moment.Stage = FVector(Moment.At, Stage.GetArrayField(TEXT("stage"))[2]->AsNumber());
 		Moment.Heading = Stage.GetNumberField(TEXT("heading"));
@@ -251,7 +252,7 @@ bool UHbwExplorer::EndMoment()
 void UHbwExplorer::EnterMoment(int32 Index)
 {
 	const FHbwMoment& Moment = Moments[Index];
-	if (!Ground.LoadFloor(Moment.Floor, Moment.Stage, Moment.Heading))
+	if (!Ground.LoadFloor(Moment.Floor, Moment.Stage, Moment.Heading, Moment.bIndoors))
 	{
 		return;
 	}

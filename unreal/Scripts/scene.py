@@ -5,7 +5,7 @@ import os
 import unreal
 
 MESH_SETTINGS = 1  # raise this when tune_mesh changes, so unchanged models are imported again
-MESHES = ('/Game/Bethlehem/Meshes', '/Game/Journey/Meshes', '/Game/Shepherds/Meshes', '/Game/Birth/Meshes', '/Game/Magi/Meshes', '/Game/Annunciation/Meshes', '/Game/Visitation/Meshes')
+MESHES = ('/Game/Bethlehem/Meshes', '/Game/Journey/Meshes', '/Game/Shepherds/Meshes', '/Game/Birth/Meshes', '/Game/Magi/Meshes', '/Game/Annunciation/Meshes', '/Game/Visitation/Meshes', '/Game/Incense/Meshes')
 
 assets = unreal.EditorAssetLibrary
 actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)

@@ -117,13 +117,13 @@ def altar():
             parts += [box(-half + 0.01, s * (half - 0.014) - 0.01, low, half - 0.01, s * (half - 0.014) + 0.01, high), box(s * (half - 0.014) - 0.01, -half + 0.01, low, s * (half - 0.014) + 0.01, half - 0.01, high)]
     horns = [solid(g.tube([(s * (half - 0.022), t * (half - 0.022), ALTAR_TOP - 0.02, 0.026), (s * (half - 0.016), t * (half - 0.016), ALTAR_TOP + 0.04, 0.021),
                            (s * (half - 0.002), t * (half - 0.002), ALTAR_TOP + 0.085, 0.011), (s * (half + 0.012), t * (half + 0.012), ALTAR_TOP + 0.105, 0.003)], 14, 3)) for s in (-1, 1) for t in (-1, 1)]
-    rng, lumps = np.random.default_rng(3), []
-    for _ in range(95):
+    rng, lumps = np.random.default_rng(3), {'Coals': [], 'Ash': []}
+    for k in range(190):
         r, a = 0.165 * math.sqrt(rng.random()), rng.uniform(0, math.tau)
-        x, y, size = r * math.cos(a), r * math.sin(a), rng.uniform(0.013, 0.026)
-        lumps.append(solid(g.ellipsoid((x, y, ALTAR_TOP - 0.012 + 0.030 * (1 - (r / 0.18) ** 2) + rng.uniform(0, 0.008)), (size, size * rng.uniform(0.7, 1.1), size * 0.75), 8, 5)))
+        x, y, size = r * math.cos(a), r * math.sin(a), rng.uniform(0.009, 0.019)
+        lumps['Ash' if k % 5 > 1 else 'Coals'].append(solid(g.ellipsoid((x, y, ALTAR_TOP - 0.012 + 0.030 * (1 - (r / 0.18) ** 2) + rng.uniform(0, 0.008)), (size, size * rng.uniform(0.7, 1.1), size * 0.75), 6, 4)))
     bed = slab(half - 0.03, half - 0.03, ALTAR_TOP - 0.05, ALTAR_TOP - 0.018)
-    return [('Gilt', merge(parts), False), ('Gilt', merge(horns), True), ('Ash', bed, False), ('Coals', merge(lumps), True)]
+    return [('Gilt', merge(parts), False), ('Gilt', merge(horns), True), ('Ash', bed, False), ('Ash', merge(lumps['Ash']), True), ('Coals', merge(lumps['Coals']), True)]
 
 
 def flames():
@@ -168,8 +168,8 @@ def table():
     for t in (-1, 1):
         for k in range(6):
             dx, dy = rng.uniform(-0.006, 0.006, 2)
-            bread.append(solid(g.ellipsoid((dx, t * 0.20 + dy, top + 0.024 + 0.043 * k), (0.155, 0.135, 0.026), 32, 12)))
-        legs.append(solid(g.lathe([(0.018, top + 0.262), (0.022, top + 0.268), (0.034, top + 0.30), (0.030, top + 0.30), (0.004, top + 0.275)], 20)))
+            bread.append(solid(g.puff((dx, t * 0.20 + dy, top + 0.029 + 0.050 * k), (0.150, 0.132, 0.036), 18, 0.10, 3 + k + 7 * t, 40, 20)))
+        legs.append(solid(g.lathe([(0.018, top + 0.305), (0.022, top + 0.311), (0.034, top + 0.343), (0.030, top + 0.343), (0.004, top + 0.318)], 20)))
         legs[-1][0][:, 1] += t * 0.20
     return [('Gilt', merge(parts), False), ('Gilt', merge(legs), True), ('Bread', merge(bread), True)]
 

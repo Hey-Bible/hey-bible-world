@@ -135,9 +135,9 @@ def common_inputs(g, masks=False):
             'UV0': g.node('TextureCoordinate', coordinate_index=0), 'UV1': g.node('TextureCoordinate', coordinate_index=1)}
 
 
-def real(name, file, textures, folder, local_normal=False, masks=False, metal=False, fixed=None, **properties):
-    """`fixed` makes inputs that take the place of those that differ from copy to copy and from build to build."""
-    g = Graph(f'M_Real_{name}', tangent_space_normal=False, **properties)
+def real(name, file, textures, folder, local_normal=False, masks=False, metal=False, fixed=None, home=FOLDER, **properties):
+    """`fixed` makes inputs that take the place of those that differ from copy to copy and from build to build. `home` is where the material goes."""
+    g = Graph(f'M_Real_{name}', home, tangent_space_normal=False, **properties)
     inputs = common_inputs(g, masks)
     if fixed:
         inputs |= fixed(g)
@@ -165,8 +165,8 @@ def real(name, file, textures, folder, local_normal=False, masks=False, metal=Fa
 TEXTURE_NAMES = {'Wall': 'stone_wall', 'Trail': 'rocky_trail', 'Sand': 'sand_01', 'Boulder': 'rock_boulder_dry'}
 
 
-def toon(name, file, profile, masks=False):
-    g = Graph(f'M_Story_{name}', tangent_space_normal=False)
+def toon(name, file, profile, masks=False, home=FOLDER):
+    g = Graph(f'M_Story_{name}', home, tangent_space_normal=False)
     toon_surface(g, g.code(file, F3, common_inputs(g, masks)), profile)
 
 

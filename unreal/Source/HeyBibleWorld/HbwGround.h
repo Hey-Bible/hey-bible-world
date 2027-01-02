@@ -8,8 +8,8 @@ class FHbwGround
 public:
 	bool Load(const FString& Path);
 
-	/** The floor of a scene, and what blocks the way there. It lies over the land until ClearFloor. */
-	bool LoadFloor(const FString& Path, const FVector& Stage, double Heading);
+	/** The floor of a scene, and what blocks the way there. It lies over the land until ClearFloor. A scene `bIndoors` plays inside the temple building, which is solid otherwise. */
+	bool LoadFloor(const FString& Path, const FVector& Stage, double Heading, bool bIndoors);
 
 	/** The courts and steps of the temple. They are always there. */
 	bool LoadTemple(const FString& Path, const FVector& Middle);
@@ -81,5 +81,6 @@ private:
 	TArray<FPatch> Patches;
 	TMultiMap<FIntPoint, FVector> Blocks;
 	FFloor Floor;
+	bool bInTemple = false;
 	FFloor Temple;
 };

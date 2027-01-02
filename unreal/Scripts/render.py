@@ -23,7 +23,7 @@ SENSOR_MM = 36.0
 CUES = '/Game/Shepherds/Materials/Cues'
 
 # Where the levels of a scene are, and the folder with its layout.
-SCENES = {'/Game/Bethlehem': 'bethlehem-judah', '/Game/Journey': 'journey', '/Game/Shepherds': 'shepherds', '/Game/Birth': 'birth', '/Game/Magi': 'magi', '/Game/Presentation': 'presentation', '/Game/Teachers': 'teachers', '/Game/Annunciation': 'annunciation', '/Game/Visitation': 'visitation', '/Game/Naming': 'naming'}
+SCENES = {'/Game/Bethlehem': 'bethlehem-judah', '/Game/Journey': 'journey', '/Game/Shepherds': 'shepherds', '/Game/Birth': 'birth', '/Game/Magi': 'magi', '/Game/Presentation': 'presentation', '/Game/Teachers': 'teachers', '/Game/Annunciation': 'annunciation', '/Game/Visitation': 'visitation', '/Game/Naming': 'naming', '/Game/Incense': 'incense'}
 SIZES = {'still': (2560, 1440), 'video': (1920, 1080), 'draft': (1280, 720)}
 
 # These outlive the script, or the renderer would be collected halfway through a shot.

@@ -288,7 +288,7 @@ class Figure:
 
     def _clothes(self):
         look, name = self.look, self.name
-        weave = paint.weave(self.folder, f'tunic_{name}', look['tunic'], seed=len(name))
+        weave = paint.weave(self.folder, f'tunic_{name}', look['tunic'], seed=len(name), **({'threads': look['threads']} if 'threads' in look else {}))
         wool = self.material(f'tunic_{name}', {**weave, 'kind': 'shining'} if look.get('shines') else weave)
         leather = self.material('leather', paint.grain(self.folder, 'leather', (0.24, 0.145, 0.085), 40, 0.6, 'leather', 30, 20, 1.5))
         self.core = cloth.plain_copy(self.body, 0.16)

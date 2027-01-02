@@ -30,11 +30,13 @@ STEP_M = 0.6  # a step up or down between two points of the floor, 0.25 m apart,
 
 # Where the visitor stands when the scene starts, and what they face: metres right of and forward from the viewpoint.
 # `up` is how far they look up. `solid` are the models that people cannot walk through.
+# `indoors` says that it plays inside the temple building, which the app takes for solid.
 # `crowd` names the file with the people around it, crowd_<name>.json, where there are any.
 SCENES = {
     'birth': {'at': (-0.9, -6.4), 'to': (0.1, 1.0), 'up': 0, 'solid': ('stable_rock', 'stable_house', 'shelter', 'manger')},
     'shepherds': {'at': (0.3, -7.6), 'to': (-0.7, 2.0), 'up': 3, 'solid': ()},
     'magi': {'at': (-3.5, 2.3), 'to': (1.6, 4.4), 'up': 6, 'solid': ('stable_rock', 'magi_house', 'shelter', 'room_things')},
+    'incense': {'at': (-0.9, -3.4), 'to': (0.15, 5.0), 'up': 3, 'solid': ('holy_house', 'incense_altar', 'lampstand', 'bread_table'), 'indoors': True},
     'annunciation': {'at': (0.9, 1.5), 'to': (-0.5, 5.6), 'up': 2, 'solid': ('yard', 'house_1')},
     'visitation': {'at': (0.1, 0.9), 'to': (1.6, 5.0), 'up': 2, 'solid': ('terrace', 'house_3')},
     'naming': {'at': (0.2, 0.7), 'to': (0.5, 5.4), 'up': 2, 'solid': ('terrace', 'house_3')},
@@ -220,7 +222,7 @@ def main():
             raise RuntimeError(f'Something stands where the visitor of {name} arrives, {room[cell]:.1f} m away')
         out[stage.scene['id']] = {
             'level': name.capitalize(), 'floor': f'{name}.floor', 'stage': layout['stage'], 'heading': stage.heading, 'fps': FPS, 'frames': frames, 'cues': cues,
-            'arrive': [float(v) for v in stage.to_map(*at)], 'face': (stage.heading + math.degrees(math.atan2(to[0] - at[0], to[1] - at[1]))) % 360, 'up': about['up'], 'crowd': about.get('crowd', '')}
+            'arrive': [float(v) for v in stage.to_map(*at)], 'face': (stage.heading + math.degrees(math.atan2(to[0] - at[0], to[1] - at[1]))) % 360, 'up': about['up'], 'crowd': about.get('crowd', ''), 'indoors': about.get('indoors', False)}
         print(f'{name}: {frames / FPS:.1f} s, {(room <= 0).sum() * CELL_M ** 2:.0f} square metres in the way')
     with open(os.path.join(OUT, 'stages.json'), 'w') as f:
         json.dump({'format': 1, 'stages': out}, f)

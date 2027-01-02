@@ -117,8 +117,9 @@ double FHbwGround::PatchHeight(const FPatch& Patch, double X, double Y) const
 	return FMath::Lerp(FMath::Lerp(double(At[0]), double(At[1]), Fc), FMath::Lerp(double(At[Size]), double(At[Size + 1]), Fc), Fr);
 }
 
-bool FHbwGround::LoadFloor(const FString& Path, const FVector& Stage, double Heading)
+bool FHbwGround::LoadFloor(const FString& Path, const FVector& Stage, double Heading, bool bIndoors)
 {
+	bInTemple = bIndoors;
 	return Floor.Load(Path, Stage, Heading);
 }
 
@@ -130,6 +131,7 @@ bool FHbwGround::LoadTemple(const FString& Path, const FVector& Middle)
 void FHbwGround::ClearFloor()
 {
 	Floor = FFloor();
+	bInTemple = false;
 }
 
 bool FHbwGround::FFloor::Load(const FString& Path, const FVector& Middle, double Heading)
@@ -278,7 +280,10 @@ FVector2D FHbwGround::PushOut(const FVector2D& From, FVector2D At, double Radius
 				At = FVector2D(Circle) + (Gap > 0.01 ? Away / Gap : FVector2D(0, -1)) * Wanted;
 			}
 		}
-		At = Temple.PushOut(At, Radius);
+		if (!bInTemple || !Floor.Holds(Floor.OnStage(At)))
+		{
+			At = Temple.PushOut(At, Radius);
+		}
 	}
 	return At;
 }
