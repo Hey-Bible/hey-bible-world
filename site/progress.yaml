@@ -25,7 +25,7 @@ parts:
   - name: Scenes
     goal: At least one rendered clip in the Storybook Sticker style.
     status: in-progress
-    note: Eight scenes are filmed in a storybook look and a realistic look, Gabriel's visit to Mary in Nazareth, Mary's visit to Elizabeth, the naming of John, the shepherds' field, the birth, Simeon and Anna in the temple, the wise men at the house, and Jesus at twelve among the teachers. The people blink, look around and smile in both looks, and those speak without words whom the text lets speak. In the realistic look the grown-ups have lifelike faces. In the temple, other people stand and walk around both scenes.
+    note: Eight scenes are filmed in a storybook look and a realistic look, Gabriel's visit to Mary in Nazareth, Mary's visit to Elizabeth, the birth of John the Baptist, the shepherds' field, the birth, Simeon and Anna in the temple, the wise men at the house, and Jesus at twelve among the teachers. The people blink, look around and smile in both looks, and those speak without words whom the text lets speak. In the realistic look the grown-ups have lifelike faces. In the temple, other people stand and walk around both scenes.
     entry: 2027-01-01-his-name-is-john
 
   - name: Maps

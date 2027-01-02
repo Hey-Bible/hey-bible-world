@@ -1,4 +1,4 @@
-# His name is John
+# The birth of John the Baptist
 
 2027-01-01 · [pull request 60](https://github.com/Hey-Bible/hey-bible-world/pull/60) · [card](https://automate.it.com/app/hey-bible-world/task/a6208a72-4c14-4725-bd76-c82b358d2fa8)
 
@@ -35,6 +35,11 @@ Much of this is staging, and the page in the app says so: the yard, who came and
 - **The same house did not look the same.** Unreal draws new random numbers each time a scene is built, and the plaster on the walls follows them. In one build the house had lost most of the plaster that it has when Mary visits. It has its own fixed walls now, in both scenes.
 - **The first recording was silent,** because the new scene was missing from the list of sounds in the app. The models that listen for us did not say so. They made up murmurs and echoes. Our script now refuses a silent recording.
 - **Nobody could see the child's face.** He lay turned to his mother. Now he lies turned a little to the others.
+- **Nobody could tell which John this was.** The scene was called "His name is John", and its page never said "the Baptist".
+
+## Decided
+
+Bobby asked: "Is this John the Baptist? Which John?" and sent the card back. It is John the Baptist, and the app says so now. The scene is called "The birth of John the Baptist", and its page tells that he later preaches by the Jordan and baptizes Jesus. The page of Mary's visit names him too. Joseph filmed the scene again with the new name in the bar.
 
 ## Cost
 

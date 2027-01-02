@@ -1,5 +1,5 @@
 id: nativity/naming
-name: His name is John
+name: The birth of John the Baptist
 event: event.birth-of-john-the-baptist
 verses: ["Luke 1:57-66"]
 place: place.hill-country-of-judea
@@ -7,6 +7,7 @@ time_of_day: day
 summary: >-
   Elizabeth has a son in her old age, and her neighbors and relatives rejoice with her. They want to name him Zechariah,
   after his father. His father cannot speak. He asks for a tablet and writes "His name is John", and at once he can speak again.
+  This child is John the Baptist. When he is grown, he preaches by the Jordan and baptizes Jesus (Luke 3:2-3, Matthew 3:13-16).
 
 staging:
   viewpoint:
