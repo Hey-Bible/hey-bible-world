@@ -3,7 +3,6 @@ import math
 
 from . import geometry as g
 from . import story
-from .story_naming import TO_MOUTH
 from .story_temple import HANGING, Person, shapes
 from .timeline import Walk, bearing, smoothstep, turn
 
@@ -18,8 +17,9 @@ TAKES = ((0.33, 0.14, 1.07), (0.030, 0.345, 1.105), 146, -14, 30)  # the fingers
 STREWS = ((0.27, 0.30, 1.10), (0.055, 0.610, 1.165), 124, -6, 4)  # and over the coals
 AFRAID = ((0.34, 0.13, 1.07), (0.255, 0.335, 1.325), 6, 6)
 OLD = ((0.31, 0.15, 0.96), (0.065, 0.225, 1.125), 22, -52)  # "I am an old man"
+TO_MOUTH = ((0.31, 0.19, 1.02), (0.040, 0.222, 1.262), 4, -34)  # his fingers on his lips
 RISING = ((0.34, 0.15, 0.96), (0.300, 0.400, 1.02), 90, 4, -20)  # on the way up the hand goes round in front of him
-RIGHT = (CARRIES, TAKES, STREWS, HANGING['east'], RISING, AFRAID, OLD, TO_MOUTH['east'])
+RIGHT = (CARRIES, TAKES, STREWS, HANGING['east'], RISING, AFRAID, OLD, TO_MOUTH)
 story.POSES['burning-incense'] = {'east': list(RIGHT), 'west': [LEFT] * len(RIGHT)}
 FULL_TURN = 0.86  # how much of the way to the angel his body turns: his head does the rest
 

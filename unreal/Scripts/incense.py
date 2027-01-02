@@ -63,7 +63,8 @@ def light(look, spots):
         shine('Lampstand light', spots['lamps'], 0.16, 26.0, FIRE, ROOM_M, size=26, shadows=True)
         shine('Room light', spots['room'], 0.0, 34.0, WARM, 18, size=150)
         shine('High light', spots['high'], 0.0, 60.0, FIRE, 26, size=200)
-        shine('Coals light', spots['altar'], 0.22, 0.9, unreal.Color(r=255, g=120, b=50), 3, size=12)
+        shine('Coals light', spots['altar'], 0.22, 0.45, unreal.Color(r=255, g=150, b=80), 3, size=12)
+        shine('Face light', spots['face'], 0.0, 11.0, WARM, 7, size=80)
         shine('Door light', spots['door'], 0.0, 26.0, DAY, 12, '', size=120)
         shine('Gabriel light', spots['angel'], 0.0, 17.0, WARM, 12, 'Glory', size=40)
     else:
@@ -75,7 +76,7 @@ def light(look, spots):
         shine('Gabriel light', spots['angel'], 0.0, 1.5, WARM, 5.5, 'Glory', falloff=1.5)
     flame = {'Flame': unreal.load_asset(f'{MATERIALS}/M_Real_Flame')} if real else {slot: unreal.load_asset(f'{OURS}/M_Story_{slot}') for slot in ('Flame', 'Core')}
     for k, at in enumerate(spots['flames']):
-        card(f'Flame {k}', 'card_lamp' if real else 'card_lamp_story', flame, at, -0.012)
+        card(f'Flame {k}', 'card_lamp' if real else 'card_flame_drawn', flame, at, -0.012)
     card('Smoke', 'card_smoke', {'Smoke': unreal.load_asset(f'{OURS}/M_{look}_Smoke')}, spots['altar'], 0.02)
 
 

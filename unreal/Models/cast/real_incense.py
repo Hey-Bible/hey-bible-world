@@ -16,7 +16,7 @@ from .story_incense import Turning, angel, lifted, span, strewing
 
 SOLE_M = 0.014  # bare feet stand so much lower than feet in sandals
 PRIEST = {key: value for key, value in NAMING['zechariah'].items() if not key.startswith(('veil', 'mantle')) and key not in ('cord', 'long')}
-LOOKS = {**TEMPLE, 'priest': {**PRIEST, 'tunic': (0.80, 0.78, 0.72), 'belt': (0.42, 0.15, 0.13), 'hem': 0.07, 'flare': 0.32, 'slender': True, 'threads': 150, 'turban': (0.82, 0.80, 0.75)}}
+LOOKS = {**TEMPLE, 'priest': {**PRIEST, 'tunic': (0.90, 0.88, 0.83), 'belt': (0.42, 0.15, 0.13), 'hem': 0.07, 'flare': 0.32, 'slender': True, 'weave': {'threads': 150, 'even': 0.8}, 'turban': (0.90, 0.88, 0.83)}}
 BOWL_R = 0.072
 
 
@@ -55,7 +55,7 @@ class Burning(Person):
     def _turban(self):
         """A cap of wound linen (Exodus 39:28): bands that cross over each other around his head, over a soft crown."""
         name = self.name
-        linen = self.material(f'turban_{name}', paint.weave(self.folder, f'turban_{name}', self.look['turban'], threads=140, seed=41))
+        linen = self.material(f'turban_{name}', paint.weave(self.folder, f'turban_{name}', self.look['turban'], threads=150, seed=41, even=0.8))
         *_, (a, mid, deep, brow) = cloth.head_cloth(f'{name}-measure', self, linen, long=0.1)
         for left in [o for o in bpy.data.objects if o.name.startswith(f'{name}-measure')]:
             bpy.data.objects.remove(left)

@@ -64,7 +64,7 @@ def walls(b):
     b.box('Gold', DOOR_WALL, a - half - 0.5, FLOOR - 0.4, DOOR_WALL + 0.3, a + half + 0.5, FLOOR + high + 0.5)  # shut behind the curtain: no daylight of the land comes in
     for s in (-1, 1):
         b.box('Gilt', EAST - 0.14, a + s * half, FLOOR, EAST, a + s * (half + 0.55), FLOOR + high)
-    hanging(b, EAST + 0.55, half, high, 0.17)
+    hanging(b, EAST + 0.55, half, high, 0.17, -1)
     # The curtain before the inner room (J W 5.5.5), on a golden beam.
     hanging(b, CURTAIN - 0.45, HALF, HIGH - 0.6, 0.17)
     b.box('Gold', CURTAIN - 1.0 - OUTER, a - HALF - OUTER, FLOOR - 0.4, CURTAIN - 1.0, a + HALF + OUTER, top + 0.6)
@@ -76,8 +76,8 @@ def pillar(b, x, face, side):
         b.box('Gilt', x - half, face - side * out, FLOOR + low, x + half, face, FLOOR + high)
 
 
-def hanging(b, x, half, high, deep):
-    """A woven curtain in soft folds across the room, seen from both sides."""
+def hanging(b, x, half, high, deep, way=1):
+    """A woven curtain in soft folds across the room. `way` is 1 if it is seen from the east, and -1 from the west."""
     y = np.linspace(-half, half, int(half * 2 / 0.025) + 1)
     fold = deep * (0.62 * np.sin(y * 7.1 + 0.6 * np.sin(y * 1.3)) + 0.26 * np.sin(y * 15.7 + 1.1) + 0.12 * np.sin(y * 3.1))
     ups = np.array([0.02, 0.5, 1.5, 3.0, 6.0, 12.0, high])
@@ -87,7 +87,7 @@ def hanging(b, x, half, high, deep):
         for i in range(n - 1):
             p = row * n + i
             faces += [(p, p + 1, p + n), (p + 1, p + n + 1, p + n)]
-    b.add('Veil', verts, np.array(faces))
+    b.add('Veil', verts, np.array(faces)[:, ::way])
 
 
 # ---- The things in the room, each around its own middle, with z up from the floor ----
@@ -181,6 +181,15 @@ def smoke():
     return verts, np.array([[0, 1, 2], [0, 2, 3]]), np.tile([0.0, -1.0, 0.0], (4, 1)), np.array([[0, 0], [1, 0], [1, 1], [0, 1.0]])
 
 
+def flame():
+    """A drawn flame on an upright card, larger than life, so that it can be seen from the door."""
+    out = []
+    for depth, (slot, wide, high, sway) in enumerate((('Flame', 0.085, 0.19, 0.16), ('Core', 0.042, 0.10, 0.1))):
+        verts, faces = solid(g.flame(wide, high, sway))
+        out.append((slot, verts - [0, 0.004 * depth, 0], faces, np.tile([0.0, -1.0, 0.0], (len(verts), 1))))
+    return out
+
+
 def models(out):
     os.makedirs(out, exist_ok=True)
     b = Build()
@@ -193,6 +202,7 @@ def models(out):
             by_slot.setdefault(slot, []).append(mesh)
         write_glb(os.path.join(out, f'{name}.glb'), name, [(slot, v, f, normals(v, f)) for slot, some in by_slot.items() for v, f in (merge(some),)])
     write_glb(os.path.join(out, 'card_smoke.glb'), 'card_smoke', [('Smoke', *smoke())])
+    write_glb(os.path.join(out, 'card_flame_drawn.glb'), 'card_flame_drawn', flame())
     print(f'{sum(len(f) for slots in b.models.values() for some in slots.values() for _, f in some)} triangles of walls')
 
 
@@ -217,7 +227,7 @@ def layout(room, land, built):
         return [float(x), float(y), base + up]
     house = built['items']['temple_house'][0]
     spots = {'angel': spot(next(m['at'] for m in stage.figures() if m['id'] == 'gabriel'), 1.15), 'altar': spot(ALTAR, ALTAR_TOP), 'lamps': spot(STAND, STAND_HIGH),
-             'flames': [spot((STAND[0] + x, STAND[1] + y), z) for x, y, z in flames()], 'room': spot((0.0, 2.5), 3.2), 'door': spot((0.0, -6.2), 2.4), 'high': spot((0.0, 3.0), 9.0), 'table': spot(TABLE, 1.9)}
+             'flames': [spot((STAND[0] + x, STAND[1] + y), z) for x, y, z in flames()], 'room': spot((0.0, 2.5), 3.2), 'door': spot((0.0, -6.2), 2.4), 'high': spot((0.0, 3.0), 9.0), 'face': spot((1.0, 6.9), 2.3)}
     items = {'holy_house': [house], 'incense_altar': put(ALTAR), 'lampstand': put(STAND), 'bread_table': put(TABLE)}
     with open(os.path.join(stage.folder, 'layout.json'), 'w') as f:
         json.dump({'note': 'As in the layout.json of the journey.', 'stage': [stage.x0, stage.y0, base], 'heading_deg': stage.heading, 'land': land['land'], 'items': items, 'spots': spots}, f)

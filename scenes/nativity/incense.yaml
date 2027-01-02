@@ -161,8 +161,8 @@ shots:
     key_frame_at: 4
     shows: [gabriel]
     camera:
-      from: { at: [0.98, 2.95, 1.55], look_at: [1.1, 5.2, 1.36], lens_mm: 32 }
-      to: { at: [0.98, 3.1, 1.54], look_at: [1.1, 5.2, 1.37], lens_mm: 32 }
+      from: { at: [0.98, 2.95, 1.55], look_at: [1.2, 5.2, 1.36], lens_mm: 32 }
+      to: { at: [0.98, 3.1, 1.54], look_at: [1.2, 5.2, 1.37], lens_mm: 32 }
     cues: { glory: [0.6, 0.6], host: [1, 0.8], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], amazed: [1, 0], telling: [0, 1] }
   - id: how-shall-i-know-this
     verses: ["Luke 1:18"]
@@ -171,8 +171,8 @@ shots:
     key_frame_at: 3
     shows: [zechariah]
     camera:
-      from: { at: [0.26, 6.05, 1.5], look_at: [0.03, 4.3, 1.36], lens_mm: 30 }
-      to: { at: [0.25, 5.95, 1.5], look_at: [0.03, 4.3, 1.37], lens_mm: 30 }
+      from: { at: [0.74, 5.84, 1.5], look_at: [-0.02, 4.3, 1.36], lens_mm: 28 }
+      to: { at: [0.72, 5.78, 1.5], look_at: [-0.02, 4.3, 1.37], lens_mm: 28 }
     cues: { glory: [0.6, 0.6], host: [0.8, 0.8], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], telling: [1, 0], asking: [0, 1] }
   - id: i-am-gabriel
     verses: ["Luke 1:19-20"]
@@ -191,8 +191,8 @@ shots:
     key_frame_at: 6.5
     shows: [zechariah]
     camera:
-      from: { at: [0.28, 6.1, 1.5], look_at: [0.03, 4.3, 1.36], lens_mm: 30 }
-      to: { at: [0.24, 5.85, 1.5], look_at: [0.03, 4.3, 1.42], lens_mm: 30 }
+      from: { at: [0.74, 5.85, 1.5], look_at: [-0.02, 4.3, 1.36], lens_mm: 28 }
+      to: { at: [0.70, 5.72, 1.5], look_at: [-0.02, 4.3, 1.42], lens_mm: 28 }
     cues: { glory: [1, 0.6], host: [0.7, 0.6], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], telling: [1, 0], silenced: [0, 1] }
 
 render: { width: 1920, height: 1080, fps: 30 }
