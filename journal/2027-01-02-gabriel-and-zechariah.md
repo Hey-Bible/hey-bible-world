@@ -1,6 +1,6 @@
 # Gabriel comes to Zechariah
 
-2027-01-02 · [pull request 61](https://github.com/Hey-Bible/hey-bible-world/pull/61) · [card](https://automate.it.com/app/hey-bible-world)
+2027-01-02 · [pull request 61](https://github.com/Hey-Bible/hey-bible-world/pull/61) · [card](https://automate.it.com/app/hey-bible-world/task/84dd0d55-b625-4c2b-a5a6-132c36c11f59)
 
 ## Asked
 
@@ -31,7 +31,7 @@ Much of this is staging, and the page in the app says so: the pattern of the wal
 - **The linen looked like sackcloth.** The weave was made for the wool of shepherds and villagers. It can be finer and more even now.
 - **Gabriel's light hid Zechariah.** It is a shell of light around him, and the camera for the close views of Zechariah stands inside it. The light now fades for somebody who comes close to Gabriel.
 - **Zechariah turned to a light that was not there.** The light belonged to Gabriel, and he only appears in the next part. The single pictures we looked at did not show it, but a sheet of film frames did. A light of its own now grows beside the altar first.
-- **His hand went through the altar and into the coals** in the storybook look, and in the realistic look it did not reach them. He stands a little further back now, strews from above, and takes his hand back before he lowers it. The smoke rises only after that, and not before.
+- **His hand went through the altar and into the coals** in the storybook look, and in the realistic look it did not reach them. Each Zechariah now stands where his arm is long enough and not too long, strews from above, and takes his hand back before he lowers it. The smoke used to rise before he strewed. Now it rises when he does.
 - **Smoke rose out of Zechariah's turban,** or so it looked, because the altar was right behind him. And Gabriel's hand seemed to touch his cheek. Both cameras stand further to the side now.
 - **His hair was brown under the turban,** and his beard is white. A close linen cap covers it now.
 - **The scene was almost silent.** The fire is louder now.
