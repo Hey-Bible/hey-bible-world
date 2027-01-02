@@ -35,7 +35,7 @@ Most of this picture is staging, and the page in the app says so. Luke gives the
 
 ## Decided
 
-Bobby turned down the first version on January 1, 2027, because of that ground. The rest looked good to him.
+Bobby turned down the first version on January 1, 2027, because of that ground. He said yes to the second one the same day, and to the birth and naming of John as the next scene.
 
 ## Cost
 
