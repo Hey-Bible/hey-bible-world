@@ -193,10 +193,10 @@ class Tablet:
         """How far it lies on his knees without his hands, while they are lifted to praise God."""
         return smoothstep((m.praise - 0.30) / 0.70)
 
-    def at(self, m):
-        """Where the board is, as five numbers."""
+    def at(self, m, hers=None):
+        """Where the board is, as five numbers. `hers` is its place before her, if her body moves it more than her walk does."""
         if m.giving <= 0.5:
-            return between(self.hers(m), self.met, self.comes(m))
+            return between(hers or self.hers(m), self.met, self.comes(m))
         lap, s = between(self.met, self.his(m), self.goes(m)), self.turned(m)
         if s == 0:
             return lap

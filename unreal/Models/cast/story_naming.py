@@ -7,7 +7,7 @@ from . import geometry as g
 from . import story
 from .story_teachers import ON_KNEES, SEAT_M, InTheRing
 from .story_temple import FOLDED, HANGING, SWINGING, Carried, Handing, Person, Thankful, both, shapes
-from .tablet import ASIDE, Tablet, attention, between, frame_of, shakes
+from .tablet import ASIDE, Tablet, attention, frame_of, shakes
 from .timeline import Moment, lerp, smoothstep
 
 story.LOOKS.update({
@@ -268,17 +268,12 @@ class Board:
     def _place(self, m):
         """With her it goes along with every step she makes, and from then on it is where tablet.py says."""
         ground = self.kit.ground(*self.writes.at)
-        x, y, up, pitch, looks = self.board.at(m)
-        there = (x, y, up + ground, pitch, looks)
-        if m.giving > 0.5:
-            return there
         root, body = self.brings.root, self.brings.body
         whole = Matrix.LocRotScale(root.location, root.rotation_euler, root.scale) @ Matrix.LocRotScale(body.location, body.rotation_euler, body.scale)
-        at = whole @ Vector(CARRIED[:3])
+        x, y, up = whole @ Vector(CARRIED[:3])
         bow, turned = math.degrees(body.rotation_euler[0]), -math.degrees(root.rotation_euler[2])
-        t = self.board.comes(m)
-        mine = (*at, CARRIED[3] - bow, turned + 180)
-        return tuple(between(mine, there, t))
+        x, y, up, pitch, looks = self.board.at(m, (x, y, up - ground, CARRIED[3] - bow, turned + 180))
+        return x, y, up + ground, pitch, looks
 
 
 def holders(people):

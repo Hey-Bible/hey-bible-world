@@ -60,6 +60,19 @@ class WordsTest(unittest.TestCase):
         self.assertEqual(self.words.in_hand(self.at(1)), 0)
 
 
+class HandoverTest(unittest.TestCase):
+    """The way of the board from her to him, without a scene."""
+
+    def test_the_board_goes_to_him_as_fast_as_her_hands_do(self):
+        figures = [{'id': 'kinswoman', 'pose': 'bringing-tablet', 'at': [1.0, 0.0], 'facing_deg': 270}, {'id': 'zechariah', 'pose': 'writing', 'at': [0.0, 0.0], 'facing_deg': 180}]
+        board = tablet.Tablet(figures, (0, 0.37, 0.98, 16), (0, 0.37, 0.655, 24), (0, 0.42, 0.86, 76), 0.9)
+        hers = (0.7, 0.05, 1.0, 20.0, 450.0)  # as her body carries it, a little beside the place that her walk gives
+        for giving in np.linspace(0, 0.5, 26):
+            m = timeline.Moment('', 0.0, 0.0, 0.0, 0.0, giving=giving)
+            gone = math.dist(board.at(m, hers)[:3], hers[:3]) / math.dist(board.met[:3], hers[:3])
+            self.assertAlmostEqual(gone, board.comes(m), places=6)
+
+
 class CradleTest(unittest.TestCase):
     def test_a_child_who_is_cradled_stays_where_he_is_when_something_else_is_given(self):
         her = {'id': 'elizabeth', 'pose': 'cradling', 'at': [0.5, 5.0], 'facing_deg': 200}
