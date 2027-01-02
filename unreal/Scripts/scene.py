@@ -1,6 +1,7 @@
 """What the scene scripts share: importing models, and putting them into a level."""
 import hashlib
 import os
+import zlib
 
 import unreal
 
@@ -15,6 +16,9 @@ levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
 # Nanite draws a simpler mesh until the fine one is loaded: after a cut, a lamp niche in a flat wall was a triangle for two
 # frames. These are imported without it. Turning it off after the import keeps the simple mesh.
 EXACT = ('magi_house',)
+
+# The house of Zechariah and Elizabeth has most of its plaster left. Two scenes play there, and it is the same house.
+SEEDS = {'terrace': 719041380}
 
 
 def digest(file):
@@ -103,6 +107,12 @@ def dress(part, mesh, materials):
         part.set_material(index, materials[str(slot.material_slot_name)])
 
 
+def seed(name):
+    """What the copies of a mesh draw their differences from, such as how much plaster is left on a wall. Without one, Unreal
+    takes another number each time a level is built, and a house looks different in every scene and after every build."""
+    return SEEDS.get(name) or zlib.crc32(name.encode()) % 2 ** 31 or 1
+
+
 def instances(name, items, materials):
     """One actor that draws every copy of a mesh."""
     actor = actors.spawn_actor_from_class(unreal.Actor, unreal.Vector())
@@ -115,6 +125,7 @@ def instances(name, items, materials):
         raise RuntimeError(f'could not add instances of {name}: {reason}')
     mesh = find_mesh(name)
     part.set_static_mesh(mesh)
+    part.set_editor_property('instancing_random_seed', seed(name))
     dress(part, mesh, materials)
     part.add_instances([place(i) for i in items], False, True)
     return part

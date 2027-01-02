@@ -20,7 +20,7 @@ GROWN_UP_WOMAN = 'middleage_caucasian_female/middleage_lightskinned_female_diffu
 LOOKS = {
     'zechariah': {
         **real_teachers.LOOKS['teacher-old'], 'macro': {'age': 0.86, 'muscle': 0.44, 'weight': 0.48, 'height': 0.52},
-        'skin': (real_teachers.OLD, (0.78, 0.73, 0.65)),  # paler than the old teacher, like the face of his own
+        'skin': (real_teachers.OLD, (0.76, 0.67, 0.58)),  # paler than the old teacher, like the face of his own
         'tunic': (0.66, 0.60, 0.49), 'veil': (0.78, 0.75, 0.68), 'veil_stripe': None, 'cord': (0.27, 0.30, 0.22), 'long': 0.56, 'stoop': 8, 'nod': 5,
     },
     'elizabeth': {key: value for key, value in VISIT['elizabeth'].items() if key not in ('shape', 'belt_up', 'light_hands')},
@@ -78,7 +78,8 @@ class WithTablet(Person):
         wrist, *others = between(under, rests, lies)
         flat = wrist - inward * 0.070 * math.sin(math.pi * lies), *others  # round the edge, not through the board
         stands = at + Vector((side * 0.034, 0.058, -0.085)), Vector((side * 0.9, 0.3, -0.5)), Vector((-side * 0.10, -0.55, 0.85)), Vector((-side, -0.25, 0.1)), 30
-        return between(flat, stands, upright)
+        wrist, *others = between(flat, stands, upright)
+        return wrist - inward * 0.075 * math.sin(math.pi * upright), *others
 
 
 class Bringing(WithTablet):
