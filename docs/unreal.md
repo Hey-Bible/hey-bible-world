@@ -66,6 +66,8 @@ cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app &&
 /tmp/HeyBibleWorld.app/Contents/MacOS/HeyBibleWorld -HbwDemo=<folder>/demo.json   # pictures and notes.txt go to the same folder; add -UseFixedTimeStep -FPS=30 for a film, and run it again with -HbwRecord for the sound of each shot
 ```
 
+macOS checks a new copy of the app before its first start. For about a minute nothing happens and the log stays empty. Later starts take a few seconds, so start a new copy once after you install it.
+
 A demo script is a list of steps. Each has `t`, the seconds since the start, and `do`; list them in the order of `t`.
 
 | `do` | Other fields | What it does |
