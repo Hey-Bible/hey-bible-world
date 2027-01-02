@@ -108,6 +108,8 @@ struct FHbwVisit
 	int32 Moment = INDEX_NONE;
 	double Clock = 0;
 	bool bPlaying = false;
+	/** A demo script holds the eyes where they are, as a camera on a stand: nearer to somebody than a visitor comes. */
+	bool bHeld = false;
 };
 
 /** What the app knows (the places and the ground) and where the visitor is. */

@@ -66,6 +66,8 @@ cp -Rc unreal/Saved/StagedBuilds/Mac/HeyBibleWorld.app /tmp/HeyBibleWorld.app &&
 /tmp/HeyBibleWorld.app/Contents/MacOS/HeyBibleWorld -HbwDemo=<folder>/demo.json   # pictures and notes.txt go to the same folder; add -UseFixedTimeStep -FPS=30 for a film, and run it again with -HbwRecord for the sound of each shot
 ```
 
+macOS checks a new copy of the app before its first start. For about a minute nothing happens and the log stays empty. Later starts take a few seconds, so start a new copy once after you install it.
+
 A demo script is a list of steps. Each has `t`, the seconds since the start, and `do`; list them in the order of `t`.
 
 | `do` | Other fields | What it does |
@@ -79,7 +81,7 @@ A demo script is a list of steps. Each has `t`, the seconds since the start, and
 | `read` | `place` | Opens the page about a place |
 | `enter` | `scene` | Goes into a scene, by the id of its plan |
 | `clock` | `at`, `play` | Puts the scene at this second, playing or not |
-| `onstage` | `right`, `ahead`, `turn`, `tilt` | Puts the visitor so many metres from the viewpoint of the scene |
+| `onstage` | `right`, `ahead`, `turn`, `tilt` | Puts the visitor so many metres from the viewpoint of the scene. With `up`, the eyes stay so many metres above the floor, like a camera on a stand: that can be nearer to somebody than a visitor comes |
 | `lens` | `degrees` | How wide the picture is: 70 is usual, 30 brings a face close. A new level starts with 70 again |
 | `console` | `line` | Runs a line on Unreal's console |
 | `shot` | `name` | Takes one picture, `<name>.png` |
@@ -283,9 +285,29 @@ The village was added to `unreal/journey.yaml` after the others. Its `seed` give
 
 Elizabeth waits turned away from the gate (`waits_deg` in the scene). The cues say how far Mary has walked in (`arrival`), how far Elizabeth has turned to her (`turning`), how strongly she feels the child leap (`amazed`), how far she has gone to Mary (`joining`), and how far they have taken hands (`giving`, whose last third it is). `telling` is how long Elizabeth speaks, and `praise` how far Mary has lifted her face and her hands. Their hands meet half way between them, so both looks keep the distance between them in `APART_M`.
 
-The realistic floor is `real_earth.hlsl`: photographs of soil and small stones, in the floor's own space. `bethlehem.py real` makes it, and `looks.earth` gives it to this yard, to the one in Nazareth and to the house of the wise men.
+The realistic floor is `real_earth.hlsl`: photographs of soil and small stones, in the floor's own space. `bethlehem.py real` makes it, and `looks.earth` gives it to this yard, to the one in Nazareth and to the house of the wise men. The walls are `M_Real_Home`, from the same script: the stone of every house, but the same in every build, so that the house looks alike in both of its scenes. Other houses take the number that Unreal draws when a level is built.
 
 `'shape'` on a realistic look adds MakeHuman's own body shapes, here that of a pregnant belly. `'belt_up'` ties the belt above it. `'light_hands'` keeps the cloth from resting on her hands, which lie on her own robe and would pull it up. The storybook robe is pushed out in front for it (`rounded` in `cast/story_visitation.py`).
+
+## Build the naming of John
+
+It plays in the yard of the visitation, so build that first. The plan is [`scenes/nativity/naming.yaml`](../scenes/nativity/naming.yaml).
+
+```sh
+bun run unreal:scene nativity/naming
+
+mkdir -p build/unreal/naming/models && cp build/unreal/visitation/models/terrace.glb build/unreal/naming/models/
+<Blender's own python3> unreal/Models/naming.py
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- naming
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- naming
+<Blender's own python3> unreal/Models/face_life.py naming
+UnrealEditor unreal/HeyBibleWorld.uproject -ExecutePythonScript="$PWD/unreal/Scripts/faces.py zechariah kinsman kinswoman neighbor" -unattended   # their heads, once
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/naming.py -unattended -AllowCommandletRendering
+```
+
+`cast/tablet.py` knows where the tablet is at every moment, where hands hold it, and how much is written on it. Both looks read it, so that hands, board, stick and words stay together. The words are two in Hebrew, "John is his name", made of thin strips that appear under the point of the stick. The cues say how far the woman has come with it (`joining`), how far it has passed to Zechariah (`giving`), how much he has written (`writing`), and how far he has turned it to the others (`answer`). `signing` is the kinsman who talks with his hands, and `pleading` is Zechariah who asks for the tablet with his.
+
+Elizabeth holds her son all the time (`cradling` and `cradled`), with the arms of Mary in the temple. In the realistic look the tablet is recorded with Zechariah.
 
 ## Build the people in the temple and in Bethlehem
 
@@ -386,6 +408,7 @@ SRTM measured the land in 2000, with the modern town on it. Heights in the villa
 
 - A sky light with real-time capture comes out far too bright (5.9.0, M6). The scenes capture the sky once instead.
 - Hardware ray tracing is off.
+- Importing recorded people is slow, because the threads of Unreal's Alembic importer sleep for up to a tenth of a second per frame. Add `-noperfthreads` to the command when a script imports a cast: a person of 1,800 frames then takes about a minute instead of more than three.
 - Unreal keeps shadows of things that have changed: people who walked on, or land whose fine form had not been read yet. `r.Shadow.Virtual.Cache=0` in `DefaultEngine.ini` draws every shadow new.
 - Lumen (bounced light) kept capturing the plants and houses again, which stalled the realistic look for about ten frames in every forty. `r.LumenScene.SurfaceCache.CardCaptureRefreshFraction=0` in `DefaultEngine.ini` stops that. Turn it back on if something in a scene ever changes its colour while it runs.
 

@@ -80,6 +80,25 @@ PEOPLE = {
         'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
         'hair_colour': {'WhiteAmount': 0.7, 'hairMelanin': 0.45},
     },
+    'zechariah': {
+        'preset': 'Walter', 'blend': {'Walter': 0.5, 'Jorge': 0.5}, 'size': 0.95, 'chest': 0.64, 'skin': {'u': 0.48, 'v': 0.58}, 'brows': 0.1,
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Unruly', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.85, 'hairMelanin': 0.35},
+    },
+    'kinsman': {
+        'preset': 'Mateo', 'blend': {'Mateo': 0.5, 'Lorenzo': 0.5}, 'size': 0.95, 'chest': 0.80, 'skin': {'u': 0.44, 'v': 0.56, 'face_texture_index': 85}, 'brows': 0.2,
+        'hair': {'Beards': 'Beard_L_Full', 'Mustaches': 'Mustache_L_Full', 'Eyebrows': 'Eyebrows_M_Thick', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'hairMelanin': 0.9},
+    },
+    'kinswoman': {
+        'preset': 'Sunita', 'blend': {'Sunita': 0.55, 'Jelena': 0.45}, 'size': 0.93, 'chest': 0.85, 'skin': {'u': 0.44, 'v': 0.56, 'show_top_underwear': False},
+        'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
+    },
+    'neighbor': {
+        'preset': 'Grace', 'blend': {'Grace': 0.35, 'Asha': 0.30, 'Jelena': 0.35}, 'size': 0.93, 'chest': 0.85, 'skin': {'u': 0.46, 'v': 0.57, 'show_top_underwear': False},
+        'hair': {'Hair': 'Hair_S_LowPonytail', 'Eyebrows': 'Eyebrows_M_Natural', 'Eyelashes': 'Eyelashes_S_Sparse'},
+        'hair_colour': {'WhiteAmount': 0.15, 'hairMelanin': 0.7},
+    },
 }
 
 

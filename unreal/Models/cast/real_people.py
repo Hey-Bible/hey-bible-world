@@ -26,7 +26,7 @@ UP = Vector((0, 0, 1))
 AWED = {'mouth-open': 0.30, 'eye-left-opened-up': 0.9, 'eye-right-opened-up': 0.9, 'eyebrows-left-inner-up': 0.8, 'eyebrows-right-inner-up': 0.8,
         'eyebrows-left-up': 0.5, 'eyebrows-right-up': 0.5}  # MakeHuman's face shapes for fear and wonder
 TRUNK = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'neck_01')
-SEATED = ('seated', 'holding-child', 'on-lap', 'asking', 'teaching', 'marvelling', 'hearing')  # the poses of those who do not stand
+SEATED = ('seated', 'holding-child', 'on-lap', 'asking', 'teaching', 'marvelling', 'hearing', 'writing')  # the poses of those who do not stand
 LIMBS = tuple(f'{n}_{s}' for n in ('upperarm', 'lowerarm', 'thigh', 'calf') for s in 'lr')
 
 NECK = ('spine_03', 'neck_01', 'head')  # the bones that a MetaHuman head follows
@@ -667,6 +667,7 @@ class Figure:
         by_object = {take.obj.name: take for take in takes}
         tidy(by_object, guides, [(outer.name, inner.name, *room) for outer, inner, *room in self.layers], self.room)
         self._check_calm([(by_object[name], guide) for name, guide in guides.items()])
+        self._clear(by_object)
         marks = [self.mark(moment(scene, frame)) for frame in range(total)]
         takes = takes[:len(self.worn)] + self._carried()
         for take in takes:
@@ -689,6 +690,9 @@ class Figure:
 
     def _note(self, m):
         """For who carries something: called at every frame, when the pose is set."""
+
+    def _clear(self, takes):
+        """For who carries something: moves the points of his body, in takes by the name of the thing, that would go through it."""
 
     def _carried(self):
         """Takes of what somebody carries, as seen from his mark."""

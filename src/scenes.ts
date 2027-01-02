@@ -61,7 +61,7 @@ export interface Shot {
   action?: string;
   shows: string[];
   camera: { from: CameraState; to?: CameraState };
-  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue; asking?: Cue; amazed?: Cue; turning?: Cue; pleading?: Cue; answer?: Cue; telling?: Cue };
+  cues: { glory: Cue; host: Cue; awe: Cue; arrival?: Cue; worship?: Cue; giving?: Cue; praise?: Cue; joining?: Cue; thanks?: Cue; asking?: Cue; amazed?: Cue; turning?: Cue; pleading?: Cue; answer?: Cue; telling?: Cue; signing?: Cue; writing?: Cue };
 }
 
 export interface SceneSpec {
@@ -178,6 +178,9 @@ const MESSAGE_POSES = new Set(['hearing', 'telling']);
 
 /** The poses of a guest and of the one who goes to meet her. */
 const VISIT_POSES = new Set(['visiting', 'welcoming']);
+
+/** The poses of the people who are built around the child who gets his name, and around the tablet. */
+const NAMING_POSES = new Set(['cradling', 'cradled', 'writing', 'bringing-tablet', 'signing', 'rejoicing']);
 
 /**
  * Checks that every `verses` entry parses and falls inside one of the `allowed` passages. Whether the
@@ -308,6 +311,14 @@ export function checkScene(scene: LoadedScene, entities: ReadonlyMap<string, Ent
     say(`${visit.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be visiting and someone welcoming`);
   }
   needsCue('giving', visit, 'take each other by the hand');
+
+  // The tablet goes from one to the other, and everybody looks at the child (unreal/Models/cast/tablet.py and *_naming.py).
+  const naming = members.filter((m) => NAMING_POSES.has(m.pose));
+  if (naming.length > 0 && !['cradling', 'cradled', 'writing', 'bringing-tablet'].every((pose) => naming.some((m) => m.pose === pose))) {
+    say(`${naming.map((m) => `${m.id} is ${m.pose}`).join(', ')}, so someone must be cradling, cradled, writing and bringing-tablet`);
+  }
+  needsCue('giving', naming.filter((m) => m.pose === 'bringing-tablet'), 'bring the tablet');
+  needsCue('writing', naming.filter((m) => m.pose === 'writing'), 'write');
 
   duplicates(ids, 'cast or prop');
   duplicates(spec.shots.map((s) => s.id), 'shot');

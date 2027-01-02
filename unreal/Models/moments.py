@@ -37,6 +37,7 @@ SCENES = {
     'magi': {'at': (-3.5, 2.3), 'to': (1.6, 4.4), 'up': 6, 'solid': ('stable_rock', 'magi_house', 'shelter', 'room_things')},
     'annunciation': {'at': (0.9, 1.5), 'to': (-0.5, 5.6), 'up': 2, 'solid': ('yard', 'house_1')},
     'visitation': {'at': (0.1, 0.9), 'to': (1.6, 5.0), 'up': 2, 'solid': ('terrace', 'house_3')},
+    'naming': {'at': (0.2, 0.7), 'to': (0.5, 5.4), 'up': 2, 'solid': ('terrace', 'house_3')},
     'teachers': {'at': (0.4, -0.6), 'to': (-0.3, 5.0), 'up': 4, 'solid': (), 'crowd': 'teachers'},
     'presentation': {'at': (2.3, 0.2), 'to': (0.2, 4.6), 'up': 6, 'solid': (), 'crowd': 'presentation'},  # the app knows the walls of the temple itself
 }
@@ -125,7 +126,7 @@ def at_height(floor, right, ahead):
 
 def circles(scene):
     """Who and what stands still on the stage. Somebody who walks in (`from`) is left out: the way is free until he comes."""
-    rows = [(*m['at'], 0.3) for c in scene['cast'] for m in c.get('members', []) if 'from' not in m and m.get('pose') not in ('on-lap', 'in-manger', 'in-arms')]
+    rows = [(*m['at'], 0.3) for c in scene['cast'] for m in c.get('members', []) if 'from' not in m and m.get('pose') not in ('on-lap', 'in-manger', 'in-arms', 'cradled')]
     return rows + [(*q['at'], WIDTHS[p['kind']] * q.get('scale', 1)) for p in scene['props'] if p['kind'] in WIDTHS for q in p['placements']]
 
 

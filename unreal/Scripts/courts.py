@@ -66,6 +66,12 @@ def run(words, name, people, sun=morning, surfaces=nothing, light=nothing, more=
         def cast(cls):
             return {name: cls.cloth for name in people} | more('Real')
 
+        @classmethod
+        def tune_part(cls, name, part):
+            super().tune_part(name, part)
+            if name in ('terrace', 'house_3'):  # the yard, and the village house that it belongs to
+                looks.at_home(part)
+
         @staticmethod
         def light(spots, heading):
             looks.Realistic.light(scene.actors, wide=True)

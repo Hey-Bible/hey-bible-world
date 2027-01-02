@@ -98,3 +98,26 @@ def in_patches(lift, pairs, rounds=2):
         np.add.at(total, a, lift[b])
         lift = total / count
     return lift
+
+
+def rims(loops, sizes):
+    """The points on the open edges of a cloth, such as cuffs and hems, each with the two beside it on that edge."""
+    a, b = (half[:len(loops)] for half in edges(loops, sizes))
+    low, high = np.minimum(a, b).astype(np.int64), np.maximum(a, b).astype(np.int64)
+    _, first, count = np.unique(low << 32 | high, return_index=True, return_counts=True)
+    open_edges = first[count == 1]
+    one = np.concatenate([a[open_edges], b[open_edges]])
+    other = np.concatenate([b[open_edges], a[open_edges]])
+    order = np.argsort(one, kind='stable')
+    points, start, count = np.unique(one[order], return_index=True, return_counts=True)
+    plain = count == 2  # where two holes touch, a point has four
+    return points[plain], other[order][start[plain]], other[order][start[plain] + 1]
+
+
+def even_rims(frames, loops, sizes, rounds=8):
+    """Takes the teeth out of the open edges of a cloth at every frame. It is cut even, but when it hangs, its edge comes to
+    follow its squares in steps of some millimetres, and looks torn from close by."""
+    rim, left, right = rims(loops, sizes)
+    for _ in range(rounds):
+        frames[:, rim] = frames[:, rim] * 0.5 + (frames[:, left] + frames[:, right]) * 0.25
+    return frames

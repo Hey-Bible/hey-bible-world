@@ -84,6 +84,8 @@ def wide_open(name, who, m):
         return who == 'gabriel' or m.turning > SEES
     if name == 'visitation':
         return who == 'mary' or m.turning > SEES
+    if name == 'naming':
+        return m.praise > SEES if who == 'zechariah' else who != 'elizabeth' and m.amazed > SEES
     if name == 'teachers':
         return who in ('jesus', 'mary') or m.amazed > SEES
     return m.awe > STARTLED or name == 'magi' and who == 'jesus' or name == 'presentation' and who == 'simeon' and m.praise > SEES
@@ -98,6 +100,8 @@ def grave(name, who, m, speaks):
         return m.time < face_life.CONSENTED_S
     if name == 'visitation':  # she who speaks is earnest, and she who hears it is glad
         return m.praise > 0.02 and m.time < face_life.SUNG_S if who == 'mary' else m.telling > 0.02 and m.praise < 0.02
+    if name == 'naming':  # he cannot speak, they wonder what he wants, and they marvel; all smile when they look at the child
+        return m.turning < 0.3 and (m.signing + m.pleading + m.giving if who == 'zechariah' else m.telling + m.asking + m.signing + m.amazed) > 0.02
     if name != 'teachers':
         return False
     if who in ('mary', 'joseph'):

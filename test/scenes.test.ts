@@ -358,6 +358,41 @@ describe('the scene of Mary and Elizabeth', () => {
   });
 });
 
+describe('the scene of the naming of John', () => {
+  const path = 'scenes/nativity/naming.yaml';
+  const after = async (edit: (spec: any) => void) => {
+    const data = parse(await readFile(`${ROOT}/${path}`, 'utf8'));
+    edit(data);
+    return checkScene({ path, data }, entities).map((p) => p.message);
+  };
+
+  it('passes every check', async () => {
+    expect(await after(() => {})).toEqual([]);
+  });
+
+  it('says which John this is, in its name and in its summary', async () => {
+    const { name, summary } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(name).toContain('John the Baptist');
+    expect(summary).toContain('John the Baptist');
+  });
+
+  it('needs the cues with which the tablet is brought and written on', async () => {
+    const errors = await after((s) => s.shots.forEach((shot: any) => { delete shot.cues.giving; delete shot.cues.writing; }));
+    expect(errors).toEqual(['kinswoman bring the tablet, but no shot has a giving cue', 'zechariah write, but no shot has a writing cue']);
+  });
+
+  it('needs somebody who brings the tablet to the one who writes', async () => {
+    const errors = await after((s) => (s.cast[3].members = s.cast[3].members.filter((m: any) => m.pose !== 'bringing-tablet')));
+    expect(errors[0]).toContain('so someone must be cradling, cradled, writing and bringing-tablet');
+  });
+
+  it('says what we chose, and that the circumcision is not shown', async () => {
+    const { staging } = parse(await readFile(`${ROOT}/${path}`, 'utf8')) as SceneSpec;
+    expect(staging.viewpoint.basis).toBe('staging-choice');
+    expect(staging.choices.map((c) => c.id)).toEqual(expect.arrayContaining(['who-came', 'circumcision-not-shown', 'signs', 'tablet', 'who-brings-it', 'hebrew-letters', 'words-not-heard']));
+  });
+});
+
 describe('the scene of Simeon and Anna', () => {
   const path = 'scenes/nativity/presentation.yaml';
   const after = async (edit: (spec: any) => void) => {

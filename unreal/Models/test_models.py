@@ -113,7 +113,7 @@ class ShaderTest(unittest.TestCase):
 
     def test_the_floor_of_a_yard_or_a_house_is_never_one_plain_colour(self):
         self.assertEqual(self.given()['real_earth'], {'Trail', 'Sand'})
-        for script in ('magi.py', 'annunciation.py', 'visitation.py'):
+        for script in ('magi.py', 'annunciation.py', 'visitation.py', 'naming.py'):
             self.assertRegex(self.read(script), r'\bearth\(', script)
         self.assertNotIn("('Earth', (", self.read('magi.py'), 'a tint without a picture')
 

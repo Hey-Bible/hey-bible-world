@@ -191,6 +191,10 @@ FVector2D AHbwTraveller::Steps() const
 void AHbwTraveller::Walk(double Seconds)
 {
 	FHbwVisit& Visit = Explorer->Visit;
+	if (Visit.bHeld)
+	{
+		return;
+	}
 	const FVector2D Step = Steps();
 	const bool bRun = Held(EKeys::LeftShift) || Held(EKeys::RightShift), bScene = Explorer->Playing() != nullptr;
 	const double Metres = (bScene ? (bRun ? SceneRunMps : SceneWalkMps) : (bRun ? RunMps : WalkMps)) * Visit.Haste * Seconds;
