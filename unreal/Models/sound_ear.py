@@ -9,6 +9,7 @@ import base64
 import http.client
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.request
@@ -17,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 API = 'https://api.venice.ai/api/v1/chat/completions'
 EARS = 'gemini-3-1-pro-preview', 'gemini-3-8-flash', 'gemini-4-hydrogen'
 LONG_S, AT_ONCE = 30, 6
+SILENT_DB = -70  # given silence, the models make up what they hear
 ASK = '''Listen to this recording. It may be used as background sound in a calm daytime scene with people outdoors. Judge only what you hear.
 Answer with JSON only: {"hear": "<at most 25 words>", "natural": <0-10, 10 = a real unedited field recording>, "eerie": <0-10, 10 = demonic or horror-like, 0 = not at all>, "why": "<at most 25 words>", "words": "<words you clearly understand and the language, or none>"}'''
 
@@ -30,6 +32,15 @@ def answer_in(text):
         return json.loads(text[start:end + 1])
     except json.JSONDecodeError:
         return None
+
+
+def loudest(path):
+    """The loudest moment of the part that is heard, in decibels. Full loudness is 0."""
+    said = subprocess.run(['ffmpeg', '-i', path, '-t', str(LONG_S), '-vn', '-af', 'volumedetect', '-f', 'null', '-'], check=True, capture_output=True, text=True).stderr
+    found = re.search(r'max_volume: (-?[\d.]+|-inf) dB', said)
+    if not found:
+        raise ValueError(f'{path} has no sound')
+    return float(found[1])
 
 
 def heard(path, ear, key):
@@ -55,6 +66,9 @@ def line(path, ear, key):
 
 def main():
     key = os.environ['VENICE_API_KEY']
+    for path in sys.argv[1:]:
+        if loudest(path) < SILENT_DB:
+            sys.exit(f'{path} is silent')
     jobs = [(path, ear) for path in sys.argv[1:] for ear in EARS]
     with ThreadPoolExecutor(AT_ONCE) as pool:
         for (path, ear), said in zip(jobs, pool.map(lambda job: line(*job, key), jobs)):

@@ -20,6 +20,7 @@ GROWN_UP_WOMAN = 'middleage_caucasian_female/middleage_lightskinned_female_diffu
 LOOKS = {
     'zechariah': {
         **real_teachers.LOOKS['teacher-old'], 'macro': {'age': 0.86, 'muscle': 0.44, 'weight': 0.48, 'height': 0.52},
+        'skin': (real_teachers.OLD, (0.78, 0.73, 0.65)),  # paler than the old teacher, like the face of his own
         'tunic': (0.66, 0.60, 0.49), 'veil': (0.78, 0.75, 0.68), 'veil_stripe': None, 'cord': (0.27, 0.30, 0.22), 'long': 0.56, 'stoop': 8, 'nod': 5,
     },
     'elizabeth': {key: value for key, value in VISIT['elizabeth'].items() if key not in ('shape', 'belt_up', 'light_hands')},

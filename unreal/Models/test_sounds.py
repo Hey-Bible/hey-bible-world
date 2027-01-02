@@ -82,6 +82,14 @@ class SoundTest(unittest.TestCase):
         self.assertIsNone(sound_ear.answer_in('I cannot hear anything'))
         self.assertIsNone(sound_ear.answer_in('{"eerie": 0, "why": "cut o}'))
 
+    def test_the_models_are_not_asked_about_silence(self):
+        for said, loud in (('max_volume: -91.0 dB', -91), ('max_volume: -18.3 dB', -18.3)):
+            with mock.patch.object(sound_ear.subprocess, 'run', return_value=mock.Mock(stderr=said)):
+                self.assertEqual(sound_ear.loudest('a.wav'), loud)
+        with mock.patch.object(sound_ear, 'loudest', return_value=-91), mock.patch.dict('os.environ', VENICE_API_KEY='key'), \
+                mock.patch.object(sound_ear.sys, 'argv', ['', 'a.wav']), self.assertRaisesRegex(SystemExit, 'silent'):
+            sound_ear.main()
+
     def test_one_bad_answer_does_not_lose_the_others(self):
         for wrong in (TimeoutError('late'), KeyError('choices')):
             with mock.patch.object(sound_ear, 'heard', side_effect=wrong):

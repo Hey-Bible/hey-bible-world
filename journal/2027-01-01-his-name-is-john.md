@@ -16,7 +16,7 @@ Joseph proposed the next scene in Luke: Elizabeth's son is born, and his father 
 
 PICTURES
 
-The film on the card is LONG seconds long, with sound, and shows the scene in both looks. SPEED
+The film on the card is 120 seconds long, with sound, and shows the scene in both looks. SPEED
 
 Much of this is staging, and the page in the app says so: the yard, who came and how many, the signs they make, who brings the tablet, and the bench he sits on. Luke says that they came on the eighth day to circumcise the child. The scene does not show that.
 
@@ -27,8 +27,10 @@ Much of this is staging, and the page in the app says so: the yard, who came and
 - **The letters looked like dashes.** They ran into each other, and the stick covered them. They are smaller now, stand apart, and the stick moves on.
 - **Lifelike fingers went through the board.** The hands now hold it by its edges.
 - **The realistic cuffs looked torn.** Their edges went up and down by about 4 mm, which shows when the camera is this close. The edges of all clothes are evened out now. The people in the older scenes still have the old edges. They get the new ones when they are recorded again.
+- **Zechariah's hands and chest were redder than his face** in the realistic look. They have the same tone now.
+- **The first recording was silent,** because the new scene was missing from the list of sounds in the app. The models that listen for us did not say so. They made up murmurs and echoes. Our script now refuses a silent recording.
 - **Nobody could see the child's face.** He lay turned to his mother. Now he lies turned a little to the others.
 
 ## Cost
 
-COST
+Nothing was bought, and no new account was needed. SOUNDCOST

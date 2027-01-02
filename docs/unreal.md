@@ -406,6 +406,7 @@ SRTM measured the land in 2000, with the modern town on it. Heights in the villa
 
 - A sky light with real-time capture comes out far too bright (5.9.0, M6). The scenes capture the sky once instead.
 - Hardware ray tracing is off.
+- Importing recorded people is slow, because the threads of Unreal's Alembic importer sleep for up to a tenth of a second per frame. Add `-noperfthreads` to the command when a script imports a cast: a person of 1,800 frames then takes about a minute instead of more than three.
 - Unreal keeps shadows of things that have changed: people who walked on, or land whose fine form had not been read yet. `r.Shadow.Virtual.Cache=0` in `DefaultEngine.ini` draws every shadow new.
 - Lumen (bounced light) kept capturing the plants and houses again, which stalled the realistic look for about ten frames in every forty. `r.LumenScene.SurfaceCache.CardCaptureRefreshFraction=0` in `DefaultEngine.ini` stops that. Turn it back on if something in a scene ever changes its colour while it runs.
 
