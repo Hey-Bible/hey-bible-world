@@ -79,7 +79,7 @@ A demo script is a list of steps. Each has `t`, the seconds since the start, and
 | `read` | `place` | Opens the page about a place |
 | `enter` | `scene` | Goes into a scene, by the id of its plan |
 | `clock` | `at`, `play` | Puts the scene at this second, playing or not |
-| `onstage` | `right`, `ahead`, `turn`, `tilt` | Puts the visitor so many metres from the viewpoint of the scene |
+| `onstage` | `right`, `ahead`, `turn`, `tilt` | Puts the visitor so many metres from the viewpoint of the scene. With `up`, the eyes stay so many metres above the floor, like a camera on a stand: that can be nearer to somebody than a visitor comes |
 | `lens` | `degrees` | How wide the picture is: 70 is usual, 30 brings a face close. A new level starts with 70 again |
 | `console` | `line` | Runs a line on Unreal's console |
 | `shot` | `name` | Takes one picture, `<name>.png` |
@@ -286,6 +286,26 @@ Elizabeth waits turned away from the gate (`waits_deg` in the scene). The cues s
 The realistic floor is `real_earth.hlsl`: photographs of soil and small stones, in the floor's own space. `bethlehem.py real` makes it, and `looks.earth` gives it to this yard, to the one in Nazareth and to the house of the wise men.
 
 `'shape'` on a realistic look adds MakeHuman's own body shapes, here that of a pregnant belly. `'belt_up'` ties the belt above it. `'light_hands'` keeps the cloth from resting on her hands, which lie on her own robe and would pull it up. The storybook robe is pushed out in front for it (`rounded` in `cast/story_visitation.py`).
+
+## Build the naming of John
+
+It plays in the yard of the visitation, so build that first. The plan is [`scenes/nativity/naming.yaml`](../scenes/nativity/naming.yaml).
+
+```sh
+bun run unreal:scene nativity/naming
+
+mkdir -p build/unreal/naming/models && cp build/unreal/visitation/models/terrace.glb build/unreal/naming/models/
+<Blender's own python3> unreal/Models/naming.py
+Blender --background --factory-startup --python-exit-code 1 --python unreal/Models/cast_story.py -- naming
+BLENDER_USER_RESOURCES=build/tools/blender Blender --background --python-exit-code 1 --python unreal/Models/cast_real.py -- naming
+<Blender's own python3> unreal/Models/face_life.py naming
+UnrealEditor unreal/HeyBibleWorld.uproject -ExecutePythonScript="$PWD/unreal/Scripts/faces.py zechariah kinsman kinswoman neighbor" -unattended   # their heads, once
+UnrealEditor-Cmd unreal/HeyBibleWorld.uproject -run=pythonscript -script=unreal/Scripts/naming.py -unattended -AllowCommandletRendering
+```
+
+`cast/tablet.py` knows where the tablet is at every moment, where hands hold it, and how much is written on it. Both looks read it, so that hands, board, stick and words stay together. The words are two in Hebrew, "John is his name", made of thin strips that appear under the point of the stick. The cues say how far the woman has come with it (`joining`), how far it has passed to Zechariah (`giving`), how much he has written (`writing`), and how far he has turned it to the others (`answer`). `signing` is the kinsman who talks with his hands, and `pleading` is Zechariah who asks for the tablet with his.
+
+Elizabeth holds her son all the time (`cradling` and `cradled`), with the arms of Mary in the temple. In the realistic look the tablet is recorded with Zechariah.
 
 ## Build the people in the temple and in Bethlehem
 

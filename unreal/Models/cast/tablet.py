@@ -23,6 +23,7 @@ MEM = 0.74, [[(0.08, 1.0), (0.24, 0.84), (0.0, 0.0)], [(0.24, 0.84), (0.44, 1.0)
 WORDS = (YOD, VAV, HET, NUN, LAST_NUN), (SHIN, MEM, VAV)
 GAP = 0.17  # between two letters
 PICKS_UP, LAYS_DOWN = 0.07, 0.95  # he takes the stick at the start, and lays it back at the end
+ASIDE = -0.5  # how far he turns to her who brings the tablet
 LIFTED_M = 0.018  # how high its point is between two strokes
 
 
@@ -74,6 +75,15 @@ class Writing:
         """How far the stick is in his hand."""
         return smoothstep(m.writing / PICKS_UP) * (1 - smoothstep((m.writing - LAYS_DOWN) / (1 - LAYS_DOWN)))
 
+    def ribbon(self, k, half, up):
+        """Bit `k` as a flat strip on the wax, `up` above it. The strips lie at one height and go a little into each other, so no joint shows."""
+        p, q, *_ = self.bits[k]
+        way = (q - p) / np.linalg.norm(q - p)
+        side, p, q = np.array((-way[1], way[0])) * half, p - way * half, q + way * half
+        ring = [p - side, q - side, q + side, p + side]
+        points = [(float(x), float(y), z) for z in (up - 0.003, up) for x, y in ring]
+        return points, [(3, 2, 1, 0), (4, 5, 6, 7), *((a, (a + 1) % 4, 4 + (a + 1) % 4, 4 + a) for a in range(4))]
+
     def written(self, m):
         """For each bit whether it is there."""
         t = self.course(m)
@@ -99,6 +109,19 @@ def frame_of(place):
 
 def between(a, b, t):
     return (*lerp(a[:4], b[:4], t), turn(a[4], b[4], t))
+
+
+def attention(m):
+    """How far Zechariah has turned to the child, from -1 to 1: to it and the kinsman beside it, to the woman who brings the tablet on
+    his other side, down to his knees, and at the end to the child again."""
+    way = lerp(0.50, ASIDE, smoothstep((m.joining - 0.1) / 0.6))
+    way = lerp(way, 0.0, smoothstep(part(m.giving, 0.6, 1.0)))
+    return lerp(lerp(lerp(way, 0.20, m.answer), 0.0, m.praise), 0.55, m.turning)
+
+
+def shakes(m):
+    """How far Elizabeth turns her head to the left as she says no, in degrees."""
+    return 12 * m.telling * math.sin(4.6 * m.time)
 
 
 class Tablet:

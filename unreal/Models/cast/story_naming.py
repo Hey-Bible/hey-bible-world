@@ -7,8 +7,8 @@ from . import geometry as g
 from . import story
 from .story_teachers import ON_KNEES, SEAT_M, InTheRing
 from .story_temple import FOLDED, HANGING, SWINGING, Carried, Handing, Person, Thankful, both, shapes
-from .tablet import Tablet, between, frame_of
-from .timeline import Moment, lerp, part, smoothstep
+from .tablet import ASIDE, Tablet, attention, between, frame_of, shakes
+from .timeline import Moment, lerp, smoothstep
 
 story.LOOKS.update({
     'zechariah': {
@@ -44,7 +44,6 @@ story.POSES.update({
 CARRIED = (0.0, 0.345, 0.93, 16.0)
 LAP = (0.0, 0.415, SEAT_M + 0.325, 27.0)
 SHOWN = (0.0, 0.43, SEAT_M + 0.56, 74.0)
-ASIDE = -0.5  # how far he turns to her who brings the tablet, against the way to the child
 TURNS = 5  # shapes between the board on his knees and the board held up
 SIZE = 1.22  # the board is drawn larger than life, as the hands are
 
@@ -116,10 +115,7 @@ class Written(WithTablet, InTheRing):
         super().__init__(kit, member, stage)
 
     def turned(self, m):
-        """To the child and the kinsman beside it, to the woman who brings the tablet, down to his knees, and at the end to the child."""
-        way = lerp(0.72, ASIDE, smoothstep((m.joining - 0.1) / 0.6))
-        way = lerp(way, 0.0, smoothstep(part(m.giving, 0.6, 1.0)))
-        return lerp(lerp(lerp(way, 0.20, m.answer), 0.0, m.praise), 0.80, m.turning)
+        return attention(m)
 
     def inside(self, turned):
         """His body on the stage while he has turned so far."""
@@ -140,7 +136,7 @@ class Written(WithTablet, InTheRing):
             out[name].append(self.holding(self.inside(0), lap, side * (w / 2 + 0.005), -0.1 * h, side))
         for u, v in ((-1, -1), (1, -1), (-1, 1), (1, 1)):  # the corners between which his right hand writes
             hand = self.inside(0).inverted() @ on_board(lap, u * w / 2, v * h / 2, 0.0)
-            hand += Vector((0.055, -0.045, 0.075))
+            hand += Vector((0.100, -0.075, 0.070))
             out['east'].append(((0.33, 0.13, 0.46), tuple(hand), 118, 24, 14))
             out['west'].append(out['west'][4])
         for k in range(1, TURNS + 1):
@@ -200,11 +196,6 @@ class Cradling(Thankful, Handing):
         self.neck.rotation_euler[2] += math.radians(shakes(m))
 
 
-def shakes(m):
-    """How far she turns her head to the left as she says no."""
-    return 12 * m.telling * math.sin(4.6 * m.time)
-
-
 class Cradled(Carried):
     """John, eight days old, asleep in his swaddling cloths. He lies turned to the others, so that they can see his face."""
 
@@ -255,14 +246,14 @@ class Board:
         rim = 0.018
         bars = [g.box((w, rim, t), (0, s * (h - rim) / 2, -t)) for s in (-1, 1)] + [g.box((rim, h - 2 * rim, t), (s * (w - rim) / 2, 0, -t)) for s in (-1, 1)]
         kit.mesh('tablet-frame', g.merge(*bars), 'wheat-deep', self.root, smooth=False)
-        kit.mesh('tablet-wax', g.box((w - 2 * rim + 0.002, h - 2 * rim + 0.002, 0.6 * t), (0, 0, -t + 0.001)), 'ink', self.root, smooth=False)
+        kit.mesh('tablet-back', g.box((w - 0.004, h - 0.004, 0.3 * t), (0, 0, -t - 0.001)), 'wheat-deep', self.root, smooth=False)
+        kit.mesh('tablet-wax', g.box((w - 2 * rim + 0.002, h - 2 * rim + 0.002, 0.4 * t), (0, 0, -0.8 * t + 0.001)), 'ink', self.root, smooth=False)
         self.bits = []
-        for k, (p, q, *_) in enumerate(board.words.bits):
-            line = g.tube([(*p, -0.4 * t + 0.002, 0.0042), (*(p + (q - p) * 1.15), -0.4 * t + 0.002, 0.0042)], 6, 1)
-            self.bits.append(kit.mesh(f'tablet-bit{k}', line, 'white', self.root))
+        for k in range(len(board.words.bits)):
+            self.bits.append(kit.mesh(f'tablet-bit{k}', board.words.ribbon(k, 0.0042, -0.4 * t + 0.0025), 'white', self.root, smooth=False))
         self.stick = kit.empty('stick')
         long = 0.56 * w
-        kit.mesh('stick-wood', g.tube([(0, 0, 0, 0.0015), (0, 0, 0.018, 0.006), (0, 0, long, 0.0065)], 10, 1), 'brown', self.stick)
+        kit.mesh('stick-wood', g.tube([(0, 0, 0, 0.0015), (0, 0, 0.018, 0.006), (0, 0, long, 0.0065)], 10, 1), 'wheat', self.stick)
 
     def update(self, m):
         place = self._place(m)

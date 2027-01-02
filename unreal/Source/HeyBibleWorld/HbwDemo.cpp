@@ -210,7 +210,9 @@ void UHbwDemo::Do(const FJsonObject& What)
 		// Metres right of and forward from the viewpoint, and degrees from the way it looks.
 		const double Angle = FMath::DegreesToRadians(Moment->Heading), Right = What.GetNumberField(TEXT("right")), Ahead = What.GetNumberField(TEXT("ahead"));
 		Visit.At = Moment->At + FVector2D(FMath::Cos(Angle), -FMath::Sin(Angle)) * Right + FVector2D(FMath::Sin(Angle), FMath::Cos(Angle)) * Ahead;
-		Visit.Up = Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + 1.65;
+		double Eyes = 1.65;
+		Visit.bHeld = What.TryGetNumberField(TEXT("up"), Eyes);
+		Visit.Up = Explorer->Ground.HeightAt(Visit.At.X, Visit.At.Y) + Eyes;
 		Visit.Heading = Moment->Heading + What.GetNumberField(TEXT("turn"));
 		Visit.Tilt = What.GetNumberField(TEXT("tilt"));
 		return;

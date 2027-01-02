@@ -1,9 +1,9 @@
 """Builds the realistic people and animals of a scene, and writes one Alembic file each.
 
     BLENDER_USER_RESOURCES=<repo>/build/tools/blender Blender --background --python-exit-code 1 \\
-        --python unreal/Models/cast_real.py -- <shepherds | birth | magi | presentation | teachers | annunciation | visitation> [names of people, sheep, beasts ...] [--frames N] [--out DIR]
+        --python unreal/Models/cast_real.py -- <shepherds | birth | magi | presentation | teachers | annunciation | visitation | naming> [names of people, sheep, beasts ...] [--frames N] [--out DIR]
 
-Needs the MPFB add-on with its CC0 assets there, and what shepherds.py, birth.py, magi.py, presentation.py, teachers.py, annunciation.py or visitation.py wrote; run its `ground` step first.
+Needs the MPFB add-on with its CC0 assets there, and what shepherds.py, birth.py, magi.py, presentation.py, teachers.py, annunciation.py, visitation.py or naming.py wrote; run its `ground` step first.
 Without names it makes everybody. Every name is made on its own, so several can run at the same time.
 Stage coordinates, metres, 30 frames a second. Every actor has a materials file; they are joined into materials.json.
 """
@@ -18,7 +18,7 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-from cast import real_annunciation, real_bake, real_beasts, real_face, real_infant, real_magi, real_people, real_sheep, real_teachers, real_temple, real_visitation  # noqa: E402
+from cast import real_annunciation, real_bake, real_beasts, real_face, real_infant, real_magi, real_naming, real_people, real_sheep, real_teachers, real_temple, real_visitation  # noqa: E402
 from cast.stage import MANGER_TOP_M, Floor, Stage  # noqa: E402
 from cast.timeline import FPS, starts  # noqa: E402
 
@@ -73,6 +73,8 @@ def cast(name, stage, total, folder):
             actor = real_annunciation.POSES[member['pose']](member, stage, floor, folder)
         elif member['pose'] in real_visitation.POSES:
             actor = real_visitation.POSES[member['pose']](member, stage, floor, folder)
+        elif member['pose'] in real_naming.POSES:
+            actor = real_naming.POSES[member['pose']](member, stage, floor, folder)
         else:
             kind = real_magi.POSES.get(member['pose'], real_people.Figure)
             look = {**real_people.LOOKS, **real_magi.LOOKS}[member['look']]
