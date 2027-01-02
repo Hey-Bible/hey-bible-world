@@ -174,10 +174,9 @@ def table():
     return [('Gilt', merge(parts), False), ('Gilt', merge(legs), True), ('Bread', merge(bread), True)]
 
 
-def smoke():
-    """An upright card for the smoke. UV0 runs from 0 to 1 across and up."""
-    half, high = 0.85, 5.2
-    verts = np.array([[-half, 0, 0], [half, 0, 0], [half, 0, high], [-half, 0, high]], float)
+def upright(half, low, high):
+    """An upright card. UV0 runs from 0 to 1 across and up."""
+    verts = np.array([[-half, 0, low], [half, 0, low], [half, 0, high], [-half, 0, high]], float)
     return verts, np.array([[0, 1, 2], [0, 2, 3]]), np.tile([0.0, -1.0, 0.0], (4, 1)), np.array([[0, 0], [1, 0], [1, 1], [0, 1.0]])
 
 
@@ -201,7 +200,8 @@ def models(out):
         for slot, mesh, _ in parts:
             by_slot.setdefault(slot, []).append(mesh)
         write_glb(os.path.join(out, f'{name}.glb'), name, [(slot, v, f, normals(v, f)) for slot, some in by_slot.items() for v, f in (merge(some),)])
-    write_glb(os.path.join(out, 'card_smoke.glb'), 'card_smoke', [('Smoke', *smoke())])
+    write_glb(os.path.join(out, 'card_smoke.glb'), 'card_smoke', [('Smoke', *upright(0.85, 0, 5.2))])
+    write_glb(os.path.join(out, 'card_dawning.glb'), 'card_dawning', [('Dawning', *upright(0.95, -1.3, 1.3))])
     write_glb(os.path.join(out, 'card_flame_drawn.glb'), 'card_flame_drawn', flame())
     print(f'{sum(len(f) for slots in b.models.values() for some in slots.values() for _, f in some)} triangles of walls')
 

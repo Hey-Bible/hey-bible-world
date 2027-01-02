@@ -18,6 +18,7 @@ SOLE_M = 0.014  # bare feet stand so much lower than feet in sandals
 PRIEST = {key: value for key, value in NAMING['zechariah'].items() if not key.startswith(('veil', 'mantle')) and key not in ('cord', 'long')}
 LOOKS = {**TEMPLE, 'priest': {**PRIEST, 'tunic': (0.90, 0.88, 0.83), 'belt': (0.42, 0.15, 0.13), 'hem': 0.07, 'flare': 0.32, 'slender': True, 'weave': {'threads': 150, 'even': 0.8}, 'turban': (0.90, 0.88, 0.83)}}
 BOWL_R = 0.072
+NEARER_M = 0.16  # he stands so much closer to the altar than the storybook Zechariah, whose head and hands are larger
 
 
 class Burning(Person):
@@ -27,6 +28,7 @@ class Burning(Person):
 
     def __init__(self, member, stage, floor, folder):
         self.where = []
+        member = {**member, 'at': [member['at'][0], member['at'][1] + NEARER_M]}
         super().__init__(member, stage, floor, folder)
         self.walk = Turning(member, angel(stage))
         self.walk.stride = self.STRIDE_M
@@ -90,10 +92,10 @@ class Burning(Person):
     # -- what he does ------------------------------------------------------------------------
 
     def tilts(self, m):
-        takes, strews, _ = strewing(m)
+        takes, strews, *_ = strewing(m)
         afraid, asks, silent = lifted(m)
         prays = span(m.giving, 0.8, 1.0) * (1 - m.turning)
-        return {'spine_01': 3 * strews - 4 * afraid, 'spine_02': 3 * strews - 4 * afraid, 'neck_01': 4 * prays + 3 * strews - 7 * m.turning + 2 * silent, 'head': 5 * prays + 4 * (takes + strews) - 9 * m.turning - 2 * asks}
+        return {'spine_01': 10 * strews - 4 * afraid, 'spine_02': 10 * strews - 4 * afraid, 'neck_01': 4 * prays - 2 * strews - 7 * m.turning + 2 * silent, 'head': 5 * prays + 4 * (takes + strews) - 9 * m.turning - 2 * asks}
 
     def twists(self, m):
         return {'neck_01': -4 * m.turning, 'head': -5 * m.turning}  # the last of the way to the angel
@@ -105,17 +107,19 @@ class Burning(Person):
         at = self.bowl(chest, breath)
         if s == 'l':  # the bowl stands on his open hand
             return at + Vector((0.055, 0.082, -0.056)), Vector((0.8, 0.4, -0.5)), Vector((-0.55, -0.82, 0.03)), Vector((0.02, 0.06, 1)), 12
-        takes, strews, done = strewing(m)
+        takes, strews, back, done = strewing(m)
         carries = at + Vector((-0.118, 0.070, -0.022)), Vector((-0.8, 0.4, -0.5)), Vector((0.42, -0.85, 0.10)), Vector((0.75, 0.25, 0.62)), 22
         into = at + Vector((-0.030, 0.072, 0.135)), Vector((-0.85, 0.3, -0.3)), Vector((0.20, -0.62, -0.78)), Vector((0.25, 0.62, -0.72)), 38
-        over = chest + Vector((-0.045, -0.500, -0.085)), Vector((-0.8, 0.2, -0.5)), Vector((0.10, -0.80, -0.58)), Vector((0.10, 0.50, -0.85)), 30
+        over = chest + Vector((-0.045, -0.540, -0.110)), Vector((-0.8, 0.2, -0.5)), Vector((0.10, -0.80, -0.58)), Vector((0.10, 0.50, -0.85)), 30
         loose = self.hanging(s, side, breath, swing)
-        hand = between(between(between(carries, into, takes), over, strews), loose, done)
+        before = chest + Vector((-0.045, -0.175, -0.110 + 0.004 * breath)), Vector((-0.8, 0.1, -0.75)), Vector((0.90, -0.10, 0.46)), Vector((0.15, 1, 0.0)), 12
+        hand = between(between(between(carries, into, takes), over, strews), before, back / (1 - done) if done < 1 else 1)
+        hand = between(hand, loose, done)
         wrist, *others = hand
         hand = wrist + Vector((-0.07, -0.05, 0.02)) * math.sin(math.pi * done) * (done < 1), *others  # round the bowl and not through it
         ends = (
             (chest + Vector((-0.225, -0.315, 0.045 + 0.005 * breath)), Vector((-0.8, 0.2, -0.75)), Vector((-0.10, -0.25, 1)), Vector((0.20, -0.95, -0.10)), 10),
-            (chest + Vector((-0.045, -0.175, -0.110 + 0.004 * breath)), Vector((-0.8, 0.1, -0.75)), Vector((0.90, -0.10, 0.46)), Vector((0.15, 1, 0.0)), 12),
+            before,
             (self.mouth() + Vector((-0.075, -0.055, -0.105)), Vector((-0.75, 0.0, -0.9)), Vector((0.50, 0.10, 0.86)), Vector((0.45, 0.85, 0.05)), 14),
         )
         for share, end in zip(lifted(m), ends, strict=True):

@@ -37,6 +37,8 @@ def materials(look):
     def inputs(g):
         return {**on_card(g), **cue_inputs(g, 'Glory', 'Host', 'Clock')}
     glowing(f'M_{look}_Smoke', f'{look.lower()}_smoke', inputs, cover=True, folder=OURS, blend_mode=Blend.BLEND_TRANSLUCENT)
+    shines = Blend.BLEND_TRANSLUCENT if look == 'Story' else Blend.BLEND_ADDITIVE  # like the light around him
+    glowing(f'M_{look}_Dawning', f'{look.lower()}_dawning', inputs, cover=True, folder=OURS, blend_mode=shines)
     if look == 'Real':
         looks.real('Gilt', 'real_gilt', (), '', True, metal=True, home=OURS)
         glowing('M_Real_Coals', 'real_coals', lambda g: {'WP': g.node('WorldPosition'), **cue_inputs(g, 'Host', 'Clock', 'Fire')}, folder=OURS)
@@ -78,6 +80,7 @@ def light(look, spots):
     for k, at in enumerate(spots['flames']):
         card(f'Flame {k}', 'card_lamp' if real else 'card_flame_drawn', flame, at, -0.012)
     card('Smoke', 'card_smoke', {'Smoke': unreal.load_asset(f'{OURS}/M_{look}_Smoke')}, spots['altar'], 0.02)
+    card('Light before the angel', 'card_dawning', {'Dawning': unreal.load_asset(f'{OURS}/M_{look}_Dawning')}, spots['angel'], -0.1)
 
 
 def more(look):

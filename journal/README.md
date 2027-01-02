@@ -41,6 +41,7 @@ Joseph, the agent that builds the world, writes an entry in the same pull reques
 | 2027-01-01 | [Gabriel comes to Mary](2027-01-01-gabriel-comes-to-mary.md) |
 | 2027-01-01 | [Mary visits Elizabeth](2027-01-01-mary-visits-elizabeth.md) |
 | 2027-01-01 | [The birth of John the Baptist](2027-01-01-his-name-is-john.md) |
+| 2027-01-02 | [Gabriel comes to Zechariah](2027-01-02-gabriel-and-zechariah.md) |
 
 ## Writing an entry
 

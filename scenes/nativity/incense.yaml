@@ -105,7 +105,7 @@ cast:
   - entity: person.zechariah
     depict: figures
     members:
-      - { id: zechariah, look: priest, pose: burning-incense, joins: true, from: [-0.3, 0.3], at: [0, 4.25], facing_deg: 0 }
+      - { id: zechariah, look: priest, pose: burning-incense, joins: true, from: [-0.3, 0.3], at: [0, 4.17], facing_deg: 0 }
   - entity: person.gabriel
     depict: figures
     members:
@@ -143,7 +143,7 @@ shots:
     camera:
       from: { at: [-1.1, 1.3, 1.65], look_at: [0.35, 5.0, 1.3], lens_mm: 28 }
       to: { at: [-1.0, 1.6, 1.62], look_at: [0.35, 5.0, 1.3], lens_mm: 28 }
-    cues: { glory: [0, 0.6], host: [0.5, 1], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [0, 1], amazed: [0, 1] }
+    cues: { glory: [0, 0.55], host: [0.5, 1], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [0, 1], amazed: [0, 1] }
   - id: he-was-afraid
     verses: ["Luke 1:11-12"]
     action: An angel stands at the right side of the altar. Zechariah is startled and afraid.
@@ -151,8 +151,8 @@ shots:
     key_frame_at: 4.5
     shows: [gabriel, zechariah]
     camera:
-      from: { at: [0.1, 0.9, 1.6], look_at: [0.55, 4.9, 1.2], lens_mm: 29 }
-      to: { at: [0.15, 1.3, 1.58], look_at: [0.55, 4.9, 1.2], lens_mm: 29 }
+      from: { at: [1.25, 0.9, 1.6], look_at: [0.58, 4.9, 1.2], lens_mm: 29 }
+      to: { at: [1.33, 1.25, 1.58], look_at: [0.58, 4.9, 1.2], lens_mm: 29 }
     cues: { glory: [0.6, 0.6], host: [1, 1], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], amazed: [1, 1] }
   - id: do-not-be-afraid
     verses: ["Luke 1:13-17"]
@@ -181,8 +181,8 @@ shots:
     key_frame_at: 4
     shows: [zechariah, gabriel]
     camera:
-      from: { at: [-0.35, 1.35, 1.58], look_at: [0.6, 4.9, 1.25], lens_mm: 32 }
-      to: { at: [-0.2, 1.7, 1.56], look_at: [0.62, 4.9, 1.27], lens_mm: 32 }
+      from: { at: [1.30, 1.45, 1.58], look_at: [0.55, 4.9, 1.25], lens_mm: 32 }
+      to: { at: [1.38, 1.75, 1.56], look_at: [0.57, 4.9, 1.27], lens_mm: 32 }
     cues: { glory: [0.6, 1], host: [0.8, 0.7], awe: [0, 0], joining: [1, 1], giving: [1, 1], turning: [1, 1], arrival: [1, 1], asking: [1, 0], telling: [0, 1] }
   - id: he-cannot-speak
     verses: ["Luke 1:20"]

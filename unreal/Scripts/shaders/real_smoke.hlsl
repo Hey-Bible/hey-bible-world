@@ -20,7 +20,7 @@ float2 n = float2(x * 2.4 - sway * 2.0, y * 4.6 - t * 3.1);
 float curl = T.fbm(n + 1.6 * float2(T.fbm(n * 0.9 + 11), T.fbm(n * 0.9 + 37)));
 float body = column * smoothstep(0.30, 0.74, curl + 0.30 * (1 - y));
 body *= smoothstep(0.0, 0.03, y) * smoothstep(1.0, 0.45, y) * smoothstep(1, 0.8, abs(x));
-float rises = smoothstep(y - 0.12, y + 0.12, Host * 1.25);  // the first smoke climbs
+float rises = smoothstep(y - 0.12, y + 0.12, saturate((Host - 0.24) / 0.26) * 1.25);  // the first smoke climbs
 Cover = saturate(body * rises * (0.28 + 0.34 * Host)) * 0.85;
 float3 lit = lerp(float3(1.0, 0.56, 0.26) * 0.75, float3(0.62, 0.55, 0.46) * 0.42, smoothstep(0.0, 0.22, y));
 return lit * (0.7 + 0.5 * curl) + float3(1.0, 0.90, 0.74) * 0.22 * Glory;

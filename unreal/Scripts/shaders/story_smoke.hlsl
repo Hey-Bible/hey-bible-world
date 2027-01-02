@@ -12,6 +12,6 @@ for (int k = 0; k < 3; k++)
     edge = lerp(edge, smoothstep(wide * 0.55, wide * 0.55 + 0.02, away), in_);
     cover = max(cover, in_);
 }
-float rises = smoothstep(y - 0.05, y + 0.05, Host * 1.15);
+float rises = smoothstep(y - 0.05, y + 0.05, saturate((Host - 0.24) / 0.26) * 1.15);
 Cover = cover * rises * smoothstep(0.0, 0.015, y) * smoothstep(1.0, 0.55, y) * 0.80;
 return lerp($paper-shade$, $white$, edge);

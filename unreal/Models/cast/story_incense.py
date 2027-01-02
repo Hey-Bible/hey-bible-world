@@ -14,7 +14,7 @@ LEFT = ((-0.29, 0.12, 0.90), (-0.105, 0.345, 0.905), 105, -180, -30)  # his left
 BOWL_M = (-0.050, 0.395, 0.948)
 CARRIES = ((0.29, 0.12, 0.90), (0.055, 0.365, 0.905), 105, 180, 30)
 TAKES = ((0.33, 0.14, 1.07), (0.030, 0.345, 1.105), 146, -14, 30)  # the fingers in the bowl
-STREWS = ((0.27, 0.30, 1.10), (0.055, 0.610, 1.165), 124, -6, 4)  # and over the coals
+STREWS = ((0.27, 0.32, 1.13), (0.055, 0.645, 1.255), 118, -6, 4)  # and over the coals
 AFRAID = ((0.34, 0.13, 1.07), (0.255, 0.335, 1.325), 6, 6)
 OLD = ((0.31, 0.15, 0.96), (0.065, 0.225, 1.125), 22, -52)  # "I am an old man"
 TO_MOUTH = ((0.31, 0.19, 1.02), (0.040, 0.222, 1.262), 4, -34)  # his fingers on his lips
@@ -29,11 +29,13 @@ def span(t, begin, end):
 
 
 def strewing(m):
-    """What his right hand does with the incense: how far it is in the bowl, over the coals, and done."""
+    """What his right hand does with the incense: how far it is in the bowl, over the coals, back before
+    his chest, so that it does not go down through the altar, and done."""
     t = m.giving
     takes = span(t, 0.03, 0.20) * (1 - span(t, 0.28, 0.48))
-    strews = span(t, 0.28, 0.48) * (1 - span(t, 0.74, 0.95))
-    return takes, strews, span(t, 0.74, 0.95)
+    strews = span(t, 0.28, 0.48) * (1 - span(t, 0.72, 0.85))
+    done = span(t, 0.85, 0.99)
+    return takes, strews, span(t, 0.72, 0.85) * (1 - done), done
 
 
 def lifted(m):
@@ -81,12 +83,13 @@ class Burning(Person):
             kit.mesh(f'{name}-wound{k}', g.tube(ring, 12, 1), look['cap'] if k % 2 else look['trim'], cap)
 
     def reach(self, m):
-        takes, strews, done = strewing(m)
+        takes, strews, back, done = strewing(m)
         afraid, asks, silent = lifted(m)
         ups = [done * up for up in (afraid, asks, silent)]
         total = min(1.0, sum(ups))
         rising = 4 * total * (1 - total) * 0.55  # halfway up it is out in front
         rest = [up * (1 - rising) for up in ups]
+        rest[1] += back
         return takes, strews, done * (1 - total) * (1 - rising), done * rising, *rest
 
     def look_up(self, m):
